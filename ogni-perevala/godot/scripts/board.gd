@@ -1,0 +1,91 @@
+extends Control
+
+signal cell_chosen(cell: int)
+const ATLAS = preload("res://assets/atlas.png")
+const Journey = preload("res://scripts/journey.gd")
+const GROUND := ["#677449","#718051","#778753","#66774e","#36596a","#566648","#938365"]
+const BUILDINGS := {41:[15,"Постоялый двор"],45:[17,"Мельница"],86:[16,"Дозорная башня"]}
+var game
+var radius := 25.0
+
+func _ready():
+	clip_contents=true
+	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	mouse_filter=Control.MOUSE_FILTER_STOP
+	resized.connect(queue_redraw)
+
+func plane(p: int) -> Vector2:
+	var w: int=game.dimensions().x
+	var y:=floori(float(p)/w)
+	return Vector2((p%w+0.5*(y&1))*sqrt(3.0)*radius,y*1.5*radius)
+
+func center(p: int) -> Vector2:
+	return size*0.5+plane(p)-plane(game.position())
+
+func outline(at: Vector2, scale_factor: float) -> PackedVector2Array:
+	var pts:=PackedVector2Array()
+	for i in 6:
+		pts.append(at+Vector2.from_angle(PI*i/3-PI/2)*radius*scale_factor)
+	return pts
+
+func sprite(i: int, pos: Vector2):
+	var extent:=Vector2(1.58,1.78)*radius
+	draw_texture_rect_region(ATLAS,Rect2(pos-extent*Vector2(0.5,0.65),extent),Rect2((i%8)*32,floori(i/8.0)*36,32,36))
+
+func _draw():
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#172824"))
+	if not game or game.state.is_empty():
+		return
+	var town: bool=game.inside()
+	radius=clampf(minf(size.x/23,size.y/10),18,33)
+	var dims: Vector2i=game.dimensions()
+	var adjacent: Array=Journey.neighbours(game.position(),dims)
+	var titles: Dictionary={}
+	for c in game.world().cities:
+		titles[int(c.p)]=str(c.name)
+	var area:=Rect2(Vector2.ZERO,size).grow(radius*2)
+	for p in dims.x*dims.y:
+		var at:=center(p)
+		if not area.has_point(at):
+			continue
+		var discovered: bool=town or game.state.seen.has(str(p))
+		var land:=6 if town else int(game.world().land[p])
+		var col:=Color(GROUND[land]) if discovered else Color("#283a34")
+		if town and p%13 not in [4,6,8] and floori(p/13.0) not in [1,4,7,9]:
+			col=Color("#637448")
+		draw_colored_polygon(outline(at,0.978),col)
+		if not discovered:
+			continue
+		var tile:=0 if town else int(game.world().tile[p])
+		if town and BUILDINGS.has(p):
+			tile=BUILDINGS[p][0]
+		elif not town and titles.has(p):
+			tile=14
+		if tile>0:
+			sprite(tile,at)
+		if p in adjacent:
+			var edge:=outline(at,0.91)
+			edge.append(edge[0])
+			draw_polyline(edge,Color("#cac09290"),1.3,true)
+		if (town and BUILDINGS.has(p)) or (not town and titles.has(p)):
+			var label:String=BUILDINGS[p][1] if town else titles[p]
+			var font:=ThemeDB.fallback_font
+			var x:=font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x
+			var pt:=at+Vector2(-x/2,radius*0.93)
+			draw_rect(Rect2(pt-Vector2(3,14),Vector2(x+6,18)),Color("#192622e0"))
+			draw_string(font,pt,label,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#ffe6a2"))
+	var hero:=center(game.position())
+	draw_circle(hero,radius*0.55,Color("#e9c97b"))
+	sprite(23,hero)
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#937949"),false,2)
+
+func _gui_input(event):
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+		# Godot maps the primary touch to the same click event.
+		var dims:Vector2i=game.dimensions()
+		for p in dims.x*dims.y:
+			var at:=center(p)
+			if at.distance_squared_to(event.position)<=radius*radius and Geometry2D.is_point_in_polygon(event.position,outline(at,1)):
+				cell_chosen.emit(p)
+				accept_event()
+				return

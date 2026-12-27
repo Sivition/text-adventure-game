@@ -1,0 +1,45 @@
+name: Ogni Godot builds
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ogni-perevala/godot/**'
+      - '.github/workflows/ogni-godot.yml'
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container: barichello/godot-ci:4.4.1
+    defaults:
+      run:
+        working-directory: ogni-perevala/godot
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import and test
+        env:
+          HOME: /root
+        run: |
+          godot --headless --editor --import
+          godot --headless --script tests/smoke.gd
+      - name: Export Windows and Android
+        env:
+          HOME: /root
+        run: |
+          mkdir -p build
+          godot --headless --export-release Windows build/Ogni.exe
+          godot --headless --export-debug Android build/Ogni.apk
+          test -s build/Ogni.exe
+          test -s build/Ogni.apk
+          unzip -tq build/Ogni.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ogni-Windows-x64
+          path: ogni-perevala/godot/build/Ogni.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ogni-Android-debug
+          path: ogni-perevala/godot/build/Ogni.apk
+          if-no-files-found: error

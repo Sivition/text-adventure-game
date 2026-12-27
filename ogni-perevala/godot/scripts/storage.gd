@@ -1,0 +1,78 @@
+extends RefCounted
+
+const Journey = preload("res://scripts/journey.gd")
+
+static func whole(value: Variant, low: int, high: int) -> bool:
+	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=low and value<=high and floor(value)==value
+
+static func valid(data: Variant) -> bool:
+	if not data is Dictionary or data.get("version")!=1:
+		return false
+	var limits := {"region":[0,Journey.WORLDS.data.size()-1],"p":[0,874],"local":[-1,142],"time":[0,2147483647],
+		"stamina":[0,100],"thirst":[0,100],"dirty":[0,6],"water":[0,1000000],"wood":[0,1000000],
+		"tired":[0,30],"practice":[0,2147483647]}
+	for k in limits:
+		if not whole(data.get(k),limits[k][0],limits[k][1]):
+			return false
+	if not data.get("name") is String or data.name.strip_edges().is_empty() or data.name.length()>28:
+		return false
+	var origin_ok := false
+	for origin in Journey.ORIGINS.data:
+		if origin.name==data.get("origin"):
+			origin_ok=true
+	if not origin_ok:
+		return false
+	for field in ["seen","searches"]:
+		if not data.get(field) is Dictionary or data[field].size()>875:
+			return false
+		for k in data[field]:
+			if not k is String or not k.is_valid_int() or str(int(k))!=k or not whole(int(k),0,874):
+				return false
+			if field=="seen" and not is_same(data[field][k],true):
+				return false
+			if field=="searches" and not whole(data[field][k],0,2147483647):
+				return false
+	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
+	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
+		return false
+	if data.local>=0:
+		for c in world.cities:
+			if int(c.p)==int(data.p):
+				return true
+		return false
+	return true
+
+static func read_one(path: String) -> Dictionary:
+	if FileAccess.file_exists(path):
+		var document:=JSON.new()
+		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
+			return {}
+		var parsed:Dictionary=document.data
+		for k in parsed.keys():
+			if typeof(parsed[k])==TYPE_FLOAT:
+				parsed[k]=int(parsed[k])
+		for k in parsed.searches.keys():
+			parsed.searches[k]=int(parsed.searches[k])
+		return parsed
+	return {}
+
+static func restore(path: String) -> Dictionary:
+	var primary := read_one(path)
+	return read_one(path+".bak") if primary.is_empty() else primary
+
+static func write(path: String, data: Dictionary) -> bool:
+	if not valid(data):
+		return false
+	var file := FileAccess.open(path+".tmp",FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_string(JSON.stringify(data))
+	file.close()
+	if read_one(path+".tmp").is_empty():
+		return false
+	if not read_one(path).is_empty():
+		if DirAccess.rename_absolute(path,path+".bak")!=OK:
+			return false
+	elif FileAccess.file_exists(path) and DirAccess.remove_absolute(path)!=OK:
+		return false
+	return DirAccess.rename_absolute(path+".tmp",path)==OK
