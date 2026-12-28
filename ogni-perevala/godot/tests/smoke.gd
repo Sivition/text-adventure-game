@@ -427,6 +427,21 @@ func exercise():
 	await process_frame
 	game.state.stamina=80
 	expect(Inventory.add(game.state,"tonic") and Inventory.add(game.state,"berryDrink"),"prepare inventory UI items")
+	var hover_target:=int(Journey.neighbours(game.position(),game.dimensions())[0])
+	var pointer:=InputEventMouseMotion.new()
+	pointer.position=ui.board.center(hover_target)
+	ui.board._gui_input(pointer)
+	expect(ui.board.hovered==hover_target,"map highlights the hovered neighboring hex")
+	var palette_image: Image=ItemIcon.ATLAS.get_image()
+	var branch_tint:=palette_image.get_pixel(10,10)
+	var stone_tint:=palette_image.get_pixel(138,10)
+	expect(absf(branch_tint.r-stone_tint.r)+absf(branch_tint.g-stone_tint.g)+absf(branch_tint.b-stone_tint.b)>0.1,"item atlas uses distinct material backdrops")
+	var original_motion:=bool(ui.board.reduced_motion)
+	ui.board.shift=Vector2(12,5)
+	ui.board.lift=3.0
+	ui.board.set_motion_reduced(true)
+	expect(ui.board.reduced_motion and ui.board.shift==Vector2.ZERO and ui.board.lift==0.0,"reduced motion stops map travel immediately")
+	ui.board.set_motion_reduced(original_motion)
 	for definition in Inventory.ITEMS.data:
 		var icon: TextureRect=ItemIcon.new(str(definition.id))
 		var atlas:=icon.texture as AtlasTexture

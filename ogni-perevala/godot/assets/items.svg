@@ -1,11 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="448" height="192" viewBox="0 0 448 192">
   <defs>
-    <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#35483c"/><stop offset="1" stop-color="#172820"/></linearGradient>
+    <linearGradient id="moss" x2="0" y2="1"><stop stop-color="#465a3e"/><stop offset="1" stop-color="#1d2c22"/></linearGradient>
+    <linearGradient id="flax" x2="0" y2="1"><stop stop-color="#5b5841"/><stop offset="1" stop-color="#2b2c24"/></linearGradient>
+    <linearGradient id="slate" x2="0" y2="1"><stop stop-color="#48595b"/><stop offset="1" stop-color="#202c2e"/></linearGradient>
+    <linearGradient id="leaf" x2="0" y2="1"><stop stop-color="#49664b"/><stop offset="1" stop-color="#1e3426"/></linearGradient>
+    <linearGradient id="iron" x2="0" y2="1"><stop stop-color="#596064"/><stop offset="1" stop-color="#282d31"/></linearGradient>
+    <linearGradient id="berry" x2="0" y2="1"><stop stop-color="#67434a"/><stop offset="1" stop-color="#30232c"/></linearGradient>
+    <linearGradient id="bark" x2="0" y2="1"><stop stop-color="#68513b"/><stop offset="1" stop-color="#30251d"/></linearGradient>
+    <linearGradient id="rope" x2="0" y2="1"><stop stop-color="#65583d"/><stop offset="1" stop-color="#302b20"/></linearGradient>
+    <linearGradient id="flame" x2="0" y2="1"><stop stop-color="#704b36"/><stop offset="1" stop-color="#33231f"/></linearGradient>
+    <linearGradient id="linen" x2="0" y2="1"><stop stop-color="#615d4c"/><stop offset="1" stop-color="#302f29"/></linearGradient>
+    <linearGradient id="water" x2="0" y2="1"><stop stop-color="#3d6261"/><stop offset="1" stop-color="#1b3132"/></linearGradient>
+    <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#69543c"/><stop offset="1" stop-color="#33291f"/></linearGradient>
   </defs>
-  <g fill="url(#tile)" stroke="#b89b60" stroke-width="2">
-    <rect x="4" y="4" width="56" height="56" rx="12"/><rect x="68" y="4" width="56" height="56" rx="12"/><rect x="132" y="4" width="56" height="56" rx="12"/><rect x="196" y="4" width="56" height="56" rx="12"/><rect x="260" y="4" width="56" height="56" rx="12"/><rect x="324" y="4" width="56" height="56" rx="12"/><rect x="388" y="4" width="56" height="56" rx="12"/>
-    <rect x="4" y="68" width="56" height="56" rx="12"/><rect x="68" y="68" width="56" height="56" rx="12"/><rect x="132" y="68" width="56" height="56" rx="12"/><rect x="196" y="68" width="56" height="56" rx="12"/><rect x="260" y="68" width="56" height="56" rx="12"/><rect x="324" y="68" width="56" height="56" rx="12"/><rect x="388" y="68" width="56" height="56" rx="12"/>
-    <rect x="4" y="132" width="56" height="56" rx="12"/><rect x="68" y="132" width="56" height="56" rx="12"/><rect x="132" y="132" width="56" height="56" rx="12"/><rect x="196" y="132" width="56" height="56" rx="12"/><rect x="260" y="132" width="56" height="56" rx="12"/><rect x="324" y="132" width="56" height="56" rx="12"/><rect x="388" y="132" width="56" height="56" rx="12"/>
+  <g stroke="#b89b60" stroke-width="2">
+    <rect fill="url(#moss)" x="4" y="4" width="56" height="56" rx="12"/><rect fill="url(#flax)" x="68" y="4" width="56" height="56" rx="12"/><rect fill="url(#slate)" x="132" y="4" width="56" height="56" rx="12"/><rect fill="url(#leaf)" x="196" y="4" width="56" height="56" rx="12"/><rect fill="url(#iron)" x="260" y="4" width="56" height="56" rx="12"/><rect fill="url(#berry)" x="324" y="4" width="56" height="56" rx="12"/><rect fill="url(#bark)" x="388" y="4" width="56" height="56" rx="12"/>
+    <rect fill="url(#rope)" x="4" y="68" width="56" height="56" rx="12"/><rect fill="url(#flame)" x="68" y="68" width="56" height="56" rx="12"/><rect fill="url(#slate)" x="132" y="68" width="56" height="56" rx="12"/><rect fill="url(#linen)" x="196" y="68" width="56" height="56" rx="12"/><rect fill="url(#water)" x="260" y="68" width="56" height="56" rx="12"/><rect fill="url(#bark)" x="324" y="68" width="56" height="56" rx="12"/><rect fill="url(#amber)" x="388" y="68" width="56" height="56" rx="12"/>
+    <rect fill="url(#bark)" x="4" y="132" width="56" height="56" rx="12"/><rect fill="url(#leaf)" x="68" y="132" width="56" height="56" rx="12"/><rect fill="url(#water)" x="132" y="132" width="56" height="56" rx="12"/><rect fill="url(#moss)" x="196" y="132" width="56" height="56" rx="12"/><rect fill="url(#berry)" x="260" y="132" width="56" height="56" rx="12"/><rect fill="url(#linen)" x="324" y="132" width="56" height="56" rx="12"/><rect fill="url(#amber)" x="388" y="132" width="56" height="56" rx="12"/>
   </g>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
     <!-- branches -->

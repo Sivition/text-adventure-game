@@ -28,6 +28,7 @@ var inventory_gather_buttons: Dictionary = {}
 var crafting_buttons: Dictionary = {}
 var inventory_selected := ""
 var inventory_notice := ""
+var reduced_motion := FileAccess.file_exists("user://reduced_motion")
 var screen := ""
 var hero_name: LineEdit
 var origins: OptionButton
@@ -59,9 +60,10 @@ func clear(view: String):
 	sky.village=view=="title"
 	sky.queue_redraw()
 	if transition: transition.kill()
-	content.modulate.a=0.15
-	transition=create_tween()
-	transition.tween_property(content,"modulate:a",1.0,0.25)
+	content.modulate.a=1.0 if reduced_motion else 0.15
+	if not reduced_motion:
+		transition=create_tween()
+		transition.tween_property(content,"modulate:a",1.0,0.25)
 	for child in content.get_children():
 		content.remove_child(child)
 		child.queue_free()
@@ -192,6 +194,7 @@ func play(info: String):
 	thirst=meter(row,Color("#eba761"))
 	board=Board.new()
 	board.game=game
+	board.reduced_motion=reduced_motion
 	board.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	content.add_child(board)
 	board.cell_chosen.connect(move_to)
@@ -471,18 +474,31 @@ func _unhandled_key_input(event):
 		get_viewport().set_input_as_handled()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory"]:
+	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident"]:
 		Storage.write(SAVE,game.state)
-	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory"]:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident"]:
 		Storage.write(SAVE,game.state)
 
 func settings(row):
 	var sound:=button(row,"Без звука" if fx.muted else "Звук вкл.",fx.toggle)
 	sound.pressed.connect(func(): sound.text="Без звука" if fx.muted else "Звук вкл.")
+	var motion:=button(row,"Движение ↓" if reduced_motion else "Движение плавное",toggle_motion)
+	motion.tooltip_text="Отключает плавное перемещение и пульсацию карты."
+	motion.pressed.connect(func(): motion.text="Движение ↓" if reduced_motion else "Движение плавное")
 	if not OS.has_feature("mobile"):
 		button(row,"Окно / экран",func():
 			var win:=get_window()
 			win.mode=Window.MODE_WINDOWED if win.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN)
+
+func toggle_motion():
+	reduced_motion=not reduced_motion
+	if is_instance_valid(board):
+		board.set_motion_reduced(reduced_motion)
+	if reduced_motion:
+		var file:=FileAccess.open("user://reduced_motion",FileAccess.WRITE)
+		if file: file.close()
+	else:
+		DirAccess.remove_absolute("user://reduced_motion")
 
 func meter(row, tint:Color) -> ProgressBar:
 	var bar:=ProgressBar.new()

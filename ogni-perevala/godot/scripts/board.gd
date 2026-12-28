@@ -7,12 +7,32 @@ const GROUND := ["#677449","#718051","#778753","#66774e","#36596a","#566648","#9
 const BUILDINGS := {41:[15,"Постоялый двор"],45:[17,"Мельница"],86:[16,"Дозорная башня"]}
 var game
 var radius := 25.0
+var hovered := -1
+var idle_clock := 0.0
+var redraw_clock := 0.0
 
 func _ready():
 	clip_contents=true
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	resized.connect(queue_redraw)
+	mouse_exited.connect(clear_hover)
+	set_process(true)
+
+func clear_hover():
+	hovered=-1
+	queue_redraw()
+
+func _process(delta: float):
+	if not is_visible_in_tree():
+		return
+	if reduced_motion and not moving:
+		return
+	idle_clock+=delta
+	redraw_clock+=delta
+	if redraw_clock>=1.0/30.0:
+		redraw_clock=0.0
+		queue_redraw()
 
 func plane(p: int) -> Vector2:
 	var w: int=game.dimensions().x
@@ -66,7 +86,10 @@ func _draw():
 		if p in adjacent:
 			var edge:=outline(at,0.91)
 			edge.append(edge[0])
-			draw_polyline(edge,Color("#cac09290"),1.3,true)
+			if p==hovered:
+				draw_polyline(edge,Color("#f5d99e"),2.1,true)
+			else:
+				draw_polyline(edge,Color("#cac09290"),1.3,true)
 		if (town and BUILDINGS.has(p)) or (not town and titles.has(p)):
 			var label:String=BUILDINGS[p][1] if town else titles[p]
 			var font:=ThemeDB.fallback_font
@@ -76,27 +99,62 @@ func _draw():
 			draw_string(font,pt,label,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#ffe6a2"))
 	var hero:=size*0.5
 	draw_circle(hero+Vector2(0,radius*0.35),radius*0.43,Color("#10171299"))
+	if not reduced_motion:
+		var pulse:=0.5+0.5*sin(idle_clock*2.0)
+		draw_circle(hero,radius*(0.6+0.04*pulse),Color(0.91,0.79,0.48,0.09+0.05*pulse))
+		draw_arc(hero,radius*(0.68+0.045*pulse),0.0,TAU,28,Color(0.94,0.82,0.56,0.2+0.12*pulse),1.4,true)
 	hero.y-=lift
 	draw_circle(hero,radius*0.55,Color("#e9c97b99"))
 	sprite(23,hero)
+	if hovered>=0 and adjacent.has(hovered):
+		draw_circle(center(hovered),radius*0.1,Color("#fff0c8"))
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#937949"),false,2)
 
 func _gui_input(event):
+	if event is InputEventMouseMotion:
+		var next_hover:=hit_cell(event.position)
+		if next_hover!=hovered:
+			hovered=next_hover
+			queue_redraw()
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
-		# Godot maps the primary touch to the same click event.
-		var dims:Vector2i=game.dimensions()
-		for p in dims.x*dims.y:
-			var at:=center(p)
-			if at.distance_squared_to(event.position)<=radius*radius and Geometry2D.is_point_in_polygon(event.position,outline(at,1)):
-				cell_chosen.emit(p)
-				accept_event()
-				return
+		var chosen:=hit_cell(event.position)
+		if chosen>=0:
+			cell_chosen.emit(chosen)
+			accept_event()
+			return
+
+func hit_cell(point: Vector2) -> int:
+	if not game:
+		return -1
+	var dims:Vector2i=game.dimensions()
+	for p in dims.x*dims.y:
+		var at:=center(p)
+		if at.distance_squared_to(point)<=radius*radius and Geometry2D.is_point_in_polygon(point,outline(at,1)):
+			return p
+	return -1
 
 var shift:=Vector2.ZERO
 var lift:=0.0
 var moving:=false
+var reduced_motion:=false
+var travel_tween: Tween
+
+func set_motion_reduced(value: bool):
+	reduced_motion=value
+	if value and is_instance_valid(travel_tween):
+		travel_tween.kill()
+		shift=Vector2.ZERO
+		lift=0.0
+		moving=false
+	queue_redraw()
 
 func travel(old:int):
+	if reduced_motion:
+		shift=Vector2.ZERO
+		lift=0.0
+		moving=false
+		queue_redraw()
+		return
 	moving=true
 	var offset:=plane(game.position())-plane(old)
 	var frame:=func(t:float):
@@ -104,6 +162,6 @@ func travel(old:int):
 		lift=sin(t*PI)*radius*0.34
 		queue_redraw()
 	frame.call(0.0)
-	var tween:=create_tween()
-	tween.tween_method(frame,0.0,1.0,0.24)
-	tween.tween_callback(func(): moving=false)
+	travel_tween=create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	travel_tween.tween_method(frame,0.0,1.0,0.32)
+	travel_tween.tween_callback(func(): moving=false)
