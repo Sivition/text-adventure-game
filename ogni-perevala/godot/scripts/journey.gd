@@ -3,6 +3,7 @@ extends RefCounted
 const Movement = preload("res://scripts/services/movement.gd")
 const Water = preload("res://scripts/services/water.gd")
 const Camp = preload("res://scripts/services/camp.gd")
+const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Wood = preload("res://scripts/services/wood.gd")
 const Clock = preload("res://scripts/services/clock.gd")
 const Exploration = preload("res://scripts/services/exploration.gd")
@@ -27,7 +28,7 @@ func begin(region: int, origin: String, hero_name: String):
 		"p":int(WORLDS.data[region].start),"local":-1,"time":0,"stamina":100,"thirst":0,
 		"dirty":0,"water":2,"wood":1,"tired":0,"practice":0,"searches":{},"seen":{},"items":{},"item_harvest":{},
 		"event_meter":0,"event_rng":int(hash(hero_name + str(region))) & 2147483647,"event_last":-1,"coins":8,"markets":{},"people":{},
-		"combat":{"active":false,"enemy":0,"hp":0,"max_hp":0,"intent":"attack","turn":0,"rng":1}}
+		"combat":{"active":false,"enemy":0,"hp":0,"max_hp":0,"intent":"attack","turn":0,"rng":1},"camp_sites":{}}
 	if state.name.is_empty():
 		state.name = "Странник"
 	reveal()
@@ -87,7 +88,8 @@ func forage(direct: bool) -> String:
 	return Events.after_action(self,before,Water.forage(self,direct))
 
 func boil() -> String:
-	return Water.boil(self)
+	var before := int(state.time)
+	return Events.after_action(self,before,Water.boil(self))
 
 func drink() -> String:
 	return Water.drink(self)
@@ -95,6 +97,10 @@ func drink() -> String:
 func rest() -> String:
 	var before := int(state.time)
 	return Events.after_action(self,before,Camp.rest(self))
+
+func build_camp(id: String) -> String:
+	var before := int(state.time)
+	return Events.after_action(self,before,CampSites.build(self,id))
 
 func gather() -> String:
 	var before := int(state.time)

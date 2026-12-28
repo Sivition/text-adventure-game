@@ -12,6 +12,8 @@ const Residents = preload("res://scripts/services/residents.gd")
 const Combat = preload("res://scripts/services/combat.gd")
 const ItemIcon = preload("res://scripts/item_icon.gd")
 const CommandTheme = preload("res://scripts/command_theme.gd")
+const CampSites = preload("res://scripts/services/camp_sites.gd")
+const CAMP_PROJECTS := ["site","hearth","shelter"]
 const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
@@ -26,7 +28,7 @@ var game_menu: MenuButton
 var confirm_load: ConfirmationDialog
 var city_btn: Button
 var wood_btn: Button
-var rest_btn: Button
+var rest_btn: MenuButton
 var inventory_grid: GridContainer
 var inventory_gather_buttons: Dictionary = {}
 var crafting_buttons: Dictionary = {}
@@ -232,7 +234,16 @@ func play(info: String):
 	water_menu.id_pressed.connect(water_action)
 	wood_btn=command(actions,"Дрова",game.gather,"wood")
 	wood_btn.tooltip_text="2 ОХ и 6 сил · в лесу вдвое больше"
-	rest_btn=command(actions,"Привал",game.rest,"fire")
+	rest_btn=menu_button(actions,"Привал")
+	add_command_icon(rest_btn,"Привал")
+	var camp_menu:=rest_btn.get_popup()
+	camp_menu.add_item("Отдохнуть до следующей фазы",0)
+	camp_menu.add_separator()
+	camp_menu.add_item("Разбить стоянку · 2 ветки, 1 камень",1)
+	camp_menu.add_item("Кострище · 3 ветки, 3 камня",2)
+	camp_menu.add_item("Навес · 4 ветки, 4 волокна, 1 верёвка",3)
+	camp_menu.about_to_popup.connect(refresh_camp)
+	camp_menu.id_pressed.connect(camp_action)
 	refresh()
 	if game.combat_active():
 		open_combat(info)
@@ -523,6 +534,7 @@ func refresh():
 	city_btn.disabled=not available.passage
 	wood_btn.disabled=not available.gather
 	rest_btn.disabled=not available.rest
+	refresh_camp()
 	water_btn.text="Вода · %d" % s.water
 	refresh_water()
 	board.queue_redraw()
@@ -531,7 +543,11 @@ func refresh_water():
 	var available: Dictionary=Availability.evaluate(game)
 	var menu:=water_btn.get_popup()
 	menu.set_item_text(0,"Набрать у берега · 2 ОХ" if available.direct_water else "Искать воду · %d%%" % game.chance())
-	menu.set_item_text(1,"Очистить воду · сырая %d / дрова %d" % [game.state.dirty,game.state.wood] if not available.boil else "Очистить воду · 1 полено")
+	if CampSites.built(game,"hearth"):
+		menu.set_item_text(1,"Очистить на кострище · 1 ОХ")
+	else:
+		menu.set_item_text(1,"Очистить воду · 1 полено")
+	menu.set_item_tooltip(1,"Сырая вода: %d. Дрова: %d." % [game.state.dirty,game.state.wood])
 	menu.set_item_text(2,"Выпить чистую воду · %d" % game.state.water)
 	menu.set_item_disabled(0,not available.forage)
 	menu.set_item_disabled(1,not available.boil)
@@ -544,6 +560,26 @@ func water_action(id: int):
 		0: run_command(func(): return game.forage(Availability.evaluate(game).direct_water),"water")
 		1: run_command(game.boil,"fire")
 		2: run_command(game.drink,"water")
+
+func refresh_camp():
+	var menu:=rest_btn.get_popup()
+	var shelter:=CampSites.built(game,"shelter")
+	rest_btn.text="Стоянка" if CampSites.at_site(game) else "Привал"
+	menu.set_item_text(0,"Отдохнуть под навесом · +37 сил" if shelter else "Отдохнуть · +30 сил")
+	for project_index in CAMP_PROJECTS.size():
+		var id: String=CAMP_PROJECTS[project_index]
+		var index:=menu.get_item_index(project_index+1)
+		var error:=CampSites.project_error(game,id)
+		menu.set_item_disabled(index,not error.is_empty())
+		menu.set_item_tooltip(index,error if not error.is_empty() else "Стоимость: 1 ОХ, %d сил." % CampSites.PROJECTS[id].cost)
+
+func camp_action(id: int):
+	if screen!="play" or board.moving:
+		return
+	if id==0:
+		run_command(game.rest,"fire")
+	elif id>=1 and id<=CAMP_PROJECTS.size():
+		run_command(func(): return game.build_camp(CAMP_PROJECTS[id-1]),"wood")
 
 func _unhandled_key_input(event):
 	if not event is InputEventKey or not event.pressed or event.echo:

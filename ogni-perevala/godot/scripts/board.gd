@@ -61,6 +61,7 @@ func _draw():
 	var dims: Vector2i=game.dimensions()
 	var adjacent: Array=Journey.neighbours(game.position(),dims)
 	var titles: Dictionary={}
+	var camps: Dictionary=game.state.get("camp_sites",{})
 	for c in game.world().cities:
 		titles[int(c.p)]=str(c.name)
 	var area:=Rect2(Vector2.ZERO,size).grow(radius*2)
@@ -83,6 +84,8 @@ func _draw():
 			tile=14
 		if tile>0:
 			sprite(tile,at)
+		if not town and camps.has(str(p)):
+			draw_camp_marker(at)
 		if p in adjacent:
 			var edge:=outline(at,0.91)
 			edge.append(edge[0])
@@ -109,6 +112,14 @@ func _draw():
 	if hovered>=0 and adjacent.has(hovered):
 		draw_circle(center(hovered),radius*0.1,Color("#fff0c8"))
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#937949"),false,2)
+
+func draw_camp_marker(at: Vector2):
+	var badge:=at+Vector2(radius*0.49,-radius*0.49)
+	draw_circle(badge,8,Color("#241b14"),true,-1,true)
+	draw_arc(badge,8,0,TAU,20,Color("#dbab67"),1.0,true)
+	var tent:=PackedVector2Array([badge+Vector2(-5,3),badge+Vector2(0,-4),badge+Vector2(5,3)])
+	draw_colored_polygon(tent,Color("#f0c879"))
+	draw_line(badge+Vector2(0,-1),badge+Vector2(0,3),Color("#76532e"),1.5,true)
 
 func _gui_input(event):
 	if event is InputEventMouseMotion:

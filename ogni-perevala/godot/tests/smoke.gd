@@ -436,6 +436,51 @@ func combat_checks():
 	invalid.combat.hp=999
 	expect(not Storage.valid(invalid),"save rejects invalid combat health")
 
+func camp_checks(path: String):
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	var cell: int=game.position()
+	var city: int=game.world().cities[0].p
+	game.state.p=city
+	expect(game.build_camp("site").contains("вне поселений") and game.state.camp_sites.is_empty(),"no campsite in town")
+	game.state.p=cell
+	expect(game.build_camp("site").contains("материалов") and game.state.time==0,"missing materials leave campsite untouched")
+	game.state.items={"branch":4,"stone":4}
+	game.state.event_rng=1
+	expect(game.build_camp("site").contains("готово") and game.state.time==4 and Inventory.count(game.state,"branch")==2,"found a campsite")
+	expect(game.build_camp("site")=="Уже построено." and game.state.time==4,"campsite cannot be built twice")
+	Inventory.add(game.state,"branch",1)
+	game.state.event_rng=1
+	expect(game.build_camp("hearth").contains("Кострище") and Inventory.count(game.state,"stone")==0,"build hearth")
+	game.state.dirty=1
+	game.state.wood=0
+	game.state.time=31
+	expect(game.boil().contains("нужны") and game.state.dirty==1,"hearth requires a full action point")
+	game.state.time=32
+	game.state.event_rng=1
+	expect(game.boil().contains("Кострище") and game.state.time==36 and game.state.water==3 and game.state.wood==0,"hearth cleans water without fuel")
+	game.state.items={"branch":4,"fiber":4,"rope":1}
+	game.state.event_rng=1
+	expect(game.build_camp("shelter").contains("Навес") and game.state.items.is_empty(),"shelter accepts the full branch stack")
+	game.state.stamina=40
+	game.state.event_rng=1
+	expect(game.rest().contains("навесом") and game.state.stamina==77,"shelter increases local rest")
+	game.state.p=city
+	game.state.stamina=40
+	game.state.event_rng=1
+	expect(not game.rest().contains("навесом") and game.state.stamina==70,"camp bonuses stay at their map cell")
+	game.state.p=cell
+	expect(Storage.write(path,game.state) and Storage.restore(path).camp_sites==game.state.camp_sites,"camp survives save and load")
+	var invalid: Dictionary=game.state.duplicate(true)
+	invalid.camp_sites[str(city)]={}
+	expect(not Storage.valid(invalid),"save rejects camps in towns")
+	var legacy: Dictionary=game.state.duplicate(true)
+	legacy.erase("camp_sites")
+	expect(Storage.write(path,legacy) and Storage.restore(path).camp_sites.is_empty(),"old saves load with no established camps")
+	for suffix in ["",".bak",".tmp"]:
+		if FileAccess.file_exists(path+suffix):
+			DirAccess.remove_absolute(path+suffix)
+
 func _initialize():
 	call_deferred("exercise")
 
@@ -460,6 +505,7 @@ func exercise():
 	commerce_checks()
 	residents_checks()
 	combat_checks()
+	camp_checks(file_path+"-camp")
 	var available: Dictionary=Availability.evaluate(game)
 	var water_menu: PopupMenu=ui.water_btn.get_popup()
 	expect(ui.city_btn.disabled==not available.passage and not ui.water_btn.disabled,"water menu remains reachable")

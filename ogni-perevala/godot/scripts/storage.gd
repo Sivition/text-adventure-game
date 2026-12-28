@@ -7,6 +7,7 @@ const Events = preload("res://scripts/services/events.gd")
 const Commerce = preload("res://scripts/services/commerce.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const Combat = preload("res://scripts/services/combat.gd")
+const CampSites = preload("res://scripts/services/camp_sites.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=low and value<=high and floor(value)==value
@@ -59,6 +60,8 @@ static func valid(data: Variant) -> bool:
 	if data.has("combat") and not Combat.valid_state(data.combat):
 		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
+	if data.has("camp_sites") and not CampSites.valid_sites(data.camp_sites,world):
+		return false
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
 		return false
 	if data.local>=0:
@@ -74,6 +77,8 @@ static func read_one(path: String) -> Dictionary:
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
 		var parsed:Dictionary=document.data
+		if not parsed.has("camp_sites"):
+			parsed.camp_sites={}
 		for k in parsed.keys():
 			if typeof(parsed[k])==TYPE_FLOAT:
 				parsed[k]=int(parsed[k])

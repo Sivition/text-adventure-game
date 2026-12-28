@@ -1,4 +1,5 @@
 extends RefCounted
+const CampSites = preload("res://scripts/services/camp_sites.gd")
 
 static func skill(game) -> int:
 	var state: Dictionary = game.state
@@ -40,6 +41,8 @@ static func forage(game, direct: bool) -> String:
 
 static func boil_error(game) -> String:
 	var state: Dictionary = game.state
+	if CampSites.built(game,"hearth"):
+		return "" if state.dirty>=1 and game.ap()>=4 else "Для очистки у кострища нужны сырая вода и 1 ОХ."
 	return "" if state.wood>=1 and state.dirty>=1 else "Для кипячения нужны дрова и сырая вода."
 
 static func can_boil(game) -> bool:
@@ -49,6 +52,11 @@ static func boil(game) -> String:
 	var state: Dictionary = game.state
 	var error:=boil_error(game)
 	if not error.is_empty(): return error
+	if CampSites.built(game,"hearth"):
+		state.time+=4
+		state.dirty-=1
+		state.water+=1
+		return "Кострище · чистая вода +1 · −1 ОХ"
 	state.wood-=1
 	state.dirty-=1
 	state.water+=1
