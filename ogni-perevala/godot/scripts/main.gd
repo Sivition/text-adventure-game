@@ -169,10 +169,10 @@ func play(info: String):
 	board.cell_chosen.connect(move_to)
 	message=words(content,info,16,accent)
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var actions:=HFlowContainer.new()
+	var actions:=HBoxContainer.new()
 	content.add_child(actions)
-	actions.add_theme_constant_override("h_separation",6)
-	actions.alignment=FlowContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation",6)
+	actions.alignment=BoxContainer.ALIGNMENT_CENTER
 	city_btn=command(actions,"Город",game.passage,"step")
 	water_btn=command(actions,"Искать",func(): return game.forage(game.shore() and game.city_name().is_empty()),"water")
 	command(actions,"Дрова",game.gather,"wood").tooltip_text="2 ОХ и 6 сил · в лесу вдвое больше"
@@ -193,10 +193,10 @@ func refresh():
 	thirst.value=s.thirst
 	energy.get_child(0).text="Силы  %d" % s.stamina
 	thirst.get_child(0).text="Жажда  %d" % s.thirst
-	city_btn.text="Выйти" if game.inside() else "Войти в город"
+	city_btn.text="Выйти" if game.inside() else "Войти"
 	city_btn.disabled=game.city_name().is_empty()
 	var direct:bool=game.shore() and game.city_name().is_empty()
-	water_btn.text="Набрать воду · 2 ОХ" if direct else "Искать воду · %d%%" % game.chance()
+	water_btn.text="Вода · 2 ОХ" if direct else "Вода · %d%%" % game.chance()
 	water_btn.disabled=game.inside() or game.ap()<8 or s.dirty>=6 or (not direct and s.stamina<6)
 	board.queue_redraw()
 
@@ -247,6 +247,7 @@ func command(row,title:String,action:Callable,sound:String)->Button:
 		feedback(action.call())
 		if before!=[game.state.time,game.state.wood,game.state.water,game.state.local]:
 			fx.cue(sound))
+	btn.add_theme_font_size_override("font_size",15)
 	for style in ["normal","hover","pressed","disabled"]:
 		var panel:=btn.get_theme_stylebox(style).duplicate() as StyleBox
 		panel.content_margin_left=43

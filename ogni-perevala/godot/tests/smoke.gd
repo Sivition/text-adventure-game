@@ -26,7 +26,7 @@ func exercise():
 	await process_frame
 	expect(ui.screen=="play" and ui.game.state.name=="Яра","hero choice")
 	var game=ui.game
-	expect(ui.content.get_child(-1).size.y<=46,"single action row")
+	expect(ui.content.get_child(-1).get_combined_minimum_size().x<=912 and ui.content.get_child(-1).size.y<=50,"single action row")
 	var city:=int(game.world().cities[0].p)
 	var first:int=game.position()
 	ui.move_to(city)
