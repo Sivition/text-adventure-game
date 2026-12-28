@@ -20,6 +20,7 @@ const TownLayout = preload("res://scripts/town_layout.gd")
 const Scavenging = preload("res://scripts/services/scavenging.gd")
 const Companions = preload("res://scripts/services/companions.gd")
 const Settlements = preload("res://scripts/services/settlements.gd")
+const SettlementStaff = preload("res://scripts/services/settlement_staff.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden"]
@@ -741,6 +742,14 @@ func refresh_field_actions():
 	if not companion.is_empty():
 		if not game.inside(): add_field_option(16,"Помощь · "+str(companion.name))
 		add_field_option(17,"Отпустить · "+str(companion.name))
+	var worker:=SettlementStaff.at_site(game)
+	if CampSites.built(game,"hall"):
+		if not companion.is_empty() and worker.is_empty():
+			add_field_option(27,"Оставить смотрителем · "+str(companion.name))
+		elif not worker.is_empty():
+			var worker_name: String=Residents.by_id(worker.id).name
+			add_field_option(28,"Поручение · "+worker_name)
+			add_field_option(29,"Вернуть в отряд · "+worker_name,companion.is_empty())
 	if not GroundCache.items_at(game).is_empty():
 		add_field_option(15,"Подобрать припасы")
 	if Residents.can_talk_here(game):
@@ -786,6 +795,9 @@ func field_action(id: int):
 		16: feedback(Companions.assist(game))
 		17: feedback(Companions.dismiss(game))
 		18: run_command(func(): return Settlements.harvest(game),"wood")
+		27: feedback(SettlementStaff.assign(game))
+		28: feedback(SettlementStaff.request_aid(game))
+		29: feedback(SettlementStaff.recall(game))
 		_:
 			if id>=10 and id<10+GATHER_ITEMS.size():
 				run_command(func(): return game.gather_item(GATHER_ITEMS[id-10]),"wood")

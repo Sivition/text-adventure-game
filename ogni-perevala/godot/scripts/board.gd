@@ -6,6 +6,7 @@ const Journey = preload("res://scripts/journey.gd")
 const GROUND := ["#677449","#718051","#778753","#66774e","#36596a","#566648","#938365"]
 const Exploration = preload("res://scripts/services/exploration.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
+const Residents = preload("res://scripts/services/residents.gd")
 var game
 var radius := 25.0
 var hovered := -1
@@ -73,8 +74,7 @@ func _draw():
 	var caches: Dictionary=game.state.get("caches",{})
 	var visible:=Exploration.visible(game)
 	var memory:=Exploration.memory(game)
-	var resident_home: String="%d-%d" % [game.state.region,game.state.p]
-	var resident_cell:=TownLayout.resident_cell(game) if town and game.state.get("companion",{}).get("home")!=resident_home else -1
+	var resident_cell:=TownLayout.resident_cell(game) if town and not Residents.is_away(game) else -1
 	if town:
 		for cell in TownLayout.SITES:
 			titles[cell]=TownLayout.SITES[cell].name
@@ -222,7 +222,7 @@ func _gui_input(event):
 			hovered=next_hover
 			tooltip_text=""
 			if game and game.inside() and Exploration.visible(game).has(hovered):
-				tooltip_text="Житель" if hovered==TownLayout.resident_cell(game) else str(TownLayout.SITES.get(hovered,{}).get("name",""))
+				tooltip_text="Житель" if hovered==TownLayout.resident_cell(game) and not Residents.is_away(game) else str(TownLayout.SITES.get(hovered,{}).get("name",""))
 			queue_redraw()
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		var chosen:=hit_cell(event.position)

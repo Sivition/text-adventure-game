@@ -16,6 +16,7 @@ const TileActions=preload("res://scripts/services/tile_actions.gd")
 const Survival=preload("res://scripts/services/survival.gd")
 const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
+const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
 const GroundCache=preload("res://scripts/services/ground_cache.gd")
 const TownLayout=preload("res://scripts/town_layout.gd")
 var failures:=0
@@ -487,6 +488,16 @@ func companion_checks(path: String):
 	expect(game.resident().id=="nira" and Companions.recruit(game).contains("Нира"),"dismissed resident returns and keeps identity")
 	game.state.local=-1
 	expect(Companions.assist(game).contains("уже помог"),"rejoining cannot reset daily aid")
+	game.state.p=int(game.world().start)
+	game.state.camp_sites[str(game.state.p)]={"hall":true,"storage":true,"bench":true,"hearth":true,"shelter":true}
+	expect(SettlementStaff.assign(game).contains("смотрителем") and Companions.current(game).is_empty(),"assigning a companion frees the party slot")
+	expect(SettlementStaff.request_aid(game).contains("уже помог"),"changing jobs does not reset daily aid")
+	expect(Storage.write(path,game.state) and Storage.restore(path).staff==game.state.staff,"settlement staff survives save and load")
+	var invalid: Dictionary=game.state.duplicate(true)
+	invalid.companion=invalid.staff[str(game.state.p)]
+	expect(not Storage.valid(invalid),"same resident cannot staff a camp and travel at the same time")
+	DirAccess.remove_absolute(path)
+	expect(SettlementStaff.recall(game).contains("снова") and SettlementStaff.at_site(game).is_empty(),"recall returns worker to the travelling party")
 
 func workshop_checks(path: String):
 	var game=Journey.new()

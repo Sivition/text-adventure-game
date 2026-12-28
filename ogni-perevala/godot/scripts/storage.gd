@@ -10,6 +10,7 @@ const Combat = preload("res://scripts/services/combat.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Companions = preload("res://scripts/services/companions.gd")
 const Settlements = preload("res://scripts/services/settlements.gd")
+const SettlementStaff = preload("res://scripts/services/settlement_staff.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
@@ -85,6 +86,8 @@ static func valid(data: Variant) -> bool:
 	if data.has("town_seen") and not valid_town_memory(data.town_seen,world):
 		return false
 	if data.has("camp_sites") and not CampSites.valid_sites(data.camp_sites,world):
+		return false
+	if data.has("staff") and not SettlementStaff.valid_staff(data.staff,data.get("camp_sites",{}),data.get("people",{}),data.get("companion",{})):
 		return false
 	if data.has("garden_days") and not Settlements.valid_days(data.garden_days,data.get("camp_sites",{}),int(data.time)):
 		return false

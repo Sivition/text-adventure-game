@@ -33,11 +33,14 @@ static func dismiss(game) -> String:
 	return "%s возвращается домой." % person.name
 
 static func assist(game) -> String:
-	var person:=current(game)
-	if person.is_empty() or game.inside() or game.combat_active():
+	if current(game).is_empty() or game.inside() or game.combat_active():
 		return "Помощь спутника доступна на тракте."
+	return assist_person(game,game.state.companion)
+
+static func assist_person(game, assignment: Dictionary) -> String:
+	var person:=Residents.by_id(str(assignment.id))
 	var state: Dictionary=game.state
-	var home: Dictionary=state.people[state.companion.home]
+	var home: Dictionary=state.people[assignment.home]
 	var today:=Residents.today(game)
 	if int(home.get("last_aid",-1))==today:
 		return "Сегодня спутник уже помог."
@@ -46,13 +49,14 @@ static func assist(game) -> String:
 		"medicine":
 			if Survival.illness(state)==0 and state.stamina==100:
 				return "Силы восстановлены, признаков болезни нет."
-			Survival.recovery(state,10)
+			Survival.recovery(state,int(person.level)*2+2)
 			state.stamina=mini(100,int(state.stamina)+8)
 			line="помогает восстановиться."
 		"gather":
-			if not Inventory.add(state,"berries"):
+			var amount:=2 if int(person.level)>=5 else 1
+			if not Inventory.add(state,"berries",amount):
 				return "В рюкзаке нет места для ягод."
-			line="находит горсть ягод."
+			line="находит ягоды ×%d." % amount
 		"camp":
 			if state.wood>=6:
 				return "Дров уже достаточно."

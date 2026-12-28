@@ -20,7 +20,16 @@ static func city_index(game) -> int:
 	return 0
 
 static func can_talk_here(game) -> bool:
-	return game.inside() and game.position()==TownLayout.resident_cell(game) and not game.city_name().is_empty() and game.state.get("companion",{}).get("home")!=key(game)
+	return game.inside() and game.position()==TownLayout.resident_cell(game) and not game.city_name().is_empty() and not is_away(game)
+
+static func is_away(game) -> bool:
+	var home:=key(game)
+	if game.state.get("companion",{}).get("home")==home:
+		return true
+	for worker in game.state.get("staff",{}).values():
+		if worker.home==home:
+			return true
+	return false
 
 static func identity(region: int, index: int, established: bool) -> int:
 	if not established and region==1 and index in [2,3]:
