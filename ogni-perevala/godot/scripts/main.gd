@@ -8,6 +8,7 @@ const Availability = preload("res://scripts/services/availability.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
 const Crafting = preload("res://scripts/services/crafting.gd")
 const Commerce = preload("res://scripts/services/commerce.gd")
+const Residents = preload("res://scripts/services/residents.gd")
 const ItemIcon = preload("res://scripts/item_icon.gd")
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
@@ -173,6 +174,7 @@ func play(info: String):
 	button(head,"Рюкзак",open_inventory)
 	if game.inside():
 		button(head,"Торговля",open_market)
+		button(head,"Житель",open_resident)
 	button(head,"Сохранить",func(): feedback("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
 	button(head,"В меню",func():
 		if Storage.write(SAVE,game.state): title_screen()
@@ -222,6 +224,7 @@ func open_inventory(notice: String = ""):
 	button(head,"Ремесло",open_crafting)
 	if game.inside():
 		button(head,"Торговля",open_market)
+		button(head,"Житель",open_resident)
 	button(head,"Сохранить",func(): open_inventory("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
 	words(content,"Предметы",19,accent)
 	var inventory_scroll:=ScrollContainer.new()
@@ -372,6 +375,41 @@ func open_market(notice: String = ""):
 
 func trade_market_item(id: String, buying: bool):
 	open_market(game.buy_item(id) if buying else game.sell_item(id))
+
+func open_resident(notice: String = ""):
+	var person:=game.resident()
+	if person.is_empty():
+		play("Жителей можно встретить только в поселении.")
+		return
+	clear("resident")
+	var head:=HFlowContainer.new()
+	content.add_child(head)
+	words(head,str(person.name),28,accent)
+	button(head,"К рынку",open_market)
+	button(head,"В поход",func(): play("Поход продолжается."))
+	var role:=words(content,"Житель · "+str(person.role)+" · "+game.city_name(),15)
+	role.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var greeting:=words(content,str(person.greeting),17)
+	greeting.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var request_id:=str(person.request)
+	if bool(person.completed):
+		words(content,"Вы помогли этому жителю. Он благодарит вас и обещает помнить услугу.",15,accent)
+	else:
+		var request:=words(content,"Просьба · %s ×1" % str(Inventory.item(request_id).name),19,accent)
+		request.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var available:=Inventory.count(game.state,request_id)
+		var reward:=words(content,"У вас %d · награда %d монет · передача занимает 1 ОХ." % [available,int(person.reward)],14)
+		reward.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var help:=button(content,"Передать припасы",help_resident)
+		help.disabled=not Residents.help_error(game).is_empty()
+	var talk:=button(content,"Поговорить",func(): open_resident(game.talk_to_resident()))
+	talk.tooltip_text="Беседа бесплатна и доступна один раз в день."
+	if not notice.is_empty():
+		var response:=words(content,notice,16,accent)
+		response.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+
+func help_resident():
+	open_resident(game.help_resident())
 
 func open_inventory_selection(id: String):
 	inventory_selected=id

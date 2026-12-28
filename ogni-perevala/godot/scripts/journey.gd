@@ -10,6 +10,7 @@ const Scavenging = preload("res://scripts/services/scavenging.gd")
 const Events = preload("res://scripts/services/events.gd")
 const Crafting = preload("res://scripts/services/crafting.gd")
 const Commerce = preload("res://scripts/services/commerce.gd")
+const Residents = preload("res://scripts/services/residents.gd")
 
 const WORLDS = preload("res://assets/worlds.json")
 const ORIGINS = preload("res://assets/origins.json")
@@ -24,7 +25,7 @@ func begin(region: int, origin: String, hero_name: String):
 	state = {"version":1,"region":region,"origin":origin,"name":hero_name.strip_edges().left(28),
 		"p":int(WORLDS.data[region].start),"local":-1,"time":0,"stamina":100,"thirst":0,
 		"dirty":0,"water":2,"wood":1,"tired":0,"practice":0,"searches":{},"seen":{},"items":{},"item_harvest":{},
-		"event_meter":0,"event_rng":int(hash(hero_name + str(region))) & 2147483647,"event_last":-1,"coins":8,"markets":{}}
+		"event_meter":0,"event_rng":int(hash(hero_name + str(region))) & 2147483647,"event_last":-1,"coins":8,"markets":{},"people":{}}
 	if state.name.is_empty():
 		state.name = "Странник"
 	reveal()
@@ -121,3 +122,13 @@ func buy_item(id: String) -> String:
 func sell_item(id: String) -> String:
 	var before := int(state.time)
 	return Events.after_action(self,before,Commerce.transact(self,id,false))
+
+func resident() -> Dictionary:
+	return Residents.profile(self)
+
+func talk_to_resident() -> String:
+	return Residents.talk(self)
+
+func help_resident() -> String:
+	var before := int(state.time)
+	return Events.after_action(self,before,Residents.help(self))

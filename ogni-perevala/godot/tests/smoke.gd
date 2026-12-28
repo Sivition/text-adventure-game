@@ -9,6 +9,7 @@ const ItemIcon=preload("res://scripts/item_icon.gd")
 const Events=preload("res://scripts/services/events.gd")
 const Crafting=preload("res://scripts/services/crafting.gd")
 const Commerce=preload("res://scripts/services/commerce.gd")
+const Residents=preload("res://scripts/services/residents.gd")
 var failures:=0
 var checks:=0
 
@@ -176,6 +177,7 @@ func inventory_checks(game):
 	old_save.erase("event_last")
 	old_save.erase("coins")
 	old_save.erase("markets")
+	old_save.erase("people")
 	expect(Storage.valid(old_save),"version 1 save without inventory remains valid")
 	var path:="user://legacy-inventory-"+str(OS.get_process_id())+".json"
 	var file:=FileAccess.open(path,FileAccess.WRITE)
@@ -185,6 +187,7 @@ func inventory_checks(game):
 	expect(restored.has("items") and restored.items.is_empty() and restored.has("item_harvest") and restored.item_harvest.is_empty(),"legacy save receives empty item state")
 	expect(restored.event_meter==0 and restored.event_rng==1 and restored.event_last==-1,"legacy save receives default event state")
 	expect(restored.coins==8 and restored.markets.is_empty(),"legacy save receives default economy state")
+	expect(restored.people.is_empty(),"legacy save receives empty resident state")
 	for suffix in ["",".bak",".tmp"]:
 		if FileAccess.file_exists(path+suffix):
 			DirAccess.remove_absolute(path+suffix)
@@ -331,6 +334,39 @@ func commerce_checks():
 	save.markets={"0-0":{"day":1,"coins":3,"stock":{"bad_id":1}}}
 	expect(not Storage.valid(save),"save rejects malformed market inventory")
 
+func residents_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Житель")
+	expect(game.talk_to_resident()=="Поговорить с жителем можно только в поселении.","resident interaction requires a settlement")
+	game.state.p=int(game.world().cities[0].p)
+	game.state.local=Journey.GATE
+	game.state.event_rng=1
+	var person:=game.resident()
+	var greeted:=game.talk_to_resident()
+	expect(greeted.contains(str(person.name)) and greeted.contains(str(Inventory.item(str(person.request)).name)),"resident introduces a saved request")
+	var before: Dictionary=game.state.duplicate(true)
+	expect(game.talk_to_resident().contains("уже поговорили") and game.state==before,"resident limits free conversation to once per day")
+	before=game.state.duplicate(true)
+	expect(game.help_resident().contains("не хватает") and game.state==before,"resident request refuses missing supplies without mutation")
+	Inventory.add(game.state,str(person.request))
+	var coins_before:=int(game.state.coins)
+	var result:=game.help_resident()
+	expect(result.begins_with(str(person.name)) and bool(game.resident().completed),"resident accepts requested supply")
+	expect(game.state.coins==coins_before+int(person.reward) and Inventory.count(game.state,str(person.request))==0 and game.state.time==4,"resident reward composes with wallet, inventory and time")
+	before=game.state.duplicate(true)
+	expect(game.help_resident().contains("уже выполнили") and game.state==before,"resident request cannot be repeated")
+	expect(Storage.valid(game.state),"save accepts completed resident request")
+	var path: String="user://resident-save-"+str(OS.get_process_id())+".json"
+	expect(Storage.write(path,game.state) and Storage.restore(path)==game.state,"resident request survives save round trip")
+	for suffix in ["",".bak",".tmp"]:
+		if FileAccess.file_exists(path+suffix):
+			DirAccess.remove_absolute(path+suffix)
+	game.state.time=128
+	expect(game.talk_to_resident().contains("уже завершено"),"resident remembers completed request on a new day")
+	var invalid: Dictionary=game.state.duplicate(true)
+	invalid.people[Residents.key(game)].request="unknown"
+	expect(not Storage.valid(invalid),"save rejects an unknown resident request")
+
 func _initialize():
 	call_deferred("exercise")
 
@@ -352,6 +388,7 @@ func exercise():
 	event_checks()
 	crafting_checks()
 	commerce_checks()
+	residents_checks()
 	var available: Dictionary=Availability.evaluate(game)
 	expect(ui.city_btn.disabled==not available.passage and ui.water_btn.disabled==not available.forage,"UI passage and water availability")
 	expect(ui.wood_btn.disabled==not available.gather and ui.boil_btn.disabled==not available.boil and ui.drink_btn.disabled==not available.drink and ui.rest_btn.disabled==not available.rest,"UI resource availability")
@@ -434,6 +471,10 @@ func exercise():
 	await process_frame
 	await process_frame
 	expect(ui.screen=="market" and game.market().has("stock") and ui.content.size.x<=312,"market screen opens and fits at a settlement on narrow screens · %.1f" % ui.content.size.x)
+	ui.open_resident()
+	await process_frame
+	await process_frame
+	expect(ui.screen=="resident" and game.resident().has("request") and ui.content.size.x<=312,"resident request screen fits at narrow width · %.1f" % ui.content.size.x)
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.size=market_base_size
 	ui.play("Поход продолжается.")
