@@ -6,6 +6,28 @@ const Lighting = preload("res://scripts/services/lighting.gd")
 const ITEMS = preload("res://assets/items.json")
 const CAPACITY := 18.0
 const SLOT_COUNT := 24
+const MATERIALS := ["branch","fiber","stone","herb","scrap","wood","rope"]
+const CONSUMABLES := ["berries","ration","bandage","salve","tonic","antiseptic","purifier","berryDrink","restPack"]
+
+static func category(id: String) -> String:
+	if id in MATERIALS: return "materials"
+	if id in CONSUMABLES: return "supplies"
+	return "gear"
+
+static func purpose(id: String) -> String:
+	match id:
+		"torch": return "Освещает дорогу на 6 ОХ."
+		"spear": return "Усиливает удар и даёт защитный приём против обычной атаки."
+		"trap": return "Можно оставить в лесу и проверить после одной фазы."
+		"filter": return "Очищает до трёх порций сырой воды."
+		"purifier": return "Очищает одну порцию сырой воды."
+		"ration": return "Снимает до 35 голода."
+		"berries": return "Снимают до 12 голода или идут в рецепты."
+		"antiseptic": return "Снижает болезнь на 35."
+		"tonic": return "Восстанавливает до 15 сил."
+		"restPack": return "Снимает до 5 усталости, восстанавливает до 10 сил."
+		"berryDrink": return "Снимает до 25 жажды."
+		_: return "Припас для ремесла, обмена или поручений."
 
 static func item(id: String) -> Dictionary:
 	for definition in ITEMS.data:

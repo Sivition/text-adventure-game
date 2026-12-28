@@ -1093,6 +1093,11 @@ func exercise():
 	ui.open_inventory()
 	await process_frame
 	expect(ui.screen=="inventory" and ui.inventory_grid.get_child_count()==Inventory.SLOT_COUNT,"inventory slot screen")
+	ui.inventory_filter=3
+	ui.open_inventory()
+	expect(ui.inventory_selected.is_empty() or Inventory.category(ui.inventory_selected)=="gear","inventory filter does not select hidden supplies")
+	ui.inventory_filter=0
+	ui.open_inventory()
 	ui.open_crafting()
 	await process_frame
 	expect(ui.screen=="crafting" and ui.crafting_buttons.size()==Crafting.RECIPES.data.size() and ui.crafting_buttons.rope.disabled,"crafting screen lists recipes and respects ingredients")

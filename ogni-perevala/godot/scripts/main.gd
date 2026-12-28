@@ -69,6 +69,8 @@ var inventory_gather_buttons: Dictionary = {}
 var crafting_buttons: Dictionary = {}
 var combat_buttons: Dictionary = {}
 var inventory_selected := ""
+var inventory_filter := 0
+const INVENTORY_FILTERS := ["all","materials","supplies","gear"]
 var inventory_notice := ""
 var reduced_motion := FileAccess.file_exists("user://reduced_motion")
 var screen := ""
@@ -340,6 +342,16 @@ func open_inventory(notice: String = ""):
 	journey_menu(head)
 	var provisions:=words(content,"Вода %d · сырая %d · дрова %d" % [int(game.state.water),int(game.state.dirty),int(game.state.wood)],15,accent)
 	provisions.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var filters:=OptionButton.new()
+	filters.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	for title in ["Все предметы","Материалы","Припасы","Снаряжение"]:
+		filters.add_item(title)
+	filters.select(inventory_filter)
+	filters.item_selected.connect(func(index: int):
+		inventory_filter=index
+		inventory_scroll.scroll_vertical=0
+		open_inventory())
+	content.add_child(filters)
 	inventory_scroll=ScrollContainer.new()
 	inventory_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	inventory_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -357,8 +369,9 @@ func open_inventory(notice: String = ""):
 	inventory_body.add_child(inventory_grid)
 	var owned: Array[String]=[]
 	for definition in Inventory.ITEMS.data:
-		if Inventory.count(game.state,str(definition.id))>0:
-			owned.append(str(definition.id))
+		var id: String=definition.id
+		if Inventory.count(game.state,id)>0 and (inventory_filter==0 or Inventory.category(id)==INVENTORY_FILTERS[inventory_filter]):
+			owned.append(id)
 	if not owned.has(inventory_selected):
 		inventory_selected=owned[0] if not owned.is_empty() else ""
 	for index in Inventory.SLOT_COUNT:
@@ -397,7 +410,7 @@ func open_inventory(notice: String = ""):
 	var item_info:=VBoxContainer.new()
 	inventory_details.add_child(item_info)
 	if inventory_selected.is_empty():
-		var empty_label:=words(item_info,"Рюкзак пуст",18,accent)
+		var empty_label:=words(item_info,"Рюкзак пуст" if inventory_filter==0 else "Нет предметов в этой категории",18,accent)
 		empty_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	else:
 		var id:=inventory_selected
@@ -406,6 +419,7 @@ func open_inventory(notice: String = ""):
 		heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		var weight:=words(item_info,"%d шт. · %.2f кг за штуку" % [Inventory.count(game.state,id),float(definition.weight)],14)
 		weight.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		words(item_info,Inventory.purpose(id),14).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		var actions:=HFlowContainer.new()
 		item_info.add_child(actions)
 		if Inventory.can_use(game.state,id):
