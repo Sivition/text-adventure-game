@@ -254,6 +254,11 @@ func event_checks():
 	game.state.time=32
 	Events.after_action(game,24,"Действие")
 	expect(int(game.state.event_last)!=previous,"consecutive event variety")
+	game.state.time=128
+	expect(12 in Events.eligible(game),"rain opens a rainwater event")
+	game.state.p=int(game.world().cities[0].p)
+	game.state.local=Journey.GATE
+	expect(8 not in Events.eligible(game) and 15 in Events.eligible(game),"city event pool cannot ambush the hero")
 	for id in range(Events.EVENT_COUNT):
 		game.begin(0,"Инженер","События %d" % id)
 		var message: String=Events.apply_event(game,id)

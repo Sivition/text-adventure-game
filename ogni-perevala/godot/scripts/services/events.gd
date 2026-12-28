@@ -2,10 +2,23 @@ extends RefCounted
 
 const Inventory = preload("res://scripts/services/inventory.gd")
 const Combat = preload("res://scripts/services/combat.gd")
-const EVENT_COUNT := 9
+const Weather = preload("res://scripts/services/weather.gd")
+const Nutrition = preload("res://scripts/services/nutrition.gd")
+const EVENT_COUNT := 16
 const CHANCE_BASE := 3
 const CHANCE_STEP := 2
 const CHANCE_CAP := 23
+
+static func eligible(game) -> Array[int]:
+	if game.inside():
+		return [13,14,15]
+	var pool: Array[int]=[0,1,2,3,5,6,7,9,10,11]
+	if game.city_name().is_empty(): pool.append(8)
+	if Weather.current(game.state)==Weather.RAIN:
+		pool.erase(2)
+		pool.append(4)
+		pool.append(12)
+	return pool
 
 static func after_action(game, before: int, result: String, allow_world_event: bool = true) -> String:
 	if int(game.state.time) <= before:
@@ -17,9 +30,9 @@ static func after_action(game, before: int, result: String, allow_world_event: b
 	var roll := next_random(state)
 	if roll % 100 >= CHANCE_BASE + int(state.event_meter):
 		return result
-	var event_id := next_random(state) % EVENT_COUNT
-	if event_id == int(state.get("event_last",-1)):
-		event_id = (event_id + 1 + next_random(state) % (EVENT_COUNT-1)) % EVENT_COUNT
+	var pool:=eligible(game)
+	pool.erase(int(state.get("event_last",-1)))
+	var event_id: int=pool[next_random(state)%pool.size()]
 	state.event_last = event_id
 	state.event_meter = 0
 	return result + "\n" + apply_event(game,event_id)
@@ -69,5 +82,34 @@ static func apply_event(game, event_id: int) -> String:
 			state.tired = maxi(0,int(state.tired)-1)
 			state.thirst = maxi(0,int(state.thirst)-3)
 			return "С попутным ветром дорога далась легче: −1 усталость, −3 жажды."
-		_:
+		8:
 			return Combat.start(game)
+		9:
+			if Inventory.add(state,"fiber"):
+				return "У дороги нашлось крепкое волокно · +1 волокно."
+			return "Крепкое волокно пришлось оставить у дороги. Рюкзак полон."
+		10:
+			state.tired=mini(30,int(state.tired)+1)
+			return "Камешек попал в сапог · +1 усталость."
+		11:
+			if int(state.water)<6:
+				state.water+=1
+				return "Попутчик поделился питьевой водой · +1 порция."
+			return "Попутчик указал на родник. Ваша фляга уже полна."
+		12:
+			if int(state.dirty)<6:
+				state.dirty+=1
+				return "Дождь наполнил выемку в скале · +1 сырая вода."
+			return "В выемке скопилась дождевая вода. Во фляге нет места."
+		13:
+			state.coins=mini(1000000000,int(state.coins)+1)
+			return "У лотка нашлась обронённая монета · +1 монета."
+		14:
+			state.tired=maxi(0,int(state.tired)-2)
+			return "Житель пустил вас посидеть под навесом · −2 усталости."
+		15:
+			if Nutrition.hunger(state)>0:
+				state.hunger=maxi(0,Nutrition.hunger(state)-8)
+				return "Уличный пекарь угостил лепёшкой · −8 голода."
+			return "Пекарь предложил лепёшку. Вы поблагодарили его и пошли дальше."
+		_: return "Ничего необычного не произошло."
