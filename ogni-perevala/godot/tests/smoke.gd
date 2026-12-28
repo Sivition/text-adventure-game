@@ -11,6 +11,7 @@ const Crafting=preload("res://scripts/services/crafting.gd")
 const Commerce=preload("res://scripts/services/commerce.gd")
 const Residents=preload("res://scripts/services/residents.gd")
 const Combat=preload("res://scripts/services/combat.gd")
+const TownLayout=preload("res://scripts/town_layout.gd")
 var failures:=0
 var checks:=0
 
@@ -688,7 +689,13 @@ func exercise():
 	await process_frame
 	expect(ui.screen=="play","return from inventory")
 	expect(game.state.p==city and game.state.time==4,"world movement")
-	game.passage()
+	ui.city_btn.pressed.emit()
+	await process_frame
+	var town_commands: Array[String]=[]
+	for control in ui.content.get_child(0).get_children():
+		if control is Button:
+			town_commands.append(control.text)
+	expect(game.inside() and "Торговля" in town_commands and "Житель" in town_commands,"entering town exposes city services without reopening the map")
 	ui.open_inventory()
 	await process_frame
 	var market_base_size: Vector2=ui.size
@@ -727,7 +734,16 @@ func exercise():
 	await process_frame
 	var old_time:int=game.state.time
 	var local_step:int=Journey.neighbours(game.position(),Journey.TOWN)[2]
-	game.walk(local_step)
+	expect(TownLayout.SITES.has(Journey.GATE) and ui.board.hit_cell(ui.board.center(Journey.GATE))==Journey.GATE,"town gate is both marked and selectable")
+	for route in TownLayout.ROUTES:
+		for i in range(1,route.size()):
+			expect(Journey.neighbours(route[i-1],Journey.TOWN).has(route[i]),"town route connects adjacent hexes")
+	var local_start: Vector2=ui.board.center(game.position())
+	ui.board.reduced_motion=false
+	ui.move_to(local_step)
+	expect((ui.board.center(local_step)+ui.board.hero_walk_delta).distance_to(local_start)<0.01,"town movement starts at the old visible position")
+	await create_timer(0.35).timeout
+	expect(ui.board.hit_cell(ui.board.center(local_step))==local_step and ui.board.hero_walk_delta==Vector2.ZERO,"hero and city hit test settle at the destination")
 	expect(game.state.local==local_step and game.state.time==old_time,"free city step")
 	expect(Storage.write(file_path,game.state),"save in city")
 	game.passage()

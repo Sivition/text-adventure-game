@@ -259,7 +259,8 @@ func play(info: String):
 	actions.add_theme_constant_override("h_separation",6)
 	actions.add_theme_constant_override("v_separation",6)
 	actions.alignment=FlowContainer.ALIGNMENT_CENTER
-	city_btn=command(actions,"Город",game.passage,"step")
+	city_btn=button(actions,"Город",change_map)
+	add_command_icon(city_btn,"Город")
 	water_btn=menu_button(actions,"Вода")
 	add_command_icon(water_btn,"Искать")
 	var water_menu:=water_btn.get_popup()
@@ -871,6 +872,15 @@ func run_command(action: Callable, sound: String):
 	feedback(action.call())
 	if before!=[game.state.time,game.state.wood,game.state.water,game.state.local]:
 		fx.cue(sound)
+
+func change_map():
+	var was_inside:=game.inside()
+	var result:=game.passage()
+	if was_inside==game.inside():
+		feedback(result)
+		return
+	fx.cue("step")
+	play(result)
 
 func command(row,title:String,action:Callable,sound:String)->Button:
 	var btn:=button(row,title,func(): run_command(action,sound))
