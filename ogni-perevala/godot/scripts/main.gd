@@ -799,6 +799,11 @@ func open_hall(notice: String = ""):
 	for id in game.state.camp_sites[str(game.state.p)]:
 		structures.append(CampSites.PROJECTS[id].name)
 	words(body,"Постройки · "+" / ".join(structures),15,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	for goal in Settlements.progress(game,str(game.state.p)):
+		if not goal.done:
+			words(body,"Дальше · "+str(goal.title),19,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			words(body,str(goal.hint),15).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			break
 	var work_row:=HFlowContainer.new()
 	body.add_child(work_row)
 	var work:=SettlementWork.plan(game)
@@ -1104,6 +1109,15 @@ func open_journey_log(notice: String = ""):
 	reward.disabled=not reward.tooltip_text.is_empty()
 	if not notice.is_empty():
 		words(page,notice,16,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var camp_cell:=Settlements.tracked_site(game)
+	if not camp_cell.is_empty():
+		var camp_name: String=game.state.get("settlement_names",{}).get(camp_cell,"Стоянка")
+		words(page,"Развитие · "+camp_name,21,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		for goal in Settlements.progress(game,camp_cell):
+			words(page,("Готово · " if goal.done else "Дальше · ")+str(goal.title),16).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			if not goal.done:
+				words(page,str(goal.hint),14,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+				break
 	var history: Array=game.state.get("chronicle",[])
 	if not history.is_empty():
 		words(page,"Последние записи",21,accent)

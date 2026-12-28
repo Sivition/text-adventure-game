@@ -9,6 +9,31 @@ const GroundCache = preload("res://scripts/services/ground_cache.gd")
 static func name_for(game) -> String:
 	return str(game.state.get("settlement_names",{}).get(str(game.state.p),"Свой лагерь"))
 
+static func tracked_site(game) -> String:
+	var sites: Dictionary=game.state.get("camp_sites",{})
+	var current:=str(int(game.state.p))
+	if sites.has(current): return current
+	var best:=""
+	for cell in sites:
+		if best.is_empty() or sites[cell].size()>sites[best].size() or (sites[cell].size()==sites[best].size() and int(cell)<int(best)):
+			best=cell
+	return best
+
+static func progress(game, cell: String) -> Array[Dictionary]:
+	var state: Dictionary=game.state
+	var sites: Dictionary=state.get("camp_sites",{})
+	var built: Dictionary=sites.get(cell,{})
+	var population: int=state.get("households",{}).get(cell,{}).size()
+	var chartered: bool=state.get("charters",{}).has(cell)
+	return [
+		{"title":"Разбить стоянку","hint":"Выберите клетку вне города. Принесите две ветки и камень.","done":sites.has(cell)},
+		{"title":"Построить общий зал","hint":"Устройте навес и кострище, затем постройте верстак и склад.","done":built.has("hall")},
+		{"title":"Поселить двух жителей · %d/2" % mini(2,population),"hint":"Постройте жилой дом и предложите спутникам остаться в зале.","done":population>=2 or chartered},
+		{"title":"Наладить хозяйство","hint":"Посадите огород, оставьте ягоды на складе, проведите рабочий день и продайте излишек.","done":state.get("stall_days",{}).has(cell) or chartered},
+		{"title":"Основать посёлок","hint":"Дайте лагерю имя. Оставьте две порции еды на складе и подготовьте 12 монет.","done":chartered},
+		{"title":"Построить ратушу","hint":"Постройте второй дом, поселите третьего жителя и оставьте три порции ягод в запасе.","done":built.has("council")},
+	]
+
 static func rename(game, entered: String) -> String:
 	if not CampSites.built(game,"hall") or game.combat_active():
 		return "Дать имя лагерю можно в общем зале."

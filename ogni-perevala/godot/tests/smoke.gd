@@ -592,6 +592,7 @@ func companion_checks(path: String):
 	game.state.event_rng=1
 	expect(game.build_camp("council").contains("Ратуша") and GroundCache.capacity_at(game)==72.0,"city hall increases shared storage")
 	expect(TownLayout.sites(game)[TownLayout.OWN_HALL].name=="Ратуша" and Storage.valid(game.state),"city hall appears in owned geometry and saves")
+	expect(Settlements.tracked_site(game)==str(charter_cell) and Settlements.progress(game,str(charter_cell)).all(func(goal): return goal.done),"settlement checklist reflects built city")
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path+".bak")
 	expect(Households.recall(game,second_home).contains("снова") and Households.at_site(game).size()==2,"recall removes only the chosen resident")
