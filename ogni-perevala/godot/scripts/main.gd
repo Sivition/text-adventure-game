@@ -4,6 +4,7 @@ const Journey = preload("res://scripts/journey.gd")
 const Storage = preload("res://scripts/storage.gd")
 const Board = preload("res://scripts/board.gd")
 const Skyline = preload("res://scripts/skyline.gd")
+const Availability = preload("res://scripts/services/availability.gd")
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
 var content: VBoxContainer
@@ -13,6 +14,10 @@ var message: Label
 var caption: Label
 var water_btn: Button
 var city_btn: Button
+var wood_btn: Button
+var boil_btn: Button
+var drink_btn: Button
+var rest_btn: Button
 var screen := ""
 var hero_name: LineEdit
 var origins: OptionButton
@@ -185,10 +190,11 @@ func play(info: String):
 	actions.alignment=FlowContainer.ALIGNMENT_CENTER
 	city_btn=command(actions,"Город",game.passage,"step")
 	water_btn=command(actions,"Искать",func(): return game.forage(game.shore() and game.city_name().is_empty()),"water")
-	command(actions,"Дрова",game.gather,"wood").tooltip_text="2 ОХ и 6 сил · в лесу вдвое больше"
-	command(actions,"Кипятить",game.boil,"fire")
-	command(actions,"Пить",game.drink,"water")
-	command(actions,"Привал",game.rest,"fire")
+	wood_btn=command(actions,"Дрова",game.gather,"wood")
+	wood_btn.tooltip_text="2 ОХ и 6 сил · в лесу вдвое больше"
+	boil_btn=command(actions,"Кипятить",game.boil,"fire")
+	drink_btn=command(actions,"Пить",game.drink,"water")
+	rest_btn=command(actions,"Привал",game.rest,"fire")
 	refresh()
 
 func feedback(info: String):
@@ -204,10 +210,15 @@ func refresh():
 	energy.get_child(0).text="Силы  %d" % s.stamina
 	thirst.get_child(0).text="Жажда  %d" % s.thirst
 	city_btn.text="Выйти" if game.inside() else "Войти"
-	city_btn.disabled=game.city_name().is_empty()
-	var direct:bool=game.shore() and game.city_name().is_empty()
+	var available: Dictionary=Availability.evaluate(game)
+	city_btn.disabled=not available.passage
+	wood_btn.disabled=not available.gather
+	boil_btn.disabled=not available.boil
+	drink_btn.disabled=not available.drink
+	rest_btn.disabled=not available.rest
+	var direct:bool=available.direct_water
 	water_btn.text="Вода · 2 ОХ" if direct else "Вода · %d%%" % game.chance()
-	water_btn.disabled=game.inside() or game.ap()<8 or s.dirty>=6 or (not direct and s.stamina<6)
+	water_btn.disabled=not available.forage
 	board.queue_redraw()
 
 func _unhandled_key_input(event):

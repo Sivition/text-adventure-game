@@ -9,12 +9,21 @@ static func chance(game) -> int:
 	var base := 85 if game.shore() else (42 if int(game.world().tile[int(state.p)]) in [8,9] else 25)
 	return mini(96,maxi(8,base-mini(55,9*int(state.searches.get(str(int(state.p)),0))))+game.skill()*9)
 
-static func forage(game, direct: bool) -> String:
+static func forage_error(game, direct: bool) -> String:
 	var state: Dictionary = game.state
 	if game.inside() or (direct and (not game.shore() or not game.city_name().is_empty())):
 		return "Здесь нельзя набрать воду."
 	if game.ap()<8 or state.dirty>=6 or (not direct and state.stamina<6):
 		return "Для воды нужны 2 ОХ, место во фляге, для поиска — ещё 6 сил."
+	return ""
+
+static func can_forage(game, direct: bool) -> bool:
+	return forage_error(game,direct).is_empty()
+
+static func forage(game, direct: bool) -> String:
+	var state: Dictionary = game.state
+	var error:=forage_error(game,direct)
+	if not error.is_empty(): return error
 	state.time+=8
 	var found := true
 	if not direct:
@@ -29,19 +38,33 @@ static func forage(game, direct: bool) -> String:
 		state.dirty+=1
 	return ("Сырая вода +1" if found else "Источник не найден")+" · −2 ОХ"
 
+static func boil_error(game) -> String:
+	var state: Dictionary = game.state
+	return "" if state.wood>=1 and state.dirty>=1 else "Для кипячения нужны дрова и сырая вода."
+
+static func can_boil(game) -> bool:
+	return boil_error(game).is_empty()
+
 static func boil(game) -> String:
 	var state: Dictionary = game.state
-	if state.wood<1 or state.dirty<1:
-		return "Для кипячения нужны дрова и сырая вода."
+	var error:=boil_error(game)
+	if not error.is_empty(): return error
 	state.wood-=1
 	state.dirty-=1
 	state.water+=1
 	return "Вода вскипела · чистая вода +1"
 
+static func drink_error(game) -> String:
+	var state: Dictionary = game.state
+	return "" if state.water>=1 and state.thirst>0 else "Жажды нет или фляга пуста."
+
+static func can_drink(game) -> bool:
+	return drink_error(game).is_empty()
+
 static func drink(game) -> String:
 	var state: Dictionary = game.state
-	if state.water<1 or state.thirst==0:
-		return "Жажды нет или фляга пуста."
+	var error:=drink_error(game)
+	if not error.is_empty(): return error
 	state.water-=1
 	state.thirst=maxi(0,state.thirst-45)
 	return "Вы утолили жажду."

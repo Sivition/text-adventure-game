@@ -2,6 +2,7 @@ extends SceneTree
 
 const Journey=preload("res://scripts/journey.gd")
 const Storage=preload("res://scripts/storage.gd")
+const Availability=preload("res://scripts/services/availability.gd")
 var failures:=0
 var checks:=0
 
@@ -10,6 +11,67 @@ func expect(ok: bool, label: String):
 	if not ok:
 		failures+=1
 		printerr("FAIL: ",label)
+
+func availability_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Яра")
+	var field: int=-1
+	var shore: int=-1
+	for p in game.world().land.size():
+		game.state.p=p
+		if int(game.world().land[p])==4 or int(game.world().tile[p]) in [10,21] or not game.city_name().is_empty():
+			continue
+		if game.shore():
+			if shore<0: shore=p
+		elif field<0:
+			field=p
+		if field>=0 and shore>=0: break
+	expect(field>=0 and shore>=0,"availability test locations")
+	if field<0 or shore<0: return
+	game.state.p=field
+	game.state.time=0
+	game.state.stamina=100
+	game.state.dirty=0
+	game.state.wood=0
+	game.state.water=0
+	game.state.thirst=0
+	var before: Dictionary=game.state.duplicate(true)
+	var random_before: int=game.random.state
+	var available: Dictionary=Availability.evaluate(game)
+	expect(not available.passage and available.forage and not available.direct_water and available.gather,"field action availability")
+	expect(not available.boil and not available.drink and available.rest,"resource action availability")
+	expect(game.state==before and game.random.state==random_before,"availability is read-only")
+	game.state.time=28
+	available=Availability.evaluate(game)
+	expect(not available.forage and not available.gather,"no actions at end of phase")
+	game.state.time=0
+	game.state.dirty=6
+	expect(not Availability.evaluate(game).forage,"full dirty-water capacity")
+	game.state.dirty=0
+	game.state.stamina=5
+	available=Availability.evaluate(game)
+	expect(not available.forage and not available.gather,"low stamina blocks field actions")
+	game.state.p=shore
+	expect(Availability.evaluate(game).forage,"shore collection does not require stamina")
+	game.state.p=field
+	game.state.stamina=100
+	game.state.harvest={str(field):0}
+	expect(not Availability.evaluate(game).gather,"daily harvest limit")
+	game.state.harvest={}
+	game.state.p=int(game.world().cities[0].p)
+	available=Availability.evaluate(game)
+	expect(available.passage and not available.gather,"city passage and wood availability")
+	game.state.local=Journey.GATE
+	available=Availability.evaluate(game)
+	expect(available.passage and not available.forage and not available.gather,"inside-city availability")
+	game.state.local=-1
+	game.state.p=field
+	game.state.wood=1
+	game.state.dirty=1
+	game.state.water=1
+	game.state.thirst=1
+	available=Availability.evaluate(game)
+	expect(available.boil and available.drink,"boil and drink availability")
 
 func _initialize():
 	call_deferred("exercise")
@@ -26,6 +88,10 @@ func exercise():
 	await process_frame
 	expect(ui.screen=="play" and ui.game.state.name=="Яра","hero choice")
 	var game=ui.game
+	availability_checks()
+	var available: Dictionary=Availability.evaluate(game)
+	expect(ui.city_btn.disabled==not available.passage and ui.water_btn.disabled==not available.forage,"UI passage and water availability")
+	expect(ui.wood_btn.disabled==not available.gather and ui.boil_btn.disabled==not available.boil and ui.drink_btn.disabled==not available.drink and ui.rest_btn.disabled==not available.rest,"UI resource availability")
 	var city:=int(game.world().cities[0].p)
 	var first:int=game.position()
 	ui.move_to(city)

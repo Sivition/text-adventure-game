@@ -1,5 +1,8 @@
 extends RefCounted
 
+static func can_passage(game) -> bool:
+	return game.inside() or not game.city_name().is_empty()
+
 static func walk(game, to: int) -> String:
 	var state: Dictionary = game.state
 	if to<0 or not game.neighbours(game.position(),game.dimensions()).has(to):
@@ -24,7 +27,7 @@ static func passage(game) -> String:
 	if game.inside():
 		state.local=-1
 		return "Вы вышли на тракт."
-	if game.city_name().is_empty():
+	if not can_passage(game):
 		return "Для входа встаньте на гекс города."
 	state.local=game.GATE
 	return "Вы вошли в "+game.city_name()+". В городе шаги бесплатны."
