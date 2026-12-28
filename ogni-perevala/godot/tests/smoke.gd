@@ -521,6 +521,18 @@ func exercise():
 	root.add_child(ui)
 	await process_frame
 	expect(ui.screen=="title" and ui.title_art.visible and ui.title_art.texture!=null,"illustrated main menu")
+	var score_enabled: bool=ui.score.enabled
+	ui.score.enabled=true
+	ui.score.sync("title",false)
+	expect(ui.score.playing and ui.score.stream.loop,"title plays looping original score")
+	ui.score.sync("title",true)
+	expect(ui.score.stream_paused,"master mute pauses score")
+	ui.score.sync("play",false)
+	ui.score.sync("combat",false)
+	await create_timer(0.6).timeout
+	expect(ui.score.stream_paused,"combat fades the score")
+	ui.score.enabled=score_enabled
+	ui.score.sync("title",ui.fx.muted)
 	ui.choose_hero()
 	ui.hero_name.text="Яра"
 	ui.start(false)
@@ -690,6 +702,13 @@ func exercise():
 	await process_frame
 	await process_frame
 	expect(ui.screen=="resident" and game.resident().has("request") and ui.content.size.x<=312,"resident request screen fits at narrow width · %.1f" % ui.content.size.x)
+	expect(ui.resident_row.vertical and ui.resident_portrait.artwork.texture!=null,"phone layout places the resident portrait above dialogue")
+	var portrait_paths: Dictionary={}
+	for person in Residents.PEOPLE.data:
+		var path: String="res://assets/portraits/%s.jpg" % person.id
+		var portrait:=load(path) as Texture2D
+		expect(portrait!=null and portrait.get_height()>portrait.get_width() and not portrait_paths.has(path),"portrait for "+str(person.name))
+		portrait_paths[path]=true
 	var combat_demo=Journey.new()
 	combat_demo.begin(0,"Инженер","Бой")
 	Combat.start(combat_demo)
@@ -786,6 +805,7 @@ func exercise():
 	DirAccess.remove_absolute(file_path)
 	ui.fx.muted=true
 	ui.fx.sync_wind()
+	ui.score.stop()
 	for player in ui.fx.players.values():
 		player.stop()
 	await create_timer(0.55).timeout

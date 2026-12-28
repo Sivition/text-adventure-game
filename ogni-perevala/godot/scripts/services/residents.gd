@@ -51,7 +51,7 @@ static func profile(game) -> Dictionary:
 		var request_index := posmod(int(game.state.region)+index,REQUESTS.size())
 		game.state.people[person_key]={"request":REQUESTS[request_index],"completed":false,"last_talk_day":-1,"trust":0}
 	var progress: Dictionary=game.state.people[person_key]
-	return {"name":str(person.name),"role":str(person.role),"greeting":str(person.greeting),
+	return {"id":str(person.id),"name":str(person.name),"role":str(person.role),"greeting":str(person.greeting),
 		"request":str(progress.request),"completed":bool(progress.completed),
 		"last_talk_day":int(progress.last_talk_day),"reward":3+index%3,"trust":trust_for(progress),
 		"banter":str(person.banter),"rebuff":str(person.rebuff),"story":str(person.story),"thanks":str(person.thanks),

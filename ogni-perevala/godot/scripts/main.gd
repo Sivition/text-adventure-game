@@ -12,6 +12,7 @@ const Residents = preload("res://scripts/services/residents.gd")
 const Combat = preload("res://scripts/services/combat.gd")
 const ItemIcon = preload("res://scripts/item_icon.gd")
 const CommandTheme = preload("res://scripts/command_theme.gd")
+const ResidentPortrait = preload("res://scripts/resident_portrait.gd")
 const Camp = preload("res://scripts/services/camp.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter"]
@@ -50,13 +51,17 @@ var accent:=Color("#e4c28a")
 
 var sky=Skyline.new()
 var fx=preload("res://scripts/effects.gd").new()
+var score=preload("res://scripts/score_player.gd").new()
 var energy:ProgressBar
 var thirst:ProgressBar
 var transition:Tween
 var title_art:=TextureRect.new()
+var resident_row: BoxContainer
+var resident_portrait: PanelContainer
 var confirm_discard: ConfirmationDialog
 func _ready():
 	add_child(fx)
+	add_child(score)
 	if can_fullscreen() and FileAccess.file_exists(FULLSCREEN):
 		get_window().mode=Window.MODE_FULLSCREEN
 	confirm_load=ConfirmationDialog.new()
@@ -82,6 +87,7 @@ func _ready():
 	add_child(confirm_discard)
 	confirm_discard.confirmed.connect(func(): discard_inventory_item(str(confirm_discard.get_meta("item"))))
 	resized.connect(layout_inventory)
+	resized.connect(layout_resident)
 	var frame:=MarginContainer.new()
 	add_child(frame)
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -95,6 +101,7 @@ func _ready():
 func clear(view: String):
 	var animate:=screen!=view and not reduced_motion
 	screen=view
+	score.sync(view,fx.muted)
 	title_art.visible=view in ["title","hero"]
 	title_art.modulate=Color("#7785a0") if view=="hero" else Color.WHITE
 	fx.set_wind_context(title_art.visible or (not game.state.is_empty() and not game.inside()))
@@ -513,10 +520,17 @@ func open_resident(notice: String = ""):
 	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(scroll)
+	resident_row=BoxContainer.new()
+	resident_row.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	resident_row.add_theme_constant_override("separation",14)
+	scroll.add_child(resident_row)
+	resident_portrait=ResidentPortrait.new(str(person.id))
+	resident_row.add_child(resident_portrait)
 	var card:=PanelContainer.new()
 	card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	card.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
 	card.add_theme_stylebox_override("panel",skin(Color("#24231d")))
-	scroll.add_child(card)
+	resident_row.add_child(card)
 	var body:=VBoxContainer.new()
 	body.add_theme_constant_override("separation",10)
 	card.add_child(body)
@@ -543,6 +557,14 @@ func open_resident(notice: String = ""):
 		joke.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 		var aside:=words(body,"С незнакомыми шутят осторожно." if int(person.trust)<2 else "С таким знакомством можно и подколоть.",14)
 		aside.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	layout_resident()
+
+func layout_resident():
+	if screen!="resident" or not is_instance_valid(resident_row):
+		return
+	var wide:=size.x>=700
+	resident_row.vertical=not wide
+	resident_portrait.fit(wide)
 
 func help_resident():
 	open_resident(game.help_resident())
@@ -785,20 +807,25 @@ func configure_settings(menu: PopupMenu):
 	menu.add_check_item("Звуки игры",0)
 	menu.add_check_item("Плавные анимации",1)
 	menu.add_check_item("Фоновый ветер",3)
+	menu.add_check_item("Музыка",4)
 	if can_fullscreen():
 		menu.add_check_item("Полный экран",2)
 	menu.about_to_popup.connect(func():
 		menu.set_item_checked(0,not fx.muted)
 		menu.set_item_checked(1,not reduced_motion)
 		menu.set_item_checked(menu.get_item_index(3),fx.wind_enabled)
+		menu.set_item_checked(menu.get_item_index(4),score.enabled)
 		if can_fullscreen():
 			menu.set_item_checked(menu.get_item_index(2),get_window().mode==Window.MODE_FULLSCREEN))
 	menu.id_pressed.connect(func(id: int):
 		match id:
-			0: fx.toggle()
+			0:
+				fx.toggle()
+				score.sync(screen,fx.muted)
 			1: toggle_motion()
 			2: toggle_fullscreen()
 			3: fx.toggle_wind()
+			4: score.toggle_score()
 		if id!=0: fx.cue("tap")
 	)
 
