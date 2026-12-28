@@ -987,7 +987,7 @@ func refresh_field_actions():
 	add_field_option(7,"Запасти дрова · 2 ОХ",available.gather)
 	for index in GATHER_ITEMS.size():
 		var id: String=GATHER_ITEMS[index]
-		add_field_option(10+index,"Собрать · %s ×%d" % [str(Inventory.item(id).name),Scavenging.quantity(game,id)],game.can_gather_item(id))
+		add_field_option(10+index,"Собрать · %s ×%d" % [str(Inventory.item(id).name),Scavenging.carryable(game,id)],game.can_gather_item(id))
 	if CampSites.built(game,"garden"):
 		add_field_option(18,"Собрать урожай · 1 ОХ",Settlements.harvest_error(game).is_empty())
 	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка","Верстак · 3 ветки, 1 камень, 1 верёвка","Склад · 4 ветки, 1 верёвка","Общий зал · 4 ветки, 4 камня, 2 верёвки","Огород · 2 ветки, 2 ягоды, 2 воды","Жилой дом · 4 ветки, 3 камня, 2 верёвки","Торговый навес · 3 ветки, 2 камня, 1 верёвка","Второй дом · 4 ветки, 3 камня, 2 верёвки","Ратуша · 4 ветки, 4 камня, 3 верёвки"]

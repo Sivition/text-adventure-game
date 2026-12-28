@@ -31,6 +31,12 @@ static func quantity(game, id: String) -> int:
 			amount += 1
 	return amount
 
+static func carryable(game, id: String) -> int:
+	for amount in range(quantity(game,id),0,-1):
+		if Inventory.can_add(game.state,id,amount):
+			return amount
+	return 0
+
 static func gather_error(game, id: String) -> String:
 	if not AMOUNTS.has(id):
 		return "Такой материал нельзя собрать вручную."
@@ -45,7 +51,7 @@ static func gather_error(game, id: String) -> String:
 		return "Для сбора нужны 2 ОХ."
 	if int(state.stamina) < 6:
 		return "Для сбора нужны 6 сил."
-	if not Inventory.can_add(state,id,quantity(game,id)):
+	if carryable(game,id)==0:
 		return "В рюкзаке нет места для этого материала."
 	return ""
 
@@ -58,7 +64,7 @@ static func gather(game, id: String) -> String:
 		return error
 	var state: Dictionary = game.state
 	var key: String = "%d-%s" % [int(state.p),id]
-	var amount: int = quantity(game,id)
+	var amount:=carryable(game,id)
 	Inventory.add(state,id,amount)
 	if not state.has("item_harvest"):
 		state.item_harvest = {}
