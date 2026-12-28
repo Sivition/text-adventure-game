@@ -598,20 +598,20 @@ func exercise():
 	tile_context_checks(file_path+"-tiles")
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()
-	var water_menu: PopupMenu=ui.field_btn.get_popup()
+	var tiles: Dictionary=ui.field_tiles
 	expect(ui.tile_btn.text=="Осмотреть" and not ui.field_btn.disabled,"current cell can be inspected")
-	expect(water_menu.is_item_disabled(water_menu.get_item_index(5))==not available.forage and water_menu.is_item_disabled(water_menu.get_item_index(6))==not available.boil and water_menu.is_item_disabled(water_menu.get_item_index(4))==not available.drink,"context menu follows water availability")
-	expect(water_menu.is_item_disabled(water_menu.get_item_index(7))==not available.gather,"context menu follows gathering availability")
+	expect(tiles[5].disabled==not available.forage and tiles[6].disabled==not available.boil and tiles[4].disabled==not available.drink,"context menu follows water availability")
+	expect(tiles[7].disabled==not available.gather,"context menu follows gathering availability")
 	var stored_water: int=game.state.water
 	game.state.thirst=20
 	ui.refresh()
-	water_menu.id_pressed.emit(4)
+	tiles[4].pressed.emit()
 	expect(game.state.water==stored_water-1 and game.state.thirst==0,"drinking through water menu")
 	game.state.water=stored_water
 	game.state.dirty=1
 	game.state.wood=1
 	ui.refresh()
-	water_menu.id_pressed.emit(6)
+	tiles[6].pressed.emit()
 	expect(game.state.water==stored_water+1 and game.state.dirty==0 and game.state.wood==0,"boiling through water menu")
 	game.state.water=stored_water
 	game.state.wood=1

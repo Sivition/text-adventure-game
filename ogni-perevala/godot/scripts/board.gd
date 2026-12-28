@@ -9,8 +9,6 @@ const TownLayout = preload("res://scripts/town_layout.gd")
 var game
 var radius := 25.0
 var hovered := -1
-var idle_clock := 0.0
-var redraw_clock := 0.0
 var town_roads: Dictionary={}
 
 func _ready():
@@ -22,23 +20,11 @@ func _ready():
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	resized.connect(queue_redraw)
 	mouse_exited.connect(clear_hover)
-	set_process(true)
 
 func clear_hover():
 	hovered=-1
 	tooltip_text=""
 	queue_redraw()
-
-func _process(delta: float):
-	if not is_visible_in_tree():
-		return
-	if reduced_motion and not moving:
-		return
-	idle_clock+=delta
-	redraw_clock+=delta
-	if redraw_clock>=1.0/30.0:
-		redraw_clock=0.0
-		queue_redraw()
 
 func plane(p: int) -> Vector2:
 	var w: int=game.dimensions().x
@@ -134,10 +120,6 @@ func _draw():
 		draw_resident(center(resident_cell),resident_cell==game.position())
 	var hero:=center(game.position())+hero_walk_delta
 	draw_circle(hero+Vector2(0,radius*0.35),radius*0.43,Color("#10171299"))
-	if not reduced_motion:
-		var pulse:=0.5+0.5*sin(idle_clock*2.0)
-		draw_circle(hero,radius*(0.6+0.04*pulse),Color(0.91,0.79,0.48,0.09+0.05*pulse))
-		draw_arc(hero,radius*(0.68+0.045*pulse),0.0,TAU,28,Color(0.94,0.82,0.56,0.2+0.12*pulse),1.4,true)
 	hero.y-=lift
 	draw_circle(hero,radius*0.55,Color("#e9c97b99"))
 	sprite(23,hero)

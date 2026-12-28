@@ -31,7 +31,10 @@ var caption: Label
 var game_menu: MenuButton
 var confirm_load: ConfirmationDialog
 var tile_btn: Button
-var field_btn: MenuButton
+var field_btn: Button
+var field_panel: PopupPanel
+var field_grid: GridContainer
+var field_tiles: Dictionary={}
 var tile_name: Label
 const GATHER_ITEMS := ["branch","fiber","stone","herb","berries"]
 var inventory_grid: GridContainer
@@ -270,10 +273,23 @@ func play(info: String):
 	tile_name.custom_minimum_size.x=96
 	tile_name.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tile_btn=button(actions,"Осмотреть",interact_tile)
-	field_btn=menu_button(actions,"Действия ▾")
-	var field_menu:=field_btn.get_popup()
-	field_menu.about_to_popup.connect(refresh_field_actions)
-	field_menu.id_pressed.connect(field_action)
+	field_btn=button(actions,"Действия",show_field_actions)
+	field_panel=PopupPanel.new()
+	field_panel.add_theme_stylebox_override("panel",skin(Color("#24231c")))
+	field_btn.add_child(field_panel)
+	var page:=VBoxContainer.new()
+	field_panel.add_child(page)
+	words(page,"Действия на клетке",24,accent)
+	var scroll:=ScrollContainer.new()
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	page.add_child(scroll)
+	field_grid=GridContainer.new()
+	field_grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	field_grid.add_theme_constant_override("h_separation",8)
+	field_grid.add_theme_constant_override("v_separation",8)
+	scroll.add_child(field_grid)
+	button(page,"Закрыть",field_panel.hide)
 	refresh()
 	if game.combat_active():
 		open_combat(info)
@@ -662,37 +678,49 @@ func interact_tile():
 		"survey": feedback(TileActions.survey(game))
 		_: feedback(TileActions.inspect(game))
 
-func add_field_option(menu: PopupMenu, id: int, title: String, allowed: bool=true):
-	menu.add_item(title,id)
-	menu.set_item_disabled(menu.item_count-1,not allowed)
+func show_field_actions():
+	refresh_field_actions()
+	var viewport_size:=get_viewport_rect().size
+	field_panel.popup_centered(Vector2i(minf(670,viewport_size.x-24),minf(496,viewport_size.y-24)))
+
+func add_field_option(id: int, title: String, allowed: bool=true):
+	var tile:=button(field_grid,title,func():
+		field_panel.hide()
+		field_action(id))
+	tile.custom_minimum_size=Vector2(0,66)
+	tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	tile.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	tile.disabled=not allowed
+	field_tiles[id]=tile
 
 func refresh_field_actions():
-	var menu:=field_btn.get_popup()
-	menu.clear()
+	for tile in field_grid.get_children():
+		field_grid.remove_child(tile)
+		tile.queue_free()
+	field_tiles.clear()
+	field_grid.columns=clampi(floori((get_viewport_rect().size.x-32)/155.0),1,3)
 	var available: Dictionary=Availability.evaluate(game)
-	add_field_option(menu,0,"Осмотреть клетку")
+	add_field_option(0,"Осмотреть клетку")
 	if Residents.can_talk_here(game):
-		add_field_option(menu,1,"Поговорить")
-	add_field_option(menu,2,"Передохнуть · 2 ОХ",Camp.breath_error(game).is_empty())
+		add_field_option(1,"Поговорить")
+	add_field_option(2,"Передохнуть · 2 ОХ",Camp.breath_error(game).is_empty())
 	var shelter:=CampSites.built(game,"shelter")
-	add_field_option(menu,3,"Привал до следующей фазы · +%d сил" % (37 if shelter else 30))
-	menu.add_separator()
-	add_field_option(menu,4,"Выпить чистую воду · %d" % game.state.water,available.drink)
-	add_field_option(menu,6,"Очистить на кострище · 1 ОХ" if CampSites.built(game,"hearth") else "Очистить воду · 1 полено",available.boil)
+	add_field_option(3,"Привал до следующей фазы · +%d сил" % (37 if shelter else 30))
+	add_field_option(4,"Выпить чистую воду · %d" % game.state.water,available.drink)
+	add_field_option(6,"Очистить на кострище · 1 ОХ" if CampSites.built(game,"hearth") else "Очистить воду · 1 полено",available.boil)
 	if game.inside():
 		if game.position()==TownLayout.INN:
-			add_field_option(menu,8,"Отдохнуть в трактире · 2 монеты",TileActions.inn_error(game).is_empty())
+			add_field_option(8,"Отдохнуть в трактире · 2 монеты",TileActions.inn_error(game).is_empty())
 		return
 	var water_label: String="Набрать сырую воду · 2 ОХ" if available.direct_water else "Искать воду · %d%%" % game.chance()
-	add_field_option(menu,5,water_label,available.forage)
-	add_field_option(menu,7,"Запасти дрова · 2 ОХ",available.gather)
+	add_field_option(5,water_label,available.forage)
+	add_field_option(7,"Запасти дрова · 2 ОХ",available.gather)
 	for index in GATHER_ITEMS.size():
 		var id: String=GATHER_ITEMS[index]
-		add_field_option(menu,10+index,"Собрать · %s ×%d" % [str(Inventory.item(id).name),Scavenging.quantity(game,id)],game.can_gather_item(id))
-	menu.add_separator()
+		add_field_option(10+index,"Собрать · %s ×%d" % [str(Inventory.item(id).name),Scavenging.quantity(game,id)],game.can_gather_item(id))
 	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка"]
 	for i in CAMP_PROJECTS.size():
-		add_field_option(menu,20+i,project_labels[i],CampSites.project_error(game,CAMP_PROJECTS[i]).is_empty())
+		add_field_option(20+i,project_labels[i],CampSites.project_error(game,CAMP_PROJECTS[i]).is_empty())
 
 func field_action(id: int):
 	if screen!="play" or board.moving:
