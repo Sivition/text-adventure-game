@@ -1,5 +1,6 @@
 extends Control
 
+var village:=true
 func _ready():
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	resized.connect(queue_redraw)
@@ -22,3 +23,14 @@ func _draw():
 		var x:=w*(0.65+i*0.037)
 		var y:=h*(0.73+sin(i*1.7)*0.035)
 		draw_circle(Vector2(x,y),2.1,Color("#dca969"))
+	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	for i in 42:
+		var star:=Vector2(fmod(i*157.3,w),fmod(i*i*13.7,h*0.36))
+		draw_circle(star,1,Color("#ffe6b478"))
+	if not village: return
+	for item in [[8,.58,.82,.22],[8,.66,.77,.24],[16,.73,.71,.29],[14,.82,.77,.34],[15,.89,.81,.21],[8,.97,.86,.36],[8,.61,.92,.3],[23,.53,.9,.16]]:
+		var extent:=Vector2(.89,1)*h*float(item[3])
+		var id:=int(item[0])
+		draw_texture_rect_region(preload("res://assets/atlas.png"),Rect2(Vector2(w*item[1],h*item[2])-extent*Vector2(.5,1),extent),Rect2((id%8)*32,floori(id/8.0)*36,32,36))
+	for inset in [5,9]:
+		draw_rect(Rect2(Vector2.ZERO,size).grow(-inset),Color("#bd9c6599"),false,1)

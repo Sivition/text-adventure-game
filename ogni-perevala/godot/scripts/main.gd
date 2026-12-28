@@ -19,8 +19,14 @@ var origins: OptionButton
 var biography: Label
 var accent:=Color("#e4c28a")
 
+var sky=Skyline.new()
+var fx=preload("res://scripts/effects.gd").new()
+var energy:ProgressBar
+var thirst:ProgressBar
+var transition:Tween
 func _ready():
-	var sky=Skyline.new()
+	add_child(fx)
+
 	add_child(sky)
 	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var frame:=MarginContainer.new()
@@ -35,6 +41,12 @@ func _ready():
 
 func clear(view: String):
 	screen=view
+	sky.village=view=="title"
+	sky.queue_redraw()
+	if transition: transition.kill()
+	content.modulate.a=0.15
+	transition=create_tween()
+	transition.tween_property(content,"modulate:a",1.0,0.25)
 	for child in content.get_children():
 		content.remove_child(child)
 		child.queue_free()
@@ -64,7 +76,12 @@ func button(parent: Control, title: String, action: Callable) -> Button:
 	btn.add_theme_stylebox_override("normal",skin(Color("#253a33")))
 	btn.add_theme_stylebox_override("hover",skin(Color("#405447")))
 	btn.add_theme_stylebox_override("pressed",skin(Color("#584c34")))
-	btn.pressed.connect(action)
+	btn.focus_mode=Control.FOCUS_NONE
+	btn.add_theme_color_override("font_color",Color("#ffebc1"))
+	btn.pressed.connect(func():
+		if screen=="play" and board.moving: return
+		fx.cue("tap")
+		action.call())
 	parent.add_child(btn)
 	return btn
 
@@ -75,6 +92,10 @@ func spacer(parent: Control):
 
 func title_screen():
 	clear("title")
+	var tools:=HBoxContainer.new()
+	tools.alignment=BoxContainer.ALIGNMENT_END
+	content.add_child(tools)
+	settings(tools)
 	spacer(content)
 	words(content,"Х Р О Н И К И   П О Г Р А Н И Ч Ь Я",16,accent)
 	words(content,"Огни Перевала",56)
@@ -129,25 +150,35 @@ func play(info: String):
 	content.add_child(head)
 	caption=words(head,"",22,accent)
 	caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	caption.clip_text=true
+	settings(head)
 	button(head,"Сохранить",func(): feedback("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
 	button(head,"В меню",func():
 		if Storage.write(SAVE,game.state): title_screen()
 		else: feedback("Не удалось сохранить поход."))
-	status=words(content,"",17)
+	var row:=HBoxContainer.new()
+	content.add_child(row)
+	row.add_theme_constant_override("separation",10)
+	status=words(row,"",15)
+	energy=meter(row,Color("#83bf87"))
+	thirst=meter(row,Color("#eba761"))
 	board=Board.new()
 	board.game=game
 	board.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	content.add_child(board)
-	board.cell_chosen.connect(func(p): feedback(game.walk(p)))
+	board.cell_chosen.connect(move_to)
 	message=words(content,info,16,accent)
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var actions:=HFlowContainer.new()
 	content.add_child(actions)
-	city_btn=button(actions,"",func(): feedback(game.passage()))
-	water_btn=button(actions,"",func(): feedback(game.forage(game.shore() and game.city_name().is_empty())))
-	button(actions,"Кипятить",func(): feedback(game.boil()))
-	button(actions,"Пить",func(): feedback(game.drink()))
-	button(actions,"Привал",func(): feedback(game.rest()))
+	actions.add_theme_constant_override("h_separation",6)
+	actions.alignment=FlowContainer.ALIGNMENT_CENTER
+	city_btn=command(actions,"Город",game.passage,"step")
+	water_btn=command(actions,"Искать",func(): return game.forage(game.shore() and game.city_name().is_empty()),"water")
+	command(actions,"Дрова",game.gather,"wood").tooltip_text="2 ОХ и 6 сил · в лесу вдвое больше"
+	command(actions,"Кипятить",game.boil,"fire")
+	command(actions,"Пить",game.drink,"water")
+	command(actions,"Привал",game.rest,"fire")
 	refresh()
 
 func feedback(info: String):
@@ -157,8 +188,12 @@ func feedback(info: String):
 func refresh():
 	var s: Dictionary=game.state
 	caption.text=("%s · %s" % [s.name,game.city_name() if game.inside() else "Перевал"])
-	status.text="День %d · %s     ОХ %s     Силы %d     Жажда %d     Вода %d / сырая %d     Дрова %d" % [1+floori(s.time/128.0),Journey.PHASES[floori(s.time/32.0)%4],game.ap()/4.0,s.stamina,s.thirst,s.water,s.dirty,s.wood]
-	city_btn.text="Выйти из города" if game.inside() else "Войти в город"
+	status.text="День %d · %s    ОХ %s/8    Вода %d · сырая %d    Дрова %d" % [1+floori(s.time/128.0),Journey.PHASES[floori(s.time/32.0)%4],game.ap()/4.0,s.water,s.dirty,s.wood]
+	energy.value=s.stamina
+	thirst.value=s.thirst
+	energy.get_child(0).text="Силы  %d" % s.stamina
+	thirst.get_child(0).text="Жажда  %d" % s.thirst
+	city_btn.text="Выйти" if game.inside() else "Войти в город"
 	city_btn.disabled=game.city_name().is_empty()
 	var direct:bool=game.shore() and game.city_name().is_empty()
 	water_btn.text="Набрать воду · 2 ОХ" if direct else "Искать воду · %d%%" % game.chance()
@@ -175,7 +210,7 @@ func _unhandled_key_input(event):
 	if event.physical_keycode in [KEY_W,KEY_UP]: index=1-parity
 	if event.physical_keycode in [KEY_S,KEY_DOWN]: index=5-parity
 	if index>=0:
-		feedback(game.walk(Journey.neighbours(p,dims)[index]))
+		move_to(Journey.neighbours(p,dims)[index])
 		get_viewport().set_input_as_handled()
 
 func _notification(what):
@@ -183,3 +218,48 @@ func _notification(what):
 		Storage.write(SAVE,game.state)
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen=="play":
 		Storage.write(SAVE,game.state)
+
+func settings(row):
+	var sound:=button(row,"Без звука" if fx.muted else "Звук вкл.",fx.toggle)
+	sound.pressed.connect(func(): sound.text="Без звука" if fx.muted else "Звук вкл.")
+	if not OS.has_feature("mobile"):
+		button(row,"Окно / экран",func():
+			var win:=get_window()
+			win.mode=Window.MODE_WINDOWED if win.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN)
+
+func meter(row, tint:Color) -> ProgressBar:
+	var bar:=ProgressBar.new()
+	row.add_child(bar)
+	bar.custom_minimum_size=Vector2(125,26)
+	bar.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	bar.show_percentage=false
+	bar.add_theme_stylebox_override("background",skin(Color("#102022")))
+	bar.add_theme_stylebox_override("fill",skin(tint.darkened(.48)))
+	var label:=words(bar,"",15)
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	return bar
+
+func command(row,title:String,action:Callable,sound:String)->Button:
+	var btn:=button(row,title,func():
+		var before:Array=[game.state.time,game.state.wood,game.state.water,game.state.local]
+		feedback(action.call())
+		if before!=[game.state.time,game.state.wood,game.state.water,game.state.local]:
+			fx.cue(sound))
+	for style in ["normal","hover","pressed","disabled"]:
+		var panel:=btn.get_theme_stylebox(style).duplicate() as StyleBox
+		panel.content_margin_left=43
+		btn.add_theme_stylebox_override(style,panel)
+	var icon=preload("res://scripts/emblem.gd").new(title)
+	btn.add_child(icon)
+	icon.position=Vector2(6,6)
+	return btn
+
+func move_to(p:int):
+	if board.moving: return
+	var old:int=game.position()
+	feedback(game.walk(p))
+	if old!=game.position():
+		board.travel(old)
+		fx.cue("step")

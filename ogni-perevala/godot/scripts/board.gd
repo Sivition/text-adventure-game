@@ -20,7 +20,7 @@ func plane(p: int) -> Vector2:
 	return Vector2((p%w+0.5*(y&1))*sqrt(3.0)*radius,y*1.5*radius)
 
 func center(p: int) -> Vector2:
-	return size*0.5+plane(p)-plane(game.position())
+	return size*0.5+shift+plane(p)-plane(game.position())
 
 func outline(at: Vector2, scale_factor: float) -> PackedVector2Array:
 	var pts:=PackedVector2Array()
@@ -74,8 +74,10 @@ func _draw():
 			var pt:=at+Vector2(-x/2,radius*0.93)
 			draw_rect(Rect2(pt-Vector2(3,14),Vector2(x+6,18)),Color("#192622e0"))
 			draw_string(font,pt,label,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#ffe6a2"))
-	var hero:=center(game.position())
-	draw_circle(hero,radius*0.55,Color("#e9c97b"))
+	var hero:=size*0.5
+	draw_circle(hero+Vector2(0,radius*0.35),radius*0.43,Color("#10171299"))
+	hero.y-=lift
+	draw_circle(hero,radius*0.55,Color("#e9c97b99"))
 	sprite(23,hero)
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#937949"),false,2)
 
@@ -89,3 +91,19 @@ func _gui_input(event):
 				cell_chosen.emit(p)
 				accept_event()
 				return
+
+var shift:=Vector2.ZERO
+var lift:=0.0
+var moving:=false
+
+func travel(old:int):
+	moving=true
+	var offset:=plane(game.position())-plane(old)
+	var frame:=func(t:float):
+		shift=offset*(1.0-smoothstep(0.0,1.0,t))
+		lift=sin(t*PI)*radius*0.34
+		queue_redraw()
+	frame.call(0.0)
+	var tween:=create_tween()
+	tween.tween_method(frame,0.0,1.0,0.24)
+	tween.tween_callback(func(): moving=false)

@@ -22,7 +22,9 @@ static func valid(data: Variant) -> bool:
 			origin_ok=true
 	if not origin_ok:
 		return false
-	for field in ["seen","searches"]:
+	for field in ["seen","searches","harvest"]:
+		if field=="harvest" and not data.has(field):
+			continue
 		if not data.get(field) is Dictionary or data[field].size()>875:
 			return false
 		for k in data[field]:
@@ -30,7 +32,7 @@ static func valid(data: Variant) -> bool:
 				return false
 			if field=="seen" and not is_same(data[field][k],true):
 				return false
-			if field=="searches" and not whole(data[field][k],0,2147483647):
+			if field!="seen" and not whole(data[field][k],0,2147483647):
 				return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:

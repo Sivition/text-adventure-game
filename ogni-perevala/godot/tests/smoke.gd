@@ -26,8 +26,14 @@ func exercise():
 	await process_frame
 	expect(ui.screen=="play" and ui.game.state.name=="Яра","hero choice")
 	var game=ui.game
+	expect(ui.content.get_child(-1).size.y<=46,"single action row")
 	var city:=int(game.world().cities[0].p)
-	game.walk(city)
+	var first:int=game.position()
+	ui.move_to(city)
+	ui.move_to(first)
+	expect(ui.board.moving and game.position()==city,"ignore double step")
+	await create_timer(.35).timeout
+	expect(not ui.board.moving and ui.board.shift.length()<.01,"camera settles")
 	expect(game.state.p==city and game.state.time==4,"world movement")
 	game.passage()
 	var old_time:int=game.state.time
@@ -77,6 +83,17 @@ func exercise():
 	for suffix in ["",".bak",".tmp"]:
 		if FileAccess.file_exists(file_path+suffix):
 			DirAccess.remove_absolute(file_path+suffix)
+	game.begin(0,"Инженер","Мирон")
+	game.gather()
+	expect(game.state.wood>1 and game.state.time==8 and game.state.stamina==94,"wood cost")
+	expect(Storage.write(file_path,game.state),"save harvest")
+	game.state=Storage.restore(file_path)
+	game.gather()
+	expect(game.state.time==8,"daily limit after reload")
+	game.state.time=128
+	game.gather()
+	expect(game.state.time==136,"new day")
+	DirAccess.remove_absolute(file_path)
 	ui.queue_free()
 	await process_frame
 	print("Journey checks: ",checks,", failures: ",failures)
