@@ -9,6 +9,7 @@ const TownLayout = preload("res://scripts/town_layout.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const Weather = preload("res://scripts/services/weather.gd")
 const Lighting = preload("res://scripts/services/lighting.gd")
+const Caravans = preload("res://scripts/services/caravans.gd")
 var game
 var radius := 25.0
 var hovered := -1
@@ -73,6 +74,7 @@ func _draw():
 	var adjacent: Array=Journey.neighbours(game.position(),dims)
 	var titles: Dictionary={}
 	var camps: Dictionary=game.state.get("camp_sites",{})
+	var caravan_cell:=Caravans.position(game) if not town else -1
 	var settlement_names: Dictionary=game.state.get("settlement_names",{})
 	var caches: Dictionary=game.state.get("caches",{})
 	var visible:=Exploration.visible(game)
@@ -133,6 +135,8 @@ func _draw():
 			sprite(tile,at,1.16 if town and titles.has(p) else 1.0,Color.WHITE if visible.has(p) else Color("#65747a"))
 		if not town and visible.has(p) and camps.has(str(p)):
 			draw_camp_marker(at)
+		if p==caravan_cell and visible.has(p):
+			draw_circle(at+Vector2(radius*0.45,-radius*0.48),5,Color("#dfac60"),true,-1,true)
 		var cache_key:="%d/%d" % [int(game.state.p),p] if town else "%d/-1" % p
 		if visible.has(p) and caches.has(cache_key):
 			var badge:=at+Vector2(-radius*0.52,radius*0.35)

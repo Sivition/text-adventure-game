@@ -16,29 +16,37 @@ static func can_trade_here(game) -> bool:
 	return game.inside() and game.position()==TownLayout.MARKET and not game.city_name().is_empty()
 
 static func city_index(game) -> int:
+	return index_for(game,int(game.state.p))
+
+static func index_for(game, cell: int) -> int:
 	for i in game.world().cities.size():
-		if int(game.world().cities[i].p)==int(game.state.p):
+		if int(game.world().cities[i].p)==cell:
 			return i
-	return 0
+	return -1
 
 static func stock_for(game, city_index: int) -> Dictionary:
-	var marker: int = posmod(int(game.state.region)*17+int(game.state.p)*7+city_index*2,5)
+	var cell:=int(game.world().cities[city_index].p)
+	var marker: int = posmod(int(game.state.region)*17+cell*7+city_index*2,5)
 	return {"berries":2+marker%2,"rope":1 if marker%2==0 else 0,"herb":1+marker%3,"wood":1,"stone":1 if marker%2==1 else 0}
 
 static func initial_coins(game, city_index: int) -> int:
-	return 4+posmod(int(game.state.region)*3+int(game.state.p)+city_index*2,5)
+	var cell:=int(game.world().cities[city_index].p)
+	return 4+posmod(int(game.state.region)*3+cell+city_index*2,5)
 
 static func market(game) -> Dictionary:
 	if not can_trade_here(game):
 		return {}
-	var key := market_key(game)
+	return market_at(game,int(game.state.p))
+
+static func market_at(game, cell: int) -> Dictionary:
+	var index:=index_for(game,cell)
+	if index<0: return {}
+	var key := "%d-%d" % [int(game.state.region),cell]
 	if not game.state.markets.has(key):
-		var index := city_index(game)
 		game.state.markets[key]={"day":floori(int(game.state.time)/128.0),"coins":initial_coins(game,index),"stock":stock_for(game,index)}
 	var current: Dictionary=game.state.markets[key]
 	var day := floori(int(game.state.time)/128.0)
 	if int(current.day)<day:
-		var index := city_index(game)
 		current.day=day
 		current.stock=stock_for(game,index)
 		current.coins=maxi(int(current.coins),initial_coins(game,index))

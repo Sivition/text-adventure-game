@@ -19,6 +19,7 @@ const Clock=preload("res://scripts/services/clock.gd")
 const Weather=preload("res://scripts/services/weather.gd")
 const Lighting=preload("res://scripts/services/lighting.gd")
 const Deliveries=preload("res://scripts/services/deliveries.gd")
+const Caravans=preload("res://scripts/services/caravans.gd")
 const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
 const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
@@ -604,6 +605,30 @@ func delivery_checks(path: String):
 	expect(Deliveries.accept(game).contains("Письмо"),"courier can choose another route next day")
 	expect(Deliveries.abandon(game).contains("отказались") and Deliveries.current(game).is_empty(),"courier may abandon an active letter")
 
+func caravan_checks(path: String):
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	var origin:=int(game.state.p)
+	game.state.camp_sites[str(origin)]={"stall":true,"garden":true,"housing":true,"hall":true,"storage":true,"bench":true,"hearth":true,"shelter":true}
+	expect(Caravans.send(game,"stone").contains("две порции"),"caravan refuses insufficient cargo")
+	game.state.caches={GroundCache.key(game):{"stone":2}}
+	expect(Caravans.send(game,"stone").contains("отправлен") and GroundCache.items_at(game).is_empty(),"dispatch removes goods from local storage")
+	var route: Array=game.state.caravan.route
+	expect(route.size()>=2 and Caravans.position(game)==origin and Caravans.collect(game).contains("в пути"),"caravan cannot pay before reaching destination")
+	expect(Storage.write(path,game.state) and Storage.restore(path).caravan==game.state.caravan,"caravan path survives save and load")
+	DirAccess.remove_absolute(path)
+	var invalid: Dictionary=game.state.duplicate(true)
+	invalid.caravan.route.insert(1,origin)
+	expect(not Storage.valid(invalid),"caravan route rejects repeated cells")
+	game.state.time=128*ceili((route.size()-1)/float(Caravans.SPEED))
+	var destination:=int(route.back())
+	expect(Caravans.position(game)==destination,"caravan covers four cells per day")
+	var market:=Commerce.market_at(game,destination)
+	var original_stock:=int(market.stock.stone)
+	var original_coins:=int(market.coins)
+	expect(Caravans.collect(game).contains("принята") and game.state.coins==12,"delivered caravan pays at camp")
+	expect(market.stock.stone==original_stock+2 and market.coins==original_coins-4 and Caravans.current(game).is_empty(),"arrival transfers cargo and funds exactly once")
+
 func workshop_checks(path: String):
 	var game=Journey.new()
 	game.begin(0,"Инженер","Мирон")
@@ -809,6 +834,7 @@ func exercise():
 	nutrition_checks()
 	weather_checks()
 	delivery_checks(file_path+"-letter")
+	caravan_checks(file_path+"-caravan")
 	workshop_checks(file_path+"-workshop")
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()

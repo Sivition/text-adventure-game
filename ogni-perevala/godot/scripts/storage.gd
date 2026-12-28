@@ -16,6 +16,7 @@ const SettlementWork = preload("res://scripts/services/settlement_work.gd")
 const SettlementTrade = preload("res://scripts/services/settlement_trade.gd")
 const Lighting = preload("res://scripts/services/lighting.gd")
 const Deliveries = preload("res://scripts/services/deliveries.gd")
+const Caravans = preload("res://scripts/services/caravans.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
@@ -100,6 +101,10 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("camp_sites") and not CampSites.valid_sites(data.camp_sites,world):
 		return false
+	if data.has("caravan"):
+		var neighbours:=func(cell: int): return Journey.neighbours(cell,Journey.WORLD)
+		if not Caravans.valid_state(data.caravan,world,data.get("camp_sites",{}),int(data.time),neighbours):
+			return false
 	if data.has("staff") and not SettlementStaff.valid_staff(data.staff,data.get("camp_sites",{}),data.get("people",{}),data.get("companion",{})):
 		return false
 	if data.has("households") and not Households.valid_state(data.households,data.get("camp_sites",{}),data.get("people",{}),data.get("companion",{}),data.get("staff",{})):
@@ -129,6 +134,10 @@ static func read_one(path: String) -> Dictionary:
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
 		var parsed:Dictionary=document.data
+		if parsed.has("caravan"):
+			parsed.caravan.started=int(parsed.caravan.started)
+			for index in parsed.caravan.route.size():
+				parsed.caravan.route[index]=int(parsed.caravan.route[index])
 		if parsed.has("delivery"):
 			for key in ["to","from","issued"]:
 				parsed.delivery[key]=int(parsed.delivery[key])

@@ -29,6 +29,7 @@ const Nutrition = preload("res://scripts/services/nutrition.gd")
 const Weather = preload("res://scripts/services/weather.gd")
 const Lighting = preload("res://scripts/services/lighting.gd")
 const Deliveries = preload("res://scripts/services/deliveries.gd")
+const Caravans = preload("res://scripts/services/caravans.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall"]
 const FULLSCREEN := "user://fullscreen"
@@ -807,6 +808,18 @@ func open_hall(notice: String = ""):
 			var offer:=button(market,"%s · %d мон." % [Inventory.item(id).name,SettlementTrade.PRICES[id]],func(): open_hall(SettlementTrade.sell(game,id)))
 			offer.tooltip_text=SettlementTrade.sale_error(game,id)
 			offer.disabled=not offer.tooltip_text.is_empty()
+		var caravan:=Caravans.current(game)
+		if caravan.is_empty():
+			var freight:=HFlowContainer.new()
+			body.add_child(freight)
+			for id in Caravans.GOODS:
+				var send:=button(freight,"Караван · %s ×2" % Inventory.item(id).name,func(): open_hall(Caravans.send(game,id)))
+				send.disabled=int(GroundCache.items_at(game).get(id,0))<Caravans.LOT or game.ap()<4
+		else:
+			words(body,Caravans.description(game),15,accent)
+			if int(caravan.route[0])==int(game.state.p):
+				var receipt:=button(body,"Получить плату за груз",func(): open_hall(Caravans.collect(game)))
+				receipt.disabled=Caravans.position(game)!=int(caravan.route.back())
 	if not notice.is_empty():
 		words(body,notice,16,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
