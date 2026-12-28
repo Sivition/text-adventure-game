@@ -36,6 +36,12 @@ func exercise():
 	var actions=ui.content.get_child(-1)
 	print("Action bar ",actions.size," minimum ",actions.get_combined_minimum_size())
 	expect(actions.get_combined_minimum_size().x<=912 and actions.get_child(0).position.y==actions.get_child(5).position.y,"single action row")
+	expect(actions.get_child_count()==6,"six actions")
+	var edge := 0.0
+	for button in actions.get_children():
+		var rect: Rect2 = button.get_rect()
+		expect(rect.position.x>=edge and rect.end.x<=actions.size.x and rect.position.y==actions.get_child(0).position.y,"action fits: "+button.text)
+		edge=rect.end.x
 	expect(game.state.p==city and game.state.time==4,"world movement")
 	game.passage()
 	var old_time:int=game.state.time

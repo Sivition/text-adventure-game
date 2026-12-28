@@ -23,6 +23,7 @@ jobs:
         run: |
           godot --headless --editor --import
           godot --headless --script tests/smoke.gd
+          godot --headless --script tests/contracts.gd
       - name: Export Windows and Android
         env:
           HOME: /root

@@ -1,0 +1,30 @@
+extends RefCounted
+
+static func walk(game, to: int) -> String:
+	var state: Dictionary = game.state
+	if to<0 or not game.neighbours(game.position(),game.dimensions()).has(to):
+		return "Выберите соседний гекс."
+	if game.inside():
+		state.local=to
+		return "Шаг по городу · бесплатно"
+	if int(game.world().land[to])==4 or int(game.world().tile[to]) in [10,21]:
+		return "Здесь пути нет."
+	var cost := 4 + floori(state.tired/10.0) + (3 if state.thirst>=90 else (1 if state.thirst>=65 else 0))
+	if state.stamina<4 or game.ap()<cost:
+		return "Перед дорогой нужен привал."
+	state.p=to
+	state.time+=cost
+	state.stamina=maxi(0,state.stamina-(8 if state.thirst>=80 else 4))
+	state.tired=mini(30,state.tired+1)
+	game.reveal()
+	return "Шаг · −%s ОХ" % (cost/4.0)
+
+static func passage(game) -> String:
+	var state: Dictionary = game.state
+	if game.inside():
+		state.local=-1
+		return "Вы вышли на тракт."
+	if game.city_name().is_empty():
+		return "Для входа встаньте на гекс города."
+	state.local=game.GATE
+	return "Вы вошли в "+game.city_name()+". В городе шаги бесплатны."
