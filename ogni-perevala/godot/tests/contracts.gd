@@ -19,10 +19,10 @@ func _initialize():
 			if not before.has(key) or game.state[key] != before[key]:
 				delta[key] = game.state[key]
 		records.append({"input":step,"output":result,"changes":delta.duplicate(true)})
-	var actual := JSON.stringify(records,"  ")
-	var expected := FileAccess.get_file_as_string("res://tests/contracts.json").strip_edges()
-	if actual != expected:
-		printerr("Contract mismatch: ",actual)
+	var actual: Variant = JSON.parse_string(JSON.stringify(records))
+	var expected: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/contracts.json"))
+	if JSON.stringify(actual) != JSON.stringify(expected):
+		printerr("Contract mismatch: ",JSON.stringify(records,"  "))
 		quit(1)
 		return
 	print("Contracts OK: ",records.size())
