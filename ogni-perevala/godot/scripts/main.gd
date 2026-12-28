@@ -146,20 +146,29 @@ func start(fate: bool):
 
 func play(info: String):
 	clear("play")
-	var head:=HBoxContainer.new()
+	var head:=HFlowContainer.new()
 	content.add_child(head)
 	caption=words(head,"",22,accent)
+	head.alignment=FlowContainer.ALIGNMENT_BEGIN
+	head.add_theme_constant_override("h_separation",6)
+	head.add_theme_constant_override("v_separation",6)
 	caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	caption.custom_minimum_size.x=150
 	caption.clip_text=true
 	settings(head)
 	button(head,"Сохранить",func(): feedback("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
 	button(head,"В меню",func():
 		if Storage.write(SAVE,game.state): title_screen()
 		else: feedback("Не удалось сохранить поход."))
-	var row:=HBoxContainer.new()
+	var row:=HFlowContainer.new()
 	content.add_child(row)
-	row.add_theme_constant_override("separation",10)
+	row.add_theme_constant_override("h_separation",10)
+	row.add_theme_constant_override("v_separation",6)
+	row.alignment=FlowContainer.ALIGNMENT_BEGIN
 	status=words(row,"",15)
+	status.custom_minimum_size.x=190
+	status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	status.clip_text=true
 	energy=meter(row,Color("#83bf87"))
 	thirst=meter(row,Color("#eba761"))
 	board=Board.new()
@@ -169,10 +178,11 @@ func play(info: String):
 	board.cell_chosen.connect(move_to)
 	message=words(content,info,16,accent)
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var actions:=HBoxContainer.new()
+	var actions:=HFlowContainer.new()
 	content.add_child(actions)
-	actions.add_theme_constant_override("separation",6)
-	actions.alignment=BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("h_separation",6)
+	actions.add_theme_constant_override("v_separation",6)
+	actions.alignment=FlowContainer.ALIGNMENT_CENTER
 	city_btn=command(actions,"Город",game.passage,"step")
 	water_btn=command(actions,"Искать",func(): return game.forage(game.shore() and game.city_name().is_empty()),"water")
 	command(actions,"Дрова",game.gather,"wood").tooltip_text="2 ОХ и 6 сил · в лесу вдвое больше"

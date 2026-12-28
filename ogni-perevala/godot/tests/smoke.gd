@@ -42,6 +42,23 @@ func exercise():
 		var rect: Rect2 = button.get_rect()
 		expect(rect.position.x>=edge and rect.end.x<=actions.size.x and rect.position.y==actions.get_child(0).position.y,"action fits: "+button.text)
 		edge=rect.end.x
+	var base_size: Vector2=ui.size
+	ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	for width in [360,960,1920]:
+		ui.size=Vector2(width,540)
+		await process_frame
+		await process_frame
+		expect(actions.size.x<=width-48,"action panel fits at %dpx" % width)
+		var checked_rects: Array[Rect2]=[]
+		for button in actions.get_children():
+			var rect:=Rect2(button.position,button.size)
+			expect(rect.position.x>=0 and rect.end.x<=actions.size.x,"action fits at %dpx: %s" % [width,button.text])
+			for previous_rect in checked_rects:
+				expect(not rect.intersects(previous_rect),"actions do not overlap at %dpx: %s" % [width,button.text])
+			checked_rects.append(rect)
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.size=base_size
+	await process_frame
 	expect(game.state.p==city and game.state.time==4,"world movement")
 	game.passage()
 	var old_time:int=game.state.time
