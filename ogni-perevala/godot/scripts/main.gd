@@ -27,6 +27,7 @@ const SettlementTrade = preload("res://scripts/services/settlement_trade.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const Nutrition = preload("res://scripts/services/nutrition.gd")
 const Equipment = preload("res://scripts/services/equipment.gd")
+const Traps = preload("res://scripts/services/traps.gd")
 const Weather = preload("res://scripts/services/weather.gd")
 const Lighting = preload("res://scripts/services/lighting.gd")
 const Deliveries = preload("res://scripts/services/deliveries.gd")
@@ -933,6 +934,10 @@ func refresh_field_actions():
 		add_field_option(34,"Съесть паёк",Inventory.can_use(game.state,"ration"))
 	if not game.inside() and Inventory.count(game.state,"torch")>0:
 		add_field_option(35,"Зажечь факел",Inventory.can_use(game.state,"torch"))
+	if Traps.at_site(game):
+		add_field_option(39,"Проверить силок")
+	elif not game.inside() and Inventory.count(game.state,"trap")>0:
+		add_field_option(38,"Оставить силок",Traps.place_error(game).is_empty())
 	if game.state.dirty>0:
 		add_field_option(9,"Выпить сырую · риск болезни 35%",Survival.raw_water_error(game.state).is_empty())
 	add_field_option(6,"Очистить на кострище · 1 ОХ" if CampSites.built(game,"hearth") else "Очистить воду · 1 полено",available.boil)
@@ -981,6 +986,8 @@ func field_action(id: int):
 			feedback(result)
 		36: feedback(Deliveries.complete(game))
 		37: feedback(Deliveries.abandon(game))
+		38: run_command(func(): return Traps.place(game),"wood")
+		39: run_command(func(): return Traps.collect(game),"pack")
 		_:
 			if id>=10 and id<10+GATHER_ITEMS.size():
 				run_command(func(): return game.gather_item(GATHER_ITEMS[id-10]),"wood")

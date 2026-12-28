@@ -22,6 +22,7 @@ const Deliveries=preload("res://scripts/services/deliveries.gd")
 const Caravans=preload("res://scripts/services/caravans.gd")
 const JourneyLog=preload("res://scripts/services/journey_log.gd")
 const Equipment=preload("res://scripts/services/equipment.gd")
+const Traps=preload("res://scripts/services/traps.gd")
 const TownFounding=preload("res://scripts/services/town_founding.gd")
 const CampSites=preload("res://scripts/services/camp_sites.gd")
 const Companions=preload("res://scripts/services/companions.gd")
@@ -693,6 +694,24 @@ func equipment_checks():
 	expect(game.combat_action("brace").contains("переводит дух") and game.state.combat.intent=="recover","spear brace creates a recovery opening")
 	expect(Storage.valid(game.state),"equipment state is compatible with active combat saves")
 
+func traps_checks(path: String):
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	for p in game.world().land.size():
+		if Traps.forest(game.world(),p):
+			game.state.p=p
+			if game.city_name().is_empty(): break
+	Inventory.add(game.state,"trap")
+	expect(Traps.place(game).contains("оставлен") and Inventory.count(game.state,"trap")==0,"trap moves from bag to a forest cell")
+	expect(Traps.collect(game).contains("полной фазы"),"checking before enough game time is refused")
+	expect(Storage.write(path,game.state) and Storage.restore(path).traps==game.state.traps,"placed trap survives save and load")
+	DirAccess.remove_absolute(path)
+	Clock.spend(game.state,Traps.WAIT)
+	expect(Traps.collect(game).contains("возвращён") and Inventory.count(game.state,"trap")==1 and not Traps.at_site(game),"checking returns the device exactly once")
+	game.state.dirty=4
+	Inventory.add(game.state,"filter")
+	expect(Inventory.use(game.state,"filter").contains("+3") and game.state.dirty==1 and game.state.water==5,"portable filter handles up to three portions")
+
 func workshop_checks(path: String):
 	var game=Journey.new()
 	game.begin(0,"Инженер","Мирон")
@@ -897,6 +916,7 @@ func exercise():
 	companion_checks(file_path+"-companion")
 	combat_fallback_checks()
 	equipment_checks()
+	traps_checks(file_path+"-trap")
 	nutrition_checks()
 	weather_checks()
 	delivery_checks(file_path+"-letter")

@@ -9,5 +9,7 @@
   {"id":"antiseptic","name":"Антисептический отвар","need":{"herb":3,"wood":1},"out":{"antiseptic":1},"description":"Сварить отвар для лечения болезни."},
   {"id":"spear","name":"Копьё","station":"bench","need":{"branch":2,"stone":1,"rope":1},"out":{"spear":1},"description":"На верстаке можно собрать копьё для схваток."},
   {"id":"purifierBatch","name":"Запас очищающей смеси","station":"bench","need":{"wood":1,"fiber":1,"stone":1},"out":{"purifier":2},"description":"На верстаке можно приготовить сразу две порции смеси."},
-  {"id":"ration","name":"Походный паёк","need":{"berries":3,"fiber":1},"out":{"ration":1},"description":"Упаковать три порции ягод, чтобы они занимали меньше места."}
+  {"id":"ration","name":"Походный паёк","need":{"berries":3,"fiber":1},"out":{"ration":1},"description":"Упаковать три порции ягод, чтобы они занимали меньше места."},
+  {"id":"filter","name":"Походный фильтр","station":"bench","need":{"wood":1,"fiber":2,"stone":1},"out":{"filter":1},"description":"Одноразовый фильтр очищает до трёх порций воды."},
+  {"id":"trap","name":"Силок","need":{"branch":2,"rope":1},"out":{"trap":1},"description":"Оставить в лесу и проверить после одной фазы пути."}
 ]

@@ -84,7 +84,7 @@ static func use_error(state: Dictionary, id: String) -> String:
 			return "" if int(state.get("tired",0)) > 0 else "Усталость уже снята."
 		"antiseptic":
 			return "" if Survival.illness(state)>0 else "Признаков болезни нет."
-		"purifier":
+		"purifier","filter":
 			return "" if int(state.dirty)>0 else "Нет сырой воды для очистки."
 		_:
 			return "Для этого предмета ещё нет действия."
@@ -114,6 +114,11 @@ static func use(state: Dictionary, id: String) -> String:
 		state.dirty-=1
 		state.water+=1
 		return "Очищающая смесь · чистая вода +1"
+	if id=="filter":
+		var cleaned:=mini(3,int(state.dirty))
+		state.dirty-=cleaned
+		state.water+=cleaned
+		return "Фильтр израсходован · чистая вода +%d" % cleaned
 	state.tired = maxi(0,int(state.tired)-5)
 	state.stamina = mini(100,int(state.stamina)+10)
 	return "Сухой дорожный набор · усталость −5, силы +10"
