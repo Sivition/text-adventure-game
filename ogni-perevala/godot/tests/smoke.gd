@@ -474,6 +474,13 @@ func camp_checks(path: String):
 	var invalid: Dictionary=game.state.duplicate(true)
 	invalid.camp_sites[str(city)]={}
 	expect(not Storage.valid(invalid),"save rejects camps in towns")
+	game.state.stamina=70
+	game.state.tired=4
+	game.state.time=31
+	expect(game.catch_breath().contains("2 ОХ") and game.state.time==31 and game.state.stamina==70,"breather needs time before next phase")
+	game.state.time=32
+	game.state.event_rng=1
+	expect(game.catch_breath().contains("Передышка") and game.state.time==40 and game.state.stamina==88 and game.state.tired==2,"breather preserves remaining phase time")
 	var legacy: Dictionary=game.state.duplicate(true)
 	legacy.erase("camp_sites")
 	expect(Storage.write(path,legacy) and Storage.restore(path).camp_sites.is_empty(),"old saves load with no established camps")
@@ -490,12 +497,12 @@ func exercise():
 	ui.save_path=file_path
 	root.add_child(ui)
 	await process_frame
-	expect(ui.screen=="title","main menu")
+	expect(ui.screen=="title" and ui.title_art.visible and ui.title_art.texture!=null,"illustrated main menu")
 	ui.choose_hero()
 	ui.hero_name.text="Яра"
 	ui.start(false)
 	await process_frame
-	expect(ui.screen=="play" and ui.game.state.name=="Яра","hero choice")
+	expect(ui.screen=="play" and ui.game.state.name=="Яра" and not ui.title_art.visible,"hero choice swaps title art for map")
 	var game=ui.game
 	availability_checks()
 	scavenging_checks()
@@ -510,7 +517,7 @@ func exercise():
 	var water_menu: PopupMenu=ui.water_btn.get_popup()
 	expect(ui.city_btn.disabled==not available.passage and not ui.water_btn.disabled,"water menu remains reachable")
 	expect(water_menu.is_item_disabled(0)==not available.forage and water_menu.is_item_disabled(1)==not available.boil and water_menu.is_item_disabled(2)==not available.drink,"water menu follows action availability")
-	expect(ui.wood_btn.disabled==not available.gather and ui.rest_btn.disabled==not available.rest,"UI resource availability")
+	expect(ui.wood_btn.get_popup().is_item_disabled(0)==not available.gather and ui.rest_btn.disabled==not available.rest,"UI resource availability")
 	var stored_water: int=game.state.water
 	game.state.thirst=20
 	ui.refresh()
@@ -544,7 +551,16 @@ func exercise():
 	ui.fx.cue("tap")
 	ui.fx.cue("step")
 	expect(ui.fx.players.tap.playing and ui.fx.players.step.playing,"interface and footstep cues can overlap")
+	var original_wind: bool=ui.fx.wind_enabled
+	ui.fx.wind_enabled=true
+	ui.fx.set_wind_context(true)
+	expect(ui.fx.wind.playing and ui.fx.wind.stream.loop,"outdoor ambience loops")
+	ui.fx.muted=true
+	ui.fx.sync_wind()
+	expect(not ui.fx.wind.playing,"mute also silences ambience")
+	ui.fx.wind_enabled=original_wind
 	ui.fx.muted=original_mute
+	ui.fx.sync_wind()
 	await process_frame
 	var city:=int(game.world().cities[0].p)
 	var first:int=game.position()
@@ -623,7 +639,14 @@ func exercise():
 	ui.use_inventory_item("tonic")
 	await process_frame
 	expect(game.state.stamina==95 and Inventory.count(game.state,"tonic")==0,"inventory use action")
-	ui.discard_inventory_item("berryDrink")
+	ui.open_inventory_selection("berryDrink")
+	for control in ui.inventory_details.find_children("*","Button",true,false):
+		if control.text.begins_with("Выбросить"):
+			control.pressed.emit()
+			break
+	expect(ui.confirm_discard.visible and Inventory.count(game.state,"berryDrink")==1,"discard waits for confirmation")
+	ui.confirm_discard.hide()
+	ui.confirm_discard.confirmed.emit()
 	await process_frame
 	expect(Inventory.count(game.state,"berryDrink")==0,"inventory discard action")
 	ui.play("Поход продолжается.")

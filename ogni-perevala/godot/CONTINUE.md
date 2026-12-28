@@ -83,3 +83,19 @@
 На Godot 4.4.1 прошли 241 smoke-проверка и 17 контрактов. Проверены ограничения строительства, оба эффекта построек, их привязка к клетке и загрузка старого сохранения. В Windows-экспорте с OpenGL проверены создание героя, шаг, меню воды, похода, привала и рюкзак.
 
 Следующий шаг — сверить `catchBreath`, `drinkRaw`, `condition` и `need` из HTML. Сначала добавить короткий отдых как выбор рядом с отдыхом до следующей фазы. Сырую воду добавлять вместе с проверяемым состоянием болезни. Хранилище и верстак зависят от реализации тайника и рецептов со станциями.
+
+## Заставка, рюкзак и действия в походе
+
+Актуальная Windows-сборка — `build/Ogni-Journey.exe`. В главном меню и на экране выбора героя используется иллюстрация `assets/title-pass.jpg`. На открытой местности и в меню играет зацикленный ветер из `assets/pass-wind.ogg`. Общая настройка «Звуки игры» отключает весь звук, «Фоновый ветер» управляет только окружением. Для открытия рюкзака и работы в ремесле добавлены отдельные эффекты. Windows-экспорт проверен с OpenGL. Проверены заставка, аудиоресурс, меню добычи и 24 ячейки рюкзака. На Godot 4.4.1 прошли 246 smoke-проверок и 17 контрактов.
+
+В рюкзаке карточка выбранного предмета находится рядом с сеткой на широком экране и над ней на узком. Прокрутка сохраняется при выборе и использовании предмета. Выбрасывание одной единицы требует подтверждения. Клавиша I переключает карту и рюкзак. На карте меню «Добыча» содержит прежний сбор дров и те же пять полевых ресурсов, что и рюкзак.
+
+`Journey.catch_breath()` использует `Camp.catch_breath()`. Передышка стоит 2 ОХ, добавляет до 18 сил и снимает до 2 усталости, используя существующие поля сохранения. Её нельзя начать в бою, при нехватке ОХ или при полном запасе сил без усталости. Обычный привал по-прежнему переводит ход в следующую фазу. События после передышки, добычи и ремесла учитываются обычным способом. Если добыча или изготовление вызвали засаду, соответствующий экран уступает место бою.
+
+Иллюстрация создана встроенным ImageGen по запросу ниже и сохранена в JPEG.
+
+> Original landscape illustration for an indie fantasy game main menu, wide 16:9 horizontal composition. A remote mountain pass at blue hour, with an old stone watchtower and a row of amber lanterns on a winding trail over a deep valley in the right half. Pines and low drifting fog, layered slate-blue peaks, restrained gold light, painterly grounded classic PC fantasy strategy atmosphere, textured digital oil painting, sophisticated and understated. Keep the central and left areas low-detail, shadowed and low-contrast for white game menu text and buttons that will be laid over it in engine. Put the tallest and brightest focal point away from the screen center, in the right third. No text, no marks, no interface, no borders, no logos, no recognizable franchise assets.
+
+Ветер создан Sound. Для игры аудио усилено, закольцовано с секундным перекрытием и сохранено в Ogg Vorbis. Проверены декодирование и воспроизведение в движке. Оригиналы находятся в локальной папке `build`, исключённой из Git.
+
+Следующий шаг — сверить правила `drinkRaw` и `condition` из HTML и реализовать сырую воду вместе с болезнью. Проверить сочетание болезни с питьём, передышкой и лечением.

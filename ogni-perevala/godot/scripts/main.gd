@@ -12,6 +12,7 @@ const Residents = preload("res://scripts/services/residents.gd")
 const Combat = preload("res://scripts/services/combat.gd")
 const ItemIcon = preload("res://scripts/item_icon.gd")
 const CommandTheme = preload("res://scripts/command_theme.gd")
+const Camp = preload("res://scripts/services/camp.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter"]
 const FULLSCREEN := "user://fullscreen"
@@ -27,9 +28,14 @@ var water_btn: MenuButton
 var game_menu: MenuButton
 var confirm_load: ConfirmationDialog
 var city_btn: Button
-var wood_btn: Button
+var wood_btn: MenuButton
+const GATHER_ITEMS := ["branch","fiber","stone","herb","berries"]
 var rest_btn: MenuButton
 var inventory_grid: GridContainer
+var inventory_scroll: ScrollContainer
+var inventory_body: BoxContainer
+var inventory_details: PanelContainer
+var gather_expanded:=false
 var inventory_gather_buttons: Dictionary = {}
 var crafting_buttons: Dictionary = {}
 var combat_buttons: Dictionary = {}
@@ -47,6 +53,8 @@ var fx=preload("res://scripts/effects.gd").new()
 var energy:ProgressBar
 var thirst:ProgressBar
 var transition:Tween
+var title_art:=TextureRect.new()
+var confirm_discard: ConfirmationDialog
 func _ready():
 	add_child(fx)
 	if can_fullscreen() and FileAccess.file_exists(FULLSCREEN):
@@ -61,6 +69,19 @@ func _ready():
 
 	add_child(sky)
 	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title_art.texture=preload("res://assets/title-pass.jpg")
+	title_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	title_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	title_art.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	add_child(title_art)
+	title_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	confirm_discard=ConfirmationDialog.new()
+	confirm_discard.title="Выбросить предмет?"
+	confirm_discard.ok_button_text="Выбросить"
+	confirm_discard.cancel_button_text="Оставить"
+	add_child(confirm_discard)
+	confirm_discard.confirmed.connect(func(): discard_inventory_item(str(confirm_discard.get_meta("item"))))
+	resized.connect(layout_inventory)
 	var frame:=MarginContainer.new()
 	add_child(frame)
 	frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -72,12 +93,15 @@ func _ready():
 	title_screen()
 
 func clear(view: String):
+	var animate:=screen!=view and not reduced_motion
 	screen=view
+	title_art.visible=view in ["title","hero"]
+	fx.set_wind_context(title_art.visible or (not game.state.is_empty() and not game.inside()))
 	sky.village=view=="title"
 	sky.queue_redraw()
 	if transition: transition.kill()
-	content.modulate.a=1.0 if reduced_motion else 0.15
-	if not reduced_motion:
+	content.modulate.a=0.15 if animate else 1.0
+	if animate:
 		transition=create_tween()
 		transition.tween_property(content,"modulate:a",1.0,0.25)
 	for child in content.get_children():
@@ -192,7 +216,7 @@ func play(info: String):
 	caption.custom_minimum_size.x=150
 	caption.clip_text=true
 	journey_menu(head)
-	button(head,"Рюкзак",open_inventory)
+	button(head,"Рюкзак",show_pack)
 	if game.inside():
 		button(head,"Торговля",open_market)
 		button(head,"Житель",open_resident)
@@ -232,12 +256,19 @@ func play(info: String):
 	water_menu.add_item("Выпить чистую воду",2)
 	water_menu.about_to_popup.connect(refresh_water)
 	water_menu.id_pressed.connect(water_action)
-	wood_btn=command(actions,"Дрова",game.gather,"wood")
-	wood_btn.tooltip_text="2 ОХ и 6 сил · в лесу вдвое больше"
+	wood_btn=menu_button(actions,"Добыча")
+	add_command_icon(wood_btn,"Дрова")
+	var gather_menu:=wood_btn.get_popup()
+	gather_menu.add_item("Запасти дрова · 2 ОХ",0)
+	for index in GATHER_ITEMS.size():
+		gather_menu.add_item(str(Inventory.item(GATHER_ITEMS[index]).name)+" · 2 ОХ",index+1)
+	gather_menu.about_to_popup.connect(refresh_gather)
+	gather_menu.id_pressed.connect(gather_action)
 	rest_btn=menu_button(actions,"Привал")
 	add_command_icon(rest_btn,"Привал")
 	var camp_menu:=rest_btn.get_popup()
 	camp_menu.add_item("Отдохнуть до следующей фазы",0)
+	camp_menu.add_item("Передохнуть · 2 ОХ",4)
 	camp_menu.add_separator()
 	camp_menu.add_item("Разбить стоянку · 2 ветки, 1 камень",1)
 	camp_menu.add_item("Кострище · 3 ветки, 3 камня",2)
@@ -248,7 +279,12 @@ func play(info: String):
 	if game.combat_active():
 		open_combat(info)
 
+func show_pack():
+	fx.cue("pack")
+	open_inventory()
+
 func open_inventory(notice: String = ""):
+	var scroll_position:=inventory_scroll.scroll_vertical if screen=="inventory" and is_instance_valid(inventory_scroll) else 0
 	inventory_notice=notice
 	clear("inventory")
 	var head:=HFlowContainer.new()
@@ -256,22 +292,30 @@ func open_inventory(notice: String = ""):
 	head.alignment=FlowContainer.ALIGNMENT_BEGIN
 	words(head,"Рюкзак",30,accent)
 	var weight_text: String="%.1f / %.1f кг · %d мон." % [Inventory.weight(game.state),Inventory.CAPACITY,int(game.state.coins)]
-	words(head,weight_text,18)
+	words(head,weight_text,16)
 	button(head,"Назад",func(): play("Поход продолжается."))
 	button(head,"Ремесло",open_crafting)
 	if game.inside():
 		button(head,"Торговля",open_market)
 		button(head,"Житель",open_resident)
 	journey_menu(head)
-	words(content,"Предметы",19,accent)
-	var inventory_scroll:=ScrollContainer.new()
+	var provisions:=words(content,"Вода %d · сырая %d · дрова %d" % [int(game.state.water),int(game.state.dirty),int(game.state.wood)],15,accent)
+	provisions.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	inventory_scroll=ScrollContainer.new()
+	inventory_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
 	inventory_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	content.add_child(inventory_scroll)
+	var page:=VBoxContainer.new()
+	page.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation",10)
+	inventory_scroll.add_child(page)
+	inventory_body=BoxContainer.new()
+	inventory_body.add_theme_constant_override("separation",12)
+	page.add_child(inventory_body)
 	inventory_grid=GridContainer.new()
-	inventory_grid.columns=clampi(floori((size.x-78.0)/90.0),2,6)
 	inventory_grid.add_theme_constant_override("h_separation",6)
 	inventory_grid.add_theme_constant_override("v_separation",6)
-	inventory_scroll.add_child(inventory_grid)
+	inventory_body.add_child(inventory_grid)
 	var owned: Array[String]=[]
 	for definition in Inventory.ITEMS.data:
 		if Inventory.count(game.state,str(definition.id))>0:
@@ -282,62 +326,84 @@ func open_inventory(notice: String = ""):
 		if index<owned.size():
 			var id:=owned[index]
 			var slot:=button(inventory_grid,"",func(): open_inventory_selection(id))
-			slot.custom_minimum_size=Vector2(84,74)
+			slot.custom_minimum_size=Vector2(80,67)
 			slot.tooltip_text="%s ×%d" % [str(Inventory.item(id).name),Inventory.count(game.state,id)]
 			if id==inventory_selected:
 				slot.add_theme_stylebox_override("normal",skin(Color("#584c34")))
-			var stack:=VBoxContainer.new()
-			stack.mouse_filter=Control.MOUSE_FILTER_IGNORE
-			stack.alignment=BoxContainer.ALIGNMENT_CENTER
-			slot.add_child(stack)
 			var icon:=ItemIcon.new(id)
-			icon.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
-			stack.add_child(icon)
-			words(stack,"×%d" % Inventory.count(game.state,id),13)
+			slot.add_child(icon)
+			icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+			icon.offset_left=-21
+			icon.offset_top=-21
+			icon.offset_right=21
+			icon.offset_bottom=21
+			icon.custom_minimum_size=Vector2.ZERO
+			var count:=words(slot,"×%d" % Inventory.count(game.state,id),13)
+			count.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			count.add_theme_color_override("font_shadow_color",Color.BLACK)
+			count.add_theme_constant_override("shadow_offset_x",1)
+			count.add_theme_constant_override("shadow_offset_y",2)
+			count.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+			count.position-=Vector2(5,3)
 		else:
 			var empty:=PanelContainer.new()
-			empty.custom_minimum_size=Vector2(84,74)
+			empty.custom_minimum_size=Vector2(80,67)
 			empty.add_theme_stylebox_override("panel",skin(Color("#182720")))
 			inventory_grid.add_child(empty)
-	var details:=PanelContainer.new()
-	details.add_theme_stylebox_override("panel",skin(Color("#1b2b24")))
-	content.add_child(details)
-	var detail_body:=HFlowContainer.new()
-	detail_body.alignment=FlowContainer.ALIGNMENT_BEGIN
-	detail_body.add_theme_constant_override("h_separation",12)
-	detail_body.add_theme_constant_override("v_separation",6)
-	details.add_child(detail_body)
+	inventory_details=PanelContainer.new()
+	inventory_details.add_theme_stylebox_override("panel",skin(Color("#24231d")))
+	inventory_details.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	inventory_details.size_flags_vertical=Control.SIZE_SHRINK_BEGIN
+	inventory_body.add_child(inventory_details)
+	var item_info:=VBoxContainer.new()
+	inventory_details.add_child(item_info)
 	if inventory_selected.is_empty():
-		words(detail_body,"Рюкзак пока пуст. Предметы появятся после переноса добычи.",16)
+		var empty_label:=words(item_info,"Рюкзак пуст",18,accent)
+		empty_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	else:
-		var definition:=Inventory.item(inventory_selected)
-		var item_info:=VBoxContainer.new()
-		item_info.add_child(ItemIcon.new(inventory_selected))
-		words(item_info,str(definition.name),19,accent)
-		words(item_info,"Количество %d · %.2f кг за штуку" % [Inventory.count(game.state,inventory_selected),float(definition.weight)],14)
-		detail_body.add_child(item_info)
-		var item_actions:=VBoxContainer.new()
-		detail_body.add_child(item_actions)
-		if Inventory.can_use(game.state,inventory_selected):
-			button(item_actions,"Применить",func(): use_inventory_item(inventory_selected))
-		else:
-			words(item_actions,"Доступного применения пока нет.",14)
-		button(item_actions,"Выбросить 1",func(): discard_inventory_item(inventory_selected))
-	words(content,"Собрать за городом",19,accent)
+		var id:=inventory_selected
+		var definition:=Inventory.item(id)
+		var heading:=words(item_info,str(definition.name),19,accent)
+		heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var weight:=words(item_info,"%d шт. · %.2f кг за штуку" % [Inventory.count(game.state,id),float(definition.weight)],14)
+		weight.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var actions:=HFlowContainer.new()
+		item_info.add_child(actions)
+		if Inventory.can_use(game.state,id):
+			button(actions,"Применить",func(): use_inventory_item(id))
+		button(actions,"Выбросить…",func():
+			confirm_discard.set_meta("item",id)
+			confirm_discard.dialog_text="Выбросить один предмет из рюкзака?\n%s" % definition.name
+			confirm_discard.popup_centered())
+	if not inventory_notice.is_empty():
+		var result:=words(item_info,inventory_notice,15,accent)
+		result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var gather_actions:=HFlowContainer.new()
+	var gather_toggle:=button(page,"Сбор материалов ▾" if gather_expanded else "Сбор материалов ▸",func():
+		gather_expanded=not gather_expanded
+		gather_actions.visible=gather_expanded)
+	gather_actions.visibility_changed.connect(func():
+		gather_toggle.text="Сбор материалов ▾" if gather_expanded else "Сбор материалов ▸")
+	gather_toggle.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	gather_actions.visible=gather_expanded
 	gather_actions.add_theme_constant_override("h_separation",6)
 	gather_actions.add_theme_constant_override("v_separation",6)
-	content.add_child(gather_actions)
+	page.add_child(gather_actions)
 	inventory_gather_buttons.clear()
-	for id in ["branch","fiber","stone","herb","berries"]:
-		var gather_button:=button(gather_actions,"Собрать "+str(Inventory.item(id).name),func(): gather_inventory_item(id))
+	for id in GATHER_ITEMS:
+		var gather_button:=button(gather_actions,str(Inventory.item(id).name),func(): gather_inventory_item(id))
 		gather_button.disabled=not game.can_gather_item(id)
 		inventory_gather_buttons[id]=gather_button
-	var provisions:=words(content,"Припасы похода · чистая вода %d · сырая вода %d · дрова %d" % [int(game.state.water),int(game.state.dirty),int(game.state.wood)],15)
-	provisions.custom_minimum_size.x=180
-	provisions.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	if not inventory_notice.is_empty():
-		words(content,inventory_notice,16,accent)
+	layout_inventory()
+	inventory_scroll.set_deferred("scroll_vertical",scroll_position)
+
+func layout_inventory():
+	if screen!="inventory" or not is_instance_valid(inventory_body):
+		return
+	var wide:=size.x>=760.0
+	inventory_body.vertical=not wide
+	inventory_body.move_child(inventory_details,1 if wide else 0)
+	inventory_grid.columns=6 if wide else clampi(floori((size.x-60.0)/86.0),2,6)
 
 func open_crafting(notice: String = ""):
 	clear("crafting")
@@ -376,7 +442,13 @@ func open_crafting(notice: String = ""):
 		words(content,notice,16,accent)
 
 func craft_inventory_recipe(id: String):
-	open_crafting(game.craft(id))
+	var before:=int(game.state.time)
+	var result:=game.craft(id)
+	if game.state.time!=before: fx.cue("craft")
+	if game.combat_active():
+		open_combat(result)
+	else:
+		open_crafting(result)
 
 func open_market(notice: String = ""):
 	var shop:=game.market()
@@ -497,7 +569,9 @@ func open_inventory_selection(id: String):
 	open_inventory()
 
 func use_inventory_item(id: String):
+	var before:=Inventory.count(game.state,id)
 	var result:=Inventory.use(game.state,id)
+	if Inventory.count(game.state,id)<before: fx.cue("pack")
 	if Inventory.count(game.state,id)==0:
 		inventory_selected=""
 	open_inventory(result)
@@ -512,7 +586,10 @@ func gather_inventory_item(id: String):
 	var result:=game.gather_item(id)
 	if Inventory.count(game.state,id)>0:
 		inventory_selected=id
-	open_inventory(result)
+	if game.combat_active():
+		open_combat(result)
+	else:
+		open_inventory(result)
 
 func feedback(info: String):
 	if game.combat_active():
@@ -532,7 +609,7 @@ func refresh():
 	city_btn.text="Выйти" if game.inside() else "Войти"
 	var available: Dictionary=Availability.evaluate(game)
 	city_btn.disabled=not available.passage
-	wood_btn.disabled=not available.gather
+	refresh_gather()
 	rest_btn.disabled=not available.rest
 	refresh_camp()
 	water_btn.text="Вода · %d" % s.water
@@ -561,9 +638,27 @@ func water_action(id: int):
 		1: run_command(game.boil,"fire")
 		2: run_command(game.drink,"water")
 
+func refresh_gather():
+	var menu:=wood_btn.get_popup()
+	menu.set_item_disabled(0,not Availability.evaluate(game).gather)
+	for index in GATHER_ITEMS.size():
+		menu.set_item_disabled(index+1,not game.can_gather_item(GATHER_ITEMS[index]))
+
+func gather_action(id: int):
+	if screen!="play" or board.moving:
+		return
+	if id==0:
+		run_command(game.gather,"wood")
+	elif id>=1 and id<=GATHER_ITEMS.size():
+		run_command(func(): return game.gather_item(GATHER_ITEMS[id-1]),"wood")
+
 func refresh_camp():
 	var menu:=rest_btn.get_popup()
 	var shelter:=CampSites.built(game,"shelter")
+	var breath:=menu.get_item_index(4)
+	var breath_error:=Camp.breath_error(game)
+	menu.set_item_disabled(breath,not breath_error.is_empty())
+	menu.set_item_tooltip(breath,breath_error if not breath_error.is_empty() else "Восстанавливает до 18 сил и снимает до 2 усталости.")
 	rest_btn.text="Стоянка" if CampSites.at_site(game) else "Привал"
 	menu.set_item_text(0,"Отдохнуть под навесом · +37 сил" if shelter else "Отдохнуть · +30 сил")
 	for project_index in CAMP_PROJECTS.size():
@@ -578,6 +673,8 @@ func camp_action(id: int):
 		return
 	if id==0:
 		run_command(game.rest,"fire")
+	elif id==4:
+		run_command(game.catch_breath,"fire")
 	elif id>=1 and id<=CAMP_PROJECTS.size():
 		run_command(func(): return game.build_camp(CAMP_PROJECTS[id-1]),"wood")
 
@@ -586,6 +683,13 @@ func _unhandled_key_input(event):
 		return
 	if event.physical_keycode==KEY_ESCAPE and is_instance_valid(game_menu):
 		game_menu.show_popup()
+		get_viewport().set_input_as_handled()
+		return
+	if event.physical_keycode==KEY_I and screen in ["play","inventory"]:
+		if screen=="inventory":
+			play("Поход продолжается.")
+		elif not board.moving:
+			show_pack()
 		get_viewport().set_input_as_handled()
 		return
 	if screen!="play":
@@ -653,18 +757,21 @@ func configure_settings(menu: PopupMenu):
 	CommandTheme.popup(menu)
 	menu.add_check_item("Звуки игры",0)
 	menu.add_check_item("Плавные анимации",1)
+	menu.add_check_item("Фоновый ветер",3)
 	if can_fullscreen():
 		menu.add_check_item("Полный экран",2)
 	menu.about_to_popup.connect(func():
 		menu.set_item_checked(0,not fx.muted)
 		menu.set_item_checked(1,not reduced_motion)
+		menu.set_item_checked(menu.get_item_index(3),fx.wind_enabled)
 		if can_fullscreen():
-			menu.set_item_checked(2,get_window().mode==Window.MODE_FULLSCREEN))
+			menu.set_item_checked(menu.get_item_index(2),get_window().mode==Window.MODE_FULLSCREEN))
 	menu.id_pressed.connect(func(id: int):
 		match id:
 			0: fx.toggle()
 			1: toggle_motion()
 			2: toggle_fullscreen()
+			3: fx.toggle_wind()
 		if id!=0: fx.cue("tap")
 	)
 

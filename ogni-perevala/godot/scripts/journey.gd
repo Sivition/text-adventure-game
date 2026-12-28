@@ -98,6 +98,10 @@ func rest() -> String:
 	var before := int(state.time)
 	return Events.after_action(self,before,Camp.rest(self))
 
+func catch_breath() -> String:
+	var before := int(state.time)
+	return Events.after_action(self,before,Camp.catch_breath(self))
+
 func build_camp(id: String) -> String:
 	var before := int(state.time)
 	return Events.after_action(self,before,CampSites.build(self,id))

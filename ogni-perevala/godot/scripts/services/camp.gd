@@ -1,6 +1,25 @@
 extends RefCounted
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 
+static func breath_error(game) -> String:
+	if game.combat_active():
+		return "Передышка доступна после схватки."
+	if game.ap()<8:
+		return "Для передышки нужны 2 ОХ."
+	if game.state.stamina>=100 and game.state.tired==0:
+		return "Вы уже отдохнули."
+	return ""
+
+static func catch_breath(game) -> String:
+	var error:=breath_error(game)
+	if not error.is_empty():
+		return error
+	var state: Dictionary=game.state
+	state.time+=8
+	state.stamina=mini(100,state.stamina+18)
+	state.tired=maxi(0,state.tired-2)
+	return "Передышка · силы +18, усталость −2 · −2 ОХ"
+
 static func rest(game) -> String:
 	var state: Dictionary = game.state
 	state.time+=game.ap()
