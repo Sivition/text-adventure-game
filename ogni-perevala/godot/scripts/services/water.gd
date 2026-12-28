@@ -2,6 +2,7 @@ extends RefCounted
 
 const Clock = preload("res://scripts/services/clock.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
+const Weather = preload("res://scripts/services/weather.gd")
 
 static func skill(game) -> int:
 	var state: Dictionary = game.state
@@ -10,7 +11,7 @@ static func skill(game) -> int:
 static func chance(game) -> int:
 	var state: Dictionary = game.state
 	var base := 85 if game.shore() else (42 if int(game.world().tile[int(state.p)]) in [8,9] else 25)
-	return mini(96,maxi(8,base-mini(55,9*int(state.searches.get(str(int(state.p)),0))))+game.skill()*9)
+	return mini(96,maxi(8,base-mini(55,9*int(state.searches.get(str(int(state.p)),0))))+game.skill()*9+Weather.water_bonus(state))
 
 static func forage_error(game, direct: bool) -> String:
 	var state: Dictionary = game.state

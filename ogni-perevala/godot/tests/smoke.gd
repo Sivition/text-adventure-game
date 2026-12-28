@@ -16,6 +16,7 @@ const TileActions=preload("res://scripts/services/tile_actions.gd")
 const Survival=preload("res://scripts/services/survival.gd")
 const Nutrition=preload("res://scripts/services/nutrition.gd")
 const Clock=preload("res://scripts/services/clock.gd")
+const Weather=preload("res://scripts/services/weather.gd")
 const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
 const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
@@ -556,6 +557,19 @@ func nutrition_checks():
 	game.state.hunger=101
 	expect(not Storage.valid(game.state),"save rejects hunger above the cap")
 
+func weather_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	var dry_chance:=game.chance()
+	var clear_view:=Exploration.visible(game).size()
+	expect(Weather.current(game.state)==Weather.CLEAR,"first day begins clear")
+	game.state.time=128
+	expect(Weather.current(game.state)==Weather.RAIN and game.chance()==mini(96,dry_chance+8),"rain improves water foraging")
+	expect(Weather.road_effort(game.state,true)==1 and Weather.road_effort(game.state,false)==0,"weather affects open ground only")
+	game.state.time=256
+	expect(Weather.current(game.state)==Weather.FOG and Exploration.visible(game).size()<clear_view,"fog limits immediate sight")
+	expect(game.state.seen.size()>=clear_view,"fog does not erase explored land")
+
 func workshop_checks(path: String):
 	var game=Journey.new()
 	game.begin(0,"Инженер","Мирон")
@@ -759,6 +773,7 @@ func exercise():
 	survival_checks()
 	companion_checks(file_path+"-companion")
 	nutrition_checks()
+	weather_checks()
 	workshop_checks(file_path+"-workshop")
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()

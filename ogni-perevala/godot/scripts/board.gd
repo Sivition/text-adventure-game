@@ -7,6 +7,7 @@ const GROUND := ["#677449","#718051","#778753","#66774e","#36596a","#566648","#9
 const Exploration = preload("res://scripts/services/exploration.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
 const Residents = preload("res://scripts/services/residents.gd")
+const Weather = preload("res://scripts/services/weather.gd")
 var game
 var radius := 25.0
 var hovered := -1
@@ -74,6 +75,7 @@ func _draw():
 	var settlement_names: Dictionary=game.state.get("settlement_names",{})
 	var caches: Dictionary=game.state.get("caches",{})
 	var visible:=Exploration.visible(game)
+	var weather: String=Weather.current(game.state)
 	var memory:=Exploration.memory(game)
 	var resident_cell:=TownLayout.resident_cell(game) if town and not Residents.is_away(game) else -1
 	if town:
@@ -97,6 +99,10 @@ func _draw():
 			color=palette[posmod(p*31+floori(p/7.0),palette.size())]
 		elif discovered:
 			color=Color(GROUND[int(game.world().land[p])])
+			if weather==Weather.RAIN:
+				color=color.lerp(Color("#33526a"),0.13)
+			elif weather==Weather.FOG:
+				color=color.lerp(Color("#a5bac0"),0.17)
 		if discovered and not clear_tile:
 			color=color.lerp(Color("#19292e"),0.62)
 		draw_colored_polygon(outline(at,0.986 if town else 0.978),color)

@@ -26,6 +26,7 @@ const SettlementWork = preload("res://scripts/services/settlement_work.gd")
 const SettlementTrade = preload("res://scripts/services/settlement_trade.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const Nutrition = preload("res://scripts/services/nutrition.gd")
+const Weather = preload("res://scripts/services/weather.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall"]
 const FULLSCREEN := "user://fullscreen"
@@ -684,6 +685,8 @@ func refresh():
 	var s: Dictionary=game.state
 	caption.text=("%s · %s" % [s.name,game.city_name() if game.inside() else "Перевал"])
 	status.text="День %d · %s · ОХ %s/8" % [1+floori(s.time/128.0),Journey.PHASES[floori(s.time/32.0)%4],String.num(game.ap()/4.0,2)]
+	if not game.inside():
+		status.text+=" · "+Weather.name_for(s)
 	if Survival.illness(s)>0:
 		status.text+=" · Болезнь %d" % Survival.illness(s)
 	if Nutrition.hunger(s)>0:
