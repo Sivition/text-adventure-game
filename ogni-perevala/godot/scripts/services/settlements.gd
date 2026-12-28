@@ -2,6 +2,7 @@ extends RefCounted
 
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
+const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func name_for(game) -> String:
 	return str(game.state.get("settlement_names",{}).get(str(game.state.p),"Свой лагерь"))
@@ -33,21 +34,31 @@ static func valid_names(value: Variant, sites: Dictionary) -> bool:
 			return false
 	return true
 
-static func harvest_error(game) -> String:
+static func harvest_error(game, to_storage: bool = false) -> String:
 	if not CampSites.built(game,"garden") or game.combat_active():
 		return "Собрать урожай можно на своём огороде."
 	var last: int=game.state.get("garden_days",{}).get(str(game.state.p),0)
 	if last>=floori(int(game.state.time)/128.0):
 		return "Урожай созреет завтра."
-	if game.ap()<4 or not Inventory.can_add(game.state,"berries",2):
+	var target: Dictionary=game.state
+	if to_storage:
+		target={"items":GroundCache.items_at(game)}
+	var capacity:=GroundCache.STORAGE_CAPACITY if to_storage else Inventory.CAPACITY
+	if game.ap()<4 or not Inventory.can_add(target,"berries",2,capacity):
 		return "Для урожая нужны 1 ОХ и место для двух порций ягод."
 	return ""
 
-static func harvest(game) -> String:
-	var error:=harvest_error(game)
+static func harvest(game, to_storage: bool = false) -> String:
+	var error:=harvest_error(game,to_storage)
 	if not error.is_empty():
 		return error
-	Inventory.add(game.state,"berries",2)
+	if to_storage:
+		var stock: Dictionary={"items":GroundCache.items_at(game)}
+		Inventory.add(stock,"berries",2,GroundCache.STORAGE_CAPACITY)
+		if not game.state.has("caches"): game.state.caches={}
+		game.state.caches[GroundCache.key(game)]=stock.items
+	else:
+		Inventory.add(game.state,"berries",2)
 	if not game.state.has("garden_days"):
 		game.state.garden_days={}
 	game.state.garden_days[str(game.state.p)]=floori(int(game.state.time)/128.0)

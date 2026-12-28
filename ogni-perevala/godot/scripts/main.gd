@@ -23,9 +23,10 @@ const Settlements = preload("res://scripts/services/settlements.gd")
 const SettlementStaff = preload("res://scripts/services/settlement_staff.gd")
 const Households = preload("res://scripts/services/households.gd")
 const SettlementWork = preload("res://scripts/services/settlement_work.gd")
+const SettlementTrade = preload("res://scripts/services/settlement_trade.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
-const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing"]
+const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall"]
 const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
@@ -725,8 +726,15 @@ func open_hall(notice: String = ""):
 	heading.custom_minimum_size.x=152
 	button(head,"В поход",func(): play("Вы у общего зала."))
 	journey_menu(head)
+	var hall_scroll:=ScrollContainer.new()
+	hall_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	hall_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(hall_scroll)
+	var body:=VBoxContainer.new()
+	body.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	hall_scroll.add_child(body)
 	var rename_row:=HFlowContainer.new()
-	content.add_child(rename_row)
+	body.add_child(rename_row)
 	var name_input:=LineEdit.new()
 	name_input.text=Settlements.name_for(game)
 	name_input.max_length=28
@@ -738,12 +746,12 @@ func open_hall(notice: String = ""):
 	if not worker.is_empty():
 		var person:=Residents.by_id(worker.id)
 		role_text="%s · %s %d/5 · смотритель" % [person.name,person.skill,person.level]
-	words(content,role_text,17).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	words(body,role_text,17).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if CampSites.built(game,"housing"):
 		var households:=Households.at_site(game)
-		words(content,"Жилой дом · %d/%d" % [households.size(),Households.LIMIT],16,accent)
+		words(body,"Жилой дом · %d/%d" % [households.size(),Households.LIMIT],16,accent)
 		var residents:=HFlowContainer.new()
-		content.add_child(residents)
+		body.add_child(residents)
 		var settle:=button(residents,"Поселить спутника",func(): open_hall(Households.settle(game)))
 		settle.disabled=households.size()>=Households.LIMIT or Companions.current(game).is_empty()
 		for home in households:
@@ -753,23 +761,33 @@ func open_hall(notice: String = ""):
 	var structures: PackedStringArray=[]
 	for id in game.state.camp_sites[str(game.state.p)]:
 		structures.append(CampSites.PROJECTS[id].name)
-	words(content,"Постройки · "+" / ".join(structures),15,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	words(body,"Постройки · "+" / ".join(structures),15,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var work_row:=HFlowContainer.new()
-	content.add_child(work_row)
+	body.add_child(work_row)
 	var work:=SettlementWork.plan(game)
 	var shift:=button(work_row,"Распределить работу · 1 ОХ",func(): open_hall(SettlementWork.run_shift(game)))
 	shift.disabled=not work.error.is_empty()
 	if shift.disabled:
 		shift.tooltip_text=work.error
 	button(work_row,"Открыть склад",open_inventory)
-	words(content,"На складе ягод · %d" % int(GroundCache.items_at(game).get("berries",0)),15)
+	words(body,"На складе ягод · %d" % int(GroundCache.items_at(game).get("berries",0)),15)
 	if not work.error.is_empty():
-		words(content,work.error,14,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		words(body,work.error,14,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if CampSites.built(game,"garden"):
 		var reason:=Settlements.harvest_error(game)
-		words(content,"Огород · урожай готов" if reason.is_empty() else "Огород · "+reason,15).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		words(body,"Огород · урожай готов" if reason.is_empty() else "Огород · "+reason,15).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var harvest:=button(work_row,"Урожай на склад",func(): open_hall(Settlements.harvest(game,true)))
+		harvest.tooltip_text=Settlements.harvest_error(game,true)
+		harvest.disabled=not harvest.tooltip_text.is_empty()
+	if CampSites.built(game,"stall"):
+		var market:=HFlowContainer.new()
+		body.add_child(market)
+		for id in SettlementTrade.PRICES:
+			var offer:=button(market,"%s · %d мон." % [Inventory.item(id).name,SettlementTrade.PRICES[id]],func(): open_hall(SettlementTrade.sell(game,id)))
+			offer.tooltip_text=SettlementTrade.sale_error(game,id)
+			offer.disabled=not offer.tooltip_text.is_empty()
 	if not notice.is_empty():
-		words(content,notice,16,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		words(body,notice,16,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func show_field_actions():
 	refresh_field_actions()
@@ -835,7 +853,7 @@ func refresh_field_actions():
 		add_field_option(10+index,"Собрать · %s ×%d" % [str(Inventory.item(id).name),Scavenging.quantity(game,id)],game.can_gather_item(id))
 	if CampSites.built(game,"garden"):
 		add_field_option(18,"Собрать урожай · 1 ОХ",Settlements.harvest_error(game).is_empty())
-	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка","Верстак · 3 ветки, 1 камень, 1 верёвка","Склад · 4 ветки, 1 верёвка","Общий зал · 4 ветки, 4 камня, 2 верёвки","Огород · 2 ветки, 2 ягоды, 2 воды","Жилой дом · 4 ветки, 3 камня, 2 верёвки"]
+	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка","Верстак · 3 ветки, 1 камень, 1 верёвка","Склад · 4 ветки, 1 верёвка","Общий зал · 4 ветки, 4 камня, 2 верёвки","Огород · 2 ветки, 2 ягоды, 2 воды","Жилой дом · 4 ветки, 3 камня, 2 верёвки","Торговый навес · 3 ветки, 2 камня, 1 верёвка"]
 	for i in CAMP_PROJECTS.size():
 		add_field_option(20+i,project_labels[i],CampSites.project_error(game,CAMP_PROJECTS[i]).is_empty())
 

@@ -10,6 +10,7 @@ const PROJECTS := {
 	"hall":{"name":"Общий зал","need":{"branch":4,"stone":4,"rope":2},"cost":8},
 	"garden":{"name":"Огород","need":{"branch":2,"berries":2,"water":2},"cost":5},
 	"housing":{"name":"Жилой дом","need":{"branch":4,"stone":3,"rope":2},"cost":8},
+	"stall":{"name":"Торговый навес","need":{"branch":3,"stone":2,"rope":1},"cost":6},
 }
 
 static func at_site(game) -> bool:
@@ -37,6 +38,8 @@ static func project_error(game, id: String) -> String:
 		return "Для огорода сначала нужен общий зал."
 	if id=="housing" and not built(game,"hall"):
 		return "Для жилого дома сначала нужен общий зал."
+	if id=="stall" and not (built(game,"garden") and built(game,"housing") and game.state.get("work_days",{}).has(str(game.state.p))):
+		return "Для торговли нужны огород, жилой дом и хотя бы один рабочий день."
 	var project: Dictionary=PROJECTS[id]
 	if game.ap()<4 or game.state.stamina<project.cost:
 		return "Нужны 1 ОХ и %d сил." % project.cost
@@ -97,5 +100,7 @@ static func valid_sites(value: Variant, world: Dictionary) -> bool:
 		if buildings.has("hall") and not (buildings.has("storage") and buildings.has("hearth") and buildings.has("shelter")):
 			return false
 		if (buildings.has("garden") or buildings.has("housing")) and not buildings.has("hall"):
+			return false
+		if buildings.has("stall") and not (buildings.has("garden") and buildings.has("housing")):
 			return false
 	return true

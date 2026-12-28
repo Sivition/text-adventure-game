@@ -19,6 +19,7 @@ const Settlements=preload("res://scripts/services/settlements.gd")
 const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
 const Households=preload("res://scripts/services/households.gd")
 const SettlementWork=preload("res://scripts/services/settlement_work.gd")
+const SettlementTrade=preload("res://scripts/services/settlement_trade.gd")
 const GroundCache=preload("res://scripts/services/ground_cache.gd")
 const TownLayout=preload("res://scripts/town_layout.gd")
 var failures:=0
@@ -524,6 +525,16 @@ func companion_checks(path: String):
 	expect(SettlementWork.run_shift(game).contains("уже работало"),"settlement cannot repeat its shift")
 	expect(Storage.write(path,game.state) and Storage.restore(path).work_days==game.state.work_days,"work day survives reload")
 	DirAccess.remove_absolute(path)
+	game.state.camp_sites[str(camp)].garden=true
+	game.state.items={"branch":3,"stone":2,"rope":1}
+	game.state.event_rng=1
+	expect(game.build_camp("stall").contains("Торговый навес"),"productive settlement unlocks local trade")
+	var coins: int=game.state.coins
+	expect(SettlementTrade.sell(game,"stone").contains("купил") and game.state.coins==coins+2,"stall trades stock and pays the journey wallet")
+	expect(SettlementTrade.sell(game,"fiber").contains("уже ушёл") and Storage.valid(game.state),"stall trade is limited per day and persists")
+	game.state.time=128
+	expect(Settlements.harvest(game,true).contains("Урожай") and GroundCache.items_at(game).get("berries")==2,"harvest can supply the shared warehouse directly")
+	expect(not Settlements.harvest_error(game,false).is_empty(),"harvesting to the warehouse shares the daily limit")
 	expect(Households.recall(game,second_home).contains("снова") and Households.at_site(game).size()==1,"recall removes only the chosen resident")
 
 func workshop_checks(path: String):
