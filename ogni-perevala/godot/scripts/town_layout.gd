@@ -29,6 +29,11 @@ const ROUTES := [
 	[71,70,69,56,42,41,40,39],
 	[71,72,86,87,88,89,90],
 ]
+const OWN_ROUTES := [
+	[GATE,110,97,84,MARKET,58,45],
+	[MARKET,70,69,56,42,OWN_HOUSING],
+	[MARKET,72,OWN_HALL,OWN_GARDEN,98],
+]
 const DECOR := {
 	16:8, 24:9, 29:9, 31:36, 34:8, 36:8, 38:9,
 	43:37, 46:11, 48:8, 50:9, 54:38, 56:39, 59:33, 61:8,
@@ -38,14 +43,19 @@ const DECOR := {
 }
 const GRASS := [Color("#44533a"),Color("#4c5d40"),Color("#526244"),Color("#49593e")]
 const PAVING := [Color("#665747"),Color("#6b5b4a"),Color("#716050")]
+const OWN_DECOR := {
+	17:8, 24:9, 28:8, 34:8, 36:8, 51:9, 53:9, 57:36, 60:33,
+	65:8, 75:37, 77:9, 80:8, 87:39, 93:9, 96:38, 101:9,
+	108:8, 111:36, 113:9, 117:8, 128:8, 132:9, 137:8, 140:8,
+}
 
 static func resident_cell(game) -> int:
 	# The resident walks between the gate road, square and inn as phases change.
 	var phase:=floori(int(game.state.time)/32.0)%4
 	return [97,97,70,INN][phase]
 
-static func is_road(cell: int) -> bool:
-	for route in ROUTES:
+static func is_road(cell: int, private_town: bool = false) -> bool:
+	for route in OWN_ROUTES if private_town else ROUTES:
 		if cell in route:
 			return true
 	return false

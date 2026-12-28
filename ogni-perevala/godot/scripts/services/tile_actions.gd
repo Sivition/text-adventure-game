@@ -15,7 +15,7 @@ static func name_at(game) -> String:
 		var sites:=Town.sites(game)
 		if sites.has(cell):
 			return sites[cell].name
-		if Town.is_road(cell):
+		if Town.is_road(cell,Town.owned(game)):
 			return "Городская улица"
 		if Town.DECOR.has(cell):
 			return "Двор или сад"

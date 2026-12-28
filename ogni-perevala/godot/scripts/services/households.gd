@@ -37,6 +37,12 @@ static func recall(game, home: String) -> String:
 		if game.state.households.is_empty(): game.state.erase("households")
 	return "%s снова отправляется с вами." % Residents.by_id(game.state.companion.id).name
 
+static func request_aid(game, home: String) -> String:
+	var households:=at_site(game)
+	if not households.has(home) or game.combat_active():
+		return "Поручение можно дать при встрече с жителем."
+	return Companions.assist_person(game,households[home])
+
 static func valid_state(value: Variant, sites: Dictionary, people: Dictionary, companion: Dictionary, staff: Dictionary) -> bool:
 	if not value is Dictionary or value.size()>sites.size():
 		return false

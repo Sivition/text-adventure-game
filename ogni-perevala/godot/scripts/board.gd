@@ -13,12 +13,8 @@ const Caravans = preload("res://scripts/services/caravans.gd")
 var game
 var radius := 25.0
 var hovered := -1
-var town_roads: Dictionary={}
 
 func _ready():
-	for route in TownLayout.ROUTES:
-		for cell in route:
-			town_roads[cell]=true
 	clip_contents=true
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter=Control.MOUSE_FILTER_STOP
@@ -69,6 +65,8 @@ func _draw():
 	if not game or game.state.is_empty() or size.x<=10 or size.y<=10:
 		return
 	var town: bool=game.inside()
+	var player_town:=town and TownLayout.owned(game)
+	var decor:=TownLayout.OWN_DECOR if player_town else TownLayout.DECOR
 	radius=clampf((size.y-20.0)/17.0,17,28) if town else clampf(minf(size.x/23,size.y/10),18,33)
 	var dims: Vector2i=game.dimensions()
 	var adjacent: Array=Journey.neighbours(game.position(),dims)
@@ -99,9 +97,10 @@ func _draw():
 			continue
 		var clear_tile:=visible.has(p)
 		var discovered:=clear_tile or memory.has(str(p))
+		var road:=town and TownLayout.is_road(p,player_town)
 		var color:=Color("#1c2b2c") if p%3==0 else Color("#202f30")
 		if town and discovered:
-			var palette: Array=TownLayout.PAVING if town_roads.has(p) else TownLayout.GRASS
+			var palette: Array=TownLayout.PAVING if road else TownLayout.GRASS
 			color=palette[posmod(p*31+floori(p/7.0),palette.size())]
 		elif discovered:
 			color=Color(GROUND[int(game.world().land[p])])
@@ -115,19 +114,19 @@ func _draw():
 		if discovered and not clear_tile:
 			color=color.lerp(Color("#19292e"),0.62)
 		draw_colored_polygon(outline(at,0.986 if town else 0.978),color)
-		if town and clear_tile and not town_roads.has(p):
+		if town and clear_tile and not road:
 			draw_ground_detail(at,p,color)
 		if discovered:
 			drawn.append(p)
 	if town:
-		draw_town_routes(visible,memory)
+		draw_town_routes(visible,memory,player_town)
 	for p in drawn:
 		var at:=origin+plane(p)
 		if p in adjacent:
 			var edge:=outline(at,0.91)
 			edge.append(edge[0])
 			draw_polyline(edge,Color("#f5d99e") if p==hovered else Color("#cac09290"),2.1 if p==hovered else 1.3,true)
-		var tile:=int(TownLayout.DECOR.get(p,0)) if town else int(game.world().tile[p])
+		var tile:=int(decor.get(p,0)) if town else int(game.world().tile[p])
 		if titles.has(p):
 			tile=int(sites[p].tile) if town else 14
 		if not town and camps.get(str(p),{}).has("hall"):
@@ -146,6 +145,8 @@ func _draw():
 			draw_line(badge-Vector2(4,1),badge+Vector2(4,-1),Color("#684725"),1.0)
 	if town and visible.has(resident_cell):
 		draw_resident(center(resident_cell),resident_cell==game.position())
+	if player_town and visible.has(TownLayout.OWN_HOUSING) and not game.state.get("households",{}).get(str(game.state.p),{}).is_empty():
+		draw_resident(center(TownLayout.OWN_HOUSING)+Vector2(-radius*0.52,0),TownLayout.OWN_HOUSING==game.position())
 	var hero:=center(game.position())+hero_walk_delta
 	draw_circle(hero+Vector2(0,radius*0.35),radius*0.43,Color("#10171299"))
 	hero.y-=lift
@@ -166,8 +167,8 @@ func draw_ground_detail(at: Vector2, cell: int, color: Color):
 		var offset:=Vector2(posmod(noise*19,31)-15,posmod(noise*7,23)-11)*radius/25.0
 		draw_line(at+offset,at+offset+Vector2(3.0,-0.5),color.lightened(0.13),1.0,true)
 
-func draw_town_routes(visible: Dictionary, memory: Dictionary):
-	for route in TownLayout.ROUTES:
+func draw_town_routes(visible: Dictionary, memory: Dictionary, player_town: bool):
+	for route in TownLayout.OWN_ROUTES if player_town else TownLayout.ROUTES:
 		for i in range(1,route.size()):
 			var from: int=route[i-1]
 			var to: int=route[i]

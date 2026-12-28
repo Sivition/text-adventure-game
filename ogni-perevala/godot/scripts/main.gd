@@ -781,8 +781,7 @@ func open_hall(notice: String = ""):
 		settle.disabled=households.size()>=Households.LIMIT or Companions.current(game).is_empty()
 		for home in households:
 			var resident:=Residents.by_id(households[home].id)
-			var recall:=button(residents,"%s · %s · в поход" % [resident.name,resident.skill],func(): open_hall(Households.recall(game,home)))
-			recall.disabled=not Companions.current(game).is_empty()
+			button(residents,"%s · %s" % [resident.name,resident.skill],func(): open_householder(home))
 	var structures: PackedStringArray=[]
 	for id in game.state.camp_sites[str(game.state.p)]:
 		structures.append(CampSites.PROJECTS[id].name)
@@ -833,6 +832,35 @@ func open_hall(notice: String = ""):
 				words(body,founding_error,14,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if not notice.is_empty():
 		words(body,notice,16,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+
+func open_householder(home: String, notice: String = ""):
+	var household:=Households.at_site(game)
+	if not household.has(home):
+		open_hall("Этого жителя сейчас здесь нет.")
+		return
+	var person:=Residents.by_id(household[home].id)
+	clear("householder")
+	var head:=HFlowContainer.new()
+	content.add_child(head)
+	words(head,str(person.name),27,accent)
+	button(head,"К списку жителей",open_hall)
+	var scroll:=ScrollContainer.new()
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
+	var page:=VBoxContainer.new()
+	page.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(page)
+	var portrait:=ResidentPortrait.new(str(person.id))
+	page.add_child(portrait)
+	portrait.fit(false)
+	words(page,"%s · %s · %s %d/5" % [person.role,person.personality,person.skill,person.level],17,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	words(page,str(person.story) if notice.is_empty() else notice,17).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var controls:=HFlowContainer.new()
+	page.add_child(controls)
+	button(controls,"Попросить помощи",func(): open_householder(home,Households.request_aid(game,home)))
+	var recall:=button(controls,"Позвать в поход",func(): open_hall(Households.recall(game,home)))
+	recall.disabled=not Companions.current(game).is_empty()
 
 func show_field_actions():
 	refresh_field_actions()
@@ -978,9 +1006,9 @@ func _unhandled_key_input(event):
 		get_viewport().set_input_as_handled()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident","combat","hall","journal"]:
+	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident","combat","hall","journal","householder"]:
 		Storage.write(save_path,game.state)
-	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident","combat","hall","journal"]:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident","combat","hall","journal","householder"]:
 		Storage.write(save_path,game.state)
 
 func journey_menu(row):

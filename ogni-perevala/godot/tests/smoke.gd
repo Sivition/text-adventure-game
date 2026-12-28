@@ -513,6 +513,7 @@ func companion_checks(path: String):
 	var camp: int=game.state.p
 	game.state.camp_sites[str(camp)].housing=true
 	expect(Households.settle(game).contains("жилом доме") and Households.at_site(game).size()==1,"companion moves into permanent housing")
+	expect(Households.request_aid(game,home).contains("уже помог"),"the householder shares the same personal aid limit")
 	game.state.p=int(game.world().cities[0].p)
 	game.state.local=TownLayout.resident_cell(game)
 	game.resident()
@@ -556,6 +557,11 @@ func companion_checks(path: String):
 	expect(TileActions.primary(game)=="hall" and CampSites.built(game,"storage") and GroundCache.key(game).ends_with("/-1"),"town hall connects to the camp's single warehouse")
 	game.reveal()
 	expect(Storage.write(path,game.state) and Storage.restore(path).local==TownLayout.OWN_HALL,"save can resume inside player town")
+	var valid_roads:=true
+	for route in TownLayout.OWN_ROUTES:
+		for i in range(1,route.size()):
+			valid_roads=valid_roads and route[i] in Journey.neighbours(route[i-1],Journey.TOWN)
+	expect(valid_roads,"player settlement streets connect adjacent hexes")
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path+".bak")
 	expect(Households.recall(game,second_home).contains("снова") and Households.at_site(game).size()==1,"recall removes only the chosen resident")
