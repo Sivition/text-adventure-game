@@ -7,6 +7,7 @@ const Inventory=preload("res://scripts/services/inventory.gd")
 const Scavenging=preload("res://scripts/services/scavenging.gd")
 const ItemIcon=preload("res://scripts/item_icon.gd")
 const Events=preload("res://scripts/services/events.gd")
+const Crafting=preload("res://scripts/services/crafting.gd")
 var failures:=0
 var checks:=0
 
@@ -98,7 +99,7 @@ func scavenging_checks():
 	expect(not game.can_gather_item("fiber") and game.gather_item("fiber").contains("сегодня"),"once-per-day material limit")
 	expect(game.state==before,"failed duplicate gather changes nothing")
 	expect(game.can_gather_item("branch"),"different material remains available")
-	var rich_found: Dictionary={"branch":false,"stone":false,"fiber":false}
+	var rich_found: Dictionary={"branch":false,"stone":false,"fiber":false,"herb":false,"berries":false}
 	for p in game.world().land.size():
 		game.state.p=p
 		if int(game.world().land[p])==4 or int(game.world().tile[p]) in [10,21] or not game.city_name().is_empty():
@@ -107,6 +108,19 @@ func scavenging_checks():
 			if not rich_found[id] and Scavenging.quantity(game,id)==int(Scavenging.AMOUNTS[id])+1:
 				rich_found[id]=true
 	expect(rich_found.values().all(func(found): return found),"terrain gathering bonuses")
+	for material in ["herb","berries"]:
+		var gatherable: int=-1
+		for p in game.world().land.size():
+			game.state.p=p
+			if int(game.world().land[p])!=4 and int(game.world().tile[p]) not in [10,21] and game.city_name().is_empty():
+				gatherable=p
+				break
+		game.state.p=gatherable
+		game.state.time=0
+		game.state.stamina=100
+		game.state.item_harvest={}
+		game.state.items={}
+		expect(gatherable>=0 and game.can_gather_item(material) and game.gather_item(material).begins_with("Сбор") and Inventory.count(game.state,material)>0,"new material can be gathered: "+material)
 	game.state.item_harvest={}
 	game.state.time=28
 	expect(not game.can_gather_item("stone"),"gather requires two action points")
@@ -226,6 +240,35 @@ func event_checks():
 	invalid.event_meter=Events.CHANCE_CAP
 	expect(not Storage.valid(invalid),"invalid event progression rejected in save")
 
+func crafting_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Ремесло")
+	var before: Dictionary=game.state.duplicate(true)
+	expect(not game.can_craft("rope") and game.craft("rope")=="Не хватает материалов для рецепта." and game.state==before,"recipe refusal is atomic")
+	Inventory.add(game.state,"fiber",3)
+	var time_before:=int(game.state.time)
+	var stamina_before:=int(game.state.stamina)
+	expect(game.can_craft("rope"),"rope recipe becomes available with ingredients")
+	var crafted:=game.craft("rope")
+	expect(crafted.begins_with("Изготовлено:") and Inventory.count(game.state,"rope")==1 and Inventory.count(game.state,"fiber")==0,"craft consumes ingredients and adds output")
+	expect(game.state.time==time_before+Crafting.TIME_COST and game.state.stamina==stamina_before-Crafting.STAMINA_COST and game.state.event_meter==2,"craft costs compose with event turn")
+	game.state.items={"rope":3,"fiber":3}
+	before=game.state.duplicate(true)
+	expect(not game.can_craft("rope") and game.state==before,"full output stack preserves recipe ingredients")
+	game.state.items={"berries":2,"fiber":1}
+	game.state.wood=1
+	expect(game.can_craft("restPack"),"recipe can use legacy camp wood resource")
+	game.state.tired=8
+	game.state.stamina=70
+	game.craft("restPack")
+	expect(game.state.wood==0 and Inventory.count(game.state,"restPack")==1,"rest pack consumes wood and creates an item")
+	expect(Inventory.use(game.state,"restPack").begins_with("Сухой дорожный набор") and game.state.tired==3 and game.state.stamina==77,"crafted rest pack has a working item effect")
+	game.begin(0,"Инженер","Ремесло")
+	game.state.stamina=2
+	Inventory.add(game.state,"fiber",3)
+	before=game.state.duplicate(true)
+	expect(not game.can_craft("rope") and game.state==before,"low stamina refuses crafting without mutation")
+
 func _initialize():
 	call_deferred("exercise")
 
@@ -245,6 +288,7 @@ func exercise():
 	scavenging_checks()
 	inventory_checks(game)
 	event_checks()
+	crafting_checks()
 	var available: Dictionary=Availability.evaluate(game)
 	expect(ui.city_btn.disabled==not available.passage and ui.water_btn.disabled==not available.forage,"UI passage and water availability")
 	expect(ui.wood_btn.disabled==not available.gather and ui.boil_btn.disabled==not available.boil and ui.drink_btn.disabled==not available.drink and ui.rest_btn.disabled==not available.rest,"UI resource availability")
@@ -291,6 +335,11 @@ func exercise():
 	ui.open_inventory()
 	await process_frame
 	expect(ui.screen=="inventory" and ui.inventory_grid.get_child_count()==Inventory.SLOT_COUNT,"inventory slot screen")
+	ui.open_crafting()
+	await process_frame
+	expect(ui.screen=="crafting" and ui.crafting_buttons.size()==Crafting.RECIPES.data.size() and ui.crafting_buttons.rope.disabled,"crafting screen lists recipes and respects ingredients")
+	ui.open_inventory()
+	await process_frame
 	var inventory_base_size: Vector2=ui.size
 	ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	ui.size=Vector2(360,540)

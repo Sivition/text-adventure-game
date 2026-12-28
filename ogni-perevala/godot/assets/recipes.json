@@ -1,0 +1,8 @@
+[
+  {"id":"rope","name":"Верёвка","need":{"fiber":3},"out":{"rope":1},"description":"Свить крепкое волокно."},
+  {"id":"torch","name":"Факел","need":{"branch":1,"fiber":1},"out":{"torch":1},"description":"Собрать сухую ветку и обмотать волокном."},
+  {"id":"bandage","name":"Повязка","need":{"fiber":2,"herb":1},"out":{"bandage":1},"description":"Подготовить чистую перевязку."},
+  {"id":"berryDrink","name":"Ягодный напиток","need":{"berries":2,"herb":1},"out":{"berryDrink":1},"description":"Смешать ягоды и травы для утоления жажды."},
+  {"id":"tonic","name":"Травяной настой","need":{"herb":2,"berries":2},"out":{"tonic":1},"description":"Заготовить поддерживающий силы настой."},
+  {"id":"restPack","name":"Сухой дорожный набор","need":{"berries":2,"wood":1,"fiber":1},"out":{"restPack":1},"description":"Собрать припасы для короткого восстановления."}
+]

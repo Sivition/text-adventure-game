@@ -8,6 +8,7 @@ const Clock = preload("res://scripts/services/clock.gd")
 const Exploration = preload("res://scripts/services/exploration.gd")
 const Scavenging = preload("res://scripts/services/scavenging.gd")
 const Events = preload("res://scripts/services/events.gd")
+const Crafting = preload("res://scripts/services/crafting.gd")
 
 const WORLDS = preload("res://assets/worlds.json")
 const ORIGINS = preload("res://assets/origins.json")
@@ -101,3 +102,10 @@ func can_gather_item(id: String) -> bool:
 func gather_item(id: String) -> String:
 	var before := int(state.time)
 	return Events.after_action(self,before,Scavenging.gather(self,id))
+
+func can_craft(id: String) -> bool:
+	return Crafting.can_craft(self,id)
+
+func craft(id: String) -> String:
+	var before := int(state.time)
+	return Events.after_action(self,before,Crafting.craft(self,id))

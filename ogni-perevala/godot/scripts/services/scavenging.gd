@@ -1,7 +1,7 @@
 extends RefCounted
 
 const Inventory = preload("res://scripts/services/inventory.gd")
-const AMOUNTS := {"branch":2,"stone":2,"fiber":3}
+const AMOUNTS := {"branch":2,"stone":2,"fiber":3,"herb":1,"berries":2}
 
 static func quantity(game, id: String) -> int:
 	var amount: int = AMOUNTS.get(id,0)
@@ -21,6 +21,12 @@ static func quantity(game, id: String) -> int:
 			if neighbor >= 0 and int(world.land[neighbor]) == 4:
 				amount += 1
 				break
+	elif id == "herb":
+		if int(world.land[p]) in [2,3,5]:
+			amount += 1
+	elif id == "berries":
+		if int(world.tile[p]) in [8,9,11]:
+			amount += 1
 	return amount
 
 static func gather_error(game, id: String) -> String:
@@ -61,7 +67,7 @@ static func gather(game, id: String) -> String:
 	return "Сбор · %s +%d · −2 ОХ, −6 сил, +2 жажды" % [str(Inventory.item(id).name),amount]
 
 static func valid_history(value: Variant) -> bool:
-	if not value is Dictionary or value.size() > 2625:
+	if not value is Dictionary or value.size() > 4375:
 		return false
 	for key in value:
 		if not key is String:

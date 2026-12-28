@@ -73,6 +73,8 @@ static func use_error(state: Dictionary, id: String) -> String:
 			return "" if int(state.get("stamina",100)) < 100 else "Выносливость уже полная."
 		"berryDrink":
 			return "" if int(state.get("thirst",0)) > 0 else "Жажды нет."
+		"restPack":
+			return "" if int(state.get("tired",0)) > 0 else "Усталость уже снята."
 		_:
 			return "Для этого предмета ещё нет действия."
 
@@ -87,5 +89,9 @@ static func use(state: Dictionary, id: String) -> String:
 	if id == "tonic":
 		state.stamina = mini(100,int(state.stamina) + 15)
 		return "Травяной настой · силы +15"
-	state.thirst = maxi(0,int(state.thirst) - 25)
-	return "Ягодный напиток · жажда −25"
+	if id == "berryDrink":
+		state.thirst = maxi(0,int(state.thirst) - 25)
+		return "Ягодный напиток · жажда −25"
+	state.tired = maxi(0,int(state.tired)-5)
+	state.stamina = mini(100,int(state.stamina)+10)
+	return "Сухой дорожный набор · усталость −5, силы +10"

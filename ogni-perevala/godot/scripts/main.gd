@@ -6,6 +6,7 @@ const Board = preload("res://scripts/board.gd")
 const Skyline = preload("res://scripts/skyline.gd")
 const Availability = preload("res://scripts/services/availability.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
+const Crafting = preload("res://scripts/services/crafting.gd")
 const ItemIcon = preload("res://scripts/item_icon.gd")
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
@@ -22,6 +23,7 @@ var drink_btn: Button
 var rest_btn: Button
 var inventory_grid: GridContainer
 var inventory_gather_buttons: Dictionary = {}
+var crafting_buttons: Dictionary = {}
 var inventory_selected := ""
 var inventory_notice := ""
 var screen := ""
@@ -214,6 +216,7 @@ func open_inventory(notice: String = ""):
 	var weight_text: String="%.1f / %.1f кг" % [Inventory.weight(game.state),Inventory.CAPACITY]
 	words(head,weight_text,18)
 	button(head,"Назад",func(): play("Поход продолжается."))
+	button(head,"Ремесло",open_crafting)
 	button(head,"Сохранить",func(): open_inventory("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
 	words(content,"Предметы",19,accent)
 	var inventory_scroll:=ScrollContainer.new()
@@ -281,7 +284,7 @@ func open_inventory(notice: String = ""):
 	gather_actions.add_theme_constant_override("v_separation",6)
 	content.add_child(gather_actions)
 	inventory_gather_buttons.clear()
-	for id in ["branch","fiber","stone"]:
+	for id in ["branch","fiber","stone","herb","berries"]:
 		var gather_button:=button(gather_actions,"Собрать "+str(Inventory.item(id).name),func(): gather_inventory_item(id))
 		gather_button.disabled=not game.can_gather_item(id)
 		inventory_gather_buttons[id]=gather_button
@@ -290,6 +293,45 @@ func open_inventory(notice: String = ""):
 	provisions.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if not inventory_notice.is_empty():
 		words(content,inventory_notice,16,accent)
+
+func open_crafting(notice: String = ""):
+	clear("crafting")
+	crafting_buttons.clear()
+	var head:=HFlowContainer.new()
+	content.add_child(head)
+	words(head,"Ремесло",30,accent)
+	button(head,"К рюкзаку",open_inventory)
+	button(head,"В поход",func(): play("Поход продолжается."))
+	words(content,"Рецепты · 1 ОХ и 3 силы за изготовление. Недоступные рецепты покажут, чего не хватает.",14)
+	var listing:=VBoxContainer.new()
+	listing.add_theme_constant_override("separation",7)
+	content.add_child(listing)
+	for definition in Crafting.RECIPES.data:
+		var card:=PanelContainer.new()
+		card.add_theme_stylebox_override("panel",skin(Color("#182720")))
+		listing.add_child(card)
+		var body:=VBoxContainer.new()
+		body.add_theme_constant_override("separation",4)
+		card.add_child(body)
+		words(body,str(definition.name),17,accent)
+		words(body,str(definition.description),13)
+		var needs: PackedStringArray=[]
+		for id in definition.need:
+			var available:=int(game.state.wood) if id=="wood" else Inventory.count(game.state,str(id))
+			var label: String="Дрова" if id=="wood" else str(Inventory.item(str(id)).name)
+			needs.append("%s %d/%d" % [label,available,int(definition.need[id])])
+		words(body,"Материалы · "+" · ".join(needs),13)
+		var outputs: PackedStringArray=[]
+		for id in definition.out:
+			outputs.append("%s ×%d" % [str(Inventory.item(str(id)).name),int(definition.out[id])])
+		var action:=button(body,"Изготовить · "+" · ".join(outputs),func(): craft_inventory_recipe(str(definition.id)))
+		action.disabled=not game.can_craft(str(definition.id))
+		crafting_buttons[str(definition.id)]=action
+	if not notice.is_empty():
+		words(content,notice,16,accent)
+
+func craft_inventory_recipe(id: String):
+	open_crafting(game.craft(id))
 
 func open_inventory_selection(id: String):
 	inventory_selected=id
