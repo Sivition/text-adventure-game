@@ -18,6 +18,7 @@ const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
 const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
 const Households=preload("res://scripts/services/households.gd")
+const SettlementWork=preload("res://scripts/services/settlement_work.gd")
 const GroundCache=preload("res://scripts/services/ground_cache.gd")
 const TownLayout=preload("res://scripts/town_layout.gd")
 var failures:=0
@@ -513,6 +514,15 @@ func companion_checks(path: String):
 	game.state.p=camp
 	expect(Households.settle(game).contains("жилом доме") and Households.at_site(game).size()==2,"two residents share the house without sharing identity")
 	expect(Storage.write(path,game.state) and Storage.restore(path).households==game.state.households,"household survives save and load")
+	DirAccess.remove_absolute(path)
+	var before_shift: Dictionary=game.state.duplicate(true)
+	expect(SettlementWork.run_shift(game).contains("ягод") and game.state==before_shift,"work refuses a missing meal without mutations")
+	game.state.caches={GroundCache.key(game):{"berries":2}}
+	expect(SettlementWork.run_shift(game).contains("поступили"),"residents produce supplies from a fed work shift")
+	var stock:=GroundCache.items_at(game)
+	expect(not stock.has("berries") and stock.get("stone")==1 and stock.get("fiber")==1,"work uses both professions and consumes provisions")
+	expect(SettlementWork.run_shift(game).contains("уже работало"),"settlement cannot repeat its shift")
+	expect(Storage.write(path,game.state) and Storage.restore(path).work_days==game.state.work_days,"work day survives reload")
 	DirAccess.remove_absolute(path)
 	expect(Households.recall(game,second_home).contains("снова") and Households.at_site(game).size()==1,"recall removes only the chosen resident")
 

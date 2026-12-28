@@ -22,6 +22,7 @@ const Companions = preload("res://scripts/services/companions.gd")
 const Settlements = preload("res://scripts/services/settlements.gd")
 const SettlementStaff = preload("res://scripts/services/settlement_staff.gd")
 const Households = preload("res://scripts/services/households.gd")
+const SettlementWork = preload("res://scripts/services/settlement_work.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing"]
@@ -753,6 +754,17 @@ func open_hall(notice: String = ""):
 	for id in game.state.camp_sites[str(game.state.p)]:
 		structures.append(CampSites.PROJECTS[id].name)
 	words(content,"Постройки · "+" / ".join(structures),15,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var work_row:=HFlowContainer.new()
+	content.add_child(work_row)
+	var work:=SettlementWork.plan(game)
+	var shift:=button(work_row,"Распределить работу · 1 ОХ",func(): open_hall(SettlementWork.run_shift(game)))
+	shift.disabled=not work.error.is_empty()
+	if shift.disabled:
+		shift.tooltip_text=work.error
+	button(work_row,"Открыть склад",open_inventory)
+	words(content,"На складе ягод · %d" % int(GroundCache.items_at(game).get("berries",0)),15)
+	if not work.error.is_empty():
+		words(content,work.error,14,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if CampSites.built(game,"garden"):
 		var reason:=Settlements.harvest_error(game)
 		words(content,"Огород · урожай готов" if reason.is_empty() else "Огород · "+reason,15).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART

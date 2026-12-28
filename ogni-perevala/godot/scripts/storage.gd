@@ -12,6 +12,7 @@ const Companions = preload("res://scripts/services/companions.gd")
 const Settlements = preload("res://scripts/services/settlements.gd")
 const SettlementStaff = preload("res://scripts/services/settlement_staff.gd")
 const Households = preload("res://scripts/services/households.gd")
+const SettlementWork = preload("res://scripts/services/settlement_work.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
@@ -92,6 +93,8 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("households") and not Households.valid_state(data.households,data.get("camp_sites",{}),data.get("people",{}),data.get("companion",{}),data.get("staff",{})):
 		return false
+	if data.has("work_days") and not SettlementWork.valid_days(data.work_days,data.get("camp_sites",{}),int(data.time)):
+		return false
 	if data.has("garden_days") and not Settlements.valid_days(data.garden_days,data.get("camp_sites",{}),int(data.time)):
 		return false
 	if data.has("settlement_names") and not Settlements.valid_names(data.settlement_names,data.get("camp_sites",{})):
@@ -113,6 +116,8 @@ static func read_one(path: String) -> Dictionary:
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
 		var parsed:Dictionary=document.data
+		for cell in parsed.get("work_days",{}):
+			parsed.work_days[cell]=int(parsed.work_days[cell])
 		for cell in parsed.get("garden_days",{}):
 			parsed.garden_days[cell]=int(parsed.garden_days[cell])
 		for cell in parsed.get("caches",{}):
@@ -158,6 +163,8 @@ static func read_one(path: String) -> Dictionary:
 			parsed.people[key].last_talk_day=int(parsed.people[key].last_talk_day)
 			if parsed.people[key].has("last_aid"):
 				parsed.people[key].last_aid=int(parsed.people[key].last_aid)
+			if parsed.people[key].has("last_shift"):
+				parsed.people[key].last_shift=int(parsed.people[key].last_shift)
 			parsed.people[key].trust=Residents.trust_for(parsed.people[key])
 		for field in ["enemy","hp","max_hp","turn","rng"]:
 			parsed.combat[field]=int(parsed.combat[field])

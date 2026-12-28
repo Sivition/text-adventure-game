@@ -165,6 +165,8 @@ static func valid_people(value: Variant, region: int, time: int, worlds: Array) 
 			return false
 		if progress.has("last_aid") and not whole(progress.last_aid,-1,current_day):
 			return false
+		if progress.has("last_shift") and not whole(progress.last_shift,-1,current_day):
+			return false
 		if progress.has("id"):
 			var index:=0
 			for city in worlds[r].cities:
