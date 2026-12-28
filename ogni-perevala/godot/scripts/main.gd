@@ -28,6 +28,7 @@ const Survival = preload("res://scripts/services/survival.gd")
 const Nutrition = preload("res://scripts/services/nutrition.gd")
 const Weather = preload("res://scripts/services/weather.gd")
 const Lighting = preload("res://scripts/services/lighting.gd")
+const Deliveries = preload("res://scripts/services/deliveries.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall"]
 const FULLSCREEN := "user://fullscreen"
@@ -499,6 +500,8 @@ func open_market(notice: String = ""):
 	words(head,"Рынок · "+game.city_name(),27,accent)
 	button(head,"К рюкзаку",open_inventory)
 	button(head,"В поход",func(): play("Поход продолжается."))
+	if Deliveries.at_destination(game):
+		button(head,"Передать письмо",func(): open_market(Deliveries.complete(game)))
 	var summary:=words(content,"У вас %d монет · у торговца %d. Сделка занимает 1 ОХ. Запас обновляется на следующий день." % [int(game.state.coins),int(shop.coins)],14)
 	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var trust:=Residents.trust(game)
@@ -571,6 +574,10 @@ func open_resident(notice: String = ""):
 		play(result))
 	invite.tooltip_text=Companions.recruit_error(game)
 	invite.disabled=not invite.tooltip_text.is_empty()
+	if Deliveries.at_destination(game):
+		button(body,"Передать письмо",func(): open_resident(Deliveries.complete(game)))
+	elif Deliveries.offer_error(game).is_empty():
+		button(body,"Взять письмо в дорогу",func(): open_resident(Deliveries.accept(game)))
 	var request_id:=str(person.request)
 	if bool(person.completed):
 		words(body,"Просьба выполнена",15,accent)
@@ -695,6 +702,10 @@ func refresh():
 		status.text+=" · Болезнь %d" % Survival.illness(s)
 	if Nutrition.hunger(s)>0:
 		status.text+=" · Голод %d" % Nutrition.hunger(s)
+	if not Deliveries.current(game).is_empty():
+		status.text+=" · Письмо → "+Deliveries.destination(game)
+		if not game.inside():
+			status.text+=" (%d кл.)" % Deliveries.distance(game)
 	energy.value=s.stamina
 	thirst.value=s.thirst
 	energy.get_child(0).text="Силы  %d" % s.stamina
@@ -832,6 +843,10 @@ func refresh_field_actions():
 	if not companion.is_empty():
 		if not game.inside(): add_field_option(16,"Помощь · "+str(companion.name))
 		add_field_option(17,"Отпустить · "+str(companion.name))
+	if Deliveries.at_destination(game):
+		add_field_option(36,"Передать письмо")
+	if not Deliveries.current(game).is_empty():
+		add_field_option(37,"Отказаться от доставки")
 	var worker:=SettlementStaff.at_site(game)
 	if CampSites.built(game,"hall"):
 		if not companion.is_empty() and worker.is_empty():
@@ -900,6 +915,8 @@ func field_action(id: int):
 			var result:=Inventory.use(game.state,"torch")
 			game.reveal()
 			feedback(result)
+		36: feedback(Deliveries.complete(game))
+		37: feedback(Deliveries.abandon(game))
 		_:
 			if id>=10 and id<10+GATHER_ITEMS.size():
 				run_command(func(): return game.gather_item(GATHER_ITEMS[id-10]),"wood")

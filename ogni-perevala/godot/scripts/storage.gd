@@ -15,6 +15,7 @@ const Households = preload("res://scripts/services/households.gd")
 const SettlementWork = preload("res://scripts/services/settlement_work.gd")
 const SettlementTrade = preload("res://scripts/services/settlement_trade.gd")
 const Lighting = preload("res://scripts/services/lighting.gd")
+const Deliveries = preload("res://scripts/services/deliveries.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
@@ -91,6 +92,10 @@ static func valid(data: Variant) -> bool:
 	if data.has("combat") and not Combat.valid_state(data.combat):
 		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
+	if data.has("delivery") and not Deliveries.valid_state(data.delivery,world,int(data.time)):
+		return false
+	if data.has("last_delivery_day") and not whole(data.last_delivery_day,-1,floori(int(data.time)/128.0)):
+		return false
 	if data.has("town_seen") and not valid_town_memory(data.town_seen,world):
 		return false
 	if data.has("camp_sites") and not CampSites.valid_sites(data.camp_sites,world):
@@ -124,6 +129,9 @@ static func read_one(path: String) -> Dictionary:
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
 		var parsed:Dictionary=document.data
+		if parsed.has("delivery"):
+			for key in ["to","from","issued"]:
+				parsed.delivery[key]=int(parsed.delivery[key])
 		for cell in parsed.get("stall_days",{}):
 			parsed.stall_days[cell]=int(parsed.stall_days[cell])
 		for cell in parsed.get("work_days",{}):

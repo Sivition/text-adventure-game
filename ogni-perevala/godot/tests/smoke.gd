@@ -18,6 +18,7 @@ const Nutrition=preload("res://scripts/services/nutrition.gd")
 const Clock=preload("res://scripts/services/clock.gd")
 const Weather=preload("res://scripts/services/weather.gd")
 const Lighting=preload("res://scripts/services/lighting.gd")
+const Deliveries=preload("res://scripts/services/deliveries.gd")
 const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
 const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
@@ -579,6 +580,30 @@ func weather_checks():
 	game.state.torch_until=game.state.time+Lighting.DURATION+1
 	expect(not Storage.valid(game.state),"save rejects an impossible burn duration")
 
+func delivery_checks(path: String):
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	game.state.p=int(game.world().cities[0].p)
+	game.state.local=TownLayout.resident_cell(game)
+	expect(Deliveries.accept(game).contains("знакомство"),"courier request needs trust")
+	game.talk_to_resident()
+	expect(Deliveries.accept(game).contains("Письмо"),"friendly resident offers a letter")
+	expect(Deliveries.distance(game)>0,"courier journal measures distance to a different city")
+	expect(Deliveries.complete(game).contains("месте назначения"),"courier cannot deliver at origin")
+	expect(Storage.write(path,game.state) and Storage.restore(path).delivery==game.state.delivery,"letter destination survives a reload")
+	DirAccess.remove_absolute(path)
+	game.state.p=game.state.delivery.to
+	game.state.local=TownLayout.MARKET
+	expect(Deliveries.distance(game)==0,"distance vanishes at the destination")
+	expect(Deliveries.complete(game).contains("+6") and game.state.coins==14,"same-day market delivery pays the bonus")
+	expect(Deliveries.offer_error(game).contains("знакомство"),"market does not create another letter")
+	game.state.local=TownLayout.resident_cell(game)
+	game.talk_to_resident()
+	expect(Deliveries.offer_error(game).contains("завтра"),"courier cannot chain deliveries on the same day")
+	game.state.time=128
+	expect(Deliveries.accept(game).contains("Письмо"),"courier can choose another route next day")
+	expect(Deliveries.abandon(game).contains("отказались") and Deliveries.current(game).is_empty(),"courier may abandon an active letter")
+
 func workshop_checks(path: String):
 	var game=Journey.new()
 	game.begin(0,"Инженер","Мирон")
@@ -783,6 +808,7 @@ func exercise():
 	companion_checks(file_path+"-companion")
 	nutrition_checks()
 	weather_checks()
+	delivery_checks(file_path+"-letter")
 	workshop_checks(file_path+"-workshop")
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()
