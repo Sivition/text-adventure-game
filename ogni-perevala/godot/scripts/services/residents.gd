@@ -4,6 +4,10 @@ const Inventory = preload("res://scripts/services/inventory.gd")
 const PEOPLE = preload("res://assets/residents.json")
 const REQUESTS := ["berries","herb","fiber","stone","rope"]
 const HELP_TIME := 4
+const TRUST_MIN := -5
+const TRUST_MAX := 8
+const TRUST_DISCOUNT := 5
+const TRUST_SURCHARGE := -3
 
 static func key(game) -> String:
 	return "%d-%d" % [int(game.state.region),int(game.state.p)]
@@ -17,6 +21,26 @@ static func city_index(game) -> int:
 static func can_talk_here(game) -> bool:
 	return game.inside() and not game.city_name().is_empty()
 
+static func trust_for(progress: Dictionary) -> int:
+	return int(progress.get("trust",3 if progress.get("completed",false) else 0))
+
+static func trust(game) -> int:
+	return trust_for(game.state.get("people",{}).get(key(game),{}))
+
+static func description(value: int) -> String:
+	if value>=TRUST_DISCOUNT:
+		return "Считает своим"
+	if value>=2:
+		return "Рад встрече"
+	if value<=TRUST_SURCHARGE:
+		return "Держит обиду"
+	if value<0:
+		return "Насторожен"
+	return "Присматривается"
+
+static func today(game) -> int:
+	return floori(int(game.state.time)/128.0)
+
 static func profile(game) -> Dictionary:
 	if not can_talk_here(game):
 		return {}
@@ -25,24 +49,39 @@ static func profile(game) -> Dictionary:
 	var person_key := key(game)
 	if not game.state.people.has(person_key):
 		var request_index := posmod(int(game.state.region)+index,REQUESTS.size())
-		game.state.people[person_key]={"request":REQUESTS[request_index],"completed":false,"last_talk_day":-1}
+		game.state.people[person_key]={"request":REQUESTS[request_index],"completed":false,"last_talk_day":-1,"trust":0}
 	var progress: Dictionary=game.state.people[person_key]
 	return {"name":str(person.name),"role":str(person.role),"greeting":str(person.greeting),
 		"request":str(progress.request),"completed":bool(progress.completed),
-		"last_talk_day":int(progress.last_talk_day),"reward":3+index%3}
+		"last_talk_day":int(progress.last_talk_day),"reward":3+index%3,"trust":trust_for(progress),
+		"banter":str(person.banter),"rebuff":str(person.rebuff),"story":str(person.story),"thanks":str(person.thanks),
+		"tease_line":str(person.tease_line)}
 
-static func talk(game) -> String:
+static func talk(game, tone: String = "friendly") -> String:
 	if not can_talk_here(game):
 		return "Поговорить с жителем можно только в поселении."
+	if tone not in ["friendly","tease"]:
+		return "Этот ответ недоступен."
 	var person := profile(game)
-	var day := floori(int(game.state.time)/128.0)
+	var day := today(game)
 	var progress: Dictionary=game.state.people[key(game)]
 	if int(progress.last_talk_day)==day:
 		return "Вы уже поговорили с %s сегодня." % str(person.name)
 	progress.last_talk_day=day
-	if bool(person.completed):
-		return "%s кивает вам. Ваше общее дело уже завершено." % str(person.name)
-	return "%s · %s. %s Просит принести: %s ×1." % [str(person.name),str(person.role),str(person.greeting),str(Inventory.item(str(person.request)).name)]
+	var previous: int=person.trust
+	var change:=1
+	var line: String=person.greeting
+	if tone=="tease":
+		change=2 if previous>=2 else -1
+		line=person.banter if change>0 else person.rebuff
+	elif previous>=TRUST_DISCOUNT:
+		line=person.story
+	progress.trust=clampi(previous+change,TRUST_MIN,TRUST_MAX)
+	var note:="Ваше общее дело уже завершено." if person.completed else "Просьба · %s ×1." % str(Inventory.item(str(person.request)).name)
+	return "%s · %s\n%s %s" % [person.name,line,note,trust_change(int(progress.trust)-previous)]
+
+static func trust_change(change: int) -> String:
+	return "Доверие %+d." % change if change!=0 else ""
 
 static func help_error(game) -> String:
 	if not can_talk_here(game):
@@ -63,10 +102,12 @@ static func help(game) -> String:
 	var person := profile(game)
 	Inventory.remove(game.state,str(person.request))
 	var progress: Dictionary=game.state.people[key(game)]
+	var previous:=trust_for(progress)
 	progress.completed=true
+	progress.trust=mini(TRUST_MAX,previous+3)
 	game.state.coins=int(game.state.coins)+int(person.reward)
 	game.state.time=int(game.state.time)+HELP_TIME
-	return "%s получил припасы · +%d монет, −1 ОХ." % [str(person.name),int(person.reward)]
+	return "%s · %s\n+%d монет, −1 ОХ. %s" % [person.name,person.thanks,int(person.reward),trust_change(int(progress.trust)-previous)]
 
 static func valid_people(value: Variant, region: int, time: int, worlds: Array) -> bool:
 	if not value is Dictionary or value.size()>12:
@@ -92,6 +133,8 @@ static func valid_people(value: Variant, region: int, time: int, worlds: Array) 
 		if not progress is Dictionary or not REQUESTS.has(progress.get("request")) or typeof(progress.get("completed"))!=TYPE_BOOL:
 			return false
 		if not whole(progress.get("last_talk_day"),-1,current_day):
+			return false
+		if progress.has("trust") and not whole(progress.trust,TRUST_MIN,TRUST_MAX):
 			return false
 	return true
 

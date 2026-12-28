@@ -113,6 +113,7 @@ static func read_one(path: String) -> Dictionary:
 				parsed.markets[key].stock[id]=int(parsed.markets[key].stock[id])
 		for key in parsed.people.keys():
 			parsed.people[key].last_talk_day=int(parsed.people[key].last_talk_day)
+			parsed.people[key].trust=Residents.trust_for(parsed.people[key])
 		for field in ["enemy","hp","max_hp","turn","rng"]:
 			parsed.combat[field]=int(parsed.combat[field])
 		return parsed

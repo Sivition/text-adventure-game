@@ -69,7 +69,7 @@ func _ready():
 
 	add_child(sky)
 	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	title_art.texture=preload("res://assets/title-pass.jpg")
+	title_art.texture=preload("res://assets/title-goat.jpg")
 	title_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	title_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	title_art.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -96,6 +96,7 @@ func clear(view: String):
 	var animate:=screen!=view and not reduced_motion
 	screen=view
 	title_art.visible=view in ["title","hero"]
+	title_art.modulate=Color("#7785a0") if view=="hero" else Color.WHITE
 	fx.set_wind_context(title_art.visible or (not game.state.is_empty() and not game.inside()))
 	sky.village=view=="title"
 	sky.queue_redraw()
@@ -141,8 +142,9 @@ func menu_button(parent: Control, title: String) -> MenuButton:
 	CommandTheme.popup(btn.get_popup())
 	return btn
 
-func spacer(parent: Control):
+func spacer(parent: Control, weight: float = 1.0):
 	var c:=Control.new()
+	c.size_flags_stretch_ratio=weight
 	c.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	parent.add_child(c)
 
@@ -152,21 +154,24 @@ func title_screen():
 	tools.alignment=BoxContainer.ALIGNMENT_END
 	content.add_child(tools)
 	settings(tools)
-	spacer(content)
+	spacer(content,0.5)
 	var header:=VBoxContainer.new()
 	content.add_child(header)
 	header.add_theme_constant_override("separation",4)
-	for label in [words(header,"ХРОНИКИ ПОГРАНИЧЬЯ",16,accent),words(header,"Огни Перевала",48),words(header,"Первый поход",22,accent)]:
-		label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	for label in [words(header,"ХРОНИКИ ПОГРАНИЧЬЯ",17,accent),words(header,"Огни Перевала",52)]:
+		label.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
+		label.add_theme_color_override("font_shadow_color",Color("#111833"))
+		label.add_theme_constant_override("shadow_offset_x",2)
+		label.add_theme_constant_override("shadow_offset_y",2)
 		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var row:=HBoxContainer.new()
-	row.alignment=BoxContainer.ALIGNMENT_CENTER
+	row.alignment=BoxContainer.ALIGNMENT_BEGIN
 	content.add_child(row)
 	button(row,"Новая игра",choose_hero)
 	var saved:=Storage.restore(save_path)
 	var resume:=button(row,"Продолжить",load_journey)
 	resume.disabled=saved.is_empty()
-	spacer(content)
+	spacer(content,1.5)
 
 func choose_hero():
 	clear("hero")
@@ -460,6 +465,11 @@ func open_market(notice: String = ""):
 	button(head,"В поход",func(): play("Поход продолжается."))
 	var summary:=words(content,"У вас %d монет · у торговца %d. Сделка занимает 1 ОХ. Запас обновляется на следующий день." % [int(game.state.coins),int(shop.coins)],14)
 	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var trust:=Residents.trust(game)
+	if trust>=Residents.TRUST_DISCOUNT:
+		words(content,"Цена для своих · −1 монета при покупке",15,accent)
+	elif trust<=Residents.TRUST_SURCHARGE:
+		words(content,"Наценка за обиду · +2 монеты при покупке",15,accent)
 	var goods:=VBoxContainer.new()
 	goods.add_theme_constant_override("separation",7)
 	content.add_child(goods)
@@ -498,24 +508,41 @@ func open_resident(notice: String = ""):
 	button(head,"В поход",func(): play("Поход продолжается."))
 	var role:=words(content,"Житель · "+str(person.role)+" · "+game.city_name(),15)
 	role.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var greeting:=words(content,str(person.greeting),17)
+	words(content,"%s · доверие %+d" % [Residents.description(int(person.trust)),int(person.trust)],15,accent)
+	var scroll:=ScrollContainer.new()
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
+	var card:=PanelContainer.new()
+	card.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel",skin(Color("#24231d")))
+	scroll.add_child(card)
+	var body:=VBoxContainer.new()
+	body.add_theme_constant_override("separation",10)
+	card.add_child(body)
+	var greeting:=words(body,str(person.greeting) if notice.is_empty() else notice,17)
 	greeting.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var request_id:=str(person.request)
 	if bool(person.completed):
-		words(content,"Вы помогли этому жителю. Он благодарит вас и обещает помнить услугу.",15,accent)
+		words(body,"Просьба выполнена",15,accent)
 	else:
-		var request:=words(content,"Просьба · %s ×1" % str(Inventory.item(request_id).name),19,accent)
-		request.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		var available:=Inventory.count(game.state,request_id)
-		var reward:=words(content,"У вас %d · награда %d монет · передача занимает 1 ОХ." % [available,int(person.reward)],14)
+		var reward:=words(body,"У вас %d · награда %d монет · 1 ОХ" % [available,int(person.reward)],14)
 		reward.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-		var help:=button(content,"Передать припасы",help_resident)
+		var help:=button(body,"Передать «%s» ×1" % str(Inventory.item(request_id).name),help_resident)
+		help.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
 		help.disabled=not Residents.help_error(game).is_empty()
-	var talk:=button(content,"Поговорить",func(): open_resident(game.talk_to_resident()))
-	talk.tooltip_text="Беседа бесплатна и доступна один раз в день."
-	if not notice.is_empty():
-		var response:=words(content,notice,16,accent)
-		response.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var has_talked:=int(person.last_talk_day)==Residents.today(game)
+	if has_talked:
+		words(body,"До завтра.",14,accent)
+	else:
+		var talk:=button(body,"Послушать",func(): open_resident(game.talk_to_resident()))
+		talk.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+		talk.tooltip_text="Доверие +1. Один разговор в день."
+		var joke:=button(body,"«%s»" % person.tease_line,func(): open_resident(game.tease_resident()))
+		joke.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+		var aside:=words(body,"С незнакомыми шутят осторожно." if int(person.trust)<2 else "С таким знакомством можно и подколоть.",14)
+		aside.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func help_resident():
 	open_resident(game.help_resident())

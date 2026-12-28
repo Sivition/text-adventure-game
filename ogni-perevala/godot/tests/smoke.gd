@@ -365,6 +365,29 @@ func residents_checks():
 			DirAccess.remove_absolute(path+suffix)
 	game.state.time=128
 	expect(game.talk_to_resident().contains("уже завершено"),"resident remembers completed request on a new day")
+	expect(Residents.trust(game)==5 and Commerce.buy_price(game,"rope")==5 and Commerce.sell_price(game,"rope")==3,"trust discount keeps the buyback price")
+	game.state.time=256
+	expect(game.talk_to_resident().contains(str(game.resident().story)),"trusted resident tells a personal story")
+	game.state.time=384
+	expect(game.tease_resident().contains(str(game.resident().banter)) and Residents.trust(game)==8,"an established friendship welcomes banter")
+	var completed: Dictionary=game.state.duplicate(true)
+	completed.people[Residents.key(game)].erase("trust")
+	expect(Storage.write(path,completed) and Residents.trust_for(Storage.restore(path).people[Residents.key(game)])==3,"legacy completed request restores goodwill")
+	for suffix in ["",".bak",".tmp"]:
+		if FileAccess.file_exists(path+suffix):
+			DirAccess.remove_absolute(path+suffix)
+	var stranger=Journey.new()
+	stranger.begin(0,"Инженер","Незнакомец")
+	stranger.state.p=int(stranger.world().cities[0].p)
+	stranger.state.local=Journey.GATE
+	for day in 3:
+		stranger.state.time=day*128
+		var reply: String=stranger.tease_resident()
+		expect(reply.contains("Доверие -1"),"a stranger dislikes the teasing")
+	expect(Commerce.buy_price(stranger,"rope")==8 and Commerce.sell_price(stranger,"rope")==3,"offended resident raises buying prices only")
+	var bad_trust: Dictionary=game.state.duplicate(true)
+	bad_trust.people[Residents.key(game)].trust=9
+	expect(not Storage.valid(bad_trust),"save rejects trust beyond the limit")
 	var invalid: Dictionary=game.state.duplicate(true)
 	invalid.people[Residents.key(game)].request="unknown"
 	expect(not Storage.valid(invalid),"save rejects an unknown resident request")
@@ -761,6 +784,11 @@ func exercise():
 	game.gather()
 	expect(game.state.time==136,"new day")
 	DirAccess.remove_absolute(file_path)
+	ui.fx.muted=true
+	ui.fx.sync_wind()
+	for player in ui.fx.players.values():
+		player.stop()
+	await create_timer(0.55).timeout
 	ui.queue_free()
 	await process_frame
 	print("Journey checks: ",checks,", failures: ",failures)

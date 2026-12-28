@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Inventory = preload("res://scripts/services/inventory.gd")
+const Residents = preload("res://scripts/services/residents.gd")
 const BASE_PRICES := {"berries":3,"rope":6,"herb":5,"wood":4,"stone":5}
 const GOODS := ["berries","rope","herb","wood","stone"]
 const TIME_COST := 4
@@ -43,10 +44,18 @@ static func market(game) -> Dictionary:
 static func buy_price(game, id: String) -> int:
 	if not BASE_PRICES.has(id):
 		return 0
-	return int(BASE_PRICES[id])
+	var base: int=BASE_PRICES[id]
+	if not can_trade_here(game):
+		return base
+	var trust:=Residents.trust(game)
+	if trust>=Residents.TRUST_DISCOUNT:
+		return base-1
+	if trust<=Residents.TRUST_SURCHARGE:
+		return base+2
+	return base
 
 static func sell_price(game, id: String) -> int:
-	return maxi(1,floori(buy_price(game,id)*0.6)) if BASE_PRICES.has(id) else 0
+	return maxi(1,floori(int(BASE_PRICES[id])*0.6)) if BASE_PRICES.has(id) else 0
 
 static func trade_error(game, id: String, buying: bool) -> String:
 	if not BASE_PRICES.has(id):

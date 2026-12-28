@@ -141,6 +141,9 @@ func resident() -> Dictionary:
 func talk_to_resident() -> String:
 	return Residents.talk(self)
 
+func tease_resident() -> String:
+	return Residents.talk(self,"tease")
+
 func help_resident() -> String:
 	var before := int(state.time)
 	return Events.after_action(self,before,Residents.help(self))
