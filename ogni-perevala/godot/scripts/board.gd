@@ -4,6 +4,7 @@ signal cell_chosen(cell: int)
 const ATLAS = preload("res://assets/atlas.png")
 const Journey = preload("res://scripts/journey.gd")
 const GROUND := ["#677449","#718051","#778753","#66774e","#36596a","#566648","#938365"]
+const Exploration = preload("res://scripts/services/exploration.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
 var game
 var radius := 25.0
@@ -69,13 +70,13 @@ func outline(at: Vector2, scale_factor: float) -> PackedVector2Array:
 		pts.append(at+Vector2.from_angle(PI*i/3-PI/2)*radius*scale_factor)
 	return pts
 
-func sprite(i: int, pos: Vector2, scale_factor: float = 1.0):
+func sprite(i: int, pos: Vector2, scale_factor: float = 1.0, tint: Color = Color.WHITE):
 	var extent:=Vector2(1.58,1.78)*radius*scale_factor
-	draw_texture_rect_region(ATLAS,Rect2(pos-extent*Vector2(0.5,0.65),extent),Rect2((i%8)*32,floori(i/8.0)*36,32,36))
+	draw_texture_rect_region(ATLAS,Rect2(pos-extent*Vector2(0.5,0.65),extent),Rect2((i%8)*32,floori(i/8.0)*36,32,36),tint)
 
 func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#172824"))
-	if not game or game.state.is_empty():
+	if not game or game.state.is_empty() or size.x<=10 or size.y<=10:
 		return
 	var town: bool=game.inside()
 	radius=clampf((size.y-20.0)/17.0,17,28) if town else clampf(minf(size.x/23,size.y/10),18,33)
@@ -83,6 +84,9 @@ func _draw():
 	var adjacent: Array=Journey.neighbours(game.position(),dims)
 	var titles: Dictionary={}
 	var camps: Dictionary=game.state.get("camp_sites",{})
+	var visible:=Exploration.visible(game)
+	var memory:=Exploration.memory(game)
+	var resident_cell:=TownLayout.resident_cell(game) if town else -1
 	if town:
 		for cell in TownLayout.SITES:
 			titles[cell]=TownLayout.SITES[cell].name
@@ -96,18 +100,23 @@ func _draw():
 		var at:=origin+plane(p)
 		if not area.has_point(at):
 			continue
-		var discovered: bool=town or game.state.seen.has(str(p))
-		var color:=Color("#283a34")
-		if town:
+		var clear_tile:=visible.has(p)
+		var discovered:=clear_tile or memory.has(str(p))
+		var color:=Color("#1c2b2c") if p%3==0 else Color("#202f30")
+		if town and discovered:
 			var palette: Array=TownLayout.PAVING if town_roads.has(p) else TownLayout.GRASS
 			color=palette[posmod(p*31+floori(p/7.0),palette.size())]
 		elif discovered:
 			color=Color(GROUND[int(game.world().land[p])])
+		if discovered and not clear_tile:
+			color=color.lerp(Color("#19292e"),0.62)
 		draw_colored_polygon(outline(at,0.986 if town else 0.978),color)
+		if town and clear_tile and not town_roads.has(p):
+			draw_ground_detail(at,p,color)
 		if discovered:
 			drawn.append(p)
 	if town:
-		draw_town_routes()
+		draw_town_routes(visible,memory)
 	for p in drawn:
 		var at:=origin+plane(p)
 		if p in adjacent:
@@ -118,9 +127,11 @@ func _draw():
 		if titles.has(p):
 			tile=int(TownLayout.SITES[p].tile) if town else 14
 		if tile>0:
-			sprite(tile,at,1.16 if town and titles.has(p) else 1.0)
-		if not town and camps.has(str(p)):
+			sprite(tile,at,1.16 if town and titles.has(p) else 1.0,Color.WHITE if visible.has(p) else Color("#65747a"))
+		if not town and visible.has(p) and camps.has(str(p)):
 			draw_camp_marker(at)
+	if town and visible.has(resident_cell):
+		draw_resident(center(resident_cell),resident_cell==game.position())
 	var hero:=center(game.position())+hero_walk_delta
 	draw_circle(hero+Vector2(0,radius*0.35),radius*0.43,Color("#10171299"))
 	if not reduced_motion:
@@ -132,18 +143,45 @@ func _draw():
 	sprite(23,hero)
 	if hovered>=0 and adjacent.has(hovered):
 		draw_circle(center(hovered),radius*0.1,Color("#fff0c8"))
-	draw_landmark_labels(titles,drawn,hero)
+	var label_cells: Array[int]=[]
+	for p in drawn:
+		if visible.has(p):
+			label_cells.append(p)
+	draw_landmark_labels(titles,label_cells,hero)
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#937949"),false,2)
 
-func draw_town_routes():
+func draw_ground_detail(at: Vector2, cell: int, color: Color):
+	for i in 3:
+		var noise:=posmod(cell*59+i*37,97)
+		var offset:=Vector2(posmod(noise*19,31)-15,posmod(noise*7,23)-11)*radius/25.0
+		draw_line(at+offset,at+offset+Vector2(3.0,-0.5),color.lightened(0.13),1.0,true)
+
+func draw_town_routes(visible: Dictionary, memory: Dictionary):
 	for route in TownLayout.ROUTES:
-		var points:=PackedVector2Array()
-		for p in route:
-			points.append(center(p))
-		draw_polyline(points,Color("#343429"),radius*0.57,true)
-		draw_polyline(points,Color("#9a7955"),radius*0.42,true)
-		for point in points:
-			draw_circle(point,radius*0.19,Color("#9a7955"),true,-1,true)
+		for i in range(1,route.size()):
+			var from: int=route[i-1]
+			var to: int=route[i]
+			if not (visible.has(from) or memory.has(str(from))) or not (visible.has(to) or memory.has(str(to))):
+				continue
+			var lit:=visible.has(from) and visible.has(to)
+			var color:=Color("#a68761") if lit else Color("#46504a")
+			var start:=center(from)
+			var end:=center(to)
+			draw_line(start,end,Color("#40382a") if lit else Color("#293234"),radius*0.49,true)
+			draw_line(start,end,color,radius*0.36,true)
+			draw_circle(start,radius*0.18,color,true,-1,true)
+			draw_circle(end,radius*0.18,color,true,-1,true)
+
+func draw_resident(at: Vector2, sharing_cell: bool):
+	if sharing_cell:
+		at+=Vector2(radius*0.64,-radius*0.19)
+	draw_circle(at+Vector2(0,radius*0.12),radius*0.41,Color("#58452c"),true,-1,true)
+	sprite(24+int(game.state.region)%6,at,0.9)
+	var bubble:=at+Vector2(radius*0.41,-radius*0.76)
+	draw_circle(bubble,7,Color("#253a3a"),true,-1,true)
+	draw_arc(bubble,7,0,TAU,20,Color("#f0c974"),1.0,true)
+	for x in [-3,0,3]:
+		draw_circle(bubble+Vector2(x,0),0.9,Color("#ffe6a2"),true,-1,true)
 
 func draw_landmark_labels(titles: Dictionary, drawn: Array[int], hero: Vector2):
 	var canvas:=Rect2(Vector2(5,5),size-Vector2(10,10))
@@ -190,7 +228,9 @@ func _gui_input(event):
 		var next_hover:=hit_cell(event.position)
 		if next_hover!=hovered:
 			hovered=next_hover
-			tooltip_text=str(TownLayout.SITES.get(hovered,{}).get("name","")) if game.inside() else ""
+			tooltip_text=""
+			if game and game.inside() and Exploration.visible(game).has(hovered):
+				tooltip_text="Житель" if hovered==TownLayout.resident_cell(game) else str(TownLayout.SITES.get(hovered,{}).get("name",""))
 			queue_redraw()
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		var chosen:=hit_cell(event.position)

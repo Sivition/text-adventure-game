@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Inventory = preload("res://scripts/services/inventory.gd")
+const TownLayout = preload("res://scripts/town_layout.gd")
 const PEOPLE = preload("res://assets/residents.json")
 const REQUESTS := ["berries","herb","fiber","stone","rope"]
 const HELP_TIME := 4
@@ -19,7 +20,7 @@ static func city_index(game) -> int:
 	return 0
 
 static func can_talk_here(game) -> bool:
-	return game.inside() and not game.city_name().is_empty()
+	return game.inside() and game.position()==TownLayout.resident_cell(game) and not game.city_name().is_empty()
 
 static func trust_for(progress: Dictionary) -> int:
 	return int(progress.get("trust",3 if progress.get("completed",false) else 0))
@@ -59,7 +60,7 @@ static func profile(game) -> Dictionary:
 
 static func talk(game, tone: String = "friendly") -> String:
 	if not can_talk_here(game):
-		return "Поговорить с жителем можно только в поселении."
+		return "Встаньте на одну клетку с жителем."
 	if tone not in ["friendly","tease"]:
 		return "Этот ответ недоступен."
 	var person := profile(game)
@@ -85,7 +86,7 @@ static func trust_change(change: int) -> String:
 
 static func help_error(game) -> String:
 	if not can_talk_here(game):
-		return "Помочь жителю можно только в поселении."
+		return "Встаньте на одну клетку с жителем."
 	var person := profile(game)
 	if bool(person.completed):
 		return "Вы уже выполнили просьбу этого жителя."

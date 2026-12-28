@@ -2,6 +2,7 @@ extends RefCounted
 
 const Inventory = preload("res://scripts/services/inventory.gd")
 const Residents = preload("res://scripts/services/residents.gd")
+const TownLayout = preload("res://scripts/town_layout.gd")
 const BASE_PRICES := {"berries":3,"rope":6,"herb":5,"wood":4,"stone":5}
 const GOODS := ["berries","rope","herb","wood","stone"]
 const TIME_COST := 4
@@ -10,7 +11,7 @@ static func market_key(game) -> String:
 	return "%d-%d" % [int(game.state.region),int(game.state.p)]
 
 static func can_trade_here(game) -> bool:
-	return game.inside() and not game.city_name().is_empty()
+	return game.inside() and game.position()==TownLayout.MARKET and not game.city_name().is_empty()
 
 static func city_index(game) -> int:
 	for i in game.world().cities.size():
@@ -61,7 +62,7 @@ static func trade_error(game, id: String, buying: bool) -> String:
 	if not BASE_PRICES.has(id):
 		return "Этот товар не торгуется."
 	if not can_trade_here(game):
-		return "Торговать можно только в поселении."
+		return "Торговать можно на клетке «Рынок»."
 	var shop := market(game)
 	var price := buy_price(game,id) if buying else sell_price(game,id)
 	if game.ap()<TIME_COST:

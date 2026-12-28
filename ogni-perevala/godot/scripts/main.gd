@@ -15,6 +15,9 @@ const CommandTheme = preload("res://scripts/command_theme.gd")
 const ResidentPortrait = preload("res://scripts/resident_portrait.gd")
 const Camp = preload("res://scripts/services/camp.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
+const TileActions = preload("res://scripts/services/tile_actions.gd")
+const TownLayout = preload("res://scripts/town_layout.gd")
+const Scavenging = preload("res://scripts/services/scavenging.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter"]
 const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
@@ -25,13 +28,12 @@ var board
 var status: Label
 var message: Label
 var caption: Label
-var water_btn: MenuButton
 var game_menu: MenuButton
 var confirm_load: ConfirmationDialog
-var city_btn: Button
-var wood_btn: MenuButton
+var tile_btn: Button
+var field_btn: MenuButton
+var tile_name: Label
 const GATHER_ITEMS := ["branch","fiber","stone","herb","berries"]
-var rest_btn: MenuButton
 var inventory_grid: GridContainer
 var inventory_scroll: ScrollContainer
 var inventory_body: BoxContainer
@@ -223,6 +225,7 @@ func start(fate: bool):
 	play("Дорога к "+str(game.world().cities[0].name)+" ведёт на север. Коснитесь соседнего гекса.")
 
 func play(info: String):
+	if game.inside(): game.reveal()
 	clear("play")
 	var head:=HFlowContainer.new()
 	content.add_child(head)
@@ -235,9 +238,6 @@ func play(info: String):
 	caption.clip_text=true
 	journey_menu(head)
 	button(head,"Рюкзак",show_pack)
-	if game.inside():
-		button(head,"Торговля",open_market)
-		button(head,"Житель",open_resident)
 	var row:=HFlowContainer.new()
 	content.add_child(row)
 	row.add_theme_constant_override("h_separation",10)
@@ -246,7 +246,7 @@ func play(info: String):
 	status=words(row,"",15)
 	status.custom_minimum_size.x=190
 	status.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	status.clip_text=true
+	status.custom_minimum_size.y=24
 	energy=meter(row,Color("#83bf87"))
 	thirst=meter(row,Color("#eba761"))
 	board=Board.new()
@@ -265,35 +265,15 @@ func play(info: String):
 	actions.add_theme_constant_override("h_separation",6)
 	actions.add_theme_constant_override("v_separation",6)
 	actions.alignment=FlowContainer.ALIGNMENT_CENTER
-	city_btn=button(actions,"Город",change_map)
-	add_command_icon(city_btn,"Город")
-	water_btn=menu_button(actions,"Вода")
-	add_command_icon(water_btn,"Искать")
-	var water_menu:=water_btn.get_popup()
-	water_menu.add_item("Поиск воды",0)
-	water_menu.add_item("Вскипятить одну порцию",1)
-	water_menu.add_item("Выпить чистую воду",2)
-	water_menu.about_to_popup.connect(refresh_water)
-	water_menu.id_pressed.connect(water_action)
-	wood_btn=menu_button(actions,"Добыча")
-	add_command_icon(wood_btn,"Дрова")
-	var gather_menu:=wood_btn.get_popup()
-	gather_menu.add_item("Запасти дрова · 2 ОХ",0)
-	for index in GATHER_ITEMS.size():
-		gather_menu.add_item(str(Inventory.item(GATHER_ITEMS[index]).name)+" · 2 ОХ",index+1)
-	gather_menu.about_to_popup.connect(refresh_gather)
-	gather_menu.id_pressed.connect(gather_action)
-	rest_btn=menu_button(actions,"Привал")
-	add_command_icon(rest_btn,"Привал")
-	var camp_menu:=rest_btn.get_popup()
-	camp_menu.add_item("Отдохнуть до следующей фазы",0)
-	camp_menu.add_item("Передохнуть · 2 ОХ",4)
-	camp_menu.add_separator()
-	camp_menu.add_item("Разбить стоянку · 2 ветки, 1 камень",1)
-	camp_menu.add_item("Кострище · 3 ветки, 3 камня",2)
-	camp_menu.add_item("Навес · 4 ветки, 4 волокна, 1 верёвка",3)
-	camp_menu.about_to_popup.connect(refresh_camp)
-	camp_menu.id_pressed.connect(camp_action)
+	tile_name=words(actions,"",18,accent)
+	tile_name.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	tile_name.custom_minimum_size.x=96
+	tile_name.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	tile_btn=button(actions,"Осмотреть",interact_tile)
+	field_btn=menu_button(actions,"Действия ▾")
+	var field_menu:=field_btn.get_popup()
+	field_menu.about_to_popup.connect(refresh_field_actions)
+	field_menu.id_pressed.connect(field_action)
 	refresh()
 	if game.combat_active():
 		open_combat(info)
@@ -314,9 +294,6 @@ func open_inventory(notice: String = ""):
 	words(head,weight_text,16)
 	button(head,"Назад",func(): play("Поход продолжается."))
 	button(head,"Ремесло",open_crafting)
-	if game.inside():
-		button(head,"Торговля",open_market)
-		button(head,"Житель",open_resident)
 	journey_menu(head)
 	var provisions:=words(content,"Вода %d · сырая %d · дрова %d" % [int(game.state.water),int(game.state.dirty),int(game.state.wood)],15,accent)
 	provisions.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -471,6 +448,9 @@ func craft_inventory_recipe(id: String):
 
 func open_market(notice: String = ""):
 	var shop:=game.market()
+	if shop.is_empty():
+		play("Торговля открывается на клетке «Рынок».")
+		return
 	clear("market")
 	var head:=HFlowContainer.new()
 	content.add_child(head)
@@ -512,13 +492,12 @@ func trade_market_item(id: String, buying: bool):
 func open_resident(notice: String = ""):
 	var person:=game.resident()
 	if person.is_empty():
-		play("Жителей можно встретить только в поселении.")
+		play(notice if not notice.is_empty() else "Встаньте на одну клетку с жителем.")
 		return
 	clear("resident")
 	var head:=HFlowContainer.new()
 	content.add_child(head)
 	words(head,str(person.name),28,accent)
-	button(head,"К рынку",open_market)
 	button(head,"В поход",func(): play("Поход продолжается."))
 	var role:=words(content,"Житель · "+str(person.role)+" · "+game.city_name(),15)
 	role.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -657,82 +636,82 @@ func feedback(info: String):
 func refresh():
 	var s: Dictionary=game.state
 	caption.text=("%s · %s" % [s.name,game.city_name() if game.inside() else "Перевал"])
-	status.text="День %d · %s    ОХ %s/8    Вода %d · сырая %d    Дрова %d" % [1+floori(s.time/128.0),Journey.PHASES[floori(s.time/32.0)%4],game.ap()/4.0,s.water,s.dirty,s.wood]
+	status.text="День %d · %s · ОХ %s/8" % [1+floori(s.time/128.0),Journey.PHASES[floori(s.time/32.0)%4],String.num(game.ap()/4.0,2)]
 	energy.value=s.stamina
 	thirst.value=s.thirst
 	energy.get_child(0).text="Силы  %d" % s.stamina
 	thirst.get_child(0).text="Жажда  %d" % s.thirst
-	city_btn.text="Выйти" if game.inside() else "Войти"
-	var available: Dictionary=Availability.evaluate(game)
-	city_btn.disabled=not available.passage
-	refresh_gather()
-	rest_btn.disabled=not available.rest
-	refresh_camp()
-	water_btn.text="Вода · %d" % s.water
-	refresh_water()
+	tile_name.text="Здесь · "+TileActions.name_at(game)
+	var action:=TileActions.primary(game)
+	var has_npc: bool=Residents.can_talk_here(game)
+	if has_npc:
+		tile_name.text+=" · Житель"
+	tile_btn.text={"inspect":"Осмотреть","enter":"Войти","exit":"На тракт","market":"Торговать",
+		"well":"Набрать воду","survey":"Подняться на башню","talk":"Поговорить","inn":"Отдых в трактире"}[action]
 	board.queue_redraw()
 
-func refresh_water():
-	var available: Dictionary=Availability.evaluate(game)
-	var menu:=water_btn.get_popup()
-	menu.set_item_text(0,"Набрать у берега · 2 ОХ" if available.direct_water else "Искать воду · %d%%" % game.chance())
-	if CampSites.built(game,"hearth"):
-		menu.set_item_text(1,"Очистить на кострище · 1 ОХ")
-	else:
-		menu.set_item_text(1,"Очистить воду · 1 полено")
-	menu.set_item_tooltip(1,"Сырая вода: %d. Дрова: %d." % [game.state.dirty,game.state.wood])
-	menu.set_item_text(2,"Выпить чистую воду · %d" % game.state.water)
-	menu.set_item_disabled(0,not available.forage)
-	menu.set_item_disabled(1,not available.boil)
-	menu.set_item_disabled(2,not available.drink)
+func interact_tile():
+	if screen!="play" or board.moving:
+		return
+	match TileActions.primary(game):
+		"enter","exit": change_map()
+		"market": open_market()
+		"talk": open_resident()
+		"well": run_command(func(): return TileActions.draw_water(game),"water")
+		"inn": run_command(func(): return TileActions.rest_at_inn(game),"fire")
+		"survey": feedback(TileActions.survey(game))
+		_: feedback(TileActions.inspect(game))
 
-func water_action(id: int):
+func add_field_option(menu: PopupMenu, id: int, title: String, allowed: bool=true):
+	menu.add_item(title,id)
+	menu.set_item_disabled(menu.item_count-1,not allowed)
+
+func refresh_field_actions():
+	var menu:=field_btn.get_popup()
+	menu.clear()
+	var available: Dictionary=Availability.evaluate(game)
+	add_field_option(menu,0,"Осмотреть клетку")
+	if Residents.can_talk_here(game):
+		add_field_option(menu,1,"Поговорить")
+	add_field_option(menu,2,"Передохнуть · 2 ОХ",Camp.breath_error(game).is_empty())
+	var shelter:=CampSites.built(game,"shelter")
+	add_field_option(menu,3,"Привал до следующей фазы · +%d сил" % (37 if shelter else 30))
+	menu.add_separator()
+	add_field_option(menu,4,"Выпить чистую воду · %d" % game.state.water,available.drink)
+	add_field_option(menu,6,"Очистить на кострище · 1 ОХ" if CampSites.built(game,"hearth") else "Очистить воду · 1 полено",available.boil)
+	if game.inside():
+		if game.position()==TownLayout.INN:
+			add_field_option(menu,8,"Отдохнуть в трактире · 2 монеты",TileActions.inn_error(game).is_empty())
+		return
+	var water_label: String="Набрать сырую воду · 2 ОХ" if available.direct_water else "Искать воду · %d%%" % game.chance()
+	add_field_option(menu,5,water_label,available.forage)
+	add_field_option(menu,7,"Запасти дрова · 2 ОХ",available.gather)
+	for index in GATHER_ITEMS.size():
+		var id: String=GATHER_ITEMS[index]
+		add_field_option(menu,10+index,"Собрать · %s ×%d" % [str(Inventory.item(id).name),Scavenging.quantity(game,id)],game.can_gather_item(id))
+	menu.add_separator()
+	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка"]
+	for i in CAMP_PROJECTS.size():
+		add_field_option(menu,20+i,project_labels[i],CampSites.project_error(game,CAMP_PROJECTS[i]).is_empty())
+
+func field_action(id: int):
 	if screen!="play" or board.moving:
 		return
 	match id:
-		0: run_command(func(): return game.forage(Availability.evaluate(game).direct_water),"water")
-		1: run_command(game.boil,"fire")
-		2: run_command(game.drink,"water")
-
-func refresh_gather():
-	var menu:=wood_btn.get_popup()
-	menu.set_item_disabled(0,not Availability.evaluate(game).gather)
-	for index in GATHER_ITEMS.size():
-		menu.set_item_disabled(index+1,not game.can_gather_item(GATHER_ITEMS[index]))
-
-func gather_action(id: int):
-	if screen!="play" or board.moving:
-		return
-	if id==0:
-		run_command(game.gather,"wood")
-	elif id>=1 and id<=GATHER_ITEMS.size():
-		run_command(func(): return game.gather_item(GATHER_ITEMS[id-1]),"wood")
-
-func refresh_camp():
-	var menu:=rest_btn.get_popup()
-	var shelter:=CampSites.built(game,"shelter")
-	var breath:=menu.get_item_index(4)
-	var breath_error:=Camp.breath_error(game)
-	menu.set_item_disabled(breath,not breath_error.is_empty())
-	menu.set_item_tooltip(breath,breath_error if not breath_error.is_empty() else "Восстанавливает до 18 сил и снимает до 2 усталости.")
-	rest_btn.text="Стоянка" if CampSites.at_site(game) else "Привал"
-	menu.set_item_text(0,"Отдохнуть под навесом · +37 сил" if shelter else "Отдохнуть · +30 сил")
-	for project_index in CAMP_PROJECTS.size():
-		var id: String=CAMP_PROJECTS[project_index]
-		var index:=menu.get_item_index(project_index+1)
-		var error:=CampSites.project_error(game,id)
-		menu.set_item_disabled(index,not error.is_empty())
-		menu.set_item_tooltip(index,error if not error.is_empty() else "Стоимость: 1 ОХ, %d сил." % CampSites.PROJECTS[id].cost)
-
-func camp_action(id: int):
-	if screen!="play" or board.moving:
-		return
-	if id==0:
-		run_command(game.rest,"fire")
-	elif id==4:
-		run_command(game.catch_breath,"fire")
-	elif id>=1 and id<=CAMP_PROJECTS.size():
-		run_command(func(): return game.build_camp(CAMP_PROJECTS[id-1]),"wood")
+		0: feedback(TileActions.inspect(game))
+		1: open_resident()
+		2: run_command(game.catch_breath,"fire")
+		3: run_command(game.rest,"fire")
+		4: run_command(game.drink,"water")
+		5: run_command(func(): return game.forage(Availability.evaluate(game).direct_water),"water")
+		6: run_command(game.boil,"fire")
+		7: run_command(game.gather,"wood")
+		8: run_command(func(): return TileActions.rest_at_inn(game),"fire")
+		_:
+			if id>=10 and id<10+GATHER_ITEMS.size():
+				run_command(func(): return game.gather_item(GATHER_ITEMS[id-10]),"wood")
+			elif id>=20 and id<20+CAMP_PROJECTS.size():
+				run_command(func(): return game.build_camp(CAMP_PROJECTS[id-20]),"wood")
 
 func _unhandled_key_input(event):
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -749,6 +728,10 @@ func _unhandled_key_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if screen!="play":
+		return
+	if event.physical_keycode in [KEY_SPACE,KEY_ENTER]:
+		interact_tile()
+		get_viewport().set_input_as_handled()
 		return
 	var index = {KEY_Q:0,KEY_E:1,KEY_A:2,KEY_D:3,KEY_Z:4,KEY_X:5,KEY_C:5,KEY_LEFT:2,KEY_RIGHT:3}.get(event.physical_keycode,-1)
 	var dims:Vector2i=game.dimensions()
@@ -888,23 +871,11 @@ func change_map():
 	fx.cue("step")
 	play(result)
 
-func command(row,title:String,action:Callable,sound:String)->Button:
-	var btn:=button(row,title,func(): run_command(action,sound))
-	add_command_icon(btn,title)
-	return btn
-
-func add_command_icon(btn: Button, title: String):
-	btn.add_theme_font_size_override("font_size",15)
-	for style in ["normal","hover","pressed","disabled"]:
-		var panel:=btn.get_theme_stylebox(style).duplicate() as StyleBox
-		panel.content_margin_left=43
-		btn.add_theme_stylebox_override(style,panel)
-	var icon=preload("res://scripts/emblem.gd").new(title)
-	btn.add_child(icon)
-	icon.position=Vector2(6,6)
-
 func move_to(p:int):
 	if board.moving: return
+	if p==game.position():
+		interact_tile()
+		return
 	var old:int=game.position()
 	feedback(game.walk(p))
 	if old!=game.position() and screen=="play":

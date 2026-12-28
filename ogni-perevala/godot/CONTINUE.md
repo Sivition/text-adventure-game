@@ -26,7 +26,7 @@
     godot --headless --script tests/smoke.gd
     godot --headless --script tests/contracts.gd
 
-Проверять число ошибок и код возврата. Эталон tests/contracts.json получен на ab28160f с seed 123. Он фиксирует аргументы, ответ и изменённые поля 17 последовательных вызовов. Тест сравнивает нормализованный JSON, чтобы версии Godot одинаково проверяли числа и пустые словари. При добавлении механики проверять успех и отказ. Не заменять эталон автоматически. Сборка Windows и Android выполняется в .github/workflows/ogni-godot.yml на Godot 4.4.1.
+Проверять число ошибок и код возврата. Эталон tests/contracts.json получен на ab28160f с seed 123. Он фиксирует аргументы, ответ и изменённые поля последовательных вызовов. Первоначальный эталон включал 17 вызовов, позже сценарий входа и выхода был расширен вручную. Тест сравнивает нормализованный JSON, чтобы версии Godot одинаково проверяли числа и пустые словари. При добавлении механики проверять успех и отказ. Не заменять эталон автоматически. Сборка Windows и Android выполняется в .github/workflows/ogni-godot.yml на Godot 4.4.1.
 ## Контракт торговли
 `Commerce` расположен в `scripts/services/commerce.gd`. Торговля разрешена только при `Journey.inside()` на гексе города. `Journey.market()` возвращает словарь текущего рынка и создаёт его при первом открытии. `Journey.buy_item(id)` и `Journey.sell_item(id)` сохраняют строковый результат и проходят через обработчик timed-событий. Каждая успешная сделка изменяет время на 4 единицы, то есть на 1 ОХ. Отказ по месту, AP, деньгам, запасу, предмету или вместимости не списывает товар и деньги.
 
@@ -52,7 +52,7 @@
 
 Существующий `atlas.png` содержит пиксельные варианты поселений, зданий, ландшафта и путника. Визуальный этап проверен и отправлен коммитом `39d9380`. Пошаговый бой завершён в коммите `7d4814a`.
 ## Передача работы
-Сохранены прежние методы Journey и чтение сохранений версии 1. В версиях сохранения 1 необязательны поля `items`, `item_harvest`, `event_meter`, `event_rng`, `event_last`, `coins`, `markets`, `people`, `combat`. Storage заполняет значения по умолчанию и нормализует вложенные целые значения. Контрактный эталон `tests/contracts.json` остаётся исходным.
+Сохранены прежние методы Journey и чтение сохранений версии 1. В версиях сохранения 1 необязательны поля `items`, `item_harvest`, `event_meter`, `event_rng`, `event_last`, `coins`, `markets`, `people`, `combat`. Storage заполняет значения по умолчанию и нормализует вложенные целые значения. История изменения эталона `tests/contracts.json` зафиксирована в соответствующих этапах ниже.
 
 Панель действий адаптируется к 360, 960 и 1920 пикселям. Рюкзак использует 24 слота и SVG-атлас. Механики доступности, инвентаря, добычи, событий, ремесла, торговли, жителей и боя вынесены из UI в отдельные службы. Добываются ветки, волокно, камни, травы и ягоды. Есть шесть рецептов, рынки с пятью товарами и просьба жителя для каждого посещённого города. События начинают с 5%, растут шагом 2 п.п. до 23%. Бой стоит 1 ОХ за ход, использует выносливость и может завершиться отходом, победой или усталостью.
 
@@ -151,3 +151,28 @@
 Общая тема находится в `assets/fonts/chronicle-theme.tres` и подключена в `project.godot`. Оригинальные вариативные TTF и лицензии SIL OFL 1.1 взяты из каталогов [Alegreya](https://github.com/google/fonts/tree/main/ofl/alegreya) и [Cormorant Garamond](https://github.com/google/fonts/tree/main/ofl/cormorantgaramond). Начертания настраиваются ресурсами FontVariation. Лицензии включены в пресеты Windows и Android.
 
 На Godot 4.4.1 прошла 291 smoke-проверка и 17 контрактов. Проверены компоновки на узком экране, загрузка обоих шрифтов и кириллицы в Windows-экспорте, заставка, диалог и городская карта. Сохранения совместимы с предыдущей версией. Следующая механика по очереди — питьё сырой воды и болезнь с проверкой сочетания с передышкой и лечением.
+
+## Клетки, жители и туман
+
+Актуальная Windows-сборка — `build/Ogni-Frontier.exe`. Внизу карты показано место под героем, основное действие и меню «Действия». Клик по своей клетке, пробел и Enter выполняют основное действие. Добыча, обработка воды и отдых вынесены в контекстное меню. Обычные клетки можно осматривать и использовать для отдыха. Особые места имеют собственные действия. Колодец даёт порцию чистой воды за 1 ОХ. Башня открывает кварталы в радиусе четырёх клеток. На постоялом дворе можно восстановить до 24 сил и снять до 2 усталости за 2 монеты и 1 ОХ.
+
+Торговля доступна на клетке рынка. Утром и днём житель стоит на дороге к воротам, вечером у площади, ночью в постоялом дворе. На карте видимого жителя отмечает пузырь реплики. Диалог доступен на его клетке. Помощь, доверие и покупки по-прежнему относятся ко всему поселению.
+
+Городской шаг расходует 1 силу и не расходует ОХ. Выход доступен у ворот даже при нулевых силах. Если силы кончились в другом месте, обычный привал доступен. Туман различает незнакомые, разведанные и видимые клетки. Радиус обзора составляет 2 клетки в городе и 3 на тракте. Карта каждого города сохраняет разведанные клетки в необязательном `town_seen`. Сохранения версии 1 без поля получают пустую память города. Существующее положение героя сохраняется.
+
+Методы Journey сохраняют сигнатуры. Намеренно меняются условия `passage()`, `market()`, `buy_item()`, `sell_item()`, `resident()` и связанных диалогов. Место действия проверяют `movement.gd`, `commerce.gd` и `residents.gd`. Осмотр, колодец, трактир и башня находятся в `tile_actions.gd`. Эталон контрактов обновлён вручную для нового расхода сил, отказа выйти вне ворот и возврата к воротам. Новый визуальный ключ исключён из исторического сравнения и отдельно проверен в smoke на сохранение, миграцию и ошибки структуры.
+
+В `assets/portraits-v2/` находятся шесть новых контрастных портретов из встроенного ImageGen. Старые портреты оставлены в исходниках. Общий запрос:
+
+> A single original square portrait asset for a 2D storybook fantasy videogame, strong individualized character design with eccentric expression, chest-up and face quite large, looking straight at player. Bold hand-inked comic contour, bright complementary gouache colors, sharp simple graphic forms with deliberate separation of light and shadow, stylized proportions, artfully composed diagonals. Warm gold side light on face and one deeply saturated background color. Consistent clean edges. Mood witty and grounded like an illustrated tavern tale, not photorealistic. Frame with breathing room all around, no hands in front of face, no labels, no border, no UI, no lettering. Subject:
+
+Описание после Subject:
+
+- `mara` — Mara, older herbalist with olive skin, silver streak in dark waves, green headscarf, mischievous brow, rosemary brooch, rich violet and green backdrop.
+- `toren` — Toren, burly carpenter with square face, close brown hair white at one temple, full tidy brown beard, skeptical friendly gaze, teal leather apron and mustard shirt. Sienna workshop behind.
+- `ena` — Ena, wiry younger adult berry gatherer with freckles, dark brown skin and auburn double braids, mustard hood, suppressed grin, Rowan leaves behind.
+- `veyr` — Veyr, weathered slender wagoner wearing teal felt cap, lined face with hooked nose and thin salt-and-pepper moustache, amused sideways smile, rust scarf and cold turquoise sky.
+- `sivra` — Sivra, round-faced middle-aged innkeeper with abundant black curls pinned up by crimson cloth, warm brown skin, warm amused eyes, wine red dress and cream collar. Honey gold candlelight.
+- `orin` — Orin, older Black mason with blocky face and neat white beard, thick white eyebrows, stoic look with a trace of a smile, slate blue vest and brick-red neck scarf. Painted blue stone arch behind.
+
+На Godot 4.4.1 прошли 294 smoke-проверки и 19 контрактов. В Windows-экспорте с OpenGL проверены вход, туман, выбор клетки, списание сил, разговор с жителем, загрузка нового портрета, торговля и возвращение к воротам. Текущая музыка сохранена. Следующий этап выживания — сырая вода, болезнь и лечение. Для города следующим этапом могут стать разные схемы поселений и дополнительные действия у мельницы и домов.

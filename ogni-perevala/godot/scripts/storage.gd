@@ -12,6 +12,21 @@ const CampSites = preload("res://scripts/services/camp_sites.gd")
 static func whole(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=low and value<=high and floor(value)==value
 
+static func valid_town_memory(value: Variant, world: Dictionary) -> bool:
+	if not value is Dictionary or value.size()>world.cities.size():
+		return false
+	var city_cells: Dictionary={}
+	for city in world.cities:
+		city_cells[str(int(city.p))]=true
+	for city_cell in value:
+		var cells: Variant=value[city_cell]
+		if not city_cells.has(city_cell) or not cells is Dictionary or cells.size()>143:
+			return false
+		for cell in cells:
+			if not cell is String or not cell.is_valid_int() or str(int(cell))!=cell or not whole(int(cell),0,142) or not is_same(cells[cell],true):
+				return false
+	return true
+
 static func valid(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version")!=1:
 		return false
@@ -60,6 +75,8 @@ static func valid(data: Variant) -> bool:
 	if data.has("combat") and not Combat.valid_state(data.combat):
 		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
+	if data.has("town_seen") and not valid_town_memory(data.town_seen,world):
+		return false
 	if data.has("camp_sites") and not CampSites.valid_sites(data.camp_sites,world):
 		return false
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
@@ -77,6 +94,8 @@ static func read_one(path: String) -> Dictionary:
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
 		var parsed:Dictionary=document.data
+		if not parsed.has("town_seen"):
+			parsed.town_seen={}
 		if not parsed.has("camp_sites"):
 			parsed.camp_sites={}
 		for k in parsed.keys():

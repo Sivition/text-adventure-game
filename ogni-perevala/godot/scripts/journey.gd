@@ -13,12 +13,13 @@ const Crafting = preload("res://scripts/services/crafting.gd")
 const Commerce = preload("res://scripts/services/commerce.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const Combat = preload("res://scripts/services/combat.gd")
+const TownLayout = preload("res://scripts/town_layout.gd")
 
 const WORLDS = preload("res://assets/worlds.json")
 const ORIGINS = preload("res://assets/origins.json")
 const WORLD := Vector2i(35,25)
 const TOWN := Vector2i(13,11)
-const GATE := 123
+const GATE := TownLayout.GATE
 const PHASES := ["Утро","День","Вечер","Ночь"]
 var state: Dictionary
 var random := RandomNumberGenerator.new()
@@ -28,7 +29,7 @@ func begin(region: int, origin: String, hero_name: String):
 		"p":int(WORLDS.data[region].start),"local":-1,"time":0,"stamina":100,"thirst":0,
 		"dirty":0,"water":2,"wood":1,"tired":0,"practice":0,"searches":{},"seen":{},"items":{},"item_harvest":{},
 		"event_meter":0,"event_rng":int(hash(hero_name + str(region))) & 2147483647,"event_last":-1,"coins":8,"markets":{},"people":{},
-		"combat":{"active":false,"enemy":0,"hp":0,"max_hp":0,"intent":"attack","turn":0,"rng":1},"camp_sites":{}}
+		"combat":{"active":false,"enemy":0,"hp":0,"max_hp":0,"intent":"attack","turn":0,"rng":1},"camp_sites":{},"town_seen":{}}
 	if state.name.is_empty():
 		state.name = "Странник"
 	reveal()

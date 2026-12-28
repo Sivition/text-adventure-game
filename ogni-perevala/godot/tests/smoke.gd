@@ -11,6 +11,8 @@ const Crafting=preload("res://scripts/services/crafting.gd")
 const Commerce=preload("res://scripts/services/commerce.gd")
 const Residents=preload("res://scripts/services/residents.gd")
 const Combat=preload("res://scripts/services/combat.gd")
+const Exploration=preload("res://scripts/services/exploration.gd")
+const TileActions=preload("res://scripts/services/tile_actions.gd")
 const TownLayout=preload("res://scripts/town_layout.gd")
 var failures:=0
 var checks:=0
@@ -284,6 +286,8 @@ func commerce_checks():
 	game.begin(0,"Инженер","Торговля")
 	game.state.p=int(game.world().cities[0].p)
 	game.state.local=Journey.GATE
+	expect(game.market().is_empty() and game.buy_item("berries").contains("Рынок"),"town gate cannot sell goods")
+	game.state.local=TownLayout.MARKET
 	game.state.event_rng=1
 	var shop: Dictionary=game.market()
 	expect(Commerce.buy_price(game,"berries")==3 and Commerce.buy_price(game,"rope")==6 and Commerce.buy_price(game,"herb")==5 and Commerce.buy_price(game,"wood")==4 and Commerce.buy_price(game,"stone")==5,"settlement purchase prices match the zero-trust HTML table")
@@ -320,8 +324,8 @@ func commerce_checks():
 	game.state.time=128
 	game.state.local=-1
 	before=game.state.duplicate(true)
-	expect(game.buy_item("berries")=="Торговать можно только в поселении." and game.state==before,"trade requires being inside a town")
-	game.state.local=Journey.GATE
+	expect(game.buy_item("berries")=="Торговать можно на клетке «Рынок»." and game.state==before,"trade requires being inside a town")
+	game.state.local=TownLayout.MARKET
 	game.state.time=128
 	shop=game.market()
 	expect(shop.day==1 and shop.stock.berries==Commerce.stock_for(game,0).berries,"market restocks after a day · day %d berries %d expected %d" % [shop.day,shop.stock.berries,Commerce.stock_for(game,0).berries])
@@ -340,9 +344,9 @@ func commerce_checks():
 func residents_checks():
 	var game=Journey.new()
 	game.begin(0,"Инженер","Житель")
-	expect(game.talk_to_resident()=="Поговорить с жителем можно только в поселении.","resident interaction requires a settlement")
+	expect(game.talk_to_resident()=="Встаньте на одну клетку с жителем.","resident interaction requires a settlement")
 	game.state.p=int(game.world().cities[0].p)
-	game.state.local=Journey.GATE
+	game.state.local=TownLayout.resident_cell(game)
 	game.state.event_rng=1
 	var person:=game.resident()
 	var greeted:=game.talk_to_resident()
@@ -366,7 +370,9 @@ func residents_checks():
 			DirAccess.remove_absolute(path+suffix)
 	game.state.time=128
 	expect(game.talk_to_resident().contains("уже завершено"),"resident remembers completed request on a new day")
+	game.state.local=TownLayout.MARKET
 	expect(Residents.trust(game)==5 and Commerce.buy_price(game,"rope")==5 and Commerce.sell_price(game,"rope")==3,"trust discount keeps the buyback price")
+	game.state.local=TownLayout.resident_cell(game)
 	game.state.time=256
 	expect(game.talk_to_resident().contains(str(game.resident().story)),"trusted resident tells a personal story")
 	game.state.time=384
@@ -380,11 +386,12 @@ func residents_checks():
 	var stranger=Journey.new()
 	stranger.begin(0,"Инженер","Незнакомец")
 	stranger.state.p=int(stranger.world().cities[0].p)
-	stranger.state.local=Journey.GATE
+	stranger.state.local=TownLayout.resident_cell(stranger)
 	for day in 3:
 		stranger.state.time=day*128
 		var reply: String=stranger.tease_resident()
 		expect(reply.contains("Доверие -1"),"a stranger dislikes the teasing")
+	stranger.state.local=TownLayout.MARKET
 	expect(Commerce.buy_price(stranger,"rope")==8 and Commerce.sell_price(stranger,"rope")==3,"offended resident raises buying prices only")
 	var bad_trust: Dictionary=game.state.duplicate(true)
 	bad_trust.people[Residents.key(game)].trust=9
@@ -392,6 +399,45 @@ func residents_checks():
 	var invalid: Dictionary=game.state.duplicate(true)
 	invalid.people[Residents.key(game)].request="unknown"
 	expect(not Storage.valid(invalid),"save rejects an unknown resident request")
+
+func tile_context_checks(path: String):
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	expect(TileActions.draw_water(game).contains("колодца"),"well requires its own tile")
+	game.state.p=int(game.world().cities[0].p)
+	game.passage()
+	game.state.stamina=0
+	var next: int=game.neighbours(Journey.GATE,Journey.TOWN)[2]
+	expect(game.walk(next).contains("Силы") and game.position()==Journey.GATE,"zero strength blocks steps")
+	expect(game.passage().contains("вышли"),"gate exit remains possible at zero strength")
+	game.passage()
+	game.rest()
+	expect(game.state.stamina>0,"rest prevents a city soft lock")
+	game.state.local=TownLayout.WELL
+	var time: int=game.state.time
+	expect(TileActions.draw_water(game).contains("Колодец") and game.state.water==3 and game.state.time==time+4,"well dispenses clean water for an action point")
+	game.state.local=TownLayout.INN
+	game.state.stamina=60
+	time=game.state.time
+	expect(TileActions.rest_at_inn(game).contains("трактире") and game.state.coins==6 and game.state.stamina==84 and game.state.time==time+4,"inn offers paid recovery")
+	game.state.local=TownLayout.TOWER
+	game.reveal()
+	var before:=Exploration.memory(game).size()
+	expect(TileActions.survey(game).contains("новые кварталы") and Exploration.memory(game).size()>before,"tower adds map memory")
+	expect(Exploration.visible(game).size()<Exploration.memory(game).size(),"explored terrain remains distinct from current sight")
+	expect(Storage.write(path,game.state) and Storage.restore(path).town_seen==game.state.town_seen,"city fog round trips")
+	var bad_fog: Dictionary=game.state.duplicate(true)
+	bad_fog.town_seen[str(game.state.p)]["143"]=true
+	expect(not Storage.valid(bad_fog),"save rejects town fog outside the city map")
+	var legacy: Dictionary=game.state.duplicate(true)
+	legacy.erase("town_seen")
+	expect(Storage.write(path,legacy) and Storage.restore(path).town_seen.is_empty(),"old city saves open without exploration memory")
+	for suffix in ["",".bak",".tmp"]:
+		if FileAccess.file_exists(path+suffix):
+			DirAccess.remove_absolute(path+suffix)
+	game.state.time=96
+	expect(TownLayout.resident_cell(game)==41 and not Residents.can_talk_here(game),"resident moves to the inn at night")
+
 
 func combat_checks():
 	var game=Journey.new()
@@ -549,21 +595,23 @@ func exercise():
 	residents_checks()
 	combat_checks()
 	camp_checks(file_path+"-camp")
+	tile_context_checks(file_path+"-tiles")
 	var available: Dictionary=Availability.evaluate(game)
-	var water_menu: PopupMenu=ui.water_btn.get_popup()
-	expect(ui.city_btn.disabled==not available.passage and not ui.water_btn.disabled,"water menu remains reachable")
-	expect(water_menu.is_item_disabled(0)==not available.forage and water_menu.is_item_disabled(1)==not available.boil and water_menu.is_item_disabled(2)==not available.drink,"water menu follows action availability")
-	expect(ui.wood_btn.get_popup().is_item_disabled(0)==not available.gather and ui.rest_btn.disabled==not available.rest,"UI resource availability")
+	ui.refresh_field_actions()
+	var water_menu: PopupMenu=ui.field_btn.get_popup()
+	expect(ui.tile_btn.text=="Осмотреть" and not ui.field_btn.disabled,"current cell can be inspected")
+	expect(water_menu.is_item_disabled(water_menu.get_item_index(5))==not available.forage and water_menu.is_item_disabled(water_menu.get_item_index(6))==not available.boil and water_menu.is_item_disabled(water_menu.get_item_index(4))==not available.drink,"context menu follows water availability")
+	expect(water_menu.is_item_disabled(water_menu.get_item_index(7))==not available.gather,"context menu follows gathering availability")
 	var stored_water: int=game.state.water
 	game.state.thirst=20
 	ui.refresh()
-	water_menu.id_pressed.emit(2)
+	water_menu.id_pressed.emit(4)
 	expect(game.state.water==stored_water-1 and game.state.thirst==0,"drinking through water menu")
 	game.state.water=stored_water
 	game.state.dirty=1
 	game.state.wood=1
 	ui.refresh()
-	water_menu.id_pressed.emit(1)
+	water_menu.id_pressed.emit(6)
 	expect(game.state.water==stored_water+1 and game.state.dirty==0 and game.state.wood==0,"boiling through water menu")
 	game.state.water=stored_water
 	game.state.wood=1
@@ -607,12 +655,12 @@ func exercise():
 	expect(not ui.board.moving and ui.board.shift.length()<.01,"camera settles")
 	var actions=ui.content.get_child(-1).get_child(0)
 	print("Action bar ",actions.size," minimum ",actions.get_combined_minimum_size())
-	expect(actions.get_combined_minimum_size().x<=912 and actions.get_child(0).position.y==actions.get_child(3).position.y,"single action row")
-	expect(actions.get_child_count()==4,"four map commands")
+	expect(actions.get_combined_minimum_size().x<=912 and actions.get_child(1).position.y==actions.get_child(2).position.y,"single action row")
+	expect(actions.get_child_count()==3,"cell label and two contextual controls")
 	var edge := 0.0
 	for button in actions.get_children():
 		var rect: Rect2 = button.get_rect()
-		expect(rect.position.x>=edge and rect.end.x<=actions.size.x and rect.position.y==actions.get_child(0).position.y,"action fits: "+button.text)
+		expect(rect.position.x>=edge and rect.end.x<=actions.size.x and rect.position.y>=0 and rect.end.y<=actions.size.y,"action fits: "+button.text)
 		edge=rect.end.x
 	var base_size: Vector2=ui.size
 	ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
@@ -689,30 +737,32 @@ func exercise():
 	await process_frame
 	expect(ui.screen=="play","return from inventory")
 	expect(game.state.p==city and game.state.time==4,"world movement")
-	ui.city_btn.pressed.emit()
+	ui.tile_btn.pressed.emit()
 	await process_frame
-	var town_commands: Array[String]=[]
-	for control in ui.content.get_child(0).get_children():
-		if control is Button:
-			town_commands.append(control.text)
-	expect(game.inside() and "Торговля" in town_commands and "Житель" in town_commands,"entering town exposes city services without reopening the map")
+	expect(game.inside() and ui.tile_btn.text=="На тракт","entering reveals the context for the gate")
+	expect(not Exploration.memory(game).has("6") and Exploration.visible(game).has(TownLayout.GATE),"town begins partially hidden")
+	expect(game.market().is_empty() and game.resident().is_empty(),"gate cannot open market or resident")
 	ui.open_inventory()
 	await process_frame
 	var market_base_size: Vector2=ui.size
 	ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	ui.size=Vector2(360,540)
-	ui.open_market()
+	game.state.local=TownLayout.MARKET
+	ui.play("Рынок")
+	ui.interact_tile()
 	await process_frame
 	await process_frame
 	expect(ui.screen=="market" and game.market().has("stock") and ui.content.size.x<=312,"market screen opens and fits at a settlement on narrow screens · %.1f" % ui.content.size.x)
-	ui.open_resident()
+	game.state.local=TownLayout.resident_cell(game)
+	ui.play("Житель")
+	ui.interact_tile()
 	await process_frame
 	await process_frame
 	expect(ui.screen=="resident" and game.resident().has("request") and ui.content.size.x<=312,"resident request screen fits at narrow width · %.1f" % ui.content.size.x)
 	expect(ui.resident_row.vertical and ui.resident_portrait.artwork.texture!=null,"phone layout places the resident portrait above dialogue")
 	var portrait_paths: Dictionary={}
 	for person in Residents.PEOPLE.data:
-		var path: String="res://assets/portraits/%s.jpg" % person.id
+		var path: String="res://assets/portraits-v2/%s.jpg" % person.id
 		var portrait:=load(path) as Texture2D
 		expect(portrait!=null and portrait.get_height()>portrait.get_width() and not portrait_paths.has(path),"portrait for "+str(person.name))
 		portrait_paths[path]=true
@@ -730,6 +780,7 @@ func exercise():
 	ui.game=game
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.size=market_base_size
+	game.state.local=Journey.GATE
 	ui.play("Поход продолжается.")
 	await process_frame
 	var old_time:int=game.state.time
@@ -738,14 +789,17 @@ func exercise():
 	for route in TownLayout.ROUTES:
 		for i in range(1,route.size()):
 			expect(Journey.neighbours(route[i-1],Journey.TOWN).has(route[i]),"town route connects adjacent hexes")
+	var city_stamina: int=game.state.stamina
 	var local_start: Vector2=ui.board.center(game.position())
 	ui.board.reduced_motion=false
 	ui.move_to(local_step)
 	expect((ui.board.center(local_step)+ui.board.hero_walk_delta).distance_to(local_start)<0.01,"town movement starts at the old visible position")
 	await create_timer(0.35).timeout
 	expect(ui.board.hit_cell(ui.board.center(local_step))==local_step and ui.board.hero_walk_delta==Vector2.ZERO,"hero and city hit test settle at the destination")
-	expect(game.state.local==local_step and game.state.time==old_time,"free city step")
+	expect(game.state.local==local_step and game.state.time==old_time and game.state.stamina==city_stamina-1,"city step costs one strength without spending action points")
 	expect(Storage.write(file_path,game.state),"save in city")
+	expect(game.passage().contains("через ворота") and game.inside(),"exit requires gate")
+	game.walk(Journey.GATE)
 	game.passage()
 	expect(not game.inside() and game.state.p==city,"exit")
 	var field: int=-1

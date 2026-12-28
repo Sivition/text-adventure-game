@@ -1,19 +1,44 @@
 extends RefCounted
 
-static func reveal(game):
-	var state: Dictionary = game.state
-	var frontier := [int(state.p)]
-	var seen := {int(state.p):true}
-	for i in 3:
+static func area(game, start: int, dimensions: Vector2i, distance: int) -> Dictionary:
+	var frontier := [start]
+	var seen := {start:true}
+	for i in distance:
 		var next := []
 		for p in frontier:
-			for n in game.neighbours(p,game.WORLD):
+			for n in game.neighbours(p,dimensions):
 				if n>=0 and not seen.has(n):
 					seen[n]=true
 					next.append(n)
 		frontier=next
+	return seen
+
+static func visible(game) -> Dictionary:
+	return area(game,game.position(),game.dimensions(),2 if game.inside() else 3)
+
+static func reveal(game):
+	var state: Dictionary=game.state
+	var seen:=visible(game)
+	var memory: Dictionary=state.seen
+	if game.inside():
+		if not state.has("town_seen"):
+			state.town_seen={}
+		var city:=str(int(state.p))
+		if not state.town_seen.has(city):
+			state.town_seen[city]={}
+		memory=state.town_seen[city]
 	for p in seen:
-		state.seen[str(p)]=true
+		memory[str(p)]=true
+
+static func memory(game) -> Dictionary:
+	return game.state.get("town_seen",{}).get(str(int(game.state.p)),{}) if game.inside() else game.state.seen
+
+static func survey_town(game) -> bool:
+	var memory_map:=memory(game)
+	var known:=memory_map.size()
+	for cell in area(game,game.position(),game.dimensions(),4):
+		memory_map[str(cell)]=true
+	return memory_map.size()>known
 
 static func shore(game) -> bool:
 	var state: Dictionary = game.state

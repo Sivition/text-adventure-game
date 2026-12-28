@@ -15,7 +15,7 @@ func _init(id: String):
 	artwork.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	artwork.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	artwork.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	artwork.texture=load("res://assets/portraits/%s.jpg" % id)
+	artwork.texture=load("res://assets/portraits-v2/%s.jpg" % id)
 	add_child(artwork)
 
 func fit(wide: bool):
