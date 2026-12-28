@@ -26,7 +26,6 @@ func exercise():
 	await process_frame
 	expect(ui.screen=="play" and ui.game.state.name=="Яра","hero choice")
 	var game=ui.game
-	expect(ui.content.get_child(-1).get_combined_minimum_size().x<=912 and ui.content.get_child(-1).size.y<=50,"single action row")
 	var city:=int(game.world().cities[0].p)
 	var first:int=game.position()
 	ui.move_to(city)
@@ -34,6 +33,9 @@ func exercise():
 	expect(ui.board.moving and game.position()==city,"ignore double step")
 	await create_timer(.35).timeout
 	expect(not ui.board.moving and ui.board.shift.length()<.01,"camera settles")
+	var actions=ui.content.get_child(-1)
+	print("Action bar ",actions.size," minimum ",actions.get_combined_minimum_size())
+	expect(actions.get_combined_minimum_size().x<=912 and actions.get_child(0).position.y==actions.get_child(5).position.y,"single action row")
 	expect(game.state.p==city and game.state.time==4,"world movement")
 	game.passage()
 	var old_time:int=game.state.time
