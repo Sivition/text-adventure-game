@@ -26,6 +26,7 @@ const Chronicle=preload("res://scripts/services/chronicle.gd")
 const FirstJourney=preload("res://tests/first_journey.gd")
 const Traps=preload("res://scripts/services/traps.gd")
 const TownFounding=preload("res://scripts/services/town_founding.gd")
+const CityServices=preload("res://scripts/services/city_services.gd")
 const CampSites=preload("res://scripts/services/camp_sites.gd")
 const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
@@ -598,6 +599,13 @@ func companion_checks(path: String):
 	expect(game.build_camp("council").contains("Ратуша") and GroundCache.capacity_at(game)==72.0,"city hall increases shared storage")
 	expect(TownLayout.sites(game)[TownLayout.OWN_HALL].name=="Ратуша" and Storage.valid(game.state),"city hall appears in owned geometry and saves")
 	expect(Settlements.tracked_site(game)==str(charter_cell) and Settlements.progress(game,str(charter_cell)).all(func(goal): return goal.done),"settlement checklist reflects built city")
+	game.state.caches[GroundCache.key(game)].fiber=1
+	game.passage()
+	game.state.local=TownLayout.OWN_HALL
+	expect(CityServices.pack_ration(game).contains("паёк +1") and Inventory.count(game.state,"ration")==1,"town kitchen packs rations from warehouse")
+	game.state.local=TownLayout.OWN_WELL
+	expect(TileActions.primary(game)=="well" and TileActions.draw_water(game).contains("чистая вода"),"upgraded city has a working well")
+	game.state.local=-1
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path+".bak")
 	expect(Households.recall(game,second_home).contains("снова") and Households.at_site(game).size()==2,"recall removes only the chosen resident")

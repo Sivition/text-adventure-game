@@ -34,6 +34,7 @@ const Deliveries = preload("res://scripts/services/deliveries.gd")
 const Caravans = preload("res://scripts/services/caravans.gd")
 const JourneyLog = preload("res://scripts/services/journey_log.gd")
 const TownFounding = preload("res://scripts/services/town_founding.gd")
+const CityServices = preload("res://scripts/services/city_services.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall","housing_expansion","council"]
 const FULLSCREEN := "user://fullscreen"
@@ -812,6 +813,10 @@ func open_hall(notice: String = ""):
 	if shift.disabled:
 		shift.tooltip_text=work.error
 	button(work_row,"Открыть склад",open_inventory)
+	if CampSites.built(game,"council"):
+		var ration:=button(work_row,"Упаковать паёк · 1 ОХ",func(): open_hall(CityServices.pack_ration(game)))
+		ration.tooltip_text=CityServices.ration_error(game)
+		ration.disabled=not ration.tooltip_text.is_empty()
 	words(body,"На складе ягод · %d" % int(GroundCache.items_at(game).get("berries",0)),15)
 	var report:=SettlementWork.report(game)
 	if not report.is_empty():

@@ -9,6 +9,7 @@ const OWN_HALL := 86
 const OWN_GARDEN := 85
 const OWN_HOUSING := 41
 const OWN_EXPANSION := 98
+const OWN_WELL := 84
 const SITES := {
 	INN:{"tile":35,"name":"Постоялый двор"},
 	45:{"tile":17,"name":"Мельница"},
@@ -73,6 +74,7 @@ static func sites(game) -> Dictionary:
 		result[OWN_EXPANSION]={"tile":38,"name":"Второй жилой дом"}
 	if buildings.has("council"):
 		result[OWN_HALL]={"tile":37,"name":"Ратуша"}
+		result[OWN_WELL]={"tile":48,"name":"Городской колодец"}
 	return result
 
 static func at_owned_services(game) -> bool:

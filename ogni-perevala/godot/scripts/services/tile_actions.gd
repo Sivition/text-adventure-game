@@ -45,6 +45,7 @@ static func primary(game) -> String:
 		return "inspect" if game.city_name().is_empty() else "enter"
 	if Town.owned(game):
 		if game.position()==Town.GATE: return "exit"
+		if at_well(game): return "well"
 		if Town.at_owned_services(game): return "hall"
 		return "inspect"
 	match int(game.position()):
@@ -58,6 +59,8 @@ static func primary(game) -> String:
 
 static func inspect(game) -> String:
 	if game.inside():
+		if at_well(game):
+			return "В колодце чистая вода. Набор порции займёт 1 ОХ."
 		if Town.owned(game) and Town.at_owned_services(game):
 			return "Здесь доступны запасы и журнал вашего посёлка."
 		if Town.owned(game) and game.position()!=Town.GATE:
@@ -104,8 +107,15 @@ static func rest_at_inn(game) -> String:
 	game.state.tired=maxi(0,game.state.tired-2)
 	return "Отдых в трактире · +%d сил · −2 монеты · −1 ОХ" % (int(game.state.stamina)-stamina)
 
+static func at_well(game) -> bool:
+	if not game.inside():
+		return false
+	if Town.owned(game):
+		return game.position()==Town.OWN_WELL and Town.sites(game).has(Town.OWN_WELL)
+	return game.position()==Town.WELL
+
 static func well_error(game) -> String:
-	if not game.inside() or game.position()!=Town.WELL:
+	if not at_well(game):
 		return "Набирать чистую воду можно у городского колодца."
 	if game.ap()<4 or game.state.water>=6:
 		return "Нужны 1 ОХ и место для воды. В колодце можно наполнить флягу до 6 порций."
