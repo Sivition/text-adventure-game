@@ -62,3 +62,30 @@ static func remove(state: Dictionary, id: String, amount: int = 1) -> bool:
 	if state.items[id] == 0:
 		state.items.erase(id)
 	return true
+
+static func use_error(state: Dictionary, id: String) -> String:
+	if item(id).is_empty():
+		return "Неизвестный предмет."
+	if count(state,id) < 1:
+		return "Предмета нет в рюкзаке."
+	match id:
+		"tonic":
+			return "" if int(state.get("stamina",100)) < 100 else "Выносливость уже полная."
+		"berryDrink":
+			return "" if int(state.get("thirst",0)) > 0 else "Жажды нет."
+		_:
+			return "Для этого предмета ещё нет действия."
+
+static func can_use(state: Dictionary, id: String) -> bool:
+	return use_error(state,id).is_empty()
+
+static func use(state: Dictionary, id: String) -> String:
+	var error := use_error(state,id)
+	if not error.is_empty():
+		return error
+	remove(state,id)
+	if id == "tonic":
+		state.stamina = mini(100,int(state.stamina) + 15)
+		return "Травяной настой · силы +15"
+	state.thirst = maxi(0,int(state.thirst) - 25)
+	return "Ягодный напиток · жажда −25"

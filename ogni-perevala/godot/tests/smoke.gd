@@ -4,6 +4,8 @@ const Journey=preload("res://scripts/journey.gd")
 const Storage=preload("res://scripts/storage.gd")
 const Availability=preload("res://scripts/services/availability.gd")
 const Inventory=preload("res://scripts/services/inventory.gd")
+const Scavenging=preload("res://scripts/services/scavenging.gd")
+const ItemIcon=preload("res://scripts/item_icon.gd")
 var failures:=0
 var checks:=0
 
@@ -74,6 +76,61 @@ func availability_checks():
 	available=Availability.evaluate(game)
 	expect(available.boil and available.drink,"boil and drink availability")
 
+func scavenging_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Яра")
+	var field: int=-1
+	for p in game.world().land.size():
+		game.state.p=p
+		if int(game.world().land[p])!=4 and int(game.world().tile[p]) not in [10,21] and game.city_name().is_empty():
+			field=p
+			break
+	expect(field>=0,"scavenging test location")
+	if field<0: return
+	game.state.p=field
+	game.state.time=0
+	game.state.stamina=100
+	var result: String=game.gather_item("fiber")
+	expect(result.begins_with("Сбор") and game.state.time==8 and game.state.stamina==94 and game.state.thirst==2,"gather material cost")
+	expect(Inventory.count(game.state,"fiber")>=3,"gather material reward")
+	var before: Dictionary=game.state.duplicate(true)
+	expect(not game.can_gather_item("fiber") and game.gather_item("fiber").contains("сегодня"),"once-per-day material limit")
+	expect(game.state==before,"failed duplicate gather changes nothing")
+	expect(game.can_gather_item("branch"),"different material remains available")
+	var rich_found: Dictionary={"branch":false,"stone":false,"fiber":false}
+	for p in game.world().land.size():
+		game.state.p=p
+		if int(game.world().land[p])==4 or int(game.world().tile[p]) in [10,21] or not game.city_name().is_empty():
+			continue
+		for id in rich_found.keys():
+			if not rich_found[id] and Scavenging.quantity(game,id)==int(Scavenging.AMOUNTS[id])+1:
+				rich_found[id]=true
+	expect(rich_found.values().all(func(found): return found),"terrain gathering bonuses")
+	game.state.item_harvest={}
+	game.state.time=28
+	expect(not game.can_gather_item("stone"),"gather requires two action points")
+	game.state.time=0
+	game.state.stamina=5
+	expect(not game.can_gather_item("stone"),"gather requires six stamina")
+	game.state.stamina=100
+	game.state.items={"stone":4,"scrap":3,"wood":2,"spear":1,"fiber":10,"branch":2}
+	expect(not game.can_gather_item("branch"),"gather respects inventory capacity")
+	game.state.items={}
+	game.state.p=int(game.world().cities[0].p)
+	expect(not game.can_gather_item("fiber"),"gather unavailable in a city")
+	game.state.local=Journey.GATE
+	expect(not game.can_gather_item("branch"),"gather unavailable inside a city")
+	game.state.local=-1
+	game.state.p=field
+	game.state.item_harvest={}
+	game.state.time=128
+	expect(game.can_gather_item("fiber"),"gather limit resets next day")
+	var saved: Dictionary=game.state.duplicate(true)
+	saved.item_harvest={"%d-fiber" % field:1}
+	expect(Storage.valid(saved),"valid item harvest history")
+	saved.item_harvest={"%d-unknown" % field:1}
+	expect(not Storage.valid(saved),"invalid item harvest history rejected")
+
 func inventory_checks(game):
 	var bag: Dictionary={}
 	expect(Inventory.weight(bag)==0.0 and Inventory.can_add(bag,"branch"),"empty inventory accepts a known item")
@@ -88,6 +145,11 @@ func inventory_checks(game):
 	expect(not Inventory.valid_items({"stone":4,"scrap":3,"wood":2,"spear":1,"fiber":10,"branch":4}),"over-capacity inventory rejected")
 	var near_capacity: Dictionary={"items":{"stone":4,"scrap":3,"wood":2,"spear":1,"fiber":10,"branch":2}}
 	expect(is_equal_approx(Inventory.weight(near_capacity),17.9) and not Inventory.add(near_capacity,"branch"),"capacity blocks excess weight")
+	var usable: Dictionary={"items":{"tonic":1,"berryDrink":1},"stamina":90,"thirst":30}
+	expect(Inventory.can_use(usable,"tonic") and Inventory.use(usable,"tonic")=="Травяной настой · силы +15","tonic item action")
+	expect(usable.stamina==100 and Inventory.count(usable,"tonic")==0,"tonic restores strength and is consumed")
+	expect(Inventory.can_use(usable,"berryDrink") and Inventory.use(usable,"berryDrink")=="Ягодный напиток · жажда −25","berry drink item action")
+	expect(usable.thirst==5 and Inventory.count(usable,"berryDrink")==0,"berry drink reduces thirst and is consumed")
 	var invalid_save: Dictionary=game.state.duplicate(true)
 	invalid_save.items={"branch":5}
 	expect(not Storage.valid(invalid_save),"save rejects invalid inventory stacks")
@@ -99,7 +161,7 @@ func inventory_checks(game):
 	file.store_string(JSON.stringify(old_save))
 	file.close()
 	var restored:=Storage.restore(path)
-	expect(restored.has("items") and restored.items.is_empty(),"legacy save receives an empty inventory")
+	expect(restored.has("items") and restored.items.is_empty() and restored.has("item_harvest") and restored.item_harvest.is_empty(),"legacy save receives empty item state")
 	for suffix in ["",".bak",".tmp"]:
 		if FileAccess.file_exists(path+suffix):
 			DirAccess.remove_absolute(path+suffix)
@@ -129,6 +191,7 @@ func exercise():
 	expect(ui.screen=="play" and ui.game.state.name=="Яра","hero choice")
 	var game=ui.game
 	availability_checks()
+	scavenging_checks()
 	inventory_checks(game)
 	var available: Dictionary=Availability.evaluate(game)
 	expect(ui.city_btn.disabled==not available.passage and ui.water_btn.disabled==not available.forage,"UI passage and water availability")
@@ -166,6 +229,36 @@ func exercise():
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.size=base_size
 	await process_frame
+	game.state.stamina=80
+	expect(Inventory.add(game.state,"tonic") and Inventory.add(game.state,"berryDrink"),"prepare inventory UI items")
+	for definition in Inventory.ITEMS.data:
+		var icon: TextureRect=ItemIcon.new(str(definition.id))
+		var atlas:=icon.texture as AtlasTexture
+		expect(atlas!=null and atlas.region.size==Vector2(64,64) and atlas.region.position.x<448 and atlas.region.position.y<192,"item icon texture: "+str(definition.id))
+		icon.free()
+	ui.open_inventory()
+	await process_frame
+	expect(ui.screen=="inventory" and ui.inventory_grid.get_child_count()==Inventory.SLOT_COUNT,"inventory slot screen")
+	var inventory_base_size: Vector2=ui.size
+	ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	ui.size=Vector2(360,540)
+	ui.open_inventory()
+	await process_frame
+	await process_frame
+	expect(ui.inventory_grid.columns==3 and ui.inventory_grid.get_combined_minimum_size().x<=264 and ui.content.size.x<=312,"inventory panel fits at narrow width · columns %d · content %.1f" % [ui.inventory_grid.columns,ui.content.size.x])
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.size=inventory_base_size
+	ui.open_inventory()
+	await process_frame
+	ui.use_inventory_item("tonic")
+	await process_frame
+	expect(game.state.stamina==95 and Inventory.count(game.state,"tonic")==0,"inventory use action")
+	ui.discard_inventory_item("berryDrink")
+	await process_frame
+	expect(Inventory.count(game.state,"berryDrink")==0,"inventory discard action")
+	ui.play("Поход продолжается.")
+	await process_frame
+	expect(ui.screen=="play","return from inventory")
 	expect(game.state.p==city and game.state.time==4,"world movement")
 	game.passage()
 	var old_time:int=game.state.time
@@ -175,6 +268,26 @@ func exercise():
 	expect(Storage.write(file_path,game.state),"save in city")
 	game.passage()
 	expect(not game.inside() and game.state.p==city,"exit")
+	var field: int=-1
+	for p in game.world().land.size():
+		game.state.p=p
+		if int(game.world().land[p])!=4 and int(game.world().tile[p]) not in [10,21] and game.city_name().is_empty():
+			field=p
+			break
+	expect(field>=0,"inventory gathering location")
+	if field>=0:
+		game.state.p=field
+		game.state.time=0
+	game.state.stamina=100
+	game.state.item_harvest={}
+	ui.open_inventory()
+	await process_frame
+	expect(not ui.inventory_gather_buttons.fiber.disabled,"inventory exposes available gathering")
+	ui.gather_inventory_item("fiber")
+	await process_frame
+	expect(Inventory.count(game.state,"fiber")>=3 and ui.inventory_gather_buttons.fiber.disabled,"inventory gathering action")
+	ui.play("Поход продолжается.")
+	await process_frame
 	for index in 3:
 		game.begin(index,"Инженер","Мирон")
 		var shore_found:=false

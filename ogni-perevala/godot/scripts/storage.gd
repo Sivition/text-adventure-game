@@ -2,6 +2,7 @@ extends RefCounted
 
 const Journey = preload("res://scripts/journey.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
+const Scavenging = preload("res://scripts/services/scavenging.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=low and value<=high and floor(value)==value
@@ -37,6 +38,8 @@ static func valid(data: Variant) -> bool:
 				return false
 	if data.has("items") and not Inventory.valid_items(data.items):
 		return false
+	if data.has("item_harvest") and not Scavenging.valid_history(data.item_harvest):
+		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
 		return false
@@ -62,6 +65,10 @@ static func read_one(path: String) -> Dictionary:
 			parsed.items={}
 		for id in parsed.items.keys():
 			parsed.items[id]=int(parsed.items[id])
+		if not parsed.has("item_harvest"):
+			parsed.item_harvest={}
+		for key in parsed.item_harvest.keys():
+			parsed.item_harvest[key]=int(parsed.item_harvest[key])
 		return parsed
 	return {}
 

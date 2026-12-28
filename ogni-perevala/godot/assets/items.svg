@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="448" height="192" viewBox="0 0 448 192">
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#35483c"/><stop offset="1" stop-color="#172820"/></linearGradient>
+  </defs>
+  <g fill="url(#tile)" stroke="#b89b60" stroke-width="2">
+    <rect x="4" y="4" width="56" height="56" rx="12"/><rect x="68" y="4" width="56" height="56" rx="12"/><rect x="132" y="4" width="56" height="56" rx="12"/><rect x="196" y="4" width="56" height="56" rx="12"/><rect x="260" y="4" width="56" height="56" rx="12"/><rect x="324" y="4" width="56" height="56" rx="12"/><rect x="388" y="4" width="56" height="56" rx="12"/>
+    <rect x="4" y="68" width="56" height="56" rx="12"/><rect x="68" y="68" width="56" height="56" rx="12"/><rect x="132" y="68" width="56" height="56" rx="12"/><rect x="196" y="68" width="56" height="56" rx="12"/><rect x="260" y="68" width="56" height="56" rx="12"/><rect x="324" y="68" width="56" height="56" rx="12"/><rect x="388" y="68" width="56" height="56" rx="12"/>
+    <rect x="4" y="132" width="56" height="56" rx="12"/><rect x="68" y="132" width="56" height="56" rx="12"/><rect x="132" y="132" width="56" height="56" rx="12"/><rect x="196" y="132" width="56" height="56" rx="12"/><rect x="260" y="132" width="56" height="56" rx="12"/><rect x="324" y="132" width="56" height="56" rx="12"/><rect x="388" y="132" width="56" height="56" rx="12"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <!-- branches -->
+    <g stroke="#c99a61"><path d="M17 47 46 17M25 39 15 28M34 30 48 30M39 24 34 15"/></g>
+    <!-- fiber -->
+    <g stroke="#d5c899"><path d="M82 18c30 7 0 20 24 28M106 18c-24 8 6 19-17 28M87 19l17 26M101 18 84 46"/></g>
+    <!-- stone -->
+    <g stroke="#c6d0c4"><path fill="#778176" d="m141 42 4-18 12-8 13 7 5 17-11 7z"/><path d="m145 24 14 5 16-6M159 29l5 18"/></g>
+    <!-- herb -->
+    <g stroke="#a8d178"><path d="M211 48c0-16 7-25 16-32M218 34c-10-2-12-8-12-13 9 0 14 5 14 12M222 28c1-10 7-14 14-14 1 9-4 14-13 16M212 43c-8 0-12 4-14 10 8 3 14-1 17-8"/></g>
+    <!-- scrap gear -->
+    <g stroke="#c8c9bc"><path fill="#77868a" d="M284 15l4 4 6-1 2 6 5 3-3 6 1 6-6 2-4 5-6-3-6 1-2-6-5-3 3-6-1-6 6-2z"/><circle cx="284" cy="32" r="7" fill="#26362f"/></g>
+    <!-- berries -->
+    <g stroke="#df8a70" fill="#a9474e"><circle cx="345" cy="30" r="8"/><circle cx="357" cy="35" r="8"/><circle cx="347" cy="43" r="8"/><path d="M351 22q4-8 12-5m-11 5q-7-8-13-5" fill="none" stroke="#9ccc78"/></g>
+    <!-- logs -->
+    <g stroke="#d3a46b"><path fill="#865838" d="M403 22h28v8h-28zM399 34h32v9h-32z"/><ellipse cx="403" cy="26" rx="4" ry="4" fill="#d5b17b"/><ellipse cx="399" cy="38" rx="4" ry="4" fill="#d5b17b"/></g>
+    <!-- rope -->
+    <g stroke="#d9c48b"><circle cx="26" cy="92" r="15"/><circle cx="26" cy="92" r="9"/><path d="M37 101q8 5 12-1"/></g>
+    <!-- torch -->
+    <g stroke="#d9b06d"><path d="M93 99l5 13M91 96l9-4 5 7-9 5z"/><path d="M96 89q-8-8 0-15 0 7 5 9 5-8 1-12 12 11 3 20" fill="#e8954d" stroke="#f2bd66"/></g>
+    <!-- spear -->
+    <g stroke="#d6b77d"><path d="m143 108 31-31M164 77l11-3-3 11-7 3z"/><path d="m143 108 5-1-4 5z" fill="#b9c9c4"/></g>
+    <!-- bandage -->
+    <g stroke="#e8e1c9"><path d="M211 88h10v-10h8v10h10v8h-10v10h-8V96h-10z" fill="#d2c8a9"/><path d="m215 82 20 24" stroke="#a99168" stroke-width="2"/></g>
+    <!-- filter -->
+    <g stroke="#9bd5d3"><path d="M281 78h14l-2 8 8 17q2 5-4 6h-18q-6-1-4-6l8-17z" fill="#294f4b"/><path d="M282 99h13l4 7h-21z" fill="#73aeb0"/></g>
+    <!-- trap -->
+    <g stroke="#c7c7b6"><path d="m334 108 13-27 15 27zM338 102h20M347 83v25M334 108h28"/><circle cx="347" cy="95" r="4" fill="#d1ab70"/></g>
+    <!-- ration -->
+    <g stroke="#dfc78d"><path d="m400 90 14-11 18 10-15 25z" fill="#8b7050"/><path d="m400 90 17 10 15-11M417 100v14"/><path d="m410 88 8 4" stroke="#f2dfb6"/></g>
+    <!-- salve -->
+    <g stroke="#e3c88e"><path d="M18 151h28l-3 24q-1 5-6 5H27q-6 0-6-5z" fill="#8c7657"/><path d="M23 148h18v6H23zM25 164h14"/></g>
+    <!-- tonic -->
+    <g stroke="#b8d78e"><path d="M88 147h14v8l8 9v14H80v-14l8-9z" fill="#5a7550"/><path d="M88 153h14M84 170h22"/></g>
+    <!-- antiseptic -->
+    <g stroke="#a7d8c6"><path d="M153 145h12v8l9 10v15h-30v-15l9-10z" fill="#527968"/><path d="M159 161v10m-5-5h10" stroke="#f0d99d"/></g>
+    <!-- purifier -->
+    <g stroke="#d7ce9a"><path d="M207 157h34l-4 18q-1 4-5 4h-16q-5 0-6-4z" fill="#78815c"/><path d="M211 167h27M224 145v9m-5-5h10"/></g>
+    <!-- berry drink -->
+    <g stroke="#e4c487"><path d="M273 153h30l-4 27h-22z" fill="#87434d"/><path d="M277 160h22M288 153v-9"/><circle cx="290" cy="145" r="5" fill="#b94f58" stroke="#e8a08a"/></g>
+    <!-- splint -->
+    <g stroke="#e0d0a6"><path d="m336 177 25-28 5 5-25 28z" fill="#b69865"/><path d="m342 167 7 6m5-12 7 6" stroke="#efe0bc"/></g>
+    <!-- rest pack -->
+    <g stroke="#d7b57b"><path d="M402 157q0-9 8-9h13q8 0 8 9v22h-29z" fill="#725841"/><path d="M405 157q10 8 23 0M407 164h18M414 153v19"/><path d="M403 179h27"/></g>
+  </g>
+</svg>

@@ -5,6 +5,8 @@ const Storage = preload("res://scripts/storage.gd")
 const Board = preload("res://scripts/board.gd")
 const Skyline = preload("res://scripts/skyline.gd")
 const Availability = preload("res://scripts/services/availability.gd")
+const Inventory = preload("res://scripts/services/inventory.gd")
+const ItemIcon = preload("res://scripts/item_icon.gd")
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
 var content: VBoxContainer
@@ -18,6 +20,10 @@ var wood_btn: Button
 var boil_btn: Button
 var drink_btn: Button
 var rest_btn: Button
+var inventory_grid: GridContainer
+var inventory_gather_buttons: Dictionary = {}
+var inventory_selected := ""
+var inventory_notice := ""
 var screen := ""
 var hero_name: LineEdit
 var origins: OptionButton
@@ -161,6 +167,7 @@ func play(info: String):
 	caption.custom_minimum_size.x=150
 	caption.clip_text=true
 	settings(head)
+	button(head,"Рюкзак",open_inventory)
 	button(head,"Сохранить",func(): feedback("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
 	button(head,"В меню",func():
 		if Storage.write(SAVE,game.state): title_screen()
@@ -196,6 +203,115 @@ func play(info: String):
 	drink_btn=command(actions,"Пить",game.drink,"water")
 	rest_btn=command(actions,"Привал",game.rest,"fire")
 	refresh()
+
+func open_inventory(notice: String = ""):
+	inventory_notice=notice
+	clear("inventory")
+	var head:=HFlowContainer.new()
+	content.add_child(head)
+	head.alignment=FlowContainer.ALIGNMENT_BEGIN
+	words(head,"Рюкзак",30,accent)
+	var weight_text: String="%.1f / %.1f кг" % [Inventory.weight(game.state),Inventory.CAPACITY]
+	words(head,weight_text,18)
+	button(head,"Назад",func(): play("Поход продолжается."))
+	button(head,"Сохранить",func(): open_inventory("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
+	words(content,"Предметы",19,accent)
+	var inventory_scroll:=ScrollContainer.new()
+	inventory_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	content.add_child(inventory_scroll)
+	inventory_grid=GridContainer.new()
+	inventory_grid.columns=clampi(floori((size.x-78.0)/90.0),2,6)
+	inventory_grid.add_theme_constant_override("h_separation",6)
+	inventory_grid.add_theme_constant_override("v_separation",6)
+	inventory_scroll.add_child(inventory_grid)
+	var owned: Array[String]=[]
+	for definition in Inventory.ITEMS.data:
+		if Inventory.count(game.state,str(definition.id))>0:
+			owned.append(str(definition.id))
+	if not owned.has(inventory_selected):
+		inventory_selected=owned[0] if not owned.is_empty() else ""
+	for index in Inventory.SLOT_COUNT:
+		if index<owned.size():
+			var id:=owned[index]
+			var slot:=button(inventory_grid,"",func(): open_inventory_selection(id))
+			slot.custom_minimum_size=Vector2(84,74)
+			slot.tooltip_text="%s ×%d" % [str(Inventory.item(id).name),Inventory.count(game.state,id)]
+			if id==inventory_selected:
+				slot.add_theme_stylebox_override("normal",skin(Color("#584c34")))
+			var stack:=VBoxContainer.new()
+			stack.mouse_filter=Control.MOUSE_FILTER_IGNORE
+			stack.alignment=BoxContainer.ALIGNMENT_CENTER
+			slot.add_child(stack)
+			var icon:=ItemIcon.new(id)
+			icon.size_flags_horizontal=Control.SIZE_SHRINK_CENTER
+			stack.add_child(icon)
+			words(stack,"×%d" % Inventory.count(game.state,id),13)
+		else:
+			var empty:=PanelContainer.new()
+			empty.custom_minimum_size=Vector2(84,74)
+			empty.add_theme_stylebox_override("panel",skin(Color("#182720")))
+			inventory_grid.add_child(empty)
+	var details:=PanelContainer.new()
+	details.add_theme_stylebox_override("panel",skin(Color("#1b2b24")))
+	content.add_child(details)
+	var detail_body:=HFlowContainer.new()
+	detail_body.alignment=FlowContainer.ALIGNMENT_BEGIN
+	detail_body.add_theme_constant_override("h_separation",12)
+	detail_body.add_theme_constant_override("v_separation",6)
+	details.add_child(detail_body)
+	if inventory_selected.is_empty():
+		words(detail_body,"Рюкзак пока пуст. Предметы появятся после переноса добычи.",16)
+	else:
+		var definition:=Inventory.item(inventory_selected)
+		var item_info:=VBoxContainer.new()
+		item_info.add_child(ItemIcon.new(inventory_selected))
+		words(item_info,str(definition.name),19,accent)
+		words(item_info,"Количество %d · %.2f кг за штуку" % [Inventory.count(game.state,inventory_selected),float(definition.weight)],14)
+		detail_body.add_child(item_info)
+		var item_actions:=VBoxContainer.new()
+		detail_body.add_child(item_actions)
+		if Inventory.can_use(game.state,inventory_selected):
+			button(item_actions,"Применить",func(): use_inventory_item(inventory_selected))
+		else:
+			words(item_actions,"Доступного применения пока нет.",14)
+		button(item_actions,"Выбросить 1",func(): discard_inventory_item(inventory_selected))
+	words(content,"Собрать за городом",19,accent)
+	var gather_actions:=HFlowContainer.new()
+	gather_actions.add_theme_constant_override("h_separation",6)
+	gather_actions.add_theme_constant_override("v_separation",6)
+	content.add_child(gather_actions)
+	inventory_gather_buttons.clear()
+	for id in ["branch","fiber","stone"]:
+		var gather_button:=button(gather_actions,"Собрать "+str(Inventory.item(id).name),func(): gather_inventory_item(id))
+		gather_button.disabled=not game.can_gather_item(id)
+		inventory_gather_buttons[id]=gather_button
+	var provisions:=words(content,"Припасы похода · чистая вода %d · сырая вода %d · дрова %d" % [int(game.state.water),int(game.state.dirty),int(game.state.wood)],15)
+	provisions.custom_minimum_size.x=180
+	provisions.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if not inventory_notice.is_empty():
+		words(content,inventory_notice,16,accent)
+
+func open_inventory_selection(id: String):
+	inventory_selected=id
+	open_inventory()
+
+func use_inventory_item(id: String):
+	var result:=Inventory.use(game.state,id)
+	if Inventory.count(game.state,id)==0:
+		inventory_selected=""
+	open_inventory(result)
+
+func discard_inventory_item(id: String):
+	var result: String="Предмет выброшен." if Inventory.remove(game.state,id) else "Предмет нельзя выбросить."
+	if Inventory.count(game.state,id)==0:
+		inventory_selected=""
+	open_inventory(result)
+
+func gather_inventory_item(id: String):
+	var result:=game.gather_item(id)
+	if Inventory.count(game.state,id)>0:
+		inventory_selected=id
+	open_inventory(result)
 
 func feedback(info: String):
 	message.text=info
@@ -235,9 +351,9 @@ func _unhandled_key_input(event):
 		get_viewport().set_input_as_handled()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_PAUSED and screen=="play":
+	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory"]:
 		Storage.write(SAVE,game.state)
-	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen=="play":
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory"]:
 		Storage.write(SAVE,game.state)
 
 func settings(row):
