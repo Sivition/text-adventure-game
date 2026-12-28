@@ -27,6 +27,7 @@ const SettlementTrade = preload("res://scripts/services/settlement_trade.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const Nutrition = preload("res://scripts/services/nutrition.gd")
 const Weather = preload("res://scripts/services/weather.gd")
+const Lighting = preload("res://scripts/services/lighting.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall"]
 const FULLSCREEN := "user://fullscreen"
@@ -654,6 +655,8 @@ func open_inventory_selection(id: String):
 func use_inventory_item(id: String):
 	var before:=Inventory.count(game.state,id)
 	var result:=Inventory.use(game.state,id)
+	if id=="torch" and Inventory.count(game.state,id)<before:
+		game.reveal()
 	if Inventory.count(game.state,id)<before: fx.cue("pack")
 	if Inventory.count(game.state,id)==0:
 		inventory_selected=""
@@ -687,6 +690,7 @@ func refresh():
 	status.text="День %d · %s · ОХ %s/8" % [1+floori(s.time/128.0),Journey.PHASES[floori(s.time/32.0)%4],String.num(game.ap()/4.0,2)]
 	if not game.inside():
 		status.text+=" · "+Weather.name_for(s)
+		if Lighting.active(s): status.text+=" · Факел"
 	if Survival.illness(s)>0:
 		status.text+=" · Болезнь %d" % Survival.illness(s)
 	if Nutrition.hunger(s)>0:
@@ -848,6 +852,8 @@ func refresh_field_actions():
 		add_field_option(33,"Поесть ягод",Inventory.can_use(game.state,"berries"))
 	if Inventory.count(game.state,"ration")>0:
 		add_field_option(34,"Съесть паёк",Inventory.can_use(game.state,"ration"))
+	if not game.inside() and Inventory.count(game.state,"torch")>0:
+		add_field_option(35,"Зажечь факел",Inventory.can_use(game.state,"torch"))
 	if game.state.dirty>0:
 		add_field_option(9,"Выпить сырую · риск болезни 35%",Survival.raw_water_error(game.state).is_empty())
 	add_field_option(6,"Очистить на кострище · 1 ОХ" if CampSites.built(game,"hearth") else "Очистить воду · 1 полено",available.boil)
@@ -890,6 +896,10 @@ func field_action(id: int):
 		32: feedback(SettlementStaff.recall(game))
 		33: feedback(Inventory.use(game.state,"berries"))
 		34: feedback(Inventory.use(game.state,"ration"))
+		35:
+			var result:=Inventory.use(game.state,"torch")
+			game.reveal()
+			feedback(result)
 		_:
 			if id>=10 and id<10+GATHER_ITEMS.size():
 				run_command(func(): return game.gather_item(GATHER_ITEMS[id-10]),"wood")

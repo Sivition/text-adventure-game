@@ -1,6 +1,6 @@
 extends RefCounted
 
-const Weather = preload("res://scripts/services/weather.gd")
+const Lighting = preload("res://scripts/services/lighting.gd")
 
 static func area(game, start: int, dimensions: Vector2i, distance: int) -> Dictionary:
 	var frontier := [start]
@@ -16,7 +16,7 @@ static func area(game, start: int, dimensions: Vector2i, distance: int) -> Dicti
 	return seen
 
 static func visible(game) -> Dictionary:
-	var distance:=2 if game.inside() or Weather.current(game.state)==Weather.FOG else 3
+	var distance:=2 if game.inside() or (Lighting.limited(game.state) and not Lighting.active(game.state)) else 3
 	return area(game,game.position(),game.dimensions(),distance)
 
 static func reveal(game):

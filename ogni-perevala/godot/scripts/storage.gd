@@ -14,6 +14,7 @@ const SettlementStaff = preload("res://scripts/services/settlement_staff.gd")
 const Households = preload("res://scripts/services/households.gd")
 const SettlementWork = preload("res://scripts/services/settlement_work.gd")
 const SettlementTrade = preload("res://scripts/services/settlement_trade.gd")
+const Lighting = preload("res://scripts/services/lighting.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
@@ -76,6 +77,8 @@ static func valid(data: Variant) -> bool:
 	if data.has("illness") and not whole(data.illness,0,100):
 		return false
 	if data.has("hunger") and not whole(data.hunger,0,100):
+		return false
+	if data.has("torch_until") and not whole(data.torch_until,0,mini(2147483647,int(data.time)+Lighting.DURATION)):
 		return false
 	if data.has("coins") and not whole(data.coins,0,1000000000):
 		return false

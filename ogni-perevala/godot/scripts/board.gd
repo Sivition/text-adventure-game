@@ -8,6 +8,7 @@ const Exploration = preload("res://scripts/services/exploration.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const Weather = preload("res://scripts/services/weather.gd")
+const Lighting = preload("res://scripts/services/lighting.gd")
 var game
 var radius := 25.0
 var hovered := -1
@@ -76,6 +77,7 @@ func _draw():
 	var caches: Dictionary=game.state.get("caches",{})
 	var visible:=Exploration.visible(game)
 	var weather: String=Weather.current(game.state)
+	var torch_lit:=not town and Lighting.active(game.state)
 	var memory:=Exploration.memory(game)
 	var resident_cell:=TownLayout.resident_cell(game) if town and not Residents.is_away(game) else -1
 	if town:
@@ -103,6 +105,9 @@ func _draw():
 				color=color.lerp(Color("#33526a"),0.13)
 			elif weather==Weather.FOG:
 				color=color.lerp(Color("#a5bac0"),0.17)
+			if torch_lit and clear_tile:
+				var light:=maxf(0.0,1.0-at.distance_to(origin+plane(game.position()))/(radius*4.5))
+				color=color.lerp(Color("#d39753"),light*0.25)
 		if discovered and not clear_tile:
 			color=color.lerp(Color("#19292e"),0.62)
 		draw_colored_polygon(outline(at,0.986 if town else 0.978),color)

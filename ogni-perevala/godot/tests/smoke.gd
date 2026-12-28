@@ -17,6 +17,7 @@ const Survival=preload("res://scripts/services/survival.gd")
 const Nutrition=preload("res://scripts/services/nutrition.gd")
 const Clock=preload("res://scripts/services/clock.gd")
 const Weather=preload("res://scripts/services/weather.gd")
+const Lighting=preload("res://scripts/services/lighting.gd")
 const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
 const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
@@ -569,6 +570,14 @@ func weather_checks():
 	game.state.time=256
 	expect(Weather.current(game.state)==Weather.FOG and Exploration.visible(game).size()<clear_view,"fog limits immediate sight")
 	expect(game.state.seen.size()>=clear_view,"fog does not erase explored land")
+	var fog_view:=Exploration.visible(game).size()
+	Inventory.add(game.state,"torch",2)
+	expect(Inventory.use(game.state,"torch").contains("горит") and Exploration.visible(game).size()>fog_view,"lit torch restores visibility")
+	expect(not Inventory.can_use(game.state,"torch") and Inventory.count(game.state,"torch")==1,"second torch is not wasted")
+	Clock.spend(game.state,Lighting.DURATION)
+	expect(not Lighting.active(game.state) and Exploration.visible(game).size()==fog_view,"torch expires by game time")
+	game.state.torch_until=game.state.time+Lighting.DURATION+1
+	expect(not Storage.valid(game.state),"save rejects an impossible burn duration")
 
 func workshop_checks(path: String):
 	var game=Journey.new()
