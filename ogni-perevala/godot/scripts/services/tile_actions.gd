@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Town = preload("res://scripts/town_layout.gd")
+const Residents = preload("res://scripts/services/residents.gd")
 const Exploration = preload("res://scripts/services/exploration.gd")
 const INN_COST := 2
 
@@ -35,7 +36,7 @@ static func primary(game) -> String:
 		Town.MARKET: return "market"
 		Town.WELL: return "well"
 		Town.TOWER: return "survey"
-	if game.position()==Town.resident_cell(game):
+	if Residents.can_talk_here(game):
 		return "talk"
 	return "inn" if game.position()==Town.INN else "inspect"
 

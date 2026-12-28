@@ -20,7 +20,18 @@ static func city_index(game) -> int:
 	return 0
 
 static func can_talk_here(game) -> bool:
-	return game.inside() and game.position()==TownLayout.resident_cell(game) and not game.city_name().is_empty()
+	return game.inside() and game.position()==TownLayout.resident_cell(game) and not game.city_name().is_empty() and game.state.get("companion",{}).get("home")!=key(game)
+
+static func identity(region: int, index: int, established: bool) -> int:
+	if not established and region==1 and index in [2,3]:
+		return 6+index-2
+	return posmod(region*2+index,6)
+
+static func by_id(id: String) -> Dictionary:
+	for person in PEOPLE.data:
+		if person.id==id:
+			return person
+	return {}
 
 static func trust_for(progress: Dictionary) -> int:
 	return int(progress.get("trust",3 if progress.get("completed",false) else 0))
@@ -46,17 +57,20 @@ static func profile(game) -> Dictionary:
 	if not can_talk_here(game):
 		return {}
 	var index := city_index(game)
-	var person: Dictionary=PEOPLE.data[posmod(int(game.state.region)*2+index,PEOPLE.data.size())]
 	var person_key := key(game)
 	if not game.state.people.has(person_key):
 		var request_index := posmod(int(game.state.region)+index,REQUESTS.size())
-		game.state.people[person_key]={"request":REQUESTS[request_index],"completed":false,"last_talk_day":-1,"trust":0}
+		var id: String=PEOPLE.data[identity(int(game.state.region),index,false)].id
+		game.state.people[person_key]={"request":REQUESTS[request_index],"completed":false,"last_talk_day":-1,"trust":0,"id":id}
 	var progress: Dictionary=game.state.people[person_key]
+	var fallback: String=PEOPLE.data[identity(int(game.state.region),index,true)].id
+	var person:=by_id(str(progress.get("id",fallback)))
 	return {"id":str(person.id),"name":str(person.name),"role":str(person.role),"greeting":str(person.greeting),
 		"request":str(progress.request),"completed":bool(progress.completed),
 		"last_talk_day":int(progress.last_talk_day),"reward":3+index%3,"trust":trust_for(progress),
 		"banter":str(person.banter),"rebuff":str(person.rebuff),"story":str(person.story),"thanks":str(person.thanks),
-		"tease_line":str(person.tease_line)}
+		"tease_line":str(person.tease_line),"personality":str(person.personality),"skill":str(person.skill),
+		"level":int(person.level),"strength":int(person.strength),"wits":int(person.wits)}
 
 static func talk(game, tone: String = "friendly") -> String:
 	if not can_talk_here(game):
@@ -137,6 +151,15 @@ static func valid_people(value: Variant, region: int, time: int, worlds: Array) 
 			return false
 		if progress.has("trust") and not whole(progress.trust,TRUST_MIN,TRUST_MAX):
 			return false
+		if progress.has("last_aid") and not whole(progress.last_aid,-1,current_day):
+			return false
+		if progress.has("id"):
+			var index:=0
+			for city in worlds[r].cities:
+				if int(city.p)==p: break
+				index+=1
+			if progress.id not in [PEOPLE.data[identity(r,index,true)].id,PEOPLE.data[identity(r,index,false)].id]:
+				return false
 	return true
 
 static func whole(value: Variant, low: int, high: int) -> bool:

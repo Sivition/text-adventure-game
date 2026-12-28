@@ -8,6 +8,7 @@ const Commerce = preload("res://scripts/services/commerce.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const Combat = preload("res://scripts/services/combat.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
+const Companions = preload("res://scripts/services/companions.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
@@ -75,6 +76,8 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("people") and not Residents.valid_people(data.people,int(data.region),int(data.time),Journey.WORLDS.data):
 		return false
+	if data.has("companion") and not Companions.valid_state(data.companion,data.get("people",{})):
+		return false
 	if data.has("combat") and not Combat.valid_state(data.combat):
 		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
@@ -140,6 +143,8 @@ static func read_one(path: String) -> Dictionary:
 				parsed.markets[key].stock[id]=int(parsed.markets[key].stock[id])
 		for key in parsed.people.keys():
 			parsed.people[key].last_talk_day=int(parsed.people[key].last_talk_day)
+			if parsed.people[key].has("last_aid"):
+				parsed.people[key].last_aid=int(parsed.people[key].last_aid)
 			parsed.people[key].trust=Residents.trust_for(parsed.people[key])
 		for field in ["enemy","hp","max_hp","turn","rng"]:
 			parsed.combat[field]=int(parsed.combat[field])

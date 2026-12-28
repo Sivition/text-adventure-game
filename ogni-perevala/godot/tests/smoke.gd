@@ -14,6 +14,7 @@ const Combat=preload("res://scripts/services/combat.gd")
 const Exploration=preload("res://scripts/services/exploration.gd")
 const TileActions=preload("res://scripts/services/tile_actions.gd")
 const Survival=preload("res://scripts/services/survival.gd")
+const Companions=preload("res://scripts/services/companions.gd")
 const GroundCache=preload("res://scripts/services/ground_cache.gd")
 const TownLayout=preload("res://scripts/town_layout.gd")
 var failures:=0
@@ -463,6 +464,29 @@ func survival_checks():
 	game.rest()
 	expect(Survival.illness(game.state)==25 and Storage.valid(game.state),"rest improves persistent illness")
 
+func companion_checks(path: String):
+	var game=Journey.new()
+	game.begin(1,"Инженер","Мирон")
+	game.state.p=int(game.world().cities[2].p)
+	game.state.local=TownLayout.resident_cell(game)
+	var person:=game.resident()
+	expect(person.id=="nira" and person.skill=="Разведка","new town resident has a stable identity and skill")
+	var home:=Residents.key(game)
+	expect(not Companions.recruit_error(game).is_empty(),"stranger refuses an invitation")
+	game.state.people[home].completed=true
+	game.state.people[home].trust=5
+	expect(Companions.recruit(game).contains("Нира") and game.resident().is_empty(),"recruited resident leaves the town position")
+	game.state.local=-1
+	expect(Companions.assist(game).contains("отмечает") and game.state.people[home].last_aid==0,"scout surveys the road")
+	expect(Companions.assist(game).contains("уже помог"),"companion aid cannot be repeated the same day")
+	expect(Storage.write(path,game.state) and Storage.restore(path).companion==game.state.companion,"companion and home survive save and load")
+	DirAccess.remove_absolute(path)
+	Companions.dismiss(game)
+	game.state.local=TownLayout.resident_cell(game)
+	expect(game.resident().id=="nira" and Companions.recruit(game).contains("Нира"),"dismissed resident returns and keeps identity")
+	game.state.local=-1
+	expect(Companions.assist(game).contains("уже помог"),"rejoining cannot reset daily aid")
+
 
 func combat_checks():
 	var game=Journey.new()
@@ -622,6 +646,7 @@ func exercise():
 	camp_checks(file_path+"-camp")
 	tile_context_checks(file_path+"-tiles")
 	survival_checks()
+	companion_checks(file_path+"-companion")
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()
 	var tiles: Dictionary=ui.field_tiles

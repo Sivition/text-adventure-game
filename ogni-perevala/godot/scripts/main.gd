@@ -18,6 +18,7 @@ const CampSites = preload("res://scripts/services/camp_sites.gd")
 const TileActions = preload("res://scripts/services/tile_actions.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
 const Scavenging = preload("res://scripts/services/scavenging.gd")
+const Companions = preload("res://scripts/services/companions.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter"]
@@ -554,6 +555,13 @@ func open_resident(notice: String = ""):
 	card.add_child(body)
 	var greeting:=words(body,str(person.greeting) if notice.is_empty() else notice,17)
 	greeting.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var profile_text:=words(body,"%s · %s %d/5 · сила %d · смекалка %d" % [person.personality,person.skill,person.level,person.strength,person.wits],15,accent)
+	profile_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var invite:=button(body,"Позвать в поход",func():
+		var result:=Companions.recruit(game)
+		play(result))
+	invite.tooltip_text=Companions.recruit_error(game)
+	invite.disabled=not invite.tooltip_text.is_empty()
 	var request_id:=str(person.request)
 	if bool(person.completed):
 		words(body,"Просьба выполнена",15,accent)
@@ -727,6 +735,10 @@ func refresh_field_actions():
 	field_grid.columns=clampi(floori((get_viewport_rect().size.x-32)/155.0),1,3)
 	var available: Dictionary=Availability.evaluate(game)
 	add_field_option(0,"Осмотреть клетку")
+	var companion:=Companions.current(game)
+	if not companion.is_empty():
+		if not game.inside(): add_field_option(16,"Помощь · "+str(companion.name))
+		add_field_option(17,"Отпустить · "+str(companion.name))
 	if not GroundCache.items_at(game).is_empty():
 		add_field_option(15,"Подобрать припасы")
 	if Residents.can_talk_here(game):
@@ -767,6 +779,8 @@ func field_action(id: int):
 		8: run_command(func(): return TileActions.rest_at_inn(game),"fire")
 		9: run_command(game.drink_raw,"water")
 		15: show_pack()
+		16: feedback(Companions.assist(game))
+		17: feedback(Companions.dismiss(game))
 		_:
 			if id>=10 and id<10+GATHER_ITEMS.size():
 				run_command(func(): return game.gather_item(GATHER_ITEMS[id-10]),"wood")

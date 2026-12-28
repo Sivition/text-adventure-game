@@ -73,7 +73,8 @@ func _draw():
 	var caches: Dictionary=game.state.get("caches",{})
 	var visible:=Exploration.visible(game)
 	var memory:=Exploration.memory(game)
-	var resident_cell:=TownLayout.resident_cell(game) if town else -1
+	var resident_home: String="%d-%d" % [game.state.region,game.state.p]
+	var resident_cell:=TownLayout.resident_cell(game) if town and game.state.get("companion",{}).get("home")!=resident_home else -1
 	if town:
 		for cell in TownLayout.SITES:
 			titles[cell]=TownLayout.SITES[cell].name
