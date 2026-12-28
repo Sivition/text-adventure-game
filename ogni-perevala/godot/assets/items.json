@@ -1,0 +1,23 @@
+[ 
+    {"id":"branch","name":"Ветки","weight":0.7,"limit":4,"icon":"⌁"},
+    {"id":"fiber","name":"Волокно","weight":0.15,"limit":10,"icon":"≋"},
+    {"id":"stone","name":"Камни","weight":1.0,"limit":4,"icon":"◆"},
+    {"id":"herb","name":"Травы","weight":0.1,"limit":10,"icon":"✿"},
+    {"id":"scrap","name":"Металлолом","weight":1.5,"limit":3,"icon":"⚙"},
+    {"id":"berries","name":"Ягоды","weight":0.2,"limit":8,"icon":"●"},
+    {"id":"wood","name":"Дрова","weight":2.0,"limit":2,"icon":"▥"},
+    {"id":"rope","name":"Верёвка","weight":0.5,"limit":3,"icon":"∞"},
+    {"id":"torch","name":"Факел","weight":0.8,"limit":2,"icon":"♨"},
+    {"id":"spear","name":"Копьё","weight":2.5,"limit":1,"icon":"➶"},
+    {"id":"bandage","name":"Повязка","weight":0.2,"limit":6,"icon":"✚"},
+    {"id":"filter","name":"Фильтр","weight":1.0,"limit":1,"icon":"◈"},
+    {"id":"trap","name":"Силок","weight":1.2,"limit":2,"icon":"◇"},
+    {"id":"ration","name":"Походный паёк","weight":0.4,"limit":4,"icon":"▣"},
+    {"id":"salve","name":"Заживляющая мазь","weight":0.2,"limit":4,"icon":"✦"},
+    {"id":"tonic","name":"Травяной настой","weight":0.3,"limit":4,"icon":"◉"},
+    {"id":"antiseptic","name":"Антисептический отвар","weight":0.3,"limit":4,"icon":"✳"},
+    {"id":"purifier","name":"Очищающая смесь","weight":0.2,"limit":4,"icon":"◈"},
+    {"id":"berryDrink","name":"Ягодный напиток","weight":0.5,"limit":3,"icon":"◉"},
+    {"id":"splint","name":"Походная шина","weight":0.8,"limit":2,"icon":"╬"},
+    {"id":"restPack","name":"Сухой дорожный набор","weight":0.6,"limit":3,"icon":"▤"}
+]

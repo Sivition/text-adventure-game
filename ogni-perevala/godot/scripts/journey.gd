@@ -19,7 +19,7 @@ var random := RandomNumberGenerator.new()
 func begin(region: int, origin: String, hero_name: String):
 	state = {"version":1,"region":region,"origin":origin,"name":hero_name.strip_edges().left(28),
 		"p":int(WORLDS.data[region].start),"local":-1,"time":0,"stamina":100,"thirst":0,
-		"dirty":0,"water":2,"wood":1,"tired":0,"practice":0,"searches":{},"seen":{}}
+		"dirty":0,"water":2,"wood":1,"tired":0,"practice":0,"searches":{},"seen":{},"items":{}}
 	if state.name.is_empty():
 		state.name = "Странник"
 	reveal()

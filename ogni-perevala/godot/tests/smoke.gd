@@ -3,6 +3,7 @@ extends SceneTree
 const Journey=preload("res://scripts/journey.gd")
 const Storage=preload("res://scripts/storage.gd")
 const Availability=preload("res://scripts/services/availability.gd")
+const Inventory=preload("res://scripts/services/inventory.gd")
 var failures:=0
 var checks:=0
 
@@ -73,6 +74,45 @@ func availability_checks():
 	available=Availability.evaluate(game)
 	expect(available.boil and available.drink,"boil and drink availability")
 
+func inventory_checks(game):
+	var bag: Dictionary={}
+	expect(Inventory.weight(bag)==0.0 and Inventory.can_add(bag,"branch"),"empty inventory accepts a known item")
+	expect(Inventory.add(bag,"branch",4) and Inventory.count(bag,"branch")==4,"add up to stack limit")
+	expect(not Inventory.can_add(bag,"branch") and not Inventory.add(bag,"unknown"),"reject full and unknown stacks")
+	expect(Inventory.weight(bag)==2.8,"item weight calculation")
+	expect(Inventory.remove(bag,"branch",2) and Inventory.count(bag,"branch")==2,"remove item stack")
+	var before: Dictionary=bag.duplicate(true)
+	expect(not Inventory.remove(bag,"branch",3) and bag==before,"failed removal leaves inventory unchanged")
+	expect(Inventory.valid_items({"branch":4}) and not Inventory.valid_items({"branch":5}),"inventory stack validation")
+	expect(not Inventory.valid_items({"unknown":1}),"unknown item rejected from inventory")
+	expect(not Inventory.valid_items({"stone":4,"scrap":3,"wood":2,"spear":1,"fiber":10,"branch":4}),"over-capacity inventory rejected")
+	var near_capacity: Dictionary={"items":{"stone":4,"scrap":3,"wood":2,"spear":1,"fiber":10,"branch":2}}
+	expect(is_equal_approx(Inventory.weight(near_capacity),17.9) and not Inventory.add(near_capacity,"branch"),"capacity blocks excess weight")
+	var invalid_save: Dictionary=game.state.duplicate(true)
+	invalid_save.items={"branch":5}
+	expect(not Storage.valid(invalid_save),"save rejects invalid inventory stacks")
+	var old_save: Dictionary=game.state.duplicate(true)
+	old_save.erase("items")
+	expect(Storage.valid(old_save),"version 1 save without inventory remains valid")
+	var path:="user://legacy-inventory-"+str(OS.get_process_id())+".json"
+	var file:=FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(JSON.stringify(old_save))
+	file.close()
+	var restored:=Storage.restore(path)
+	expect(restored.has("items") and restored.items.is_empty(),"legacy save receives an empty inventory")
+	for suffix in ["",".bak",".tmp"]:
+		if FileAccess.file_exists(path+suffix):
+			DirAccess.remove_absolute(path+suffix)
+	var item_path:="user://item-inventory-"+str(OS.get_process_id())+".json"
+	var item_save: Dictionary=old_save.duplicate(true)
+	item_save.items={"branch":3}
+	expect(Storage.write(item_path,item_save),"save inventory contents")
+	var item_restore:=Storage.restore(item_path)
+	expect(item_restore.items==item_save.items,"restore inventory contents")
+	for suffix in ["",".bak",".tmp"]:
+		if FileAccess.file_exists(item_path+suffix):
+			DirAccess.remove_absolute(item_path+suffix)
+
 func _initialize():
 	call_deferred("exercise")
 
@@ -89,6 +129,7 @@ func exercise():
 	expect(ui.screen=="play" and ui.game.state.name=="Яра","hero choice")
 	var game=ui.game
 	availability_checks()
+	inventory_checks(game)
 	var available: Dictionary=Availability.evaluate(game)
 	expect(ui.city_btn.disabled==not available.passage and ui.water_btn.disabled==not available.forage,"UI passage and water availability")
 	expect(ui.wood_btn.disabled==not available.gather and ui.boil_btn.disabled==not available.boil and ui.drink_btn.disabled==not available.drink and ui.rest_btn.disabled==not available.rest,"UI resource availability")

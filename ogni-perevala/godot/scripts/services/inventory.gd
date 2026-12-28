@@ -1,0 +1,64 @@
+extends RefCounted
+
+const ITEMS = preload("res://assets/items.json")
+const CAPACITY := 18.0
+const SLOT_COUNT := 24
+
+static func item(id: String) -> Dictionary:
+	for definition in ITEMS.data:
+		if definition.id == id:
+			return definition
+	return {}
+
+static func count(state: Dictionary, id: String) -> int:
+	return int(state.get("items", {}).get(id, 0))
+
+static func weight(state: Dictionary) -> float:
+	var total := 0.0
+	var items: Dictionary = state.get("items", {})
+	for id in items:
+		var definition := item(str(id))
+		if not definition.is_empty():
+			total += float(definition.weight) * int(items[id])
+	return total
+
+static func valid_items(value: Variant) -> bool:
+	if not value is Dictionary or value.size() > ITEMS.data.size():
+		return false
+	var total := 0.0
+	for id in value:
+		if not id is String or not whole(value[id], 1, int(item(id).get("limit", 0))):
+			return false
+		total += float(item(id).weight) * int(value[id])
+	return total <= CAPACITY + 0.001
+
+static func whole(value: Variant, low: int, high: int) -> bool:
+	return typeof(value) in [TYPE_FLOAT, TYPE_INT] and value >= low and value <= high and floor(value) == value
+
+static func can_add(state: Dictionary, id: String, amount: int = 1) -> bool:
+	var definition := item(id)
+	if definition.is_empty() or amount < 1:
+		return false
+	var items: Dictionary = state.get("items", {})
+	if not valid_items(items) or count(state,id) + amount > int(definition.limit):
+		return false
+	return weight(state) + float(definition.weight) * amount <= CAPACITY + 0.001
+
+static func add(state: Dictionary, id: String, amount: int = 1) -> bool:
+	if not can_add(state,id,amount):
+		return false
+	if not state.has("items"):
+		state.items = {}
+	state.items[id] = count(state,id) + amount
+	return true
+
+static func can_remove(state: Dictionary, id: String, amount: int = 1) -> bool:
+	return not item(id).is_empty() and amount >= 1 and count(state,id) >= amount
+
+static func remove(state: Dictionary, id: String, amount: int = 1) -> bool:
+	if not can_remove(state,id,amount):
+		return false
+	state.items[id] -= amount
+	if state.items[id] == 0:
+		state.items.erase(id)
+	return true

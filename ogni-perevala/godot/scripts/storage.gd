@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Journey = preload("res://scripts/journey.gd")
+const Inventory = preload("res://scripts/services/inventory.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=low and value<=high and floor(value)==value
@@ -34,6 +35,8 @@ static func valid(data: Variant) -> bool:
 				return false
 			if field!="seen" and not whole(data[field][k],0,2147483647):
 				return false
+	if data.has("items") and not Inventory.valid_items(data.items):
+		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
 		return false
@@ -55,6 +58,10 @@ static func read_one(path: String) -> Dictionary:
 				parsed[k]=int(parsed[k])
 		for k in parsed.searches.keys():
 			parsed.searches[k]=int(parsed.searches[k])
+		if not parsed.has("items"):
+			parsed.items={}
+		for id in parsed.items.keys():
+			parsed.items[id]=int(parsed.items[id])
 		return parsed
 	return {}
 
