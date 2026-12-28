@@ -91,6 +91,8 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("garden_days") and not Settlements.valid_days(data.garden_days,data.get("camp_sites",{}),int(data.time)):
 		return false
+	if data.has("settlement_names") and not Settlements.valid_names(data.settlement_names,data.get("camp_sites",{})):
+		return false
 	if data.has("caches") and not GroundCache.valid_caches(data.caches,world,data.get("camp_sites",{})):
 		return false
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:

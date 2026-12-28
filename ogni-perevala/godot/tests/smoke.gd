@@ -533,6 +533,11 @@ func workshop_checks(path: String):
 	game.state.time=128
 	expect(Settlements.harvest(game).contains("Урожай") and Inventory.count(game.state,"berries")==2,"garden produces berries on the next day")
 	expect(Settlements.harvest(game).contains("завтра") and Storage.valid(game.state),"harvest is daily and persistent")
+	expect(Settlements.rename(game,"Сосновый Ключ").contains("Сосновый Ключ") and TileActions.name_at(game)=="Сосновый Ключ","hall name is used on the current cell")
+	expect(Storage.write(path,game.state) and Storage.restore(path).settlement_names==game.state.settlement_names,"settlement name survives reload")
+	var bad_name: Dictionary=game.state.duplicate(true)
+	bad_name.settlement_names[str(game.state.p)]="Имя\nДругое"
+	expect(not Storage.valid(bad_name),"settlement names are single line")
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path+".bak")
 

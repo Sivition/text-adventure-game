@@ -3,6 +3,7 @@ extends RefCounted
 const Town = preload("res://scripts/town_layout.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
+const Settlements = preload("res://scripts/services/settlements.gd")
 const Exploration = preload("res://scripts/services/exploration.gd")
 const INN_COST := 2
 
@@ -18,7 +19,7 @@ static func name_at(game) -> String:
 		return "Окраина"
 	var city: String=game.city_name()
 	if CampSites.built(game,"hall"):
-		return "Свой лагерь"
+		return Settlements.name_for(game)
 	if CampSites.at_site(game):
 		return "Постоянная стоянка"
 	if not city.is_empty():
@@ -35,6 +36,8 @@ static func name_at(game) -> String:
 
 static func primary(game) -> String:
 	if not game.inside():
+		if CampSites.built(game,"hall"):
+			return "hall"
 		return "inspect" if game.city_name().is_empty() else "enter"
 	match int(game.position()):
 		Town.GATE: return "exit"

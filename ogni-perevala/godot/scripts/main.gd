@@ -694,7 +694,7 @@ func refresh():
 	if has_npc:
 		tile_name.text+=" · Житель"
 	tile_btn.text={"inspect":"Осмотреть","enter":"Войти","exit":"На тракт","market":"Торговать",
-		"well":"Набрать воду","survey":"Подняться на башню","talk":"Поговорить","inn":"Отдых в трактире"}[action]
+		"well":"Набрать воду","survey":"Подняться на башню","talk":"Поговорить","inn":"Отдых в трактире","hall":"В общий зал"}[action]
 	board.queue_redraw()
 
 func interact_tile():
@@ -704,10 +704,48 @@ func interact_tile():
 		"enter","exit": change_map()
 		"market": open_market()
 		"talk": open_resident()
+		"hall": open_hall()
 		"well": run_command(func(): return TileActions.draw_water(game),"water")
 		"inn": run_command(func(): return TileActions.rest_at_inn(game),"fire")
 		"survey": feedback(TileActions.survey(game))
 		_: feedback(TileActions.inspect(game))
+
+func open_hall(notice: String = ""):
+	if not CampSites.built(game,"hall"):
+		play("На этой клетке нет общего зала.")
+		return
+	clear("hall")
+	var head:=HFlowContainer.new()
+	content.add_child(head)
+	var heading:=words(head,Settlements.name_for(game),27,accent)
+	heading.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	heading.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	heading.custom_minimum_size.x=152
+	button(head,"В поход",func(): play("Вы у общего зала."))
+	journey_menu(head)
+	var rename_row:=HFlowContainer.new()
+	content.add_child(rename_row)
+	var name_input:=LineEdit.new()
+	name_input.text=Settlements.name_for(game)
+	name_input.max_length=28
+	name_input.custom_minimum_size.x=168
+	rename_row.add_child(name_input)
+	button(rename_row,"Назвать лагерь",func(): open_hall(Settlements.rename(game,name_input.text)))
+	var worker:=SettlementStaff.at_site(game)
+	var role_text:="Смотрителя пока нет."
+	if not worker.is_empty():
+		var person:=Residents.by_id(worker.id)
+		role_text="%s · %s %d/5 · смотритель" % [person.name,person.skill,person.level]
+	words(content,role_text,17).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var structures: PackedStringArray=[]
+	for id in game.state.camp_sites[str(game.state.p)]:
+		structures.append(CampSites.PROJECTS[id].name)
+	words(content,"Постройки · "+" / ".join(structures),15,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if CampSites.built(game,"garden"):
+		var reason:=Settlements.harvest_error(game)
+		words(content,"Огород · урожай готов" if reason.is_empty() else "Огород · "+reason,15).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if not notice.is_empty():
+		words(content,notice,16,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func show_field_actions():
 	refresh_field_actions()
@@ -835,9 +873,9 @@ func _unhandled_key_input(event):
 		get_viewport().set_input_as_handled()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident","combat"]:
+	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident","combat","hall"]:
 		Storage.write(save_path,game.state)
-	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident","combat"]:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident","combat","hall"]:
 		Storage.write(save_path,game.state)
 
 func journey_menu(row):
@@ -869,6 +907,7 @@ func show_journey_notice(notice: String):
 	match screen:
 		"combat": open_combat(notice)
 		"inventory": open_inventory(notice)
+		"hall": open_hall(notice)
 		_: feedback(notice)
 
 func load_journey():

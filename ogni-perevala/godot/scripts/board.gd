@@ -71,6 +71,7 @@ func _draw():
 	var adjacent: Array=Journey.neighbours(game.position(),dims)
 	var titles: Dictionary={}
 	var camps: Dictionary=game.state.get("camp_sites",{})
+	var settlement_names: Dictionary=game.state.get("settlement_names",{})
 	var caches: Dictionary=game.state.get("caches",{})
 	var visible:=Exploration.visible(game)
 	var memory:=Exploration.memory(game)
@@ -116,7 +117,7 @@ func _draw():
 			tile=int(TownLayout.SITES[p].tile) if town else 14
 		if not town and camps.get(str(p),{}).has("hall"):
 			tile=37
-			titles[p]="Свой лагерь"
+			titles[p]=settlement_names.get(str(p),"Свой лагерь")
 		if tile>0:
 			sprite(tile,at,1.16 if town and titles.has(p) else 1.0,Color.WHITE if visible.has(p) else Color("#65747a"))
 		if not town and visible.has(p) and camps.has(str(p)):

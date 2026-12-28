@@ -3,6 +3,36 @@ extends RefCounted
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
 
+static func name_for(game) -> String:
+	return str(game.state.get("settlement_names",{}).get(str(game.state.p),"Свой лагерь"))
+
+static func rename(game, entered: String) -> String:
+	if not CampSites.built(game,"hall") or game.combat_active():
+		return "Дать имя лагерю можно в общем зале."
+	var title:=entered.strip_edges()
+	if not valid_name(title):
+		return "Нужно название от 1 до 28 знаков в одну строку."
+	if not game.state.has("settlement_names"):
+		game.state.settlement_names={}
+	game.state.settlement_names[str(game.state.p)]=title
+	return "Лагерь теперь называется «%s»." % title
+
+static func valid_name(value: Variant) -> bool:
+	if not value is String or value.is_empty() or value.length()>28 or value!=value.strip_edges():
+		return false
+	for index in value.length():
+		if value.unicode_at(index)<32:
+			return false
+	return true
+
+static func valid_names(value: Variant, sites: Dictionary) -> bool:
+	if not value is Dictionary or value.size()>sites.size():
+		return false
+	for cell in value:
+		if not sites.get(cell,{}).has("hall") or not valid_name(value[cell]):
+			return false
+	return true
+
 static func harvest_error(game) -> String:
 	if not CampSites.built(game,"garden") or game.combat_active():
 		return "Собрать урожай можно на своём огороде."
