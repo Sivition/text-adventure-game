@@ -1,9 +1,8 @@
-extends AudioStreamPlayer
+extends Node
 
-var clips: Dictionary={}
+var players: Dictionary={}
 var muted:=FileAccess.file_exists("user://silent")
 func _ready():
-	max_polyphony=3
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=417
 	for id in ["step","tap","water","wood","fire"]:
@@ -26,17 +25,22 @@ func _ready():
 				"fire": v=noise*(.21+.72*exp(-80*fmod(t,.093)))
 			bytes.encode_s16(i*2,int(14000*v*minf(1,i/40.0)*minf(1,(count-i)/600.0)))
 		clip.data=bytes
-		clips[id]=clip
+		var player:=AudioStreamPlayer.new()
+		player.stream=clip
+		player.max_polyphony=2
+		player.volume_db=2.0 if id in ["tap","step"] else -2.0
+		add_child(player)
+		players[id]=player
 
 func cue(id:String):
-	if not muted:
-		stream=clips[id]
-		play()
+	if not muted and players.has(id):
+		players[id].play()
 
 func toggle():
 	muted=not muted
 	if muted:
-		stop()
+		for player in players.values():
+			player.stop()
 		var f:=FileAccess.open("user://silent",FileAccess.WRITE)
 		if f: f.close()
 	else:

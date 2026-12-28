@@ -11,18 +11,21 @@ const Commerce = preload("res://scripts/services/commerce.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const Combat = preload("res://scripts/services/combat.gd")
 const ItemIcon = preload("res://scripts/item_icon.gd")
+const CommandTheme = preload("res://scripts/command_theme.gd")
+const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
+var save_path:=SAVE
 var content: VBoxContainer
 var board
 var status: Label
 var message: Label
 var caption: Label
-var water_btn: Button
+var water_btn: MenuButton
+var game_menu: MenuButton
+var confirm_load: ConfirmationDialog
 var city_btn: Button
 var wood_btn: Button
-var boil_btn: Button
-var drink_btn: Button
 var rest_btn: Button
 var inventory_grid: GridContainer
 var inventory_gather_buttons: Dictionary = {}
@@ -44,6 +47,15 @@ var thirst:ProgressBar
 var transition:Tween
 func _ready():
 	add_child(fx)
+	if can_fullscreen() and FileAccess.file_exists(FULLSCREEN):
+		get_window().mode=Window.MODE_FULLSCREEN
+	confirm_load=ConfirmationDialog.new()
+	confirm_load.title="Загрузить поход"
+	confirm_load.dialog_text="Заменить текущий поход сохранённым?"
+	confirm_load.ok_button_text="Загрузить"
+	confirm_load.cancel_button_text="Отмена"
+	confirm_load.confirmed.connect(load_journey)
+	add_child(confirm_load)
 
 	add_child(sky)
 	sky.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -79,29 +91,28 @@ func words(parent: Control, value: String, px: int, color:=Color("#f4efdf")) -> 
 	return label
 
 func skin(bg: Color) -> StyleBoxFlat:
-	var style:=StyleBoxFlat.new()
-	style.bg_color=bg
-	style.set_border_width_all(1)
-	style.border_color=Color("#897a54")
-	style.set_corner_radius_all(4)
-	style.content_margin_left=12
-	style.content_margin_right=12
-	return style
+	return CommandTheme.plate(bg)
 
 func button(parent: Control, title: String, action: Callable) -> Button:
 	var btn:=Button.new()
 	btn.text=title
 	btn.custom_minimum_size=Vector2(0,44)
-	btn.add_theme_stylebox_override("normal",skin(Color("#253a33")))
-	btn.add_theme_stylebox_override("hover",skin(Color("#405447")))
-	btn.add_theme_stylebox_override("pressed",skin(Color("#584c34")))
-	btn.focus_mode=Control.FOCUS_NONE
-	btn.add_theme_color_override("font_color",Color("#ffebc1"))
+	CommandTheme.decorate(btn)
 	btn.pressed.connect(func():
 		if screen=="play" and board.moving: return
 		fx.cue("tap")
 		action.call())
 	parent.add_child(btn)
+	return btn
+
+func menu_button(parent: Control, title: String) -> MenuButton:
+	var btn:=MenuButton.new()
+	btn.text=title
+	btn.flat=false
+	btn.custom_minimum_size.y=44
+	parent.add_child(btn)
+	CommandTheme.decorate(btn)
+	CommandTheme.popup(btn.get_popup())
 	return btn
 
 func spacer(parent: Control):
@@ -116,14 +127,18 @@ func title_screen():
 	content.add_child(tools)
 	settings(tools)
 	spacer(content)
-	words(content,"Х Р О Н И К И   П О Г Р А Н И Ч Ь Я",16,accent)
-	words(content,"Огни Перевала",56)
-	words(content,"Первый поход",23,accent)
+	var header:=VBoxContainer.new()
+	content.add_child(header)
+	header.add_theme_constant_override("separation",4)
+	for label in [words(header,"ХРОНИКИ ПОГРАНИЧЬЯ",16,accent),words(header,"Огни Перевала",48),words(header,"Первый поход",22,accent)]:
+		label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var row:=HBoxContainer.new()
+	row.alignment=BoxContainer.ALIGNMENT_CENTER
 	content.add_child(row)
 	button(row,"Новая игра",choose_hero)
-	var saved:=Storage.restore(SAVE)
-	var resume:=button(row,"Продолжить",func(): game.state=Storage.restore(SAVE); play("Поход восстановлен."))
+	var saved:=Storage.restore(save_path)
+	var resume:=button(row,"Продолжить",load_journey)
 	resume.disabled=saved.is_empty()
 	spacer(content)
 
@@ -174,15 +189,11 @@ func play(info: String):
 	caption.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	caption.custom_minimum_size.x=150
 	caption.clip_text=true
-	settings(head)
+	journey_menu(head)
 	button(head,"Рюкзак",open_inventory)
 	if game.inside():
 		button(head,"Торговля",open_market)
 		button(head,"Житель",open_resident)
-	button(head,"Сохранить",func(): feedback("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
-	button(head,"В меню",func():
-		if Storage.write(SAVE,game.state): title_screen()
-		else: feedback("Не удалось сохранить поход."))
 	var row:=HFlowContainer.new()
 	content.add_child(row)
 	row.add_theme_constant_override("h_separation",10)
@@ -202,17 +213,25 @@ func play(info: String):
 	board.cell_chosen.connect(move_to)
 	message=words(content,info,16,accent)
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var dock:=PanelContainer.new()
+	dock.add_theme_stylebox_override("panel",skin(Color("#181d19")))
+	content.add_child(dock)
 	var actions:=HFlowContainer.new()
-	content.add_child(actions)
+	dock.add_child(actions)
 	actions.add_theme_constant_override("h_separation",6)
 	actions.add_theme_constant_override("v_separation",6)
 	actions.alignment=FlowContainer.ALIGNMENT_CENTER
 	city_btn=command(actions,"Город",game.passage,"step")
-	water_btn=command(actions,"Искать",func(): return game.forage(game.shore() and game.city_name().is_empty()),"water")
+	water_btn=menu_button(actions,"Вода")
+	add_command_icon(water_btn,"Искать")
+	var water_menu:=water_btn.get_popup()
+	water_menu.add_item("Поиск воды",0)
+	water_menu.add_item("Вскипятить одну порцию",1)
+	water_menu.add_item("Выпить чистую воду",2)
+	water_menu.about_to_popup.connect(refresh_water)
+	water_menu.id_pressed.connect(water_action)
 	wood_btn=command(actions,"Дрова",game.gather,"wood")
 	wood_btn.tooltip_text="2 ОХ и 6 сил · в лесу вдвое больше"
-	boil_btn=command(actions,"Кипятить",game.boil,"fire")
-	drink_btn=command(actions,"Пить",game.drink,"water")
 	rest_btn=command(actions,"Привал",game.rest,"fire")
 	refresh()
 	if game.combat_active():
@@ -232,7 +251,7 @@ func open_inventory(notice: String = ""):
 	if game.inside():
 		button(head,"Торговля",open_market)
 		button(head,"Житель",open_resident)
-	button(head,"Сохранить",func(): open_inventory("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
+	journey_menu(head)
 	words(content,"Предметы",19,accent)
 	var inventory_scroll:=ScrollContainer.new()
 	inventory_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
@@ -429,8 +448,7 @@ func open_combat(notice: String = ""):
 	var head:=HFlowContainer.new()
 	content.add_child(head)
 	words(head,"Схватка",28,accent)
-	settings(head)
-	button(head,"Сохранить",func(): open_combat("Схватка сохранена." if Storage.write(SAVE,game.state) else "Ошибка записи."))
+	journey_menu(head)
 	var opponent:=words(content,str(enemy.name),24)
 	opponent.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	words(content,"Силы противника · %d / %d" % [int(fight.hp),int(fight.max_hp)],18,accent)
@@ -454,7 +472,10 @@ func open_combat(notice: String = ""):
 		result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func combat_choice(action: String):
+	var before:=int(game.state.time)
 	var result:=game.combat_action(action)
+	if game.state.time!=before:
+		fx.cue({"strike":"wood","guard":"tap","retreat":"step"}[action])
 	if game.combat_active():
 		open_combat(result)
 	else:
@@ -501,16 +522,37 @@ func refresh():
 	var available: Dictionary=Availability.evaluate(game)
 	city_btn.disabled=not available.passage
 	wood_btn.disabled=not available.gather
-	boil_btn.disabled=not available.boil
-	drink_btn.disabled=not available.drink
 	rest_btn.disabled=not available.rest
-	var direct:bool=available.direct_water
-	water_btn.text="Вода · 2 ОХ" if direct else "Вода · %d%%" % game.chance()
-	water_btn.disabled=not available.forage
+	water_btn.text="Вода · %d" % s.water
+	refresh_water()
 	board.queue_redraw()
 
+func refresh_water():
+	var available: Dictionary=Availability.evaluate(game)
+	var menu:=water_btn.get_popup()
+	menu.set_item_text(0,"Набрать у берега · 2 ОХ" if available.direct_water else "Искать воду · %d%%" % game.chance())
+	menu.set_item_text(1,"Очистить воду · сырая %d / дрова %d" % [game.state.dirty,game.state.wood] if not available.boil else "Очистить воду · 1 полено")
+	menu.set_item_text(2,"Выпить чистую воду · %d" % game.state.water)
+	menu.set_item_disabled(0,not available.forage)
+	menu.set_item_disabled(1,not available.boil)
+	menu.set_item_disabled(2,not available.drink)
+
+func water_action(id: int):
+	if screen!="play" or board.moving:
+		return
+	match id:
+		0: run_command(func(): return game.forage(Availability.evaluate(game).direct_water),"water")
+		1: run_command(game.boil,"fire")
+		2: run_command(game.drink,"water")
+
 func _unhandled_key_input(event):
-	if screen!="play" or not event is InputEventKey or not event.pressed or event.echo:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.physical_keycode==KEY_ESCAPE and is_instance_valid(game_menu):
+		game_menu.show_popup()
+		get_viewport().set_input_as_handled()
+		return
+	if screen!="play":
 		return
 	var index = {KEY_Q:0,KEY_E:1,KEY_A:2,KEY_D:3,KEY_Z:4,KEY_X:5,KEY_C:5,KEY_LEFT:2,KEY_RIGHT:3}.get(event.physical_keycode,-1)
 	var dims:Vector2i=game.dimensions()
@@ -524,20 +566,84 @@ func _unhandled_key_input(event):
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident","combat"]:
-		Storage.write(SAVE,game.state)
+		Storage.write(save_path,game.state)
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident","combat"]:
-		Storage.write(SAVE,game.state)
+		Storage.write(save_path,game.state)
+
+func journey_menu(row):
+	game_menu=menu_button(row,"Меню")
+	var menu:=game_menu.get_popup()
+	menu.add_item("Сохранить поход",0)
+	menu.add_item("Загрузить поход…",1)
+	menu.add_item("Настройки…",2)
+	menu.add_separator()
+	menu.add_item("Сохранить и выйти в главное меню",3)
+	var options:=PopupMenu.new()
+	game_menu.add_child(options)
+	configure_settings(options)
+	menu.about_to_popup.connect(func(): menu.set_item_disabled(1,Storage.restore(save_path).is_empty()))
+	menu.id_pressed.connect(func(id: int):
+		fx.cue("tap")
+		match id:
+			0: show_journey_notice("Поход сохранён." if Storage.write(save_path,game.state) else "Ошибка записи.")
+			1: confirm_load.popup_centered()
+			2: options.popup_centered.call_deferred()
+			3:
+				if Storage.write(save_path,game.state):
+					title_screen()
+				else:
+					show_journey_notice("Не удалось сохранить поход.")
+	)
+
+func show_journey_notice(notice: String):
+	match screen:
+		"combat": open_combat(notice)
+		"inventory": open_inventory(notice)
+		_: feedback(notice)
+
+func load_journey():
+	var saved:=Storage.restore(save_path)
+	if saved.is_empty():
+		if screen!="title":
+			show_journey_notice("Не удалось загрузить поход.")
+		return
+	game.state=saved
+	play("Поход восстановлен.")
 
 func settings(row):
-	var sound:=button(row,"Без звука" if fx.muted else "Звук вкл.",fx.toggle)
-	sound.pressed.connect(func(): sound.text="Без звука" if fx.muted else "Звук вкл.")
-	var motion:=button(row,"Движение ↓" if reduced_motion else "Движение плавное",toggle_motion)
-	motion.tooltip_text="Отключает плавное перемещение и пульсацию карты."
-	motion.pressed.connect(func(): motion.text="Движение ↓" if reduced_motion else "Движение плавное")
-	if not OS.has_feature("mobile"):
-		button(row,"Окно / экран",func():
-			var win:=get_window()
-			win.mode=Window.MODE_WINDOWED if win.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN)
+	configure_settings(menu_button(row,"Настройки").get_popup())
+
+func configure_settings(menu: PopupMenu):
+	CommandTheme.popup(menu)
+	menu.add_check_item("Звуки игры",0)
+	menu.add_check_item("Плавные анимации",1)
+	if can_fullscreen():
+		menu.add_check_item("Полный экран",2)
+	menu.about_to_popup.connect(func():
+		menu.set_item_checked(0,not fx.muted)
+		menu.set_item_checked(1,not reduced_motion)
+		if can_fullscreen():
+			menu.set_item_checked(2,get_window().mode==Window.MODE_FULLSCREEN))
+	menu.id_pressed.connect(func(id: int):
+		match id:
+			0: fx.toggle()
+			1: toggle_motion()
+			2: toggle_fullscreen()
+		if id!=0: fx.cue("tap")
+	)
+
+func can_fullscreen() -> bool:
+	return not OS.has_feature("mobile") and DisplayServer.get_name()!="headless"
+
+func toggle_fullscreen():
+	var window:=get_window()
+	if window.mode==Window.MODE_FULLSCREEN:
+		window.mode=Window.MODE_WINDOWED
+		DirAccess.remove_absolute(FULLSCREEN)
+	else:
+		window.mode=Window.MODE_FULLSCREEN
+		var setting:=FileAccess.open(FULLSCREEN,FileAccess.WRITE)
+		if setting: setting.close()
 
 func toggle_motion():
 	reduced_motion=not reduced_motion
@@ -563,12 +669,18 @@ func meter(row, tint:Color) -> ProgressBar:
 	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 	return bar
 
+func run_command(action: Callable, sound: String):
+	var before: Array=[game.state.time,game.state.wood,game.state.water,game.state.local]
+	feedback(action.call())
+	if before!=[game.state.time,game.state.wood,game.state.water,game.state.local]:
+		fx.cue(sound)
+
 func command(row,title:String,action:Callable,sound:String)->Button:
-	var btn:=button(row,title,func():
-		var before:Array=[game.state.time,game.state.wood,game.state.water,game.state.local]
-		feedback(action.call())
-		if before!=[game.state.time,game.state.wood,game.state.water,game.state.local]:
-			fx.cue(sound))
+	var btn:=button(row,title,func(): run_command(action,sound))
+	add_command_icon(btn,title)
+	return btn
+
+func add_command_icon(btn: Button, title: String):
 	btn.add_theme_font_size_override("font_size",15)
 	for style in ["normal","hover","pressed","disabled"]:
 		var panel:=btn.get_theme_stylebox(style).duplicate() as StyleBox
@@ -577,7 +689,6 @@ func command(row,title:String,action:Callable,sound:String)->Button:
 	var icon=preload("res://scripts/emblem.gd").new(title)
 	btn.add_child(icon)
 	icon.position=Vector2(6,6)
-	return btn
 
 func move_to(p:int):
 	if board.moving: return

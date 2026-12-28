@@ -442,6 +442,7 @@ func _initialize():
 func exercise():
 	var file_path:="user://test-"+str(OS.get_process_id())+".json"
 	var ui=load("res://main.tscn").instantiate()
+	ui.save_path=file_path
 	root.add_child(ui)
 	await process_frame
 	expect(ui.screen=="title","main menu")
@@ -460,8 +461,45 @@ func exercise():
 	residents_checks()
 	combat_checks()
 	var available: Dictionary=Availability.evaluate(game)
-	expect(ui.city_btn.disabled==not available.passage and ui.water_btn.disabled==not available.forage,"UI passage and water availability")
-	expect(ui.wood_btn.disabled==not available.gather and ui.boil_btn.disabled==not available.boil and ui.drink_btn.disabled==not available.drink and ui.rest_btn.disabled==not available.rest,"UI resource availability")
+	var water_menu: PopupMenu=ui.water_btn.get_popup()
+	expect(ui.city_btn.disabled==not available.passage and not ui.water_btn.disabled,"water menu remains reachable")
+	expect(water_menu.is_item_disabled(0)==not available.forage and water_menu.is_item_disabled(1)==not available.boil and water_menu.is_item_disabled(2)==not available.drink,"water menu follows action availability")
+	expect(ui.wood_btn.disabled==not available.gather and ui.rest_btn.disabled==not available.rest,"UI resource availability")
+	var stored_water: int=game.state.water
+	game.state.thirst=20
+	ui.refresh()
+	water_menu.id_pressed.emit(2)
+	expect(game.state.water==stored_water-1 and game.state.thirst==0,"drinking through water menu")
+	game.state.water=stored_water
+	game.state.dirty=1
+	game.state.wood=1
+	ui.refresh()
+	water_menu.id_pressed.emit(1)
+	expect(game.state.water==stored_water+1 and game.state.dirty==0 and game.state.wood==0,"boiling through water menu")
+	game.state.water=stored_water
+	game.state.wood=1
+	var menu: PopupMenu=ui.game_menu.get_popup()
+	menu.id_pressed.emit(0)
+	expect(Storage.restore(file_path).name=="Яра","save through journey menu")
+	game.state.name="Черновик"
+	menu.id_pressed.emit(1)
+	expect(ui.confirm_load.visible and game.state.name=="Черновик","load asks before replacing active journey")
+	ui.confirm_load.hide()
+	ui.confirm_load.confirmed.emit()
+	expect(game.state.name=="Яра" and ui.screen=="play","load restores saved journey")
+	menu=ui.game_menu.get_popup()
+	menu.id_pressed.emit(2)
+	await process_frame
+	var settings_popup: PopupMenu=ui.game_menu.get_child(-1)
+	expect(settings_popup.visible and settings_popup.item_count>=2,"journey settings open separately")
+	settings_popup.hide()
+	var original_mute: bool=ui.fx.muted
+	ui.fx.muted=false
+	ui.fx.cue("tap")
+	ui.fx.cue("step")
+	expect(ui.fx.players.tap.playing and ui.fx.players.step.playing,"interface and footstep cues can overlap")
+	ui.fx.muted=original_mute
+	await process_frame
 	var city:=int(game.world().cities[0].p)
 	var first:int=game.position()
 	ui.move_to(city)
@@ -469,10 +507,10 @@ func exercise():
 	expect(ui.board.moving and game.position()==city,"ignore double step")
 	await create_timer(.35).timeout
 	expect(not ui.board.moving and ui.board.shift.length()<.01,"camera settles")
-	var actions=ui.content.get_child(-1)
+	var actions=ui.content.get_child(-1).get_child(0)
 	print("Action bar ",actions.size," minimum ",actions.get_combined_minimum_size())
-	expect(actions.get_combined_minimum_size().x<=912 and actions.get_child(0).position.y==actions.get_child(5).position.y,"single action row")
-	expect(actions.get_child_count()==6,"six actions")
+	expect(actions.get_combined_minimum_size().x<=912 and actions.get_child(0).position.y==actions.get_child(3).position.y,"single action row")
+	expect(actions.get_child_count()==4,"four map commands")
 	var edge := 0.0
 	for button in actions.get_children():
 		var rect: Rect2 = button.get_rect()
