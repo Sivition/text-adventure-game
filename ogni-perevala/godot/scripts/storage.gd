@@ -9,6 +9,7 @@ const Residents = preload("res://scripts/services/residents.gd")
 const Combat = preload("res://scripts/services/combat.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Companions = preload("res://scripts/services/companions.gd")
+const Settlements = preload("res://scripts/services/settlements.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
@@ -85,6 +86,8 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("camp_sites") and not CampSites.valid_sites(data.camp_sites,world):
 		return false
+	if data.has("garden_days") and not Settlements.valid_days(data.garden_days,data.get("camp_sites",{}),int(data.time)):
+		return false
 	if data.has("caches") and not GroundCache.valid_caches(data.caches,world,data.get("camp_sites",{})):
 		return false
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
@@ -102,6 +105,8 @@ static func read_one(path: String) -> Dictionary:
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
 		var parsed:Dictionary=document.data
+		for cell in parsed.get("garden_days",{}):
+			parsed.garden_days[cell]=int(parsed.garden_days[cell])
 		for cell in parsed.get("caches",{}):
 			for id in parsed.caches[cell]:
 				parsed.caches[cell][id]=int(parsed.caches[cell][id])

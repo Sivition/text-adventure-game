@@ -7,6 +7,8 @@ const PROJECTS := {
 	"shelter":{"name":"Навес","need":{"branch":4,"fiber":4,"rope":1},"cost":6},
 	"bench":{"name":"Верстак","need":{"branch":3,"stone":1,"rope":1},"cost":5},
 	"storage":{"name":"Склад","need":{"branch":4,"rope":1},"cost":5},
+	"hall":{"name":"Общий зал","need":{"branch":4,"stone":4,"rope":2},"cost":8},
+	"garden":{"name":"Огород","need":{"branch":2,"berries":2,"water":2},"cost":5},
 }
 
 static func at_site(game) -> bool:
@@ -28,11 +30,17 @@ static func project_error(game, id: String) -> String:
 		return "Сначала разбейте стоянку."
 	if id=="storage" and not built(game,"bench"):
 		return "Для склада сначала нужен верстак."
+	if id=="hall" and not (built(game,"storage") and built(game,"hearth") and built(game,"shelter")):
+		return "Для общего зала нужны склад, кострище и навес."
+	if id=="garden" and not built(game,"hall"):
+		return "Для огорода сначала нужен общий зал."
 	var project: Dictionary=PROJECTS[id]
 	if game.ap()<4 or game.state.stamina<project.cost:
 		return "Нужны 1 ОХ и %d сил." % project.cost
 	for item in project.need:
-		if not Inventory.can_remove(game.state,item,project.need[item]):
+		if item=="water" and int(game.state.water)<int(project.need[item]):
+			return "Не хватает чистой воды."
+		if item!="water" and not Inventory.can_remove(game.state,item,project.need[item]):
 			return "Не хватает материалов."
 	return ""
 
@@ -43,7 +51,10 @@ static func build(game, id: String) -> String:
 	var project: Dictionary=PROJECTS[id]
 	var state: Dictionary=game.state
 	for item in project.need:
-		Inventory.remove(state,item,project.need[item])
+		if item=="water":
+			state.water-=int(project.need[item])
+		else:
+			Inventory.remove(state,item,project.need[item])
 	var cell:=str(state.p)
 	if not state.has("camp_sites"):
 		state.camp_sites={}
@@ -51,6 +62,9 @@ static func build(game, id: String) -> String:
 		state.camp_sites[cell]={}
 	else:
 		state.camp_sites[cell][id]=true
+	if id=="garden":
+		if not state.has("garden_days"): state.garden_days={}
+		state.garden_days[cell]=floori(int(state.time+4)/128.0)
 	state.time+=4
 	state.stamina-=project.cost
 	return "%s готово · −1 ОХ" % ("Место для стоянки" if id=="site" else project.name)
@@ -76,5 +90,9 @@ static func valid_sites(value: Variant, world: Dictionary) -> bool:
 			if id=="site" or not PROJECTS.has(id) or not is_same(buildings[id],true):
 				return false
 		if buildings.has("storage") and not buildings.has("bench"):
+			return false
+		if buildings.has("hall") and not (buildings.has("storage") and buildings.has("hearth") and buildings.has("shelter")):
+			return false
+		if buildings.has("garden") and not buildings.has("hall"):
 			return false
 	return true

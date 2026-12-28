@@ -19,9 +19,10 @@ const TileActions = preload("res://scripts/services/tile_actions.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
 const Scavenging = preload("res://scripts/services/scavenging.gd")
 const Companions = preload("res://scripts/services/companions.gd")
+const Settlements = preload("res://scripts/services/settlements.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
-const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage"]
+const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden"]
 const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
@@ -761,7 +762,9 @@ func refresh_field_actions():
 	for index in GATHER_ITEMS.size():
 		var id: String=GATHER_ITEMS[index]
 		add_field_option(10+index,"Собрать · %s ×%d" % [str(Inventory.item(id).name),Scavenging.quantity(game,id)],game.can_gather_item(id))
-	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка","Верстак · 3 ветки, 1 камень, 1 верёвка","Склад · 4 ветки, 1 верёвка"]
+	if CampSites.built(game,"garden"):
+		add_field_option(18,"Собрать урожай · 1 ОХ",Settlements.harvest_error(game).is_empty())
+	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка","Верстак · 3 ветки, 1 камень, 1 верёвка","Склад · 4 ветки, 1 верёвка","Общий зал · 4 ветки, 4 камня, 2 верёвки","Огород · 2 ветки, 2 ягоды, 2 воды"]
 	for i in CAMP_PROJECTS.size():
 		add_field_option(20+i,project_labels[i],CampSites.project_error(game,CAMP_PROJECTS[i]).is_empty())
 
@@ -782,6 +785,7 @@ func field_action(id: int):
 		15: show_pack()
 		16: feedback(Companions.assist(game))
 		17: feedback(Companions.dismiss(game))
+		18: run_command(func(): return Settlements.harvest(game),"wood")
 		_:
 			if id>=10 and id<10+GATHER_ITEMS.size():
 				run_command(func(): return game.gather_item(GATHER_ITEMS[id-10]),"wood")

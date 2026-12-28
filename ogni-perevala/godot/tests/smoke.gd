@@ -15,6 +15,7 @@ const Exploration=preload("res://scripts/services/exploration.gd")
 const TileActions=preload("res://scripts/services/tile_actions.gd")
 const Survival=preload("res://scripts/services/survival.gd")
 const Companions=preload("res://scripts/services/companions.gd")
+const Settlements=preload("res://scripts/services/settlements.gd")
 const GroundCache=preload("res://scripts/services/ground_cache.gd")
 const TownLayout=preload("res://scripts/town_layout.gd")
 var failures:=0
@@ -507,7 +508,22 @@ func workshop_checks(path: String):
 	game.state.caches={GroundCache.key(game):heavy.items}
 	expect(not Inventory.valid_items(heavy.items) and Storage.valid(game.state),"camp storage allows more than backpack capacity")
 	expect(Storage.write(path,game.state) and Storage.restore(path).caches==game.state.caches,"stored camp supplies survive reload")
+	var buildings: Dictionary=game.state.camp_sites[str(game.state.p)]
+	buildings.hearth=true
+	buildings.shelter=true
+	game.state.items={"branch":4,"stone":4,"rope":2}
+	game.state.event_rng=1
+	expect(game.build_camp("hall").contains("зал"),"completed camp can add common hall")
+	game.state.items={"branch":2,"berries":2}
+	game.state.water=2
+	game.state.event_rng=1
+	expect(game.build_camp("garden").contains("Огород") and game.state.water==0,"garden spends planting materials and clean water")
+	expect(Settlements.harvest(game).contains("завтра"),"new garden must mature")
+	game.state.time=128
+	expect(Settlements.harvest(game).contains("Урожай") and Inventory.count(game.state,"berries")==2,"garden produces berries on the next day")
+	expect(Settlements.harvest(game).contains("завтра") and Storage.valid(game.state),"harvest is daily and persistent")
 	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(path+".bak")
 
 
 func combat_checks():
