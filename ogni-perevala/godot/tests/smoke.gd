@@ -21,6 +21,7 @@ const Lighting=preload("res://scripts/services/lighting.gd")
 const Deliveries=preload("res://scripts/services/deliveries.gd")
 const Caravans=preload("res://scripts/services/caravans.gd")
 const JourneyLog=preload("res://scripts/services/journey_log.gd")
+const Equipment=preload("res://scripts/services/equipment.gd")
 const TownFounding=preload("res://scripts/services/town_founding.gd")
 const CampSites=preload("res://scripts/services/camp_sites.gd")
 const Companions=preload("res://scripts/services/companions.gd")
@@ -679,6 +680,19 @@ func combat_fallback_checks():
 	game.state.combat.intent="heavy"
 	expect(game.combat_action("endure").contains("Силы иссякли") and not game.combat_active(),"exhaustion can end battle without trapping the player")
 
+func equipment_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	Inventory.add(game.state,"spear")
+	expect(Equipment.weapon(game.state)=="spear","legacy spear still counts as equipped")
+	expect(Equipment.toggle_spear(game.state).contains("убрано") and Equipment.weapon(game.state).is_empty(),"spear can be stowed")
+	Equipment.toggle_spear(game.state)
+	Combat.start(game)
+	expect(not Combat.action_error(game,"brace").is_empty(),"spear brace cannot interrupt a heavy hit")
+	game.state.combat.intent="attack"
+	expect(game.combat_action("brace").contains("переводит дух") and game.state.combat.intent=="recover","spear brace creates a recovery opening")
+	expect(Storage.valid(game.state),"equipment state is compatible with active combat saves")
+
 func workshop_checks(path: String):
 	var game=Journey.new()
 	game.begin(0,"Инженер","Мирон")
@@ -882,6 +896,7 @@ func exercise():
 	survival_checks()
 	companion_checks(file_path+"-companion")
 	combat_fallback_checks()
+	equipment_checks()
 	nutrition_checks()
 	weather_checks()
 	delivery_checks(file_path+"-letter")

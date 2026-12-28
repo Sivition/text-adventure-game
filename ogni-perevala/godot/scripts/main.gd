@@ -26,6 +26,7 @@ const SettlementWork = preload("res://scripts/services/settlement_work.gd")
 const SettlementTrade = preload("res://scripts/services/settlement_trade.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const Nutrition = preload("res://scripts/services/nutrition.gd")
+const Equipment = preload("res://scripts/services/equipment.gd")
 const Weather = preload("res://scripts/services/weather.gd")
 const Lighting = preload("res://scripts/services/lighting.gd")
 const Deliveries = preload("res://scripts/services/deliveries.gd")
@@ -398,6 +399,9 @@ func open_inventory(notice: String = ""):
 		item_info.add_child(actions)
 		if Inventory.can_use(game.state,id):
 			button(actions,"Применить",func(): use_inventory_item(id))
+		if id=="spear":
+			var ready:=Equipment.weapon(game.state)=="spear"
+			button(actions,"Убрать копьё" if ready else "Взять копьё",func(): open_inventory(Equipment.toggle_spear(game.state)))
 		button(actions,"Оставить…",func():
 			confirm_discard.set_meta("item",id)
 			confirm_discard.dialog_text="Оставить один предмет на этой клетке?\n%s" % definition.name
@@ -631,7 +635,7 @@ func open_combat(notice: String = ""):
 	words(content,"Силы противника · %d / %d" % [int(fight.hp),int(fight.max_hp)],18,accent)
 	var intent:=words(content,Combat.intent_text(fight),18,Color("#e9b08a"))
 	intent.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	words(content,"Ваши силы · %d · оружие %s" % [int(game.state.stamina),"копьё" if Inventory.count(game.state,"spear")>0 else "кулаки"],15)
+	words(content,"Ваши силы · %d · оружие %s" % [int(game.state.stamina),"копьё" if Equipment.weapon(game.state)=="spear" else "кулаки"],15)
 	words(content,"До смены фазы · %s ОХ" % String.num(game.ap()/4.0,2),15,accent)
 	var actions:=HFlowContainer.new()
 	actions.add_theme_constant_override("h_separation",8)
@@ -642,6 +646,8 @@ func open_combat(notice: String = ""):
 	combat_tile(actions,"retreat","Отступить\n2 силы",Color("#363d2a"))
 	if Combat.action_error(game,"endure").is_empty():
 		combat_tile(actions,"endure","Переждать в защите",Color("#423326"))
+	if Equipment.weapon(game.state)=="spear" and fight.intent=="attack":
+		combat_tile(actions,"brace","Держать дистанцию · 4 силы",Color("#283c41"))
 	if not notice.is_empty():
 		var result:=words(content,notice,16,accent)
 		result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -658,7 +664,7 @@ func combat_choice(action: String):
 	var before:=int(game.state.time)
 	var result:=game.combat_action(action)
 	if game.state.time!=before:
-		fx.cue({"strike":"wood","guard":"tap","retreat":"step","endure":"tap"}[action])
+		fx.cue({"strike":"wood","guard":"tap","retreat":"step","endure":"tap","brace":"wood"}[action])
 	if game.combat_active():
 		open_combat(result)
 	else:

@@ -3,10 +3,12 @@ extends RefCounted
 const Clock = preload("res://scripts/services/clock.gd")
 
 const Inventory = preload("res://scripts/services/inventory.gd")
+const Equipment = preload("res://scripts/services/equipment.gd")
 const ENEMIES = preload("res://assets/enemies.json")
 const STRIKE_COST := 5
 const GUARD_COST := 3
 const RETREAT_COST := 2
+const BRACE_COST := 4
 const TIME_COST := 4
 const INTENTS := ["attack","heavy","recover"]
 
@@ -36,11 +38,13 @@ static func action_error(game, action: String) -> String:
 		if game.ap()<TIME_COST or int(game.state.stamina)<RETREAT_COST:
 			return ""
 		return "Обычные приёмы ещё доступны."
-	if action not in ["strike","guard","retreat"]:
+	if action not in ["strike","guard","retreat","brace"]:
 		return "Неизвестный боевой приём."
 	if game.ap()<TIME_COST:
 		return "Для боевого действия нужен 1 ОХ."
-	var cost: int={"strike":STRIKE_COST,"guard":GUARD_COST,"retreat":RETREAT_COST}[action]
+	if action=="brace" and (Equipment.weapon(game.state)!="spear" or game.state.combat.intent!="attack"):
+		return "Дистанция помогает против обычного удара, если в руках копьё."
+	var cost: int={"strike":STRIKE_COST,"guard":GUARD_COST,"retreat":RETREAT_COST,"brace":BRACE_COST}[action]
 	if int(game.state.stamina)<cost:
 		return "Для этого приёма нужны силы: %d." % cost
 	return ""
@@ -56,7 +60,7 @@ static func act(game, action: String) -> String:
 	match action:
 		"strike":
 			state.stamina=int(state.stamina)-STRIKE_COST
-			var damage:=8+(4 if Inventory.count(state,"spear")>0 else 0)
+			var damage:=8+(4 if Equipment.weapon(state)=="spear" else 0)
 			fight.hp=maxi(0,int(fight.hp)-damage)
 			result="Удар наносит %d урона · у противника %d/%d." % [damage,int(fight.hp),int(fight.max_hp)]
 			if int(fight.hp)==0:
@@ -82,10 +86,13 @@ static func act(game, action: String) -> String:
 				result="Не удалось оторваться. "+enemy_turn(state,target,false)
 		"endure":
 			result="Вы пережидаете в защите. "+enemy_turn(state,target,true)
+		"brace":
+			state.stamina=int(state.stamina)-BRACE_COST
+			result="Вы держите дистанцию копьём. "+enemy_turn(state,target,true,true)
 	Clock.spend(state,mini(TIME_COST,game.ap()) if action=="endure" else TIME_COST)
 	return result
 
-static func enemy_turn(state: Dictionary, target: Dictionary, guarded: bool) -> String:
+static func enemy_turn(state: Dictionary, target: Dictionary, guarded: bool, force_recover: bool = false) -> String:
 	var fight: Dictionary=state.combat
 	if str(fight.intent)=="recover":
 		state.stamina=mini(100,int(state.stamina)+4)
@@ -100,6 +107,8 @@ static func enemy_turn(state: Dictionary, target: Dictionary, guarded: bool) -> 
 		state.tired=mini(30,int(state.tired)+3)
 		return " Противник наносит %d урона. Силы иссякли, вы отступаете · +3 усталости." % damage
 	advance_intent(fight)
+	if force_recover:
+		fight.intent="recover"
 	return " Противник наносит %d урона. %s" % [damage,intent_text(fight)]
 
 static func advance_intent(fight: Dictionary):
