@@ -21,9 +21,10 @@ const Scavenging = preload("res://scripts/services/scavenging.gd")
 const Companions = preload("res://scripts/services/companions.gd")
 const Settlements = preload("res://scripts/services/settlements.gd")
 const SettlementStaff = preload("res://scripts/services/settlement_staff.gd")
+const Households = preload("res://scripts/services/households.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
-const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden"]
+const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing"]
 const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
@@ -737,6 +738,17 @@ func open_hall(notice: String = ""):
 		var person:=Residents.by_id(worker.id)
 		role_text="%s · %s %d/5 · смотритель" % [person.name,person.skill,person.level]
 	words(content,role_text,17).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if CampSites.built(game,"housing"):
+		var households:=Households.at_site(game)
+		words(content,"Жилой дом · %d/%d" % [households.size(),Households.LIMIT],16,accent)
+		var residents:=HFlowContainer.new()
+		content.add_child(residents)
+		var settle:=button(residents,"Поселить спутника",func(): open_hall(Households.settle(game)))
+		settle.disabled=households.size()>=Households.LIMIT or Companions.current(game).is_empty()
+		for home in households:
+			var resident:=Residents.by_id(households[home].id)
+			var recall:=button(residents,"%s · %s · в поход" % [resident.name,resident.skill],func(): open_hall(Households.recall(game,home)))
+			recall.disabled=not Companions.current(game).is_empty()
 	var structures: PackedStringArray=[]
 	for id in game.state.camp_sites[str(game.state.p)]:
 		structures.append(CampSites.PROJECTS[id].name)
@@ -783,11 +795,11 @@ func refresh_field_actions():
 	var worker:=SettlementStaff.at_site(game)
 	if CampSites.built(game,"hall"):
 		if not companion.is_empty() and worker.is_empty():
-			add_field_option(27,"Оставить смотрителем · "+str(companion.name))
+			add_field_option(30,"Оставить смотрителем · "+str(companion.name))
 		elif not worker.is_empty():
 			var worker_name: String=Residents.by_id(worker.id).name
-			add_field_option(28,"Поручение · "+worker_name)
-			add_field_option(29,"Вернуть в отряд · "+worker_name,companion.is_empty())
+			add_field_option(31,"Поручение · "+worker_name)
+			add_field_option(32,"Вернуть в отряд · "+worker_name,companion.is_empty())
 	if not GroundCache.items_at(game).is_empty():
 		add_field_option(15,"Подобрать припасы")
 	if Residents.can_talk_here(game):
@@ -811,7 +823,7 @@ func refresh_field_actions():
 		add_field_option(10+index,"Собрать · %s ×%d" % [str(Inventory.item(id).name),Scavenging.quantity(game,id)],game.can_gather_item(id))
 	if CampSites.built(game,"garden"):
 		add_field_option(18,"Собрать урожай · 1 ОХ",Settlements.harvest_error(game).is_empty())
-	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка","Верстак · 3 ветки, 1 камень, 1 верёвка","Склад · 4 ветки, 1 верёвка","Общий зал · 4 ветки, 4 камня, 2 верёвки","Огород · 2 ветки, 2 ягоды, 2 воды"]
+	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка","Верстак · 3 ветки, 1 камень, 1 верёвка","Склад · 4 ветки, 1 верёвка","Общий зал · 4 ветки, 4 камня, 2 верёвки","Огород · 2 ветки, 2 ягоды, 2 воды","Жилой дом · 4 ветки, 3 камня, 2 верёвки"]
 	for i in CAMP_PROJECTS.size():
 		add_field_option(20+i,project_labels[i],CampSites.project_error(game,CAMP_PROJECTS[i]).is_empty())
 
@@ -833,9 +845,9 @@ func field_action(id: int):
 		16: feedback(Companions.assist(game))
 		17: feedback(Companions.dismiss(game))
 		18: run_command(func(): return Settlements.harvest(game),"wood")
-		27: feedback(SettlementStaff.assign(game))
-		28: feedback(SettlementStaff.request_aid(game))
-		29: feedback(SettlementStaff.recall(game))
+		30: feedback(SettlementStaff.assign(game))
+		31: feedback(SettlementStaff.request_aid(game))
+		32: feedback(SettlementStaff.recall(game))
 		_:
 			if id>=10 and id<10+GATHER_ITEMS.size():
 				run_command(func(): return game.gather_item(GATHER_ITEMS[id-10]),"wood")

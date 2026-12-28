@@ -29,6 +29,9 @@ static func is_away(game) -> bool:
 	for worker in game.state.get("staff",{}).values():
 		if worker.home==home:
 			return true
+	for household in game.state.get("households",{}).values():
+		if household.has(home):
+			return true
 	return false
 
 static func identity(region: int, index: int, established: bool) -> int:

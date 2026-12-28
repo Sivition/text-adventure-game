@@ -17,6 +17,7 @@ const Survival=preload("res://scripts/services/survival.gd")
 const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
 const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
+const Households=preload("res://scripts/services/households.gd")
 const GroundCache=preload("res://scripts/services/ground_cache.gd")
 const TownLayout=preload("res://scripts/town_layout.gd")
 var failures:=0
@@ -498,6 +499,22 @@ func companion_checks(path: String):
 	expect(not Storage.valid(invalid),"same resident cannot staff a camp and travel at the same time")
 	DirAccess.remove_absolute(path)
 	expect(SettlementStaff.recall(game).contains("снова") and SettlementStaff.at_site(game).is_empty(),"recall returns worker to the travelling party")
+	var camp: int=game.state.p
+	game.state.camp_sites[str(camp)].housing=true
+	expect(Households.settle(game).contains("жилом доме") and Households.at_site(game).size()==1,"companion moves into permanent housing")
+	game.state.p=int(game.world().cities[0].p)
+	game.state.local=TownLayout.resident_cell(game)
+	game.resident()
+	var second_home:=Residents.key(game)
+	game.state.people[second_home].completed=true
+	game.state.people[second_home].trust=5
+	Companions.recruit(game)
+	game.state.local=-1
+	game.state.p=camp
+	expect(Households.settle(game).contains("жилом доме") and Households.at_site(game).size()==2,"two residents share the house without sharing identity")
+	expect(Storage.write(path,game.state) and Storage.restore(path).households==game.state.households,"household survives save and load")
+	DirAccess.remove_absolute(path)
+	expect(Households.recall(game,second_home).contains("снова") and Households.at_site(game).size()==1,"recall removes only the chosen resident")
 
 func workshop_checks(path: String):
 	var game=Journey.new()
