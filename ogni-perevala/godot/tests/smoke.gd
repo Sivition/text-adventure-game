@@ -8,6 +8,7 @@ const Scavenging=preload("res://scripts/services/scavenging.gd")
 const ItemIcon=preload("res://scripts/item_icon.gd")
 const Events=preload("res://scripts/services/events.gd")
 const Crafting=preload("res://scripts/services/crafting.gd")
+const Commerce=preload("res://scripts/services/commerce.gd")
 var failures:=0
 var checks:=0
 
@@ -173,6 +174,8 @@ func inventory_checks(game):
 	old_save.erase("event_meter")
 	old_save.erase("event_rng")
 	old_save.erase("event_last")
+	old_save.erase("coins")
+	old_save.erase("markets")
 	expect(Storage.valid(old_save),"version 1 save without inventory remains valid")
 	var path:="user://legacy-inventory-"+str(OS.get_process_id())+".json"
 	var file:=FileAccess.open(path,FileAccess.WRITE)
@@ -181,6 +184,7 @@ func inventory_checks(game):
 	var restored:=Storage.restore(path)
 	expect(restored.has("items") and restored.items.is_empty() and restored.has("item_harvest") and restored.item_harvest.is_empty(),"legacy save receives empty item state")
 	expect(restored.event_meter==0 and restored.event_rng==1 and restored.event_last==-1,"legacy save receives default event state")
+	expect(restored.coins==8 and restored.markets.is_empty(),"legacy save receives default economy state")
 	for suffix in ["",".bak",".tmp"]:
 		if FileAccess.file_exists(path+suffix):
 			DirAccess.remove_absolute(path+suffix)
@@ -269,6 +273,64 @@ func crafting_checks():
 	before=game.state.duplicate(true)
 	expect(not game.can_craft("rope") and game.state==before,"low stamina refuses crafting without mutation")
 
+func commerce_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Торговля")
+	game.state.p=int(game.world().cities[0].p)
+	game.state.local=Journey.GATE
+	game.state.event_rng=1
+	var shop: Dictionary=game.market()
+	expect(Commerce.buy_price(game,"berries")==3 and Commerce.buy_price(game,"rope")==6 and Commerce.buy_price(game,"herb")==5 and Commerce.buy_price(game,"wood")==4 and Commerce.buy_price(game,"stone")==5,"settlement purchase prices match the zero-trust HTML table")
+	expect(Commerce.sell_price(game,"berries")==1 and Commerce.sell_price(game,"rope")==3 and Commerce.sell_price(game,"herb")==3 and Commerce.sell_price(game,"wood")==2 and Commerce.sell_price(game,"stone")==3,"settlement sale prices use sixty percent of base")
+	var stock_before:=int(shop.stock.berries)
+	var coins_before:=int(game.state.coins)
+	var price:=Commerce.buy_price(game,"berries")
+	expect(stock_before>0 and price>0,"settlement market has priced stock")
+	var bought:=game.buy_item("berries")
+	expect(bought.begins_with("Куплено") and Inventory.count(game.state,"berries")==1 and game.state.coins==coins_before-price and shop.stock.berries==stock_before-1,"purchase changes purse, stock and inventory")
+	var sale_price:=Commerce.sell_price(game,"berries")
+	var sale_coins:=int(game.state.coins)
+	var sold:=game.sell_item("berries")
+	expect(sold.begins_with("Продано") and Inventory.count(game.state,"berries")==0 and game.state.coins==sale_coins+sale_price and shop.stock.berries==stock_before,"sale returns goods and pays the lower price")
+	var before: Dictionary
+	game.state.items={"stone":4,"scrap":3,"wood":2,"spear":1,"fiber":10,"branch":2}
+	game.state.coins=100
+	before=game.state.duplicate(true)
+	expect(game.buy_item("berries")=="В рюкзаке нет места для покупки." and game.state==before,"market purchase respects inventory weight")
+	game.state.items={"berries":1}
+	shop.coins=0
+	before=game.state.duplicate(true)
+	expect(game.sell_item("berries")=="У торговца не хватает монет." and game.state==before,"market sale respects merchant funds")
+	game.state.items={}
+	shop.coins=10
+	before=game.state.duplicate(true)
+	game.state.coins=0
+	before=game.state.duplicate(true)
+	expect(game.buy_item("berries")=="Не хватает монет." and game.state==before,"purchase refusal preserves state")
+	game.state.coins=100
+	game.state.time=29
+	before=game.state.duplicate(true)
+	expect(game.buy_item("berries")=="Для сделки нужен 1 ОХ." and game.state==before,"trade refusal with no action point preserves state")
+	game.state.time=128
+	game.state.local=-1
+	before=game.state.duplicate(true)
+	expect(game.buy_item("berries")=="Торговать можно только в поселении." and game.state==before,"trade requires being inside a town")
+	game.state.local=Journey.GATE
+	game.state.time=128
+	shop=game.market()
+	expect(shop.day==1 and shop.stock.berries==Commerce.stock_for(game,0).berries,"market restocks after a day · day %d berries %d expected %d" % [shop.day,shop.stock.berries,Commerce.stock_for(game,0).berries])
+	var save: Dictionary=game.state.duplicate(true)
+	expect(Storage.valid(save),"save accepts settlement market state")
+	var path: String="user://market-save-"+str(OS.get_process_id())+".json"
+	var wrote:=Storage.write(path,save)
+	var loaded:=Storage.restore(path)
+	expect(wrote and loaded==save,"settlement economy survives save round trip · wrote %s equal %s" % [str(wrote),str(loaded==save)])
+	for suffix in ["",".bak",".tmp"]:
+		if FileAccess.file_exists(path+suffix):
+			DirAccess.remove_absolute(path+suffix)
+	save.markets={"0-0":{"day":1,"coins":3,"stock":{"bad_id":1}}}
+	expect(not Storage.valid(save),"save rejects malformed market inventory")
+
 func _initialize():
 	call_deferred("exercise")
 
@@ -289,6 +351,7 @@ func exercise():
 	inventory_checks(game)
 	event_checks()
 	crafting_checks()
+	commerce_checks()
 	var available: Dictionary=Availability.evaluate(game)
 	expect(ui.city_btn.disabled==not available.passage and ui.water_btn.disabled==not available.forage,"UI passage and water availability")
 	expect(ui.wood_btn.disabled==not available.gather and ui.boil_btn.disabled==not available.boil and ui.drink_btn.disabled==not available.drink and ui.rest_btn.disabled==not available.rest,"UI resource availability")
@@ -362,6 +425,19 @@ func exercise():
 	expect(ui.screen=="play","return from inventory")
 	expect(game.state.p==city and game.state.time==4,"world movement")
 	game.passage()
+	ui.open_inventory()
+	await process_frame
+	var market_base_size: Vector2=ui.size
+	ui.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	ui.size=Vector2(360,540)
+	ui.open_market()
+	await process_frame
+	await process_frame
+	expect(ui.screen=="market" and game.market().has("stock") and ui.content.size.x<=312,"market screen opens and fits at a settlement on narrow screens · %.1f" % ui.content.size.x)
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.size=market_base_size
+	ui.play("Поход продолжается.")
+	await process_frame
 	var old_time:int=game.state.time
 	var local_step:int=Journey.neighbours(game.position(),Journey.TOWN)[2]
 	game.walk(local_step)

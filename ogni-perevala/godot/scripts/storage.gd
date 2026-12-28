@@ -4,6 +4,7 @@ const Journey = preload("res://scripts/journey.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
 const Scavenging = preload("res://scripts/services/scavenging.gd")
 const Events = preload("res://scripts/services/events.gd")
+const Commerce = preload("res://scripts/services/commerce.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=low and value<=high and floor(value)==value
@@ -47,6 +48,10 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("event_last") and not whole(data.event_last,-1,Events.EVENT_COUNT-1):
 		return false
+	if data.has("coins") and not whole(data.coins,0,1000000000):
+		return false
+	if data.has("markets") and not Commerce.valid_markets(data.markets,int(data.region),Journey.WORLDS.data):
+		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
 		return false
@@ -80,8 +85,17 @@ static func read_one(path: String) -> Dictionary:
 			parsed.event_rng=1
 		if not parsed.has("event_last"):
 			parsed.event_last=-1
+		if not parsed.has("coins"):
+			parsed.coins=8
+		if not parsed.has("markets"):
+			parsed.markets={}
 		for key in parsed.item_harvest.keys():
 			parsed.item_harvest[key]=int(parsed.item_harvest[key])
+		for key in parsed.markets.keys():
+			parsed.markets[key].day=int(parsed.markets[key].day)
+			parsed.markets[key].coins=int(parsed.markets[key].coins)
+			for id in parsed.markets[key].stock.keys():
+				parsed.markets[key].stock[id]=int(parsed.markets[key].stock[id])
 		return parsed
 	return {}
 

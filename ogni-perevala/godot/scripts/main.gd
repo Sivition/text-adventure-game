@@ -7,6 +7,7 @@ const Skyline = preload("res://scripts/skyline.gd")
 const Availability = preload("res://scripts/services/availability.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
 const Crafting = preload("res://scripts/services/crafting.gd")
+const Commerce = preload("res://scripts/services/commerce.gd")
 const ItemIcon = preload("res://scripts/item_icon.gd")
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
@@ -170,6 +171,8 @@ func play(info: String):
 	caption.clip_text=true
 	settings(head)
 	button(head,"Рюкзак",open_inventory)
+	if game.inside():
+		button(head,"Торговля",open_market)
 	button(head,"Сохранить",func(): feedback("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
 	button(head,"В меню",func():
 		if Storage.write(SAVE,game.state): title_screen()
@@ -213,10 +216,12 @@ func open_inventory(notice: String = ""):
 	content.add_child(head)
 	head.alignment=FlowContainer.ALIGNMENT_BEGIN
 	words(head,"Рюкзак",30,accent)
-	var weight_text: String="%.1f / %.1f кг" % [Inventory.weight(game.state),Inventory.CAPACITY]
+	var weight_text: String="%.1f / %.1f кг · %d мон." % [Inventory.weight(game.state),Inventory.CAPACITY,int(game.state.coins)]
 	words(head,weight_text,18)
 	button(head,"Назад",func(): play("Поход продолжается."))
 	button(head,"Ремесло",open_crafting)
+	if game.inside():
+		button(head,"Торговля",open_market)
 	button(head,"Сохранить",func(): open_inventory("Поход сохранён." if Storage.write(SAVE,game.state) else "Ошибка записи."))
 	words(content,"Предметы",19,accent)
 	var inventory_scroll:=ScrollContainer.new()
@@ -332,6 +337,41 @@ func open_crafting(notice: String = ""):
 
 func craft_inventory_recipe(id: String):
 	open_crafting(game.craft(id))
+
+func open_market(notice: String = ""):
+	var shop:=game.market()
+	clear("market")
+	var head:=HFlowContainer.new()
+	content.add_child(head)
+	words(head,"Рынок · "+game.city_name(),27,accent)
+	button(head,"К рюкзаку",open_inventory)
+	button(head,"В поход",func(): play("Поход продолжается."))
+	var summary:=words(content,"У вас %d монет · у торговца %d. Сделка занимает 1 ОХ. Запас обновляется на следующий день." % [int(game.state.coins),int(shop.coins)],14)
+	summary.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var goods:=VBoxContainer.new()
+	goods.add_theme_constant_override("separation",7)
+	content.add_child(goods)
+	for id in Commerce.GOODS:
+		var card:=PanelContainer.new()
+		card.add_theme_stylebox_override("panel",skin(Color("#182720")))
+		goods.add_child(card)
+		var body:=VBoxContainer.new()
+		body.add_theme_constant_override("separation",4)
+		card.add_child(body)
+		words(body,str(Inventory.item(id).name)+" · в наличии %d" % int(shop.stock.get(id,0)),16,accent)
+		var price_info:=words(body,"Покупка %d монет · продажа %d монет · у вас %d" % [Commerce.buy_price(game,id),Commerce.sell_price(game,id),Inventory.count(game.state,id)],13)
+		price_info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		var actions:=HFlowContainer.new()
+		body.add_child(actions)
+		var buy:=button(actions,"Купить",func(): trade_market_item(id,true))
+		buy.disabled=not Commerce.trade_error(game,id,true).is_empty()
+		var sell:=button(actions,"Продать",func(): trade_market_item(id,false))
+		sell.disabled=not Commerce.trade_error(game,id,false).is_empty()
+	if not notice.is_empty():
+		words(content,notice,16,accent)
+
+func trade_market_item(id: String, buying: bool):
+	open_market(game.buy_item(id) if buying else game.sell_item(id))
 
 func open_inventory_selection(id: String):
 	inventory_selected=id
