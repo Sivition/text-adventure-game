@@ -17,6 +17,7 @@ const SettlementTrade = preload("res://scripts/services/settlement_trade.gd")
 const Lighting = preload("res://scripts/services/lighting.gd")
 const Deliveries = preload("res://scripts/services/deliveries.gd")
 const Caravans = preload("res://scripts/services/caravans.gd")
+const JourneyLog = preload("res://scripts/services/journey_log.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
@@ -39,6 +40,8 @@ static func valid_town_memory(value: Variant, world: Dictionary) -> bool:
 
 static func valid(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version")!=1:
+		return false
+	if not JourneyLog.valid_state(data):
 		return false
 	var limits := {"region":[0,Journey.WORLDS.data.size()-1],"p":[0,874],"local":[-1,142],"time":[0,2147483647],
 		"stamina":[0,100],"thirst":[0,100],"dirty":[0,6],"water":[0,1000000],"wood":[0,1000000],

@@ -59,6 +59,7 @@ static func complete(game) -> String:
 	var today:=Residents.today(game)
 	var reward:=6 if int(current(game).issued)==today else 4
 	game.state.coins+=reward
+	game.state.delivery_count=mini(1000000,int(game.state.get("delivery_count",0))+1)
 	game.state.last_delivery_day=today
 	game.state.erase("delivery")
 	Clock.spend(game.state,4)

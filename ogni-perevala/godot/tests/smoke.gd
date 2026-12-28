@@ -20,6 +20,7 @@ const Weather=preload("res://scripts/services/weather.gd")
 const Lighting=preload("res://scripts/services/lighting.gd")
 const Deliveries=preload("res://scripts/services/deliveries.gd")
 const Caravans=preload("res://scripts/services/caravans.gd")
+const JourneyLog=preload("res://scripts/services/journey_log.gd")
 const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
 const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
@@ -629,6 +630,18 @@ func caravan_checks(path: String):
 	expect(Caravans.collect(game).contains("принята") and game.state.coins==12,"delivered caravan pays at camp")
 	expect(market.stock.stone==original_stock+2 and market.coins==original_coins-4 and Caravans.current(game).is_empty(),"arrival transfers cargo and funds exactly once")
 
+func journal_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	expect(JourneyLog.claim(game).contains("Сначала") and game.state.coins==8,"journal cannot reward incomplete progress")
+	var city: int=game.world().cities[0].p
+	game.state.town_seen[str(city)]={"123":true}
+	game.state.people["0-%d" % city]={"request":"berries","completed":true,"last_talk_day":0}
+	game.state.delivery_count=1
+	game.state.camp_sites[str(game.state.p)]={}
+	expect(JourneyLog.claim(game).contains("+8") and game.state.coins==16 and Storage.valid(game.state),"journal awards a completed chapter")
+	expect(JourneyLog.claim(game).contains("уже") and game.state.coins==16,"chapter reward cannot be repeated")
+
 func workshop_checks(path: String):
 	var game=Journey.new()
 	game.begin(0,"Инженер","Мирон")
@@ -835,6 +848,7 @@ func exercise():
 	weather_checks()
 	delivery_checks(file_path+"-letter")
 	caravan_checks(file_path+"-caravan")
+	journal_checks()
 	workshop_checks(file_path+"-workshop")
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()

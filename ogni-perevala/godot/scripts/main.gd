@@ -30,6 +30,7 @@ const Weather = preload("res://scripts/services/weather.gd")
 const Lighting = preload("res://scripts/services/lighting.gd")
 const Deliveries = preload("res://scripts/services/deliveries.gd")
 const Caravans = preload("res://scripts/services/caravans.gd")
+const JourneyLog = preload("res://scripts/services/journey_log.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall"]
 const FULLSCREEN := "user://fullscreen"
@@ -238,7 +239,7 @@ func start(fate: bool):
 	var i:=randi_range(0,origins.item_count-1) if fate else origins.selected
 	var name_value:String=names.pick_random() if fate else hero_name.text
 	game.begin(randi_range(0,Journey.WORLDS.data.size()-1),Journey.ORIGINS.data[i].name,name_value)
-	play("Дорога к "+str(game.world().cities[0].name)+" ведёт на север. Коснитесь соседнего гекса.")
+	play("Начните с ближайшего города. Цели первого похода можно открыть через «Меню» → «Журнал».")
 
 func play(info: String):
 	if game.inside(): game.reveal()
@@ -967,9 +968,9 @@ func _unhandled_key_input(event):
 		get_viewport().set_input_as_handled()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident","combat","hall"]:
+	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident","combat","hall","journal"]:
 		Storage.write(save_path,game.state)
-	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident","combat","hall"]:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident","combat","hall","journal"]:
 		Storage.write(save_path,game.state)
 
 func journey_menu(row):
@@ -978,6 +979,7 @@ func journey_menu(row):
 	menu.add_item("Сохранить поход",0)
 	menu.add_item("Загрузить поход…",1)
 	menu.add_item("Настройки…",2)
+	menu.add_item("Журнал похода",4)
 	menu.add_separator()
 	menu.add_item("Сохранить и выйти в главное меню",3)
 	var options:=PopupMenu.new()
@@ -990,6 +992,7 @@ func journey_menu(row):
 			0: show_journey_notice("Поход сохранён." if Storage.write(save_path,game.state) else "Ошибка записи.")
 			1: confirm_load.popup_centered()
 			2: options.popup_centered.call_deferred()
+			4: open_journey_log()
 			3:
 				if Storage.write(save_path,game.state):
 					title_screen()
@@ -1002,7 +1005,43 @@ func show_journey_notice(notice: String):
 		"combat": open_combat(notice)
 		"inventory": open_inventory(notice)
 		"hall": open_hall(notice)
+		"journal": open_journey_log(notice)
 		_: feedback(notice)
+
+func open_journey_log(notice: String = ""):
+	clear("journal")
+	var head:=HFlowContainer.new()
+	content.add_child(head)
+	words(head,"Первый поход",28,accent)
+	if game.combat_active():
+		button(head,"К схватке",open_combat)
+	else:
+		button(head,"В поход",func(): play("Поход продолжается."))
+	journey_menu(head)
+	var scroll:=ScrollContainer.new()
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
+	var page:=VBoxContainer.new()
+	page.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation",10)
+	scroll.add_child(page)
+	var intro:=words(page,"На перевале мало одному знать дорогу. Познакомьтесь с людьми, свяжите два города письмом и найдите место, куда сможете возвращаться.",17)
+	intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	for entry in JourneyLog.milestones(game):
+		var card:=PanelContainer.new()
+		card.add_theme_stylebox_override("panel",skin(Color("#24231c")))
+		page.add_child(card)
+		var line:=VBoxContainer.new()
+		card.add_child(line)
+		words(line,("Готово · " if entry.done else "")+str(entry.title),18,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		if not entry.done:
+			words(line,str(entry.hint),14).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var reward:=button(page,"Получить награду · 8 монет",func(): open_journey_log(JourneyLog.claim(game)))
+	reward.tooltip_text=JourneyLog.claim_error(game)
+	reward.disabled=not reward.tooltip_text.is_empty()
+	if not notice.is_empty():
+		words(page,notice,16,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 
 func load_journey():
 	var saved:=Storage.restore(save_path)
