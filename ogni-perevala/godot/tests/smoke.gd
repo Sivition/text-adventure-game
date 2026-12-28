@@ -975,7 +975,7 @@ func exercise():
 	var walkthrough:=FirstJourney.run(file_path+"-first-journey")
 	expect(walkthrough.is_empty(),"fresh journey through settlement, delivery and save · "+walkthrough)
 	var camp_walkthrough:=CampWalkthrough.run(file_path+"-camp-walkthrough")
-	expect(camp_walkthrough.is_empty(),"fresh camp through hall and garden · "+camp_walkthrough)
+	expect(camp_walkthrough.is_empty(),"fresh journey through camp, settlement and city hall · "+camp_walkthrough)
 	workshop_checks(file_path+"-workshop")
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()
