@@ -32,6 +32,10 @@ static func start(game) -> String:
 static func action_error(game, action: String) -> String:
 	if not active(game):
 		return "Сейчас боя нет."
+	if action=="endure":
+		if game.ap()<TIME_COST or int(game.state.stamina)<RETREAT_COST:
+			return ""
+		return "Обычные приёмы ещё доступны."
 	if action not in ["strike","guard","retreat"]:
 		return "Неизвестный боевой приём."
 	if game.ap()<TIME_COST:
@@ -76,7 +80,9 @@ static func act(game, action: String) -> String:
 				result="Вы отступили в укрытие."
 			else:
 				result="Не удалось оторваться. "+enemy_turn(state,target,false)
-	Clock.spend(state,TIME_COST)
+		"endure":
+			result="Вы пережидаете в защите. "+enemy_turn(state,target,true)
+	Clock.spend(state,mini(TIME_COST,game.ap()) if action=="endure" else TIME_COST)
 	return result
 
 static func enemy_turn(state: Dictionary, target: Dictionary, guarded: bool) -> String:

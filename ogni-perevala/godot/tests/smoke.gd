@@ -510,6 +510,7 @@ func companion_checks(path: String):
 	expect(not Storage.valid(invalid),"same resident cannot staff a camp and travel at the same time")
 	DirAccess.remove_absolute(path)
 	expect(SettlementStaff.recall(game).contains("снова") and SettlementStaff.at_site(game).is_empty(),"recall returns worker to the travelling party")
+
 	var camp: int=game.state.p
 	game.state.camp_sites[str(camp)].housing=true
 	expect(Households.settle(game).contains("жилом доме") and Households.at_site(game).size()==1,"companion moves into permanent housing")
@@ -663,6 +664,20 @@ func journal_checks():
 	game.state.camp_sites[str(game.state.p)]={}
 	expect(JourneyLog.claim(game).contains("+8") and game.state.coins==16 and Storage.valid(game.state),"journal awards a completed chapter")
 	expect(JourneyLog.claim(game).contains("уже") and game.state.coins==16,"chapter reward cannot be repeated")
+
+func combat_fallback_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	Combat.start(game)
+	expect(not Combat.action_error(game,"endure").is_empty(),"fallback is not an unlimited normal combat move")
+	game.state.time=31
+	expect(game.combat_action("endure").begins_with("Вы пережидаете") and game.state.time==32 and game.ap()==32,"endure crosses an incomplete phase")
+	game.state.stamina=1
+	game.state.combat.intent="recover"
+	expect(game.combat_action("endure").contains("+4 силы") and game.state.stamina==5,"exhausted player can recover on a safe turn")
+	game.state.stamina=1
+	game.state.combat.intent="heavy"
+	expect(game.combat_action("endure").contains("Силы иссякли") and not game.combat_active(),"exhaustion can end battle without trapping the player")
 
 func workshop_checks(path: String):
 	var game=Journey.new()
@@ -866,6 +881,7 @@ func exercise():
 	tile_context_checks(file_path+"-tiles")
 	survival_checks()
 	companion_checks(file_path+"-companion")
+	combat_fallback_checks()
 	nutrition_checks()
 	weather_checks()
 	delivery_checks(file_path+"-letter")

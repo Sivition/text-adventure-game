@@ -632,27 +632,33 @@ func open_combat(notice: String = ""):
 	var intent:=words(content,Combat.intent_text(fight),18,Color("#e9b08a"))
 	intent.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	words(content,"Ваши силы · %d · оружие %s" % [int(game.state.stamina),"копьё" if Inventory.count(game.state,"spear")>0 else "кулаки"],15)
-	words(content,"Удар · %d сил" % Combat.STRIKE_COST,14)
-	var strike:=button(content,"Ударить",func(): combat_choice("strike"))
-	strike.disabled=not Combat.action_error(game,"strike").is_empty()
-	combat_buttons.strike=strike
-	words(content,"Защита · %d сил, сильный удар наносит меньше вреда" % Combat.GUARD_COST,14)
-	var guard:=button(content,"Прикрыться",func(): combat_choice("guard"))
-	guard.disabled=not Combat.action_error(game,"guard").is_empty()
-	combat_buttons.guard=guard
-	words(content,"Отход · %d сил, шанс зависит от оставшихся сил" % Combat.RETREAT_COST,14)
-	var retreat:=button(content,"Отступить",func(): combat_choice("retreat"))
-	retreat.disabled=not Combat.action_error(game,"retreat").is_empty()
-	combat_buttons.retreat=retreat
+	words(content,"До смены фазы · %s ОХ" % String.num(game.ap()/4.0,2),15,accent)
+	var actions:=HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation",8)
+	actions.add_theme_constant_override("v_separation",8)
+	content.add_child(actions)
+	combat_tile(actions,"strike","Ударить\n5 сил",Color("#472f27"))
+	combat_tile(actions,"guard","Прикрыться\n3 силы",Color("#283c41"))
+	combat_tile(actions,"retreat","Отступить\n2 силы",Color("#363d2a"))
+	if Combat.action_error(game,"endure").is_empty():
+		combat_tile(actions,"endure","Переждать в защите",Color("#423326"))
 	if not notice.is_empty():
 		var result:=words(content,notice,16,accent)
 		result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+
+func combat_tile(row: HFlowContainer, action: String, title: String, color: Color):
+	var tile:=button(row,title,func(): combat_choice(action))
+	tile.custom_minimum_size=Vector2(122,70)
+	tile.add_theme_stylebox_override("normal",skin(color))
+	tile.tooltip_text=Combat.action_error(game,action)
+	tile.disabled=not tile.tooltip_text.is_empty()
+	combat_buttons[action]=tile
 
 func combat_choice(action: String):
 	var before:=int(game.state.time)
 	var result:=game.combat_action(action)
 	if game.state.time!=before:
-		fx.cue({"strike":"wood","guard":"tap","retreat":"step"}[action])
+		fx.cue({"strike":"wood","guard":"tap","retreat":"step","endure":"tap"}[action])
 	if game.combat_active():
 		open_combat(result)
 	else:
