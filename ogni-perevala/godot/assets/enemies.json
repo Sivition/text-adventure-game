@@ -1,0 +1,5 @@
+[
+  {"id":"wolf","name":"Горный волк","hp":25,"damage":6,"heavy":10,"reward":3,"drop":"berries"},
+  {"id":"raider","name":"Дорожный налётчик","hp":32,"damage":7,"heavy":12,"reward":5,"drop":"rope"},
+  {"id":"boar","name":"Каменный вепрь","hp":38,"damage":6,"heavy":13,"reward":6,"drop":"stone"}
+]

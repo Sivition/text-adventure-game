@@ -9,6 +9,7 @@ const Inventory = preload("res://scripts/services/inventory.gd")
 const Crafting = preload("res://scripts/services/crafting.gd")
 const Commerce = preload("res://scripts/services/commerce.gd")
 const Residents = preload("res://scripts/services/residents.gd")
+const Combat = preload("res://scripts/services/combat.gd")
 const ItemIcon = preload("res://scripts/item_icon.gd")
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
@@ -26,6 +27,7 @@ var rest_btn: Button
 var inventory_grid: GridContainer
 var inventory_gather_buttons: Dictionary = {}
 var crafting_buttons: Dictionary = {}
+var combat_buttons: Dictionary = {}
 var inventory_selected := ""
 var inventory_notice := ""
 var reduced_motion := FileAccess.file_exists("user://reduced_motion")
@@ -213,6 +215,8 @@ func play(info: String):
 	drink_btn=command(actions,"Пить",game.drink,"water")
 	rest_btn=command(actions,"Привал",game.rest,"fire")
 	refresh()
+	if game.combat_active():
+		open_combat(info)
 
 func open_inventory(notice: String = ""):
 	inventory_notice=notice
@@ -414,6 +418,48 @@ func open_resident(notice: String = ""):
 func help_resident():
 	open_resident(game.help_resident())
 
+func open_combat(notice: String = ""):
+	if not game.combat_active():
+		play(notice)
+		return
+	var fight: Dictionary=game.state.combat
+	var enemy:=Combat.enemy(fight)
+	clear("combat")
+	combat_buttons.clear()
+	var head:=HFlowContainer.new()
+	content.add_child(head)
+	words(head,"Схватка",28,accent)
+	settings(head)
+	button(head,"Сохранить",func(): open_combat("Схватка сохранена." if Storage.write(SAVE,game.state) else "Ошибка записи."))
+	var opponent:=words(content,str(enemy.name),24)
+	opponent.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	words(content,"Силы противника · %d / %d" % [int(fight.hp),int(fight.max_hp)],18,accent)
+	var intent:=words(content,Combat.intent_text(fight),18,Color("#e9b08a"))
+	intent.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	words(content,"Ваши силы · %d · оружие %s" % [int(game.state.stamina),"копьё" if Inventory.count(game.state,"spear")>0 else "кулаки"],15)
+	words(content,"Удар · %d сил" % Combat.STRIKE_COST,14)
+	var strike:=button(content,"Ударить",func(): combat_choice("strike"))
+	strike.disabled=not Combat.action_error(game,"strike").is_empty()
+	combat_buttons.strike=strike
+	words(content,"Защита · %d сил, сильный удар наносит меньше вреда" % Combat.GUARD_COST,14)
+	var guard:=button(content,"Прикрыться",func(): combat_choice("guard"))
+	guard.disabled=not Combat.action_error(game,"guard").is_empty()
+	combat_buttons.guard=guard
+	words(content,"Отход · %d сил, шанс зависит от оставшихся сил" % Combat.RETREAT_COST,14)
+	var retreat:=button(content,"Отступить",func(): combat_choice("retreat"))
+	retreat.disabled=not Combat.action_error(game,"retreat").is_empty()
+	combat_buttons.retreat=retreat
+	if not notice.is_empty():
+		var result:=words(content,notice,16,accent)
+		result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+
+func combat_choice(action: String):
+	var result:=game.combat_action(action)
+	if game.combat_active():
+		open_combat(result)
+	else:
+		play(result)
+
 func open_inventory_selection(id: String):
 	inventory_selected=id
 	open_inventory()
@@ -437,6 +483,9 @@ func gather_inventory_item(id: String):
 	open_inventory(result)
 
 func feedback(info: String):
+	if game.combat_active():
+		open_combat(info)
+		return
 	message.text=info
 	refresh()
 
@@ -474,9 +523,9 @@ func _unhandled_key_input(event):
 		get_viewport().set_input_as_handled()
 
 func _notification(what):
-	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident"]:
+	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident","combat"]:
 		Storage.write(SAVE,game.state)
-	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident"]:
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident","combat"]:
 		Storage.write(SAVE,game.state)
 
 func settings(row):
@@ -534,6 +583,6 @@ func move_to(p:int):
 	if board.moving: return
 	var old:int=game.position()
 	feedback(game.walk(p))
-	if old!=game.position():
+	if old!=game.position() and screen=="play":
 		board.travel(old)
 		fx.cue("step")

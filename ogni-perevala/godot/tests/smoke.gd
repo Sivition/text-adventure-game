@@ -10,6 +10,7 @@ const Events=preload("res://scripts/services/events.gd")
 const Crafting=preload("res://scripts/services/crafting.gd")
 const Commerce=preload("res://scripts/services/commerce.gd")
 const Residents=preload("res://scripts/services/residents.gd")
+const Combat=preload("res://scripts/services/combat.gd")
 var failures:=0
 var checks:=0
 
@@ -188,6 +189,7 @@ func inventory_checks(game):
 	expect(restored.event_meter==0 and restored.event_rng==1 and restored.event_last==-1,"legacy save receives default event state")
 	expect(restored.coins==8 and restored.markets.is_empty(),"legacy save receives default economy state")
 	expect(restored.people.is_empty(),"legacy save receives empty resident state")
+	expect(not restored.combat.active,"legacy save receives inactive combat state")
 	for suffix in ["",".bak",".tmp"]:
 		if FileAccess.file_exists(path+suffix):
 			DirAccess.remove_absolute(path+suffix)
@@ -367,6 +369,73 @@ func residents_checks():
 	invalid.people[Residents.key(game)].request="unknown"
 	expect(not Storage.valid(invalid),"save rejects an unknown resident request")
 
+func combat_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Бой")
+	var encounter:=Events.apply_event(game,8)
+	expect(game.combat_active() and encounter.contains("замахивается"),"world event begins a telegraphed encounter")
+	var before: Dictionary=game.state.duplicate(true)
+	game.state.stamina=4
+	before=game.state.duplicate(true)
+	expect(game.combat_action("strike")=="Для этого приёма нужны силы: 5." and game.state==before,"combat refuses a strike without stamina")
+	game.state.stamina=100
+	game.state.combat.hp=1
+	Inventory.add(game.state,"spear")
+	var coins_before:=int(game.state.coins)
+	var win:=game.combat_action("strike")
+	expect(win.begins_with("Победа над") and not game.combat_active() and game.state.coins>coins_before,"weapon strike can win and award coins")
+	expect(game.state.time==4 and game.state.event_meter==2,"combat action spends one action point without chaining another event")
+	game.begin(0,"Инженер","Бой")
+	Combat.start(game)
+	game.state.combat.intent="heavy"
+	var guarded_damage:=ceili(float(Combat.enemy(game.state.combat).heavy)*0.25)
+	var guarded:=game.combat_action("guard")
+	expect(guarded.contains("наносит %d урона" % guarded_damage) and game.state.stamina==97-guarded_damage and game.state.combat.intent=="attack","guard reduces a telegraphed heavy strike")
+	game.state.combat.intent="recover"
+	var stamina_before:=int(game.state.stamina)
+	game.combat_action("guard")
+	expect(game.state.stamina==stamina_before+1,"guard during enemy recovery restores strength after its cost")
+	game.begin(0,"Инженер","Отход")
+	Combat.start(game)
+	var escape_seed:=0
+	for seed in range(1,10000):
+		var probe: Dictionary={"rng":seed}
+		if Combat.next_random(probe)%100<75:
+			escape_seed=seed
+			break
+	game.state.combat.rng=escape_seed
+	expect(game.combat_action("retreat").contains("отступили") and not game.combat_active(),"retreat succeeds on its random check")
+	game.begin(0,"Инженер","Отход")
+	Combat.start(game)
+	var fail_seed:=0
+	for seed in range(1,10000):
+		var probe: Dictionary={"rng":seed}
+		if Combat.next_random(probe)%100>=75:
+			fail_seed=seed
+			break
+	game.state.combat.rng=fail_seed
+	game.state.combat.intent="attack"
+	var failed_escape:=game.combat_action("retreat")
+	expect(failed_escape.contains("Не удалось") and game.combat_active() and game.state.stamina<100,"failed retreat exposes player to counterattack")
+	game.state.time=29
+	before=game.state.duplicate(true)
+	expect(game.combat_action("guard")=="Для боевого действия нужен 1 ОХ." and game.state==before,"combat action respects action-point limit")
+	game.state.time=0
+	game.state.stamina=11
+	game.state.combat.intent="heavy"
+	var defeat:=game.combat_action("strike")
+	expect(defeat.contains("Силы иссякли") and not game.combat_active() and game.state.stamina==0 and game.state.tired>=3,"combat defeat ends safely with fatigue")
+	game.begin(0,"Инженер","Сохранение боя")
+	Combat.start(game)
+	var path: String="user://combat-save-"+str(OS.get_process_id())+".json"
+	expect(Storage.write(path,game.state) and Storage.restore(path)==game.state,"active combat survives save round trip")
+	for suffix in ["",".bak",".tmp"]:
+		if FileAccess.file_exists(path+suffix):
+			DirAccess.remove_absolute(path+suffix)
+	var invalid: Dictionary=game.state.duplicate(true)
+	invalid.combat.hp=999
+	expect(not Storage.valid(invalid),"save rejects invalid combat health")
+
 func _initialize():
 	call_deferred("exercise")
 
@@ -389,6 +458,7 @@ func exercise():
 	crafting_checks()
 	commerce_checks()
 	residents_checks()
+	combat_checks()
 	var available: Dictionary=Availability.evaluate(game)
 	expect(ui.city_btn.disabled==not available.passage and ui.water_btn.disabled==not available.forage,"UI passage and water availability")
 	expect(ui.wood_btn.disabled==not available.gather and ui.boil_btn.disabled==not available.boil and ui.drink_btn.disabled==not available.drink and ui.rest_btn.disabled==not available.rest,"UI resource availability")
@@ -490,6 +560,18 @@ func exercise():
 	await process_frame
 	await process_frame
 	expect(ui.screen=="resident" and game.resident().has("request") and ui.content.size.x<=312,"resident request screen fits at narrow width · %.1f" % ui.content.size.x)
+	var combat_demo=Journey.new()
+	combat_demo.begin(0,"Инженер","Бой")
+	Combat.start(combat_demo)
+	ui.game=combat_demo
+	ui.open_combat()
+	await process_frame
+	expect(ui.screen=="combat" and ui.combat_buttons.size()==3 and not ui.combat_buttons.guard.disabled,"combat screen exposes all three choices")
+	combat_demo.state.combat.hp=1
+	ui.combat_choice("strike")
+	await process_frame
+	expect(ui.screen=="play" and not combat_demo.combat_active(),"victory returns to the journey screen")
+	ui.game=game
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.size=market_base_size
 	ui.play("Поход продолжается.")

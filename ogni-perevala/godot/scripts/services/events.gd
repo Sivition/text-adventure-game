@@ -1,16 +1,19 @@
 extends RefCounted
 
 const Inventory = preload("res://scripts/services/inventory.gd")
-const EVENT_COUNT := 8
+const Combat = preload("res://scripts/services/combat.gd")
+const EVENT_COUNT := 9
 const CHANCE_BASE := 3
 const CHANCE_STEP := 2
 const CHANCE_CAP := 23
 
-static func after_action(game, before: int, result: String) -> String:
+static func after_action(game, before: int, result: String, allow_world_event: bool = true) -> String:
 	if int(game.state.time) <= before:
 		return result
 	var state: Dictionary = game.state
 	state.event_meter = mini(CHANCE_CAP-CHANCE_BASE,int(state.get("event_meter",0))+CHANCE_STEP)
+	if not allow_world_event:
+		return result
 	var roll := next_random(state)
 	if roll % 100 >= CHANCE_BASE + int(state.event_meter):
 		return result
@@ -62,7 +65,9 @@ static func apply_event(game, event_id: int) -> String:
 				return "Фляга дала течь: −1 чистая вода, +1 сырая вода."
 			state.dirty = mini(6,int(state.dirty)+1)
 			return "Под камнями обнаружилась сырая вода: +1."
-		_:
+		7:
 			state.tired = maxi(0,int(state.tired)-1)
 			state.thirst = maxi(0,int(state.thirst)-3)
 			return "С попутным ветром дорога далась легче: −1 усталость, −3 жажды."
+		_:
+			return Combat.start(game)

@@ -6,6 +6,7 @@ const Scavenging = preload("res://scripts/services/scavenging.gd")
 const Events = preload("res://scripts/services/events.gd")
 const Commerce = preload("res://scripts/services/commerce.gd")
 const Residents = preload("res://scripts/services/residents.gd")
+const Combat = preload("res://scripts/services/combat.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=low and value<=high and floor(value)==value
@@ -55,6 +56,8 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("people") and not Residents.valid_people(data.people,int(data.region),int(data.time),Journey.WORLDS.data):
 		return false
+	if data.has("combat") and not Combat.valid_state(data.combat):
+		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
 		return false
@@ -94,6 +97,8 @@ static func read_one(path: String) -> Dictionary:
 			parsed.markets={}
 		if not parsed.has("people"):
 			parsed.people={}
+		if not parsed.has("combat"):
+			parsed.combat={"active":false,"enemy":0,"hp":0,"max_hp":0,"intent":"attack","turn":0,"rng":1}
 		for key in parsed.item_harvest.keys():
 			parsed.item_harvest[key]=int(parsed.item_harvest[key])
 		for key in parsed.markets.keys():
@@ -103,6 +108,8 @@ static func read_one(path: String) -> Dictionary:
 				parsed.markets[key].stock[id]=int(parsed.markets[key].stock[id])
 		for key in parsed.people.keys():
 			parsed.people[key].last_talk_day=int(parsed.people[key].last_talk_day)
+		for field in ["enemy","hp","max_hp","turn","rng"]:
+			parsed.combat[field]=int(parsed.combat[field])
 		return parsed
 	return {}
 
