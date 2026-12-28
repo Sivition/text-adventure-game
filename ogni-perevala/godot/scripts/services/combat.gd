@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 const Inventory = preload("res://scripts/services/inventory.gd")
 const ENEMIES = preload("res://assets/enemies.json")
 const STRIKE_COST := 5
@@ -46,7 +48,6 @@ static func act(game, action: String) -> String:
 	var state: Dictionary=game.state
 	var fight: Dictionary=state.combat
 	var target:=enemy(fight)
-	var time_before:=int(state.time)
 	var result: String
 	match action:
 		"strike":
@@ -75,7 +76,7 @@ static func act(game, action: String) -> String:
 				result="Вы отступили в укрытие."
 			else:
 				result="Не удалось оторваться. "+enemy_turn(state,target,false)
-	state.time=time_before+TIME_COST
+	Clock.spend(state,TIME_COST)
 	return result
 
 static func enemy_turn(state: Dictionary, target: Dictionary, guarded: bool) -> String:

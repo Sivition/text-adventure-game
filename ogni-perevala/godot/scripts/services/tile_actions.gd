@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 const Town = preload("res://scripts/town_layout.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
@@ -87,7 +89,7 @@ static func rest_at_inn(game) -> String:
 		return error
 	var stamina: int=game.state.stamina
 	game.state.coins-=INN_COST
-	game.state.time+=4
+	Clock.spend(game.state,4)
 	game.state.stamina=mini(100,stamina+24)
 	game.state.tired=maxi(0,game.state.tired-2)
 	return "Отдых в трактире · +%d сил · −2 монеты · −1 ОХ" % (int(game.state.stamina)-stamina)
@@ -104,7 +106,7 @@ static func draw_water(game) -> String:
 	if not error.is_empty():
 		return error
 	game.state.water+=1
-	game.state.time+=4
+	Clock.spend(game.state,4)
 	return "Колодец · чистая вода +1 · −1 ОХ"
 
 static func survey(game) -> String:

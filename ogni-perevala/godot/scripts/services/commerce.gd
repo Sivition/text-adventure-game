@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 const Inventory = preload("res://scripts/services/inventory.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
@@ -97,7 +99,7 @@ static func transact(game, id: String, buying: bool) -> String:
 		shop.stock[id]=int(shop.stock.get(id,0))+1
 		shop.coins=int(shop.coins)-price
 		game.state.coins=int(game.state.coins)+price
-	game.state.time=int(game.state.time)+TIME_COST
+	Clock.spend(game.state,TIME_COST)
 	return ("Куплено" if buying else "Продано")+" · %s · %d монет · −1 ОХ" % [str(Inventory.item(id).name),price]
 
 static func valid_markets(value: Variant, region: int, worlds: Array) -> bool:

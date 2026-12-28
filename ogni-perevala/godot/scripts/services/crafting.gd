@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 const Inventory = preload("res://scripts/services/inventory.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const RECIPES = preload("res://assets/recipes.json")
@@ -59,7 +61,7 @@ static func craft(game, id: String) -> String:
 			Inventory.remove(state,str(id_material),int(definition.need[id_material]))
 	for id_output in definition.out:
 		Inventory.add(state,str(id_output),int(definition.out[id_output]))
-	state.time = int(state.time)+TIME_COST
+	Clock.spend(state,TIME_COST)
 	state.stamina = maxi(0,int(state.stamina)-STAMINA_COST)
 	var outputs: PackedStringArray=[]
 	for id_output in definition.out:

@@ -75,6 +75,8 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("illness") and not whole(data.illness,0,100):
 		return false
+	if data.has("hunger") and not whole(data.hunger,0,100):
+		return false
 	if data.has("coins") and not whole(data.coins,0,1000000000):
 		return false
 	if data.has("markets") and not Commerce.valid_markets(data.markets,int(data.region),Journey.WORLDS.data):

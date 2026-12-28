@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
@@ -62,7 +64,7 @@ static func harvest(game, to_storage: bool = false) -> String:
 	if not game.state.has("garden_days"):
 		game.state.garden_days={}
 	game.state.garden_days[str(game.state.p)]=floori(int(game.state.time)/128.0)
-	game.state.time+=4
+	Clock.spend(game.state,4)
 	return "Урожай · ягоды +2 · −1 ОХ"
 
 static func valid_days(value: Variant, sites: Dictionary, time: int) -> bool:

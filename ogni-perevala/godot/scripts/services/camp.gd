@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Clock = preload("res://scripts/services/clock.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 
@@ -16,14 +18,14 @@ static func catch_breath(game) -> String:
 	if not error.is_empty():
 		return error
 	var state: Dictionary=game.state
-	state.time+=8
+	Clock.spend(state,8)
 	state.stamina=mini(100,state.stamina+18)
 	state.tired=maxi(0,state.tired-2)
 	return "Передышка · силы +18, усталость −2 · −2 ОХ"
 
 static func rest(game) -> String:
 	var state: Dictionary = game.state
-	state.time+=game.ap()
+	Clock.spend(state,game.ap())
 	var shelter:=CampSites.built(game,"shelter")
 	state.stamina=mini(100,state.stamina+30+(7 if shelter else 0))
 	state.tired=maxi(0,state.tired-5)

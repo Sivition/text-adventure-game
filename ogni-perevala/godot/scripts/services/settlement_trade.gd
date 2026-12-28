@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
@@ -32,7 +34,7 @@ static func sell(game, id: String) -> String:
 		if state.caches.is_empty(): state.erase("caches")
 	if not state.has("stall_days"): state.stall_days={}
 	state.stall_days[str(state.p)]=day
-	state.time+=4
+	Clock.spend(state,4)
 	state.coins+=int(PRICES[id])
 	return "Путник купил «%s» · +%d монет · −1 ОХ" % [Inventory.item(id).name,PRICES[id]]
 

@@ -157,6 +157,7 @@
   },
   {
     "changes": {
+      "hunger": 6,
       "stamina": 100,
       "thirst": 3,
       "time": 32,
@@ -216,6 +217,7 @@
   },
   {
     "changes": {
+      "hunger": 12,
       "stamina": 100,
       "thirst": 5,
       "time": 64

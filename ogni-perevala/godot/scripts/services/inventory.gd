@@ -1,5 +1,6 @@
 extends RefCounted
 const Survival = preload("res://scripts/services/survival.gd")
+const Nutrition = preload("res://scripts/services/nutrition.gd")
 
 const ITEMS = preload("res://assets/items.json")
 const CAPACITY := 18.0
@@ -70,6 +71,8 @@ static func use_error(state: Dictionary, id: String) -> String:
 	if count(state,id) < 1:
 		return "Предмета нет в рюкзаке."
 	match id:
+		"berries","ration":
+			return "" if Nutrition.hunger(state)>0 else "Вы не голодны."
 		"tonic":
 			return "" if int(state.get("stamina",100)) < 100 else "Выносливость уже полная."
 		"berryDrink":
@@ -91,6 +94,8 @@ static func use(state: Dictionary, id: String) -> String:
 	if not error.is_empty():
 		return error
 	remove(state,id)
+	if Nutrition.FOOD.has(id):
+		return Nutrition.eat(state,id)
 	if id == "tonic":
 		state.stamina = mini(100,int(state.stamina) + 15)
 		return "Травяной настой · силы +15"

@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Clock = preload("res://scripts/services/clock.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 
 static func skill(game) -> int:
@@ -25,7 +27,7 @@ static func forage(game, direct: bool) -> String:
 	var state: Dictionary = game.state
 	var error:=forage_error(game,direct)
 	if not error.is_empty(): return error
-	state.time+=8
+	Clock.spend(state,8)
 	var found := true
 	if not direct:
 		found=game.random.randi_range(0,99)<game.chance()
@@ -53,7 +55,7 @@ static func boil(game) -> String:
 	var error:=boil_error(game)
 	if not error.is_empty(): return error
 	if CampSites.built(game,"hearth"):
-		state.time+=4
+		Clock.spend(state,4)
 		state.dirty-=1
 		state.water+=1
 		return "Кострище · чистая вода +1 · −1 ОХ"

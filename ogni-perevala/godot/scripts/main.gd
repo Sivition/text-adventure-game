@@ -25,6 +25,7 @@ const Households = preload("res://scripts/services/households.gd")
 const SettlementWork = preload("res://scripts/services/settlement_work.gd")
 const SettlementTrade = preload("res://scripts/services/settlement_trade.gd")
 const Survival = preload("res://scripts/services/survival.gd")
+const Nutrition = preload("res://scripts/services/nutrition.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall"]
 const FULLSCREEN := "user://fullscreen"
@@ -685,6 +686,8 @@ func refresh():
 	status.text="День %d · %s · ОХ %s/8" % [1+floori(s.time/128.0),Journey.PHASES[floori(s.time/32.0)%4],String.num(game.ap()/4.0,2)]
 	if Survival.illness(s)>0:
 		status.text+=" · Болезнь %d" % Survival.illness(s)
+	if Nutrition.hunger(s)>0:
+		status.text+=" · Голод %d" % Nutrition.hunger(s)
 	energy.value=s.stamina
 	thirst.value=s.thirst
 	energy.get_child(0).text="Силы  %d" % s.stamina
@@ -838,6 +841,10 @@ func refresh_field_actions():
 	var shelter:=CampSites.built(game,"shelter")
 	add_field_option(3,"Привал до следующей фазы · +%d сил" % (37 if shelter else 30))
 	add_field_option(4,"Выпить чистую воду · %d" % game.state.water,available.drink)
+	if Inventory.count(game.state,"berries")>0:
+		add_field_option(33,"Поесть ягод",Inventory.can_use(game.state,"berries"))
+	if Inventory.count(game.state,"ration")>0:
+		add_field_option(34,"Съесть паёк",Inventory.can_use(game.state,"ration"))
 	if game.state.dirty>0:
 		add_field_option(9,"Выпить сырую · риск болезни 35%",Survival.raw_water_error(game.state).is_empty())
 	add_field_option(6,"Очистить на кострище · 1 ОХ" if CampSites.built(game,"hearth") else "Очистить воду · 1 полено",available.boil)
@@ -878,6 +885,8 @@ func field_action(id: int):
 		30: feedback(SettlementStaff.assign(game))
 		31: feedback(SettlementStaff.request_aid(game))
 		32: feedback(SettlementStaff.recall(game))
+		33: feedback(Inventory.use(game.state,"berries"))
+		34: feedback(Inventory.use(game.state,"ration"))
 		_:
 			if id>=10 and id<10+GATHER_ITEMS.size():
 				run_command(func(): return game.gather_item(GATHER_ITEMS[id-10]),"wood")

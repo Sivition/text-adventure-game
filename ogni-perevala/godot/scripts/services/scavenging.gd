@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 const Inventory = preload("res://scripts/services/inventory.gd")
 const AMOUNTS := {"branch":2,"stone":2,"fiber":3,"herb":1,"berries":2}
 
@@ -61,7 +63,7 @@ static func gather(game, id: String) -> String:
 	if not state.has("item_harvest"):
 		state.item_harvest = {}
 	state.item_harvest[key] = floori(state.time / 128.0)
-	state.time += 8
+	Clock.spend(state,8)
 	state.stamina = maxi(0,int(state.stamina)-6)
 	state.thirst = mini(100,int(state.thirst)+2)
 	return "Сбор · %s +%d · −2 ОХ, −6 сил, +2 жажды" % [str(Inventory.item(id).name),amount]

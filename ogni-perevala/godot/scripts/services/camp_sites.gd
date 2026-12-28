@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 const Inventory = preload("res://scripts/services/inventory.gd")
 const PROJECTS := {
 	"site":{"name":"Стоянка","need":{"branch":2,"stone":1},"cost":4},
@@ -71,7 +73,7 @@ static func build(game, id: String) -> String:
 	if id=="garden":
 		if not state.has("garden_days"): state.garden_days={}
 		state.garden_days[cell]=floori(int(state.time+4)/128.0)
-	state.time+=4
+	Clock.spend(state,4)
 	state.stamina-=project.cost
 	return "%s готово · −1 ОХ" % ("Место для стоянки" if id=="site" else project.name)
 

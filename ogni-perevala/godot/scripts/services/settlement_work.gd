@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Households = preload("res://scripts/services/households.gd")
 const Staff = preload("res://scripts/services/settlement_staff.gd")
@@ -48,7 +50,7 @@ static func run_shift(game) -> String:
 	for home in result.homes:
 		state.people[home].last_shift=result.day
 	state.caches[GroundCache.key(game)]=result.stock
-	state.time+=4
+	Clock.spend(state,4)
 	var names: PackedStringArray=[]
 	for id in result.output:
 		names.append("%s ×%d" % [Inventory.item(id).name,result.output[id]])

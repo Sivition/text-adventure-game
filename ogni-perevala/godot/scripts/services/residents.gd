@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 const Inventory = preload("res://scripts/services/inventory.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
 const PEOPLE = preload("res://assets/residents.json")
@@ -133,7 +135,7 @@ static func help(game) -> String:
 	progress.completed=true
 	progress.trust=mini(TRUST_MAX,previous+3)
 	game.state.coins=int(game.state.coins)+int(person.reward)
-	game.state.time=int(game.state.time)+HELP_TIME
+	Clock.spend(game.state,HELP_TIME)
 	return "%s · %s\n+%d монет, −1 ОХ. %s" % [person.name,person.thanks,int(person.reward),trust_change(int(progress.trust)-previous)]
 
 static func valid_people(value: Variant, region: int, time: int, worlds: Array) -> bool:

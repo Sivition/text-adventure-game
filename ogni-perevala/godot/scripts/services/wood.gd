@@ -1,5 +1,7 @@
 extends RefCounted
 
+const Clock = preload("res://scripts/services/clock.gd")
+
 static func gather_error(game) -> String:
 	var state: Dictionary = game.state
 	if game.inside() or not game.city_name().is_empty():
@@ -25,7 +27,7 @@ static func gather(game) -> String:
 	if not state.has("harvest"):
 		state.harvest={}
 	state.harvest[key]=day
-	state.time+=8
+	Clock.spend(state,8)
 	state.stamina-=6
 	state.wood+=amount
 	return "Дрова +%d · −2 ОХ · −6 сил" % amount

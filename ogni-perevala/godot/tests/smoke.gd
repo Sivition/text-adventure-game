@@ -14,6 +14,8 @@ const Combat=preload("res://scripts/services/combat.gd")
 const Exploration=preload("res://scripts/services/exploration.gd")
 const TileActions=preload("res://scripts/services/tile_actions.gd")
 const Survival=preload("res://scripts/services/survival.gd")
+const Nutrition=preload("res://scripts/services/nutrition.gd")
+const Clock=preload("res://scripts/services/clock.gd")
 const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
 const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
@@ -537,6 +539,23 @@ func companion_checks(path: String):
 	expect(not Settlements.harvest_error(game,false).is_empty(),"harvesting to the warehouse shares the daily limit")
 	expect(Households.recall(game,second_home).contains("снова") and Households.at_site(game).size()==1,"recall removes only the chosen resident")
 
+func nutrition_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	Inventory.add(game.state,"berries",3)
+	expect(not Inventory.can_use(game.state,"berries"),"a full hero does not waste food")
+	game.state.time=31
+	Clock.spend(game.state,1)
+	expect(Nutrition.hunger(game.state)==6,"a phase boundary increases hunger")
+	Clock.spend(game.state,4)
+	expect(Nutrition.hunger(game.state)==6,"time within a phase cannot add extra hunger")
+	expect(Inventory.use(game.state,"berries")=="Голод −6" and Inventory.count(game.state,"berries")==2,"berries remove only existing hunger")
+	game.state.hunger=64
+	Inventory.add(game.state,"ration")
+	expect(Nutrition.movement_penalty(game.state)==1 and Inventory.use(game.state,"ration")=="Голод −35" and Nutrition.movement_penalty(game.state)==0,"a ration relieves the road penalty")
+	game.state.hunger=101
+	expect(not Storage.valid(game.state),"save rejects hunger above the cap")
+
 func workshop_checks(path: String):
 	var game=Journey.new()
 	game.begin(0,"Инженер","Мирон")
@@ -739,6 +758,7 @@ func exercise():
 	tile_context_checks(file_path+"-tiles")
 	survival_checks()
 	companion_checks(file_path+"-companion")
+	nutrition_checks()
 	workshop_checks(file_path+"-workshop")
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()
