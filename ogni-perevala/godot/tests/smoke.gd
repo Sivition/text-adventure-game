@@ -571,9 +571,30 @@ func companion_checks(path: String):
 		for i in range(1,route.size()):
 			valid_roads=valid_roads and route[i] in Journey.neighbours(route[i-1],Journey.TOWN)
 	expect(valid_roads,"player settlement streets connect adjacent hexes")
+	var charter_cell: int=game.state.p
+	game.state.local=Journey.GATE
+	game.passage()
+	game.state.items={"branch":4,"stone":3,"rope":2}
+	game.state.event_rng=1
+	expect(game.build_camp("housing_expansion").contains("Второй") and Households.capacity(game)==4,"chartered settlement can expand housing")
+	game.state.p=int(game.world().cities[1].p)
+	game.state.local=TownLayout.resident_cell(game)
+	game.resident()
+	var third_home:=Residents.key(game)
+	game.state.people[third_home].completed=true
+	game.state.people[third_home].trust=5
+	Companions.recruit(game)
+	game.state.p=charter_cell
+	game.state.local=-1
+	expect(Households.settle(game).contains("жилом доме") and Households.at_site(game).size()==3,"third resident uses expanded housing")
+	game.state.caches[GroundCache.key(game)].berries=3
+	game.state.items={"branch":4,"stone":4,"rope":3}
+	game.state.event_rng=1
+	expect(game.build_camp("council").contains("Ратуша") and GroundCache.capacity_at(game)==72.0,"city hall increases shared storage")
+	expect(TownLayout.sites(game)[TownLayout.OWN_HALL].name=="Ратуша" and Storage.valid(game.state),"city hall appears in owned geometry and saves")
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(path+".bak")
-	expect(Households.recall(game,second_home).contains("снова") and Households.at_site(game).size()==1,"recall removes only the chosen resident")
+	expect(Households.recall(game,second_home).contains("снова") and Households.at_site(game).size()==2,"recall removes only the chosen resident")
 
 func nutrition_checks():
 	var game=Journey.new()

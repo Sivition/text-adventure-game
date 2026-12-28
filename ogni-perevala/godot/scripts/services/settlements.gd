@@ -45,7 +45,7 @@ static func harvest_error(game, to_storage: bool = false) -> String:
 	var target: Dictionary=game.state
 	if to_storage:
 		target={"items":GroundCache.items_at(game)}
-	var capacity:=GroundCache.STORAGE_CAPACITY if to_storage else Inventory.CAPACITY
+	var capacity:=GroundCache.capacity_at(game) if to_storage else Inventory.CAPACITY
 	if game.ap()<4 or not Inventory.can_add(target,"berries",2,capacity):
 		return "Для урожая нужны 1 ОХ и место для двух порций ягод."
 	return ""
@@ -56,7 +56,7 @@ static func harvest(game, to_storage: bool = false) -> String:
 		return error
 	if to_storage:
 		var stock: Dictionary={"items":GroundCache.items_at(game)}
-		Inventory.add(stock,"berries",2,GroundCache.STORAGE_CAPACITY)
+		Inventory.add(stock,"berries",2,GroundCache.capacity_at(game))
 		if not game.state.has("caches"): game.state.caches={}
 		game.state.caches[GroundCache.key(game)]=stock.items
 	else:

@@ -35,7 +35,7 @@ const Caravans = preload("res://scripts/services/caravans.gd")
 const JourneyLog = preload("res://scripts/services/journey_log.gd")
 const TownFounding = preload("res://scripts/services/town_founding.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
-const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall"]
+const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall","housing_expansion","council"]
 const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
@@ -428,7 +428,7 @@ func open_inventory(notice: String = ""):
 		inventory_gather_buttons[id]=gather_button
 	var ground:=GroundCache.items_at(game)
 	if not ground.is_empty():
-		words(page,"Склад лагеря · до 54 кг" if CampSites.built(game,"storage") else "Предметы на этой клетке",19,accent)
+		words(page,"Склад · до %d кг" % int(GroundCache.capacity_at(game)) if CampSites.built(game,"storage") else "Предметы на этой клетке",19,accent)
 		var ground_actions:=HFlowContainer.new()
 		page.add_child(ground_actions)
 		for id in ground:
@@ -787,11 +787,11 @@ func open_hall(notice: String = ""):
 	words(body,role_text,17).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if CampSites.built(game,"housing"):
 		var households:=Households.at_site(game)
-		words(body,"Жилой дом · %d/%d" % [households.size(),Households.LIMIT],16,accent)
+		words(body,"Жильё · %d/%d" % [households.size(),Households.capacity(game)],16,accent)
 		var residents:=HFlowContainer.new()
 		body.add_child(residents)
 		var settle:=button(residents,"Поселить спутника",func(): open_hall(Households.settle(game)))
-		settle.disabled=households.size()>=Households.LIMIT or Companions.current(game).is_empty()
+		settle.disabled=households.size()>=Households.capacity(game) or Companions.current(game).is_empty()
 		for home in households:
 			var resident:=Residents.by_id(households[home].id)
 			button(residents,"%s · %s" % [resident.name,resident.skill],func(): open_householder(home))
@@ -836,7 +836,7 @@ func open_hall(notice: String = ""):
 				var receipt:=button(body,"Получить плату за груз",func(): open_hall(Caravans.collect(game)))
 				receipt.disabled=Caravans.position(game)!=int(caravan.route.back())
 		if TownFounding.registered(game):
-			words(body,"Посёлок основан",17,accent)
+			words(body,"Город · ратуша и склад на 72 кг" if CampSites.built(game,"council") else "Посёлок основан",17,accent)
 		else:
 			var founding_error:=TownFounding.error_at_site(game)
 			var found:=button(body,"Основать посёлок · 12 монет",func(): open_hall(TownFounding.found(game)))
@@ -880,13 +880,14 @@ func show_field_actions():
 	var viewport_size:=get_viewport_rect().size
 	field_panel.popup_centered(Vector2i(minf(670,viewport_size.x-24),minf(496,viewport_size.y-24)))
 
-func add_field_option(id: int, title: String, allowed: bool=true):
+func add_field_option(id: int, title: String, allowed: bool=true, hint: String=""):
 	var tile:=button(field_grid,title,func():
 		field_panel.hide()
 		field_action(id))
 	tile.custom_minimum_size=Vector2(0,66)
 	tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tile.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	tile.tooltip_text=hint
 	if id in [4,5,6,9]:
 		tile.add_theme_stylebox_override("normal",skin(Color("#26393b") if id!=9 else Color("#4c2b25")))
 	elif id>=10 and id<20 or id==7:
@@ -915,11 +916,11 @@ func refresh_field_actions():
 	var worker:=SettlementStaff.at_site(game)
 	if CampSites.built(game,"hall"):
 		if not companion.is_empty() and worker.is_empty():
-			add_field_option(30,"Оставить смотрителем · "+str(companion.name))
+			add_field_option(40,"Оставить смотрителем · "+str(companion.name))
 		elif not worker.is_empty():
 			var worker_name: String=Residents.by_id(worker.id).name
-			add_field_option(31,"Поручение · "+worker_name)
-			add_field_option(32,"Вернуть в отряд · "+worker_name,companion.is_empty())
+			add_field_option(41,"Поручение · "+worker_name)
+			add_field_option(42,"Вернуть в отряд · "+worker_name,companion.is_empty())
 	if not GroundCache.items_at(game).is_empty():
 		add_field_option(15,"Подобрать припасы")
 	if Residents.can_talk_here(game):
@@ -953,9 +954,13 @@ func refresh_field_actions():
 		add_field_option(10+index,"Собрать · %s ×%d" % [str(Inventory.item(id).name),Scavenging.quantity(game,id)],game.can_gather_item(id))
 	if CampSites.built(game,"garden"):
 		add_field_option(18,"Собрать урожай · 1 ОХ",Settlements.harvest_error(game).is_empty())
-	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка","Верстак · 3 ветки, 1 камень, 1 верёвка","Склад · 4 ветки, 1 верёвка","Общий зал · 4 ветки, 4 камня, 2 верёвки","Огород · 2 ветки, 2 ягоды, 2 воды","Жилой дом · 4 ветки, 3 камня, 2 верёвки","Торговый навес · 3 ветки, 2 камня, 1 верёвка"]
+	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка","Верстак · 3 ветки, 1 камень, 1 верёвка","Склад · 4 ветки, 1 верёвка","Общий зал · 4 ветки, 4 камня, 2 верёвки","Огород · 2 ветки, 2 ягоды, 2 воды","Жилой дом · 4 ветки, 3 камня, 2 верёвки","Торговый навес · 3 ветки, 2 камня, 1 верёвка","Второй дом · 4 ветки, 3 камня, 2 верёвки","Ратуша · 4 ветки, 4 камня, 3 верёвки"]
 	for i in CAMP_PROJECTS.size():
-		add_field_option(20+i,project_labels[i],CampSites.project_error(game,CAMP_PROJECTS[i]).is_empty())
+		var project: String=CAMP_PROJECTS[i]
+		if (project=="site" and CampSites.at_site(game)) or CampSites.built(game,project):
+			continue
+		var reason:=CampSites.project_error(game,project)
+		add_field_option(20+i,project_labels[i] if reason.is_empty() else project_labels[i]+"\n"+reason,reason.is_empty(),reason)
 
 func field_action(id: int):
 	if screen!="play" or board.moving:
@@ -975,9 +980,9 @@ func field_action(id: int):
 		16: feedback(Companions.assist(game))
 		17: feedback(Companions.dismiss(game))
 		18: run_command(func(): return Settlements.harvest(game),"wood")
-		30: feedback(SettlementStaff.assign(game))
-		31: feedback(SettlementStaff.request_aid(game))
-		32: feedback(SettlementStaff.recall(game))
+		40: feedback(SettlementStaff.assign(game))
+		41: feedback(SettlementStaff.request_aid(game))
+		42: feedback(SettlementStaff.recall(game))
 		33: feedback(Inventory.use(game.state,"berries"))
 		34: feedback(Inventory.use(game.state,"ration"))
 		35:

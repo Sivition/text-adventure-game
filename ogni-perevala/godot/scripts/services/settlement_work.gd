@@ -35,7 +35,7 @@ static func plan(game) -> Dictionary:
 	for worker in crew:
 		var person:=Residents.by_id(worker.id)
 		var id: String=PRODUCTS[person.effect]
-		if not Inventory.add(projected,id,1,GroundCache.STORAGE_CAPACITY):
+		if not Inventory.add(projected,id,1,GroundCache.capacity_at(game)):
 			return {"error":"На складе нет места для результата. Заберите часть запасов."}
 		output[id]=int(output.get(id,0))+1
 	return {"error":"","stock":projected.items,"food":crew.size(),"output":output,"day":today,"homes":homes}

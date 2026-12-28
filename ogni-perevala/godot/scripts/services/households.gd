@@ -4,6 +4,10 @@ const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Companions = preload("res://scripts/services/companions.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const LIMIT := 2
+const EXPANDED_LIMIT := 4
+
+static func capacity(game) -> int:
+	return EXPANDED_LIMIT if CampSites.built(game,"housing_expansion") else LIMIT
 
 static func at_site(game) -> Dictionary:
 	if not CampSites.built(game,"housing"):
@@ -14,8 +18,8 @@ static func settle(game) -> String:
 	var person:=Companions.current(game)
 	if not CampSites.built(game,"housing") or game.combat_active() or person.is_empty():
 		return "Для переселения нужны жилой дом и спутник."
-	if at_site(game).size()>=LIMIT:
-		return "В доме уже заняты оба места."
+	if at_site(game).size()>=capacity(game):
+		return "В жилых домах уже нет свободных мест."
 	var cell:=str(game.state.p)
 	if not game.state.has("households"): game.state.households={}
 	if not game.state.households.has(cell): game.state.households[cell]={}
@@ -52,7 +56,9 @@ static func valid_state(value: Variant, sites: Dictionary, people: Dictionary, c
 		occupied[worker.home]=true
 	for cell in value:
 		var residents: Variant=value[cell]
-		if not sites.get(cell,{}).has("housing") or not residents is Dictionary or residents.is_empty() or residents.size()>LIMIT:
+		var buildings: Dictionary=sites.get(cell,{})
+		var limit:=EXPANDED_LIMIT if buildings.has("housing_expansion") else LIMIT
+		if not buildings.has("housing") or not residents is Dictionary or residents.is_empty() or residents.size()>limit:
 			return false
 		for home in residents:
 			var assignment: Variant=residents[home]

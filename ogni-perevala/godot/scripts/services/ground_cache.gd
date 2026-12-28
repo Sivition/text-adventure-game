@@ -5,6 +5,12 @@ const CampSites = preload("res://scripts/services/camp_sites.gd")
 const Town = preload("res://scripts/town_layout.gd")
 const MAX_LOCATIONS := 1000
 const STORAGE_CAPACITY := 54.0
+const CITY_CAPACITY := 72.0
+
+static func capacity_at(game) -> float:
+	if CampSites.built(game,"council"):
+		return CITY_CAPACITY
+	return STORAGE_CAPACITY if CampSites.built(game,"storage") else Inventory.CAPACITY
 
 static func key(game) -> String:
 	return "%d/%d" % [int(game.state.p),-1 if Town.at_owned_services(game) else int(game.state.local)]
@@ -19,7 +25,7 @@ static func transfer(game, id: String, taking: bool) -> String:
 	var cache: Dictionary={"items":items}
 	var source:=cache if taking else state
 	var target:=state if taking else cache
-	var limit:=STORAGE_CAPACITY if not taking and CampSites.built(game,"storage") else Inventory.CAPACITY
+	var limit:=Inventory.CAPACITY if taking else capacity_at(game)
 	if not Inventory.can_remove(source,id):
 		return "Здесь нет этого предмета."
 	if not Inventory.can_add(target,id,1,limit):
@@ -55,7 +61,8 @@ static func valid_caches(value: Variant, world: Dictionary, camp_sites: Dictiona
 			return false
 		if int(world.land[cell])==4 or int(world.tile[cell]) in [10,21] or (local>=0 and not cities.has(cell) and not charters.has(str(cell))):
 			return false
-		var limit:=STORAGE_CAPACITY if local==-1 and camp_sites.get(str(cell),{}).has("storage") else Inventory.CAPACITY
+		var buildings: Dictionary=camp_sites.get(str(cell),{}) if local==-1 else {}
+		var limit:=CITY_CAPACITY if buildings.has("council") else (STORAGE_CAPACITY if buildings.has("storage") else Inventory.CAPACITY)
 		if not Inventory.valid_items(value[address],limit) or value[address].is_empty():
 			return false
 	return true

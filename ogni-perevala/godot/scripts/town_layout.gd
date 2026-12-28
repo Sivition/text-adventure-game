@@ -8,6 +8,7 @@ const TOWER := 86
 const OWN_HALL := 86
 const OWN_GARDEN := 85
 const OWN_HOUSING := 41
+const OWN_EXPANSION := 98
 const SITES := {
 	INN:{"tile":35,"name":"Постоялый двор"},
 	45:{"tile":17,"name":"Мельница"},
@@ -64,7 +65,18 @@ static func owned(game) -> bool:
 	return game.state.get("charters",{}).has(str(game.state.p))
 
 static func sites(game) -> Dictionary:
-	return OWN_SITES if owned(game) else SITES
+	if not owned(game):
+		return SITES
+	var result:=OWN_SITES.duplicate()
+	var buildings: Dictionary=game.state.get("camp_sites",{}).get(str(game.state.p),{})
+	if buildings.has("housing_expansion"):
+		result[OWN_EXPANSION]={"tile":38,"name":"Второй жилой дом"}
+	if buildings.has("council"):
+		result[OWN_HALL]={"tile":37,"name":"Ратуша"}
+	return result
 
 static func at_owned_services(game) -> bool:
-	return game.inside() and owned(game) and game.position() in [OWN_HALL,MARKET,OWN_HOUSING,OWN_GARDEN]
+	if not game.inside() or not owned(game):
+		return false
+	var cell: int=game.position()
+	return cell in [OWN_HALL,MARKET,OWN_HOUSING,OWN_GARDEN] or (cell==OWN_EXPANSION and sites(game).has(cell))
