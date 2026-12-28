@@ -1,6 +1,7 @@
 extends Control
 
 signal cell_chosen(cell: int)
+signal route_cancelled
 const ATLAS = preload("res://assets/atlas.png")
 const Journey = preload("res://scripts/journey.gd")
 const GROUND := ["#677449","#718051","#778753","#66774e","#36596a","#566648","#938365"]
@@ -13,6 +14,7 @@ const Caravans = preload("res://scripts/services/caravans.gd")
 var game
 var radius := 25.0
 var hovered := -1
+var route_preview: Array[int]=[]
 
 func _ready():
 	clip_contents=true
@@ -120,6 +122,13 @@ func _draw():
 			drawn.append(p)
 	if town:
 		draw_town_routes(visible,memory,player_town)
+		if not route_preview.is_empty():
+			var points:=PackedVector2Array([center(game.position())+hero_walk_delta])
+			for cell in route_preview:
+				points.append(center(cell))
+			draw_polyline(points,Color("#4c3921"),5.0,true)
+			draw_polyline(points,Color("#ffce78"),2.4,true)
+			draw_circle(points[-1],radius*0.19,Color("#ffe6a2"),true,-1,true)
 	for p in drawn:
 		var at:=origin+plane(p)
 		if p in adjacent:
@@ -235,6 +244,10 @@ func draw_camp_marker(at: Vector2):
 	draw_line(badge+Vector2(0,-1),badge+Vector2(0,3),Color("#76532e"),1.5,true)
 
 func _gui_input(event):
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and event.pressed:
+		route_cancelled.emit()
+		accept_event()
+		return
 	if event is InputEventMouseMotion:
 		var next_hover:=hit_cell(event.position)
 		if next_hover!=hovered:

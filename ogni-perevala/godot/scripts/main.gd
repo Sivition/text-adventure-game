@@ -34,6 +34,7 @@ const Deliveries = preload("res://scripts/services/deliveries.gd")
 const Caravans = preload("res://scripts/services/caravans.gd")
 const JourneyLog = preload("res://scripts/services/journey_log.gd")
 const TownFounding = preload("res://scripts/services/town_founding.gd")
+const TownNavigation = preload("res://scripts/services/town_navigation.gd")
 const CityServices = preload("res://scripts/services/city_services.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall","housing_expansion","council"]
@@ -43,6 +44,9 @@ var game=Journey.new()
 var save_path:=SAVE
 var content: VBoxContainer
 var board
+var route_target:=-1
+var route_ticket:=0
+var route_walking:=false
 var status: Label
 var message: Label
 var caption: Label
@@ -122,6 +126,7 @@ func _ready():
 	title_screen()
 
 func clear(view: String):
+	cancel_route()
 	var animate:=screen!=view and not reduced_motion
 	screen=view
 	score.sync(view,fx.muted)
@@ -276,6 +281,7 @@ func play(info: String):
 	board.size_flags_vertical=Control.SIZE_EXPAND_FILL
 	content.add_child(board)
 	board.cell_chosen.connect(move_to)
+	board.route_cancelled.connect(cancel_route)
 	message=words(content,info,16,accent)
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var dock:=PanelContainer.new()
@@ -1015,6 +1021,10 @@ func field_action(id: int):
 func _unhandled_key_input(event):
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
+	if event.physical_keycode==KEY_ESCAPE and route_target>=0:
+		cancel_route()
+		get_viewport().set_input_as_handled()
+		return
 	if event.physical_keycode==KEY_ESCAPE and is_instance_valid(game_menu):
 		game_menu.show_popup()
 		get_viewport().set_input_as_handled()
@@ -1227,12 +1237,57 @@ func change_map():
 	play(result)
 
 func move_to(p:int):
+	if route_walking:
+		cancel_route()
+		return
 	if board.moving: return
 	if p==game.position():
+		cancel_route()
 		interact_tile()
 		return
+	if game.inside() and not p in Journey.neighbours(game.position(),game.dimensions()):
+		var route:=TownNavigation.route(game,p)
+		if route.is_empty():
+			cancel_route()
+			feedback("Маршрут можно проложить только по открытым улицам.")
+		elif route_target==p:
+			walk_route(route)
+		else:
+			route_target=p
+			board.route_preview=route
+			feedback("Маршрут · %d сил. Нажмите на цель ещё раз. Esc или правая кнопка — отмена." % route.size())
+		return
+	cancel_route()
+	step_once(p)
+
+func step_once(p: int) -> bool:
 	var old:int=game.position()
 	feedback(game.walk(p))
 	if old!=game.position() and screen=="play":
 		board.travel(old)
 		fx.cue("step")
+		return true
+	return false
+
+func cancel_route():
+	route_target=-1
+	route_ticket+=1
+	route_walking=false
+	if is_instance_valid(board):
+		board.route_preview.clear()
+		board.queue_redraw()
+
+func walk_route(route: Array[int]):
+	route_walking=true
+	var ticket:=route_ticket
+	var active_board=board
+	for index in route.size():
+		if ticket!=route_ticket or screen!="play" or board!=active_board or not game.inside():
+			return
+		active_board.route_preview=route.slice(index+1)
+		if not step_once(route[index]):
+			break
+		while is_instance_valid(active_board) and active_board.moving and ticket==route_ticket:
+			await get_tree().process_frame
+	if ticket==route_ticket:
+		cancel_route()
