@@ -1002,6 +1002,17 @@ func exercise():
 	ui.confirm_load.hide()
 	ui.confirm_load.confirmed.emit()
 	expect(game.state.name=="Яра" and ui.screen=="play","load restores saved journey")
+	game.state.name="Контроль"
+	ui.game_menu.get_popup().id_pressed.emit(5)
+	expect(Storage.restore(ui.checkpoint_path()).name=="Контроль" and Storage.restore(file_path).name=="Яра","checkpoint preserves the ordinary save")
+	game.state.name="Черновик"
+	ui.game_menu.get_popup().id_pressed.emit(6)
+	expect(ui.confirm_load.visible and game.state.name=="Черновик","checkpoint asks before loading")
+	ui.confirm_load.hide()
+	ui.confirm_load.confirmed.emit()
+	expect(game.state.name=="Контроль" and Storage.restore(file_path).name=="Яра","checkpoint restores its own state only")
+	DirAccess.remove_absolute(ui.checkpoint_path())
+	game.state.name="Яра"
 	menu=ui.game_menu.get_popup()
 	menu.id_pressed.emit(2)
 	await process_frame

@@ -42,6 +42,7 @@ const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
 var save_path:=SAVE
+var pending_load_path:=""
 var content: VBoxContainer
 var board
 var route_target:=-1
@@ -96,7 +97,7 @@ func _ready():
 	confirm_load.dialog_text="Заменить текущий поход сохранённым?"
 	confirm_load.ok_button_text="Загрузить"
 	confirm_load.cancel_button_text="Отмена"
-	confirm_load.confirmed.connect(load_journey)
+	confirm_load.confirmed.connect(func(): load_file(pending_load_path))
 	add_child(confirm_load)
 
 	add_child(sky)
@@ -205,13 +206,15 @@ func title_screen():
 		label.add_theme_constant_override("shadow_offset_x",2)
 		label.add_theme_constant_override("shadow_offset_y",2)
 		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var row:=HBoxContainer.new()
-	row.alignment=BoxContainer.ALIGNMENT_BEGIN
+	var row:=HFlowContainer.new()
+	row.alignment=FlowContainer.ALIGNMENT_BEGIN
 	content.add_child(row)
 	button(row,"Новая игра",choose_hero)
 	var saved:=Storage.restore(save_path)
 	var resume:=button(row,"Продолжить",load_journey)
 	resume.disabled=saved.is_empty()
+	if not Storage.restore(checkpoint_path()).is_empty():
+		button(row,"Контрольная точка",func(): load_file(checkpoint_path()))
 	spacer(content,1.5)
 
 func choose_hero():
@@ -1066,18 +1069,25 @@ func journey_menu(row):
 	menu.add_item("Настройки…",2)
 	menu.add_item("Журнал похода",4)
 	menu.add_separator()
+	menu.add_item("Записать контрольную точку",5)
+	menu.add_item("Загрузить контрольную точку…",6)
+	menu.add_separator()
 	menu.add_item("Сохранить и выйти в главное меню",3)
 	var options:=PopupMenu.new()
 	game_menu.add_child(options)
 	configure_settings(options)
-	menu.about_to_popup.connect(func(): menu.set_item_disabled(1,Storage.restore(save_path).is_empty()))
+	menu.about_to_popup.connect(func():
+		menu.set_item_disabled(menu.get_item_index(1),Storage.restore(save_path).is_empty())
+		menu.set_item_disabled(menu.get_item_index(6),Storage.restore(checkpoint_path()).is_empty()))
 	menu.id_pressed.connect(func(id: int):
 		fx.cue("tap")
 		match id:
 			0: show_journey_notice("Поход сохранён." if Storage.write(save_path,game.state) else "Ошибка записи.")
-			1: confirm_load.popup_centered()
+			1: request_load(save_path)
 			2: options.popup_centered.call_deferred()
 			4: open_journey_log()
+			5: show_journey_notice("Контрольная точка записана." if Storage.write(checkpoint_path(),game.state) else "Не удалось записать контрольную точку.")
+			6: request_load(checkpoint_path())
 			3:
 				if Storage.write(save_path,game.state):
 					title_screen()
@@ -1146,13 +1156,24 @@ func open_journey_log(notice: String = ""):
 
 
 func load_journey():
-	var saved:=Storage.restore(save_path)
+	load_file(save_path)
+
+func checkpoint_path() -> String:
+	return save_path+".checkpoint"
+
+func request_load(path: String):
+	pending_load_path=path
+	confirm_load.dialog_text="Заменить текущий поход контрольной точкой?" if path==checkpoint_path() else "Заменить текущий поход сохранённым?"
+	confirm_load.popup_centered()
+
+func load_file(path: String):
+	var saved:=Storage.restore(path)
 	if saved.is_empty():
 		if screen!="title":
 			show_journey_notice("Не удалось загрузить поход.")
 		return
 	game.state=saved
-	play("Поход восстановлен.")
+	play("Контрольная точка восстановлена." if path==checkpoint_path() else "Поход восстановлен.")
 
 func settings(row):
 	configure_settings(menu_button(row,"Настройки").get_popup())
