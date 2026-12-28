@@ -147,19 +147,21 @@ func draw_town_routes():
 
 func draw_landmark_labels(titles: Dictionary, drawn: Array[int], hero: Vector2):
 	var canvas:=Rect2(Vector2(5,5),size-Vector2(10,10))
-	var font:=ThemeDB.fallback_font
+	var font:=get_theme_default_font()
+	var font_size:=15
+	var label_height:=ceilf(font.get_height(font_size))+4.0
 	var occupied: Array[Rect2]=[Rect2(hero-Vector2(radius*0.7,radius*1.1),Vector2(radius*1.4,radius*1.65))]
 	for p in titles:
 		if not drawn.has(p) or not canvas.grow(radius*0.5).has_point(center(p)):
 			continue
 		var label: String=titles[p]
 		var at:=center(p)
-		var width:=ceilf(font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,13).x)+12
+		var width:=ceilf(font.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x)+12
 		if width>canvas.size.x:
 			continue
 		var x:=clampf(at.x-width*0.5,canvas.position.x,canvas.end.x-width)
 		for y in [at.y+radius*0.50,at.y-radius*1.90,at.y+radius*1.12]:
-			var plate:=Rect2(Vector2(x,y),Vector2(width,21))
+			var plate:=Rect2(Vector2(x,y),Vector2(width,label_height))
 			if not canvas.encloses(plate):
 				continue
 			var overlap:=false
@@ -171,7 +173,7 @@ func draw_landmark_labels(titles: Dictionary, drawn: Array[int], hero: Vector2):
 				continue
 			draw_rect(plate,Color("#211b17f5"))
 			draw_rect(plate,Color("#a78856"),false,1)
-			draw_string(font,plate.position+Vector2(6,15),label,HORIZONTAL_ALIGNMENT_LEFT,-1,13,Color("#ffe6a2"))
+			draw_string(font,plate.position+Vector2(6,2+font.get_ascent(font_size)),label,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color("#ffe6a2"))
 			occupied.append(plate)
 			break
 

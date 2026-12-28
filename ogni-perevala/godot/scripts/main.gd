@@ -120,6 +120,8 @@ func words(parent: Control, value: String, px: int, color:=Color("#f4efdf")) -> 
 	var label:=Label.new()
 	label.text=value
 	label.add_theme_font_size_override("font_size",px)
+	if px>=22:
+		label.add_theme_font_override("font",get_theme_font("heading","Label"))
 	label.add_theme_color_override("font_color",color)
 	parent.add_child(label)
 	return label
@@ -165,7 +167,11 @@ func title_screen():
 	var header:=VBoxContainer.new()
 	content.add_child(header)
 	header.add_theme_constant_override("separation",4)
-	for label in [words(header,"ХРОНИКИ ПОГРАНИЧЬЯ",17,accent),words(header,"Огни Перевала",52)]:
+	var title:=words(header,"Огни Перевала",60,Color("#ffe6af"))
+	header.move_child(words(header,"ХРОНИКИ ПОГРАНИЧЬЯ",17,accent),0)
+	title.add_theme_color_override("font_outline_color",Color("#271b23"))
+	title.add_theme_constant_override("outline_size",3)
+	for label in header.get_children():
 		label.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 		label.add_theme_color_override("font_shadow_color",Color("#111833"))
 		label.add_theme_constant_override("shadow_offset_x",2)
