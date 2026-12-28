@@ -6,6 +6,7 @@ const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const Clock = preload("res://scripts/services/clock.gd")
+const Chronicle = preload("res://scripts/services/chronicle.gd")
 const COST := 12
 
 static func registered(game) -> bool:
@@ -36,7 +37,9 @@ static func found(game) -> String:
 	game.state.charters[str(game.state.p)]=Residents.today(game)
 	game.state.coins-=COST
 	Clock.spend(game.state,4)
-	return "Основан посёлок «%s» · −12 монет · −1 ОХ" % game.state.settlement_names[str(game.state.p)]
+	var result:="Основан посёлок «%s» · −12 монет · −1 ОХ" % game.state.settlement_names[str(game.state.p)]
+	Chronicle.record(game.state,"settlement",result)
+	return result
 
 static func valid_state(value: Variant, sites: Dictionary, names: Dictionary, time: int) -> bool:
 	if not value is Dictionary or value.size()>sites.size():

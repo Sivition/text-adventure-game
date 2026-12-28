@@ -4,6 +4,7 @@ const Residents = preload("res://scripts/services/residents.gd")
 const Town = preload("res://scripts/town_layout.gd")
 const Clock = preload("res://scripts/services/clock.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
+const Chronicle = preload("res://scripts/services/chronicle.gd")
 
 static func current(game) -> Dictionary:
 	return game.state.get("delivery",{})
@@ -63,7 +64,9 @@ static func complete(game) -> String:
 	game.state.last_delivery_day=today
 	game.state.erase("delivery")
 	Clock.spend(game.state,4)
-	return "Письмо доставлено · +%d монет · −1 ОХ" % reward
+	var result:="Письмо доставлено · +%d монет · −1 ОХ" % reward
+	Chronicle.record(game.state,"delivery",result)
+	return result
 
 static func abandon(game) -> String:
 	if current(game).is_empty():

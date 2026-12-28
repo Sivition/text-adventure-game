@@ -4,6 +4,7 @@ const Clock = preload("res://scripts/services/clock.gd")
 
 const Inventory = preload("res://scripts/services/inventory.gd")
 const Equipment = preload("res://scripts/services/equipment.gd")
+const Chronicle = preload("res://scripts/services/chronicle.gd")
 const ENEMIES = preload("res://assets/enemies.json")
 const STRIKE_COST := 5
 const GUARD_COST := 3
@@ -90,6 +91,8 @@ static func act(game, action: String) -> String:
 			state.stamina=int(state.stamina)-BRACE_COST
 			result="Вы держите дистанцию копьём. "+enemy_turn(state,target,true,true)
 	Clock.spend(state,mini(TIME_COST,game.ap()) if action=="endure" else TIME_COST)
+	if not fight.active:
+		Chronicle.record(state,"combat",result)
 	return result
 
 static func enemy_turn(state: Dictionary, target: Dictionary, guarded: bool, force_recover: bool = false) -> String:

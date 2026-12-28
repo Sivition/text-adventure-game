@@ -22,6 +22,7 @@ const Deliveries=preload("res://scripts/services/deliveries.gd")
 const Caravans=preload("res://scripts/services/caravans.gd")
 const JourneyLog=preload("res://scripts/services/journey_log.gd")
 const Equipment=preload("res://scripts/services/equipment.gd")
+const Chronicle=preload("res://scripts/services/chronicle.gd")
 const Traps=preload("res://scripts/services/traps.gd")
 const TownFounding=preload("res://scripts/services/town_founding.gd")
 const CampSites=preload("res://scripts/services/camp_sites.gd")
@@ -671,6 +672,13 @@ func journal_checks():
 	game.state.camp_sites[str(game.state.p)]={}
 	expect(JourneyLog.claim(game).contains("+8") and game.state.coins==16 and Storage.valid(game.state),"journal awards a completed chapter")
 	expect(JourneyLog.claim(game).contains("уже") and game.state.coins==16,"chapter reward cannot be repeated")
+	for i in range(20):
+		Chronicle.record(game.state,"event","Запись "+str(i))
+	expect(game.state.chronicle.size()==16 and game.state.chronicle[0].text=="Запись 4","journal retains only the newest sixteen entries")
+	expect(Storage.valid(game.state),"valid chronicle can be saved")
+	var bad: Dictionary=game.state.duplicate(true)
+	bad.chronicle[0].kind="unknown"
+	expect(not Storage.valid(bad),"invalid chronicle category is rejected")
 
 func combat_fallback_checks():
 	var game=Journey.new()

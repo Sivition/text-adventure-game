@@ -20,6 +20,7 @@ const Caravans = preload("res://scripts/services/caravans.gd")
 const JourneyLog = preload("res://scripts/services/journey_log.gd")
 const TownFounding = preload("res://scripts/services/town_founding.gd")
 const Equipment = preload("res://scripts/services/equipment.gd")
+const Chronicle = preload("res://scripts/services/chronicle.gd")
 const Traps = preload("res://scripts/services/traps.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
@@ -45,6 +46,8 @@ static func valid(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version")!=1:
 		return false
 	if not JourneyLog.valid_state(data):
+		return false
+	if data.has("chronicle") and not Chronicle.valid_state(data.chronicle):
 		return false
 	var limits := {"region":[0,Journey.WORLDS.data.size()-1],"p":[0,874],"local":[-1,142],"time":[0,2147483647],
 		"stamina":[0,100],"thirst":[0,100],"dirty":[0,6],"water":[0,1000000],"wood":[0,1000000],
@@ -148,6 +151,8 @@ static func read_one(path: String) -> Dictionary:
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
 		var parsed:Dictionary=document.data
+		for entry in parsed.get("chronicle",[]):
+			entry.time=int(entry.time)
 		for cell in parsed.get("traps",{}):
 			parsed.traps[cell]=int(parsed.traps[cell])
 		for cell in parsed.get("charters",{}):

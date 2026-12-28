@@ -1099,6 +1099,14 @@ func open_journey_log(notice: String = ""):
 	reward.disabled=not reward.tooltip_text.is_empty()
 	if not notice.is_empty():
 		words(page,notice,16,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var history: Array=game.state.get("chronicle",[])
+	if not history.is_empty():
+		words(page,"Последние записи",21,accent)
+	for index in range(history.size()-1,-1,-1):
+		var entry: Dictionary=history[index]
+		var day:=1+floori(int(entry.time)/128.0)
+		words(page,"День %d · %s" % [day,entry.text],15).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+
 
 func load_journey():
 	var saved:=Storage.restore(save_path)

@@ -4,6 +4,7 @@ const Inventory = preload("res://scripts/services/inventory.gd")
 const Combat = preload("res://scripts/services/combat.gd")
 const Weather = preload("res://scripts/services/weather.gd")
 const Nutrition = preload("res://scripts/services/nutrition.gd")
+const Chronicle = preload("res://scripts/services/chronicle.gd")
 const EVENT_COUNT := 16
 const CHANCE_BASE := 3
 const CHANCE_STEP := 2
@@ -35,7 +36,9 @@ static func after_action(game, before: int, result: String, allow_world_event: b
 	var event_id: int=pool[next_random(state)%pool.size()]
 	state.event_last = event_id
 	state.event_meter = 0
-	return result + "\n" + apply_event(game,event_id)
+	var notice:=apply_event(game,event_id)
+	Chronicle.record(state,"event",notice)
+	return result + "\n" + notice
 
 static func next_random(state: Dictionary) -> int:
 	var value := int(state.get("event_rng",1))
