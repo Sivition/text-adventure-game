@@ -21,7 +21,7 @@ const Scavenging = preload("res://scripts/services/scavenging.gd")
 const Companions = preload("res://scripts/services/companions.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
-const CAMP_PROJECTS := ["site","hearth","shelter"]
+const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage"]
 const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
@@ -411,7 +411,7 @@ func open_inventory(notice: String = ""):
 		inventory_gather_buttons[id]=gather_button
 	var ground:=GroundCache.items_at(game)
 	if not ground.is_empty():
-		words(page,"Предметы на этой клетке",19,accent)
+		words(page,"Склад лагеря · до 54 кг" if CampSites.built(game,"storage") else "Предметы на этой клетке",19,accent)
 		var ground_actions:=HFlowContainer.new()
 		page.add_child(ground_actions)
 		for id in ground:
@@ -465,7 +465,8 @@ func open_crafting(notice: String = ""):
 		for id in definition.out:
 			outputs.append("%s ×%d" % [str(Inventory.item(str(id)).name),int(definition.out[id])])
 		var action:=button(body,"Изготовить · "+" · ".join(outputs),func(): craft_inventory_recipe(str(definition.id)))
-		action.disabled=not game.can_craft(str(definition.id))
+		action.tooltip_text=Crafting.craft_error(game,str(definition.id))
+		action.disabled=not action.tooltip_text.is_empty()
 		crafting_buttons[str(definition.id)]=action
 	if not notice.is_empty():
 		words(content,notice,16,accent)
@@ -760,7 +761,7 @@ func refresh_field_actions():
 	for index in GATHER_ITEMS.size():
 		var id: String=GATHER_ITEMS[index]
 		add_field_option(10+index,"Собрать · %s ×%d" % [str(Inventory.item(id).name),Scavenging.quantity(game,id)],game.can_gather_item(id))
-	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка"]
+	var project_labels:=["Разбить стоянку · 2 ветки, 1 камень","Кострище · 3 ветки, 3 камня","Навес · 4 ветки, 4 волокна, 1 верёвка","Верстак · 3 ветки, 1 камень, 1 верёвка","Склад · 4 ветки, 1 верёвка"]
 	for i in CAMP_PROJECTS.size():
 		add_field_option(20+i,project_labels[i],CampSites.project_error(game,CAMP_PROJECTS[i]).is_empty())
 

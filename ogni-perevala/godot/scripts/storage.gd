@@ -81,11 +81,11 @@ static func valid(data: Variant) -> bool:
 	if data.has("combat") and not Combat.valid_state(data.combat):
 		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
-	if data.has("caches") and not GroundCache.valid_caches(data.caches,world):
-		return false
 	if data.has("town_seen") and not valid_town_memory(data.town_seen,world):
 		return false
 	if data.has("camp_sites") and not CampSites.valid_sites(data.camp_sites,world):
+		return false
+	if data.has("caches") and not GroundCache.valid_caches(data.caches,world,data.get("camp_sites",{})):
 		return false
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
 		return false

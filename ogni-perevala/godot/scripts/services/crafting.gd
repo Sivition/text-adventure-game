@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Inventory = preload("res://scripts/services/inventory.gd")
+const CampSites = preload("res://scripts/services/camp_sites.gd")
 const RECIPES = preload("res://assets/recipes.json")
 const TIME_COST := 4
 const STAMINA_COST := 3
@@ -22,6 +23,8 @@ static func craft_error(game, id: String) -> String:
 	var definition := recipe(id)
 	if definition.is_empty():
 		return "Такого рецепта нет."
+	if definition.get("station")=="bench" and not CampSites.built(game,"bench"):
+		return "Нужен верстак на этой стоянке."
 	var state: Dictionary = game.state
 	if game.ap() < TIME_COST:
 		return "Для изготовления нужен 1 ОХ."

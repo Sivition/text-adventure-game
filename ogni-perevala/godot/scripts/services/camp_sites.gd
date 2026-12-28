@@ -5,6 +5,8 @@ const PROJECTS := {
 	"site":{"name":"Стоянка","need":{"branch":2,"stone":1},"cost":4},
 	"hearth":{"name":"Кострище","need":{"branch":3,"stone":3},"cost":4},
 	"shelter":{"name":"Навес","need":{"branch":4,"fiber":4,"rope":1},"cost":6},
+	"bench":{"name":"Верстак","need":{"branch":3,"stone":1,"rope":1},"cost":5},
+	"storage":{"name":"Склад","need":{"branch":4,"rope":1},"cost":5},
 }
 
 static func at_site(game) -> bool:
@@ -24,6 +26,8 @@ static func project_error(game, id: String) -> String:
 		return "Уже построено."
 	if id!="site" and not at_site(game):
 		return "Сначала разбейте стоянку."
+	if id=="storage" and not built(game,"bench"):
+		return "Для склада сначала нужен верстак."
 	var project: Dictionary=PROJECTS[id]
 	if game.ap()<4 or game.state.stamina<project.cost:
 		return "Нужны 1 ОХ и %d сил." % project.cost
@@ -66,9 +70,11 @@ static func valid_sites(value: Variant, world: Dictionary) -> bool:
 		if int(world.land[cell])==4 or int(world.tile[cell]) in [10,21]:
 			return false
 		var buildings: Variant=value[key]
-		if not buildings is Dictionary or buildings.size()>2:
+		if not buildings is Dictionary or buildings.size()>PROJECTS.size()-1:
 			return false
 		for id in buildings:
-			if id not in ["hearth","shelter"] or not is_same(buildings[id],true):
+			if id=="site" or not PROJECTS.has(id) or not is_same(buildings[id],true):
 				return false
+		if buildings.has("storage") and not buildings.has("bench"):
+			return false
 	return true

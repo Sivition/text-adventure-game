@@ -1,7 +1,9 @@
 extends RefCounted
 
 const Inventory = preload("res://scripts/services/inventory.gd")
+const CampSites = preload("res://scripts/services/camp_sites.gd")
 const MAX_LOCATIONS := 1000
+const STORAGE_CAPACITY := 54.0
 
 static func key(game) -> String:
 	return "%d/%d" % [int(game.state.p),int(game.state.local)]
@@ -16,13 +18,14 @@ static func transfer(game, id: String, taking: bool) -> String:
 	var cache: Dictionary={"items":items}
 	var source:=cache if taking else state
 	var target:=state if taking else cache
+	var limit:=STORAGE_CAPACITY if not taking and CampSites.built(game,"storage") else Inventory.CAPACITY
 	if not Inventory.can_remove(source,id):
 		return "Здесь нет этого предмета."
-	if not Inventory.can_add(target,id):
+	if not Inventory.can_add(target,id,1,limit):
 		return "Для предмета не хватает места."
 	if not taking and items.is_empty() and state.get("caches",{}).size()>=MAX_LOCATIONS:
 		return "В походе уже слишком много мест с припасами."
-	Inventory.add(target,id)
+	Inventory.add(target,id,1,limit)
 	Inventory.remove(source,id)
 	if items.is_empty():
 		state.caches.erase(location)
@@ -33,7 +36,7 @@ static func transfer(game, id: String, taking: bool) -> String:
 		state.caches[location]=items
 	return "%s · %s ×1" % ["В рюкзаке" if taking else "Оставлено на клетке",Inventory.item(id).name]
 
-static func valid_caches(value: Variant, world: Dictionary) -> bool:
+static func valid_caches(value: Variant, world: Dictionary, camp_sites: Dictionary = {}) -> bool:
 	if not value is Dictionary or value.size()>MAX_LOCATIONS:
 		return false
 	var cities: Dictionary={}
@@ -51,6 +54,7 @@ static func valid_caches(value: Variant, world: Dictionary) -> bool:
 			return false
 		if int(world.land[cell])==4 or int(world.tile[cell]) in [10,21] or (local>=0 and not cities.has(cell)):
 			return false
-		if not Inventory.valid_items(value[address]) or value[address].is_empty():
+		var limit:=STORAGE_CAPACITY if local==-1 and camp_sites.get(str(cell),{}).has("storage") else Inventory.CAPACITY
+		if not Inventory.valid_items(value[address],limit) or value[address].is_empty():
 			return false
 	return true

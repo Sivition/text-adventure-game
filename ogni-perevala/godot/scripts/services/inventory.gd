@@ -23,7 +23,7 @@ static func weight(state: Dictionary) -> float:
 			total += float(definition.weight) * int(items[id])
 	return total
 
-static func valid_items(value: Variant) -> bool:
+static func valid_items(value: Variant, capacity: float = CAPACITY) -> bool:
 	if not value is Dictionary or value.size() > ITEMS.data.size():
 		return false
 	var total := 0.0
@@ -31,22 +31,22 @@ static func valid_items(value: Variant) -> bool:
 		if not id is String or not whole(value[id], 1, int(item(id).get("limit", 0))):
 			return false
 		total += float(item(id).weight) * int(value[id])
-	return total <= CAPACITY + 0.001
+	return total <= capacity + 0.001
 
 static func whole(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_FLOAT, TYPE_INT] and value >= low and value <= high and floor(value) == value
 
-static func can_add(state: Dictionary, id: String, amount: int = 1) -> bool:
+static func can_add(state: Dictionary, id: String, amount: int = 1, capacity: float = CAPACITY) -> bool:
 	var definition := item(id)
 	if definition.is_empty() or amount < 1:
 		return false
 	var items: Dictionary = state.get("items", {})
-	if not valid_items(items) or count(state,id) + amount > int(definition.limit):
+	if not valid_items(items,capacity) or count(state,id) + amount > int(definition.limit):
 		return false
-	return weight(state) + float(definition.weight) * amount <= CAPACITY + 0.001
+	return weight(state) + float(definition.weight) * amount <= capacity + 0.001
 
-static func add(state: Dictionary, id: String, amount: int = 1) -> bool:
-	if not can_add(state,id,amount):
+static func add(state: Dictionary, id: String, amount: int = 1, capacity: float = CAPACITY) -> bool:
+	if not can_add(state,id,amount,capacity):
 		return false
 	if not state.has("items"):
 		state.items = {}

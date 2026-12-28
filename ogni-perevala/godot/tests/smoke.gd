@@ -487,6 +487,28 @@ func companion_checks(path: String):
 	game.state.local=-1
 	expect(Companions.assist(game).contains("уже помог"),"rejoining cannot reset daily aid")
 
+func workshop_checks(path: String):
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	game.state.items={"branch":4,"stone":2,"rope":2}
+	expect(not game.can_craft("spear"),"spear requires a workshop")
+	game.state.camp_sites[str(game.state.p)]={}
+	expect(game.build_camp("storage").contains("верстак"),"storage requires a workshop")
+	game.state.event_rng=1
+	expect(game.build_camp("bench").contains("Верстак"),"camp workshop can be constructed")
+	game.state.items={"branch":4,"stone":2,"rope":2}
+	game.state.event_rng=1
+	expect(game.craft("spear").contains("Копьё") and Inventory.count(game.state,"spear")==1,"workshop makes combat spear")
+	game.state.items={"branch":4,"rope":1}
+	game.state.event_rng=1
+	expect(game.build_camp("storage").contains("Склад"),"workshop unlocks storage")
+	var heavy: Dictionary={"items":{"stone":4,"scrap":3,"wood":2,"spear":1,"fiber":10,"branch":3}}
+	expect(Storage.valid(game.state),"camp upgrades fit version one save")
+	game.state.caches={GroundCache.key(game):heavy.items}
+	expect(not Inventory.valid_items(heavy.items) and Storage.valid(game.state),"camp storage allows more than backpack capacity")
+	expect(Storage.write(path,game.state) and Storage.restore(path).caches==game.state.caches,"stored camp supplies survive reload")
+	DirAccess.remove_absolute(path)
+
 
 func combat_checks():
 	var game=Journey.new()
@@ -647,6 +669,7 @@ func exercise():
 	tile_context_checks(file_path+"-tiles")
 	survival_checks()
 	companion_checks(file_path+"-companion")
+	workshop_checks(file_path+"-workshop")
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()
 	var tiles: Dictionary=ui.field_tiles

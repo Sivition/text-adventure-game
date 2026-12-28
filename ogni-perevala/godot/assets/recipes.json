@@ -6,5 +6,7 @@
   {"id":"tonic","name":"Травяной настой","need":{"herb":2,"berries":2},"out":{"tonic":1},"description":"Заготовить поддерживающий силы настой."},
   {"id":"restPack","name":"Сухой дорожный набор","need":{"berries":2,"wood":1,"fiber":1},"out":{"restPack":1},"description":"Собрать припасы для короткого восстановления."},
   {"id":"purifier","name":"Очищающая смесь","need":{"wood":1,"fiber":1},"out":{"purifier":1},"description":"Подготовить одну порцию для очистки воды в дороге."},
-  {"id":"antiseptic","name":"Антисептический отвар","need":{"herb":3,"wood":1},"out":{"antiseptic":1},"description":"Сварить отвар для лечения болезни."}
+  {"id":"antiseptic","name":"Антисептический отвар","need":{"herb":3,"wood":1},"out":{"antiseptic":1},"description":"Сварить отвар для лечения болезни."},
+  {"id":"spear","name":"Копьё","station":"bench","need":{"branch":2,"stone":1,"rope":1},"out":{"spear":1},"description":"На верстаке можно собрать копьё для схваток."},
+  {"id":"purifierBatch","name":"Запас очищающей смеси","station":"bench","need":{"wood":1,"fiber":1,"stone":1},"out":{"purifier":2},"description":"На верстаке можно приготовить сразу две порции смеси."}
 ]
