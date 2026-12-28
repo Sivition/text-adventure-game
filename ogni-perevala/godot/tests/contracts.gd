@@ -16,6 +16,8 @@ func _initialize():
 		var result = game.callv(step[0],step.slice(1))
 		var delta := {}
 		for key in game.state:
+			if key in ["event_meter","event_rng","event_last"]:
+				continue
 			if not before.has(key) or game.state[key] != before[key]:
 				delta[key] = game.state[key]
 		records.append({"input":step,"output":result,"changes":delta.duplicate(true)})

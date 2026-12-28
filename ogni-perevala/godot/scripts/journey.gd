@@ -7,6 +7,7 @@ const Wood = preload("res://scripts/services/wood.gd")
 const Clock = preload("res://scripts/services/clock.gd")
 const Exploration = preload("res://scripts/services/exploration.gd")
 const Scavenging = preload("res://scripts/services/scavenging.gd")
+const Events = preload("res://scripts/services/events.gd")
 
 const WORLDS = preload("res://assets/worlds.json")
 const ORIGINS = preload("res://assets/origins.json")
@@ -20,7 +21,8 @@ var random := RandomNumberGenerator.new()
 func begin(region: int, origin: String, hero_name: String):
 	state = {"version":1,"region":region,"origin":origin,"name":hero_name.strip_edges().left(28),
 		"p":int(WORLDS.data[region].start),"local":-1,"time":0,"stamina":100,"thirst":0,
-		"dirty":0,"water":2,"wood":1,"tired":0,"practice":0,"searches":{},"seen":{},"items":{},"item_harvest":{}}
+		"dirty":0,"water":2,"wood":1,"tired":0,"practice":0,"searches":{},"seen":{},"items":{},"item_harvest":{},
+		"event_meter":0,"event_rng":int(hash(hero_name + str(region))) & 2147483647,"event_last":-1}
 	if state.name.is_empty():
 		state.name = "Странник"
 	reveal()
@@ -60,7 +62,8 @@ func ap() -> int:
 	return Clock.ap(self)
 
 func walk(to: int) -> String:
-	return Movement.walk(self, to)
+	var before := int(state.time)
+	return Events.after_action(self,before,Movement.walk(self,to))
 
 func passage() -> String:
 	return Movement.passage(self)
@@ -75,7 +78,8 @@ func chance() -> int:
 	return Water.chance(self)
 
 func forage(direct: bool) -> String:
-	return Water.forage(self, direct)
+	var before := int(state.time)
+	return Events.after_action(self,before,Water.forage(self,direct))
 
 func boil() -> String:
 	return Water.boil(self)
@@ -84,13 +88,16 @@ func drink() -> String:
 	return Water.drink(self)
 
 func rest() -> String:
-	return Camp.rest(self)
+	var before := int(state.time)
+	return Events.after_action(self,before,Camp.rest(self))
 
 func gather() -> String:
-	return Wood.gather(self)
+	var before := int(state.time)
+	return Events.after_action(self,before,Wood.gather(self))
 
 func can_gather_item(id: String) -> bool:
 	return Scavenging.can_gather(self,id)
 
 func gather_item(id: String) -> String:
-	return Scavenging.gather(self,id)
+	var before := int(state.time)
+	return Events.after_action(self,before,Scavenging.gather(self,id))

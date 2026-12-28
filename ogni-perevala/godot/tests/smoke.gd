@@ -6,6 +6,7 @@ const Availability=preload("res://scripts/services/availability.gd")
 const Inventory=preload("res://scripts/services/inventory.gd")
 const Scavenging=preload("res://scripts/services/scavenging.gd")
 const ItemIcon=preload("res://scripts/item_icon.gd")
+const Events=preload("res://scripts/services/events.gd")
 var failures:=0
 var checks:=0
 
@@ -155,6 +156,9 @@ func inventory_checks(game):
 	expect(not Storage.valid(invalid_save),"save rejects invalid inventory stacks")
 	var old_save: Dictionary=game.state.duplicate(true)
 	old_save.erase("items")
+	old_save.erase("event_meter")
+	old_save.erase("event_rng")
+	old_save.erase("event_last")
 	expect(Storage.valid(old_save),"version 1 save without inventory remains valid")
 	var path:="user://legacy-inventory-"+str(OS.get_process_id())+".json"
 	var file:=FileAccess.open(path,FileAccess.WRITE)
@@ -162,6 +166,7 @@ func inventory_checks(game):
 	file.close()
 	var restored:=Storage.restore(path)
 	expect(restored.has("items") and restored.items.is_empty() and restored.has("item_harvest") and restored.item_harvest.is_empty(),"legacy save receives empty item state")
+	expect(restored.event_meter==0 and restored.event_rng==1 and restored.event_last==-1,"legacy save receives default event state")
 	for suffix in ["",".bak",".tmp"]:
 		if FileAccess.file_exists(path+suffix):
 			DirAccess.remove_absolute(path+suffix)
@@ -174,6 +179,52 @@ func inventory_checks(game):
 	for suffix in ["",".bak",".tmp"]:
 		if FileAccess.file_exists(item_path+suffix):
 			DirAccess.remove_absolute(item_path+suffix)
+
+func event_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","События")
+	game.state.event_rng=1
+	game.state.time=8
+	var quiet:=Events.after_action(game,0,"Действие")
+	expect(quiet=="Действие" and game.state.event_meter==2,"event chance rises after timed action")
+	Events.after_action(game,8,"Без времени")
+	expect(game.state.event_meter==2,"free action does not build event chance")
+	game.state.time=16
+	Events.after_action(game,8,"Действие")
+	expect(game.state.event_meter==4,"event chance rises again")
+	game.state.event_meter=Events.CHANCE_CAP-Events.CHANCE_BASE
+	var trigger_seed:=0
+	for seed in range(1,10000):
+		var probe: Dictionary={"event_rng":seed}
+		if Events.next_random(probe)%100 < Events.CHANCE_CAP:
+			trigger_seed=seed
+			break
+	game.state.event_rng=trigger_seed
+	game.state.time=24
+	var triggered:=Events.after_action(game,16,"Действие")
+	expect(triggered.begins_with("Действие\n") and int(game.state.event_meter)==0,"event fires at capped chance and resets meter")
+	var previous:=int(game.state.event_last)
+	game.state.event_meter=Events.CHANCE_CAP-Events.CHANCE_BASE
+	game.state.event_rng=trigger_seed
+	game.state.time=32
+	Events.after_action(game,24,"Действие")
+	expect(int(game.state.event_last)!=previous,"consecutive event variety")
+	for id in range(Events.EVENT_COUNT):
+		game.begin(0,"Инженер","События %d" % id)
+		var message: String=Events.apply_event(game,id)
+		expect(not message.is_empty() and int(game.state.stamina)>=0 and int(game.state.stamina)<=100 and int(game.state.thirst)>=0 and int(game.state.thirst)<=100,"event consequence %d" % id)
+	game.begin(0,"Инженер","Полный рюкзак")
+	game.state.items={"stone":4,"scrap":3,"wood":2,"spear":1,"fiber":10,"branch":2}
+	game.state.thirst=20
+	Events.apply_event(game,0)
+	expect(game.state.thirst==12 and not game.state.items.has("berries"),"event fallback when inventory is full")
+	game.state.water=2
+	game.state.dirty=5
+	Events.apply_event(game,6)
+	expect(game.state.water==1 and game.state.dirty==6,"water event composes with flask limits")
+	var invalid: Dictionary=game.state.duplicate(true)
+	invalid.event_meter=Events.CHANCE_CAP
+	expect(not Storage.valid(invalid),"invalid event progression rejected in save")
 
 func _initialize():
 	call_deferred("exercise")
@@ -193,6 +244,7 @@ func exercise():
 	availability_checks()
 	scavenging_checks()
 	inventory_checks(game)
+	event_checks()
 	var available: Dictionary=Availability.evaluate(game)
 	expect(ui.city_btn.disabled==not available.passage and ui.water_btn.disabled==not available.forage,"UI passage and water availability")
 	expect(ui.wood_btn.disabled==not available.gather and ui.boil_btn.disabled==not available.boil and ui.drink_btn.disabled==not available.drink and ui.rest_btn.disabled==not available.rest,"UI resource availability")

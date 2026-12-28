@@ -3,6 +3,7 @@ extends RefCounted
 const Journey = preload("res://scripts/journey.gd")
 const Inventory = preload("res://scripts/services/inventory.gd")
 const Scavenging = preload("res://scripts/services/scavenging.gd")
+const Events = preload("res://scripts/services/events.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=low and value<=high and floor(value)==value
@@ -40,6 +41,12 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("item_harvest") and not Scavenging.valid_history(data.item_harvest):
 		return false
+	if data.has("event_meter") and not whole(data.event_meter,0,Events.CHANCE_CAP-Events.CHANCE_BASE):
+		return false
+	if data.has("event_rng") and not whole(data.event_rng,0,2147483647):
+		return false
+	if data.has("event_last") and not whole(data.event_last,-1,Events.EVENT_COUNT-1):
+		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
 		return false
@@ -67,6 +74,12 @@ static func read_one(path: String) -> Dictionary:
 			parsed.items[id]=int(parsed.items[id])
 		if not parsed.has("item_harvest"):
 			parsed.item_harvest={}
+		if not parsed.has("event_meter"):
+			parsed.event_meter=0
+		if not parsed.has("event_rng"):
+			parsed.event_rng=1
+		if not parsed.has("event_last"):
+			parsed.event_last=-1
 		for key in parsed.item_harvest.keys():
 			parsed.item_harvest[key]=int(parsed.item_harvest[key])
 		return parsed
