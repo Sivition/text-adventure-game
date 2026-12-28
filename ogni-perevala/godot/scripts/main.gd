@@ -813,6 +813,9 @@ func open_hall(notice: String = ""):
 		shift.tooltip_text=work.error
 	button(work_row,"Открыть склад",open_inventory)
 	words(body,"На складе ягод · %d" % int(GroundCache.items_at(game).get("berries",0)),15)
+	var report:=SettlementWork.report(game)
+	if not report.is_empty():
+		words(body,"Последняя смена · "+report,15,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if not work.error.is_empty():
 		words(body,work.error,14,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if CampSites.built(game,"garden"):

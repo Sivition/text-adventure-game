@@ -23,6 +23,7 @@ const Caravans=preload("res://scripts/services/caravans.gd")
 const JourneyLog=preload("res://scripts/services/journey_log.gd")
 const Equipment=preload("res://scripts/services/equipment.gd")
 const Chronicle=preload("res://scripts/services/chronicle.gd")
+const FirstJourney=preload("res://tests/first_journey.gd")
 const Traps=preload("res://scripts/services/traps.gd")
 const TownFounding=preload("res://scripts/services/town_founding.gd")
 const CampSites=preload("res://scripts/services/camp_sites.gd")
@@ -543,6 +544,10 @@ func companion_checks(path: String):
 	expect(not stock.has("berries") and stock.get("stone")==1 and stock.get("fiber")==1,"work uses both professions and consumes provisions")
 	expect(SettlementWork.run_shift(game).contains("уже работало"),"settlement cannot repeat its shift")
 	expect(Storage.write(path,game.state) and Storage.restore(path).work_days==game.state.work_days,"work day survives reload")
+	expect(SettlementWork.report(game).contains("еда −2") and Storage.restore(path).work_reports==game.state.work_reports,"dated output and provisions survive reload")
+	var bad_report: Dictionary=game.state.duplicate(true)
+	bad_report.work_reports[str(camp)].food=5
+	expect(not Storage.valid(bad_report),"work report cannot claim inconsistent production")
 	DirAccess.remove_absolute(path)
 	game.state.camp_sites[str(camp)].garden=true
 	game.state.items={"branch":3,"stone":2,"rope":1}
@@ -957,6 +962,8 @@ func exercise():
 	delivery_checks(file_path+"-letter")
 	caravan_checks(file_path+"-caravan")
 	journal_checks()
+	var walkthrough:=FirstJourney.run(file_path+"-first-journey")
+	expect(walkthrough.is_empty(),"fresh journey through settlement, delivery and save · "+walkthrough)
 	workshop_checks(file_path+"-workshop")
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()

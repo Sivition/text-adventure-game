@@ -47,14 +47,46 @@ static func run_shift(game) -> String:
 	var state: Dictionary=game.state
 	if not state.has("work_days"): state.work_days={}
 	state.work_days[str(state.p)]=result.day
+	if not state.has("work_reports"): state.work_reports={}
+	state.work_reports[str(state.p)]={"food":result.food,"output":result.output}
 	for home in result.homes:
 		state.people[home].last_shift=result.day
 	state.caches[GroundCache.key(game)]=result.stock
 	Clock.spend(state,4)
+	return "В склад поступили %s. Ягоды −%d · −1 ОХ." % [list_goods(result.output),result.food]
+
+static func list_goods(output: Dictionary) -> String:
 	var names: PackedStringArray=[]
-	for id in result.output:
-		names.append("%s ×%d" % [Inventory.item(id).name,result.output[id]])
-	return "В склад поступили %s. Ягоды −%d · −1 ОХ." % [", ".join(names),result.food]
+	for id in output:
+		names.append("%s ×%d" % [Inventory.item(id).name,int(output[id])])
+	return ", ".join(names)
+
+static func report(game) -> String:
+	var key:=str(int(game.state.p))
+	var snapshot: Dictionary=game.state.get("work_reports",{}).get(key,{})
+	if snapshot.is_empty():
+		return ""
+	var day:=1+int(game.state.work_days[key])
+	return "День %d · еда −%d · получено %s" % [day,int(snapshot.food),list_goods(snapshot.output)]
+
+static func valid_reports(value: Variant, work_days: Dictionary) -> bool:
+	if not value is Dictionary or value.size()>work_days.size():
+		return false
+	for cell in value:
+		var snapshot: Variant=value[cell]
+		if not work_days.has(cell) or not snapshot is Dictionary or not Inventory.whole(snapshot.get("food"),1,5):
+			return false
+		var output: Variant=snapshot.get("output")
+		if not output is Dictionary or output.is_empty() or output.size()>PRODUCTS.size():
+			return false
+		var total:=0
+		for id in output:
+			if id not in PRODUCTS.values() or not Inventory.whole(output[id],1,5):
+				return false
+			total+=int(output[id])
+		if total!=int(snapshot.food):
+			return false
+	return true
 
 static func valid_days(value: Variant, sites: Dictionary, time: int) -> bool:
 	if not value is Dictionary or value.size()>sites.size():

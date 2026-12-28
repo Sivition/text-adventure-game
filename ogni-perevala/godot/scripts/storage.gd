@@ -124,6 +124,8 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("work_days") and not SettlementWork.valid_days(data.work_days,data.get("camp_sites",{}),int(data.time)):
 		return false
+	if data.has("work_reports") and not SettlementWork.valid_reports(data.work_reports,data.get("work_days",{})):
+		return false
 	if data.has("stall_days") and not SettlementTrade.valid_days(data.stall_days,data.get("camp_sites",{}),int(data.time)):
 		return false
 	if data.has("garden_days") and not Settlements.valid_days(data.garden_days,data.get("camp_sites",{}),int(data.time)):
@@ -151,6 +153,11 @@ static func read_one(path: String) -> Dictionary:
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
 		var parsed:Dictionary=document.data
+		for cell in parsed.get("work_reports",{}):
+			var snapshot: Dictionary=parsed.work_reports[cell]
+			snapshot.food=int(snapshot.food)
+			for id in snapshot.output:
+				snapshot.output[id]=int(snapshot.output[id])
 		for entry in parsed.get("chronicle",[]):
 			entry.time=int(entry.time)
 		for cell in parsed.get("traps",{}):
