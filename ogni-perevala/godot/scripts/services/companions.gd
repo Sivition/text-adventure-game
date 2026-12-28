@@ -64,7 +64,7 @@ static func assist_person(game, assignment: Dictionary) -> String:
 			line="заготавливает связку дров."
 		"trail":
 			var before: int=state.seen.size()
-			for cell in Exploration.area(game,game.position(),game.dimensions(),4):
+			for cell in Exploration.area(game,int(game.state.p),game.WORLD,4):
 				state.seen[str(cell)]=true
 			if state.seen.size()==before:
 				return "Окрестности уже разведаны."

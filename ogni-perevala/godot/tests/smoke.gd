@@ -21,6 +21,8 @@ const Lighting=preload("res://scripts/services/lighting.gd")
 const Deliveries=preload("res://scripts/services/deliveries.gd")
 const Caravans=preload("res://scripts/services/caravans.gd")
 const JourneyLog=preload("res://scripts/services/journey_log.gd")
+const TownFounding=preload("res://scripts/services/town_founding.gd")
+const CampSites=preload("res://scripts/services/camp_sites.gd")
 const Companions=preload("res://scripts/services/companions.gd")
 const Settlements=preload("res://scripts/services/settlements.gd")
 const SettlementStaff=preload("res://scripts/services/settlement_staff.gd")
@@ -542,6 +544,20 @@ func companion_checks(path: String):
 	game.state.time=128
 	expect(Settlements.harvest(game,true).contains("Урожай") and GroundCache.items_at(game).get("berries")==2,"harvest can supply the shared warehouse directly")
 	expect(not Settlements.harvest_error(game,false).is_empty(),"harvesting to the warehouse shares the daily limit")
+	expect(TownFounding.found(game).contains("имя"),"founding requires a named camp")
+	Settlements.rename(game,"Сосновый Ключ")
+	game.state.coins=20
+	expect(TownFounding.found(game).contains("Сосновый Ключ") and game.state.coins==8,"prepared camp receives a charter")
+	expect(TownFounding.found(game).contains("уже") and Storage.valid(game.state),"charter cannot be purchased twice")
+	expect(Storage.write(path,game.state) and Storage.restore(path).charters==game.state.charters,"charter survives save and load")
+	expect(game.passage().contains("Сосновый Ключ") and game.state.local==TownLayout.GATE,"owned town has a walkable interior")
+	expect(game.market().is_empty() and game.resident().is_empty(),"owned town does not borrow public market or resident")
+	game.state.local=TownLayout.OWN_HALL
+	expect(TileActions.primary(game)=="hall" and CampSites.built(game,"storage") and GroundCache.key(game).ends_with("/-1"),"town hall connects to the camp's single warehouse")
+	game.reveal()
+	expect(Storage.write(path,game.state) and Storage.restore(path).local==TownLayout.OWN_HALL,"save can resume inside player town")
+	DirAccess.remove_absolute(path)
+	DirAccess.remove_absolute(path+".bak")
 	expect(Households.recall(game,second_home).contains("снова") and Households.at_site(game).size()==1,"recall removes only the chosen resident")
 
 func nutrition_checks():

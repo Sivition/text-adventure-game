@@ -3,6 +3,7 @@ extends RefCounted
 const Clock = preload("res://scripts/services/clock.gd")
 
 const Inventory = preload("res://scripts/services/inventory.gd")
+const Town = preload("res://scripts/town_layout.gd")
 const PROJECTS := {
 	"site":{"name":"Стоянка","need":{"branch":2,"stone":1},"cost":4},
 	"hearth":{"name":"Кострище","need":{"branch":3,"stone":3},"cost":4},
@@ -16,7 +17,7 @@ const PROJECTS := {
 }
 
 static func at_site(game) -> bool:
-	return not game.inside() and game.state.get("camp_sites",{}).has(str(game.state.p))
+	return (not game.inside() or Town.at_owned_services(game)) and game.state.get("camp_sites",{}).has(str(game.state.p))
 
 static func built(game, id: String) -> bool:
 	if not at_site(game):

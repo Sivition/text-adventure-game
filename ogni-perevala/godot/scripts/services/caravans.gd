@@ -79,7 +79,7 @@ static func description(game) -> String:
 
 static func collect(game) -> String:
 	var run:=current(game)
-	if run.is_empty() or game.position()!=int(run.route[0]) or not CampSites.built(game,"stall") or game.combat_active():
+	if run.is_empty() or int(game.state.p)!=int(run.route[0]) or not CampSites.built(game,"stall") or game.combat_active():
 		return "Расчёт за груз доступен в месте отправления."
 	var destination:=int(run.route.back())
 	if position(game)!=destination:

@@ -76,15 +76,17 @@ func _draw():
 	var camps: Dictionary=game.state.get("camp_sites",{})
 	var caravan_cell:=Caravans.position(game) if not town else -1
 	var settlement_names: Dictionary=game.state.get("settlement_names",{})
+	var charters: Dictionary=game.state.get("charters",{})
 	var caches: Dictionary=game.state.get("caches",{})
 	var visible:=Exploration.visible(game)
 	var weather: String=Weather.current(game.state)
 	var torch_lit:=not town and Lighting.active(game.state)
 	var memory:=Exploration.memory(game)
-	var resident_cell:=TownLayout.resident_cell(game) if town and not Residents.is_away(game) else -1
+	var resident_cell:=TownLayout.resident_cell(game) if town and not TownLayout.owned(game) and not Residents.is_away(game) else -1
+	var sites:=TownLayout.sites(game)
 	if town:
-		for cell in TownLayout.SITES:
-			titles[cell]=TownLayout.SITES[cell].name
+		for cell in sites:
+			titles[cell]=sites[cell].name
 	else:
 		for city in game.world().cities:
 			titles[int(city.p)]=str(city.name)
@@ -127,9 +129,9 @@ func _draw():
 			draw_polyline(edge,Color("#f5d99e") if p==hovered else Color("#cac09290"),2.1 if p==hovered else 1.3,true)
 		var tile:=int(TownLayout.DECOR.get(p,0)) if town else int(game.world().tile[p])
 		if titles.has(p):
-			tile=int(TownLayout.SITES[p].tile) if town else 14
+			tile=int(sites[p].tile) if town else 14
 		if not town and camps.get(str(p),{}).has("hall"):
-			tile=37
+			tile=14 if charters.has(str(p)) else 37
 			titles[p]=settlement_names.get(str(p),"Свой лагерь")
 		if tile>0:
 			sprite(tile,at,1.16 if town and titles.has(p) else 1.0,Color.WHITE if visible.has(p) else Color("#65747a"))
@@ -238,7 +240,7 @@ func _gui_input(event):
 			hovered=next_hover
 			tooltip_text=""
 			if game and game.inside() and Exploration.visible(game).has(hovered):
-				tooltip_text="Житель" if hovered==TownLayout.resident_cell(game) and not Residents.is_away(game) else str(TownLayout.SITES.get(hovered,{}).get("name",""))
+				tooltip_text="Житель" if hovered==TownLayout.resident_cell(game) and not TownLayout.owned(game) and not Residents.is_away(game) else str(TownLayout.sites(game).get(hovered,{}).get("name",""))
 			queue_redraw()
 	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		var chosen:=hit_cell(event.position)

@@ -18,20 +18,21 @@ const Lighting = preload("res://scripts/services/lighting.gd")
 const Deliveries = preload("res://scripts/services/deliveries.gd")
 const Caravans = preload("res://scripts/services/caravans.gd")
 const JourneyLog = preload("res://scripts/services/journey_log.gd")
+const TownFounding = preload("res://scripts/services/town_founding.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=low and value<=high and floor(value)==value
 
-static func valid_town_memory(value: Variant, world: Dictionary) -> bool:
-	if not value is Dictionary or value.size()>world.cities.size():
+static func valid_town_memory(value: Variant, world: Dictionary, charters: Dictionary) -> bool:
+	if not value is Dictionary or value.size()>world.cities.size()+charters.size():
 		return false
 	var city_cells: Dictionary={}
 	for city in world.cities:
 		city_cells[str(int(city.p))]=true
 	for city_cell in value:
 		var cells: Variant=value[city_cell]
-		if not city_cells.has(city_cell) or not cells is Dictionary or cells.size()>143:
+		if (not city_cells.has(city_cell) and not charters.has(city_cell)) or not cells is Dictionary or cells.size()>143:
 			return false
 		for cell in cells:
 			if not cell is String or not cell.is_valid_int() or str(int(cell))!=cell or not whole(int(cell),0,142) or not is_same(cells[cell],true):
@@ -100,7 +101,7 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("last_delivery_day") and not whole(data.last_delivery_day,-1,floori(int(data.time)/128.0)):
 		return false
-	if data.has("town_seen") and not valid_town_memory(data.town_seen,world):
+	if data.has("town_seen") and (not data.get("charters",{}) is Dictionary or not valid_town_memory(data.town_seen,world,data.get("charters",{}))):
 		return false
 	if data.has("camp_sites") and not CampSites.valid_sites(data.camp_sites,world):
 		return false
@@ -120,11 +121,15 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("settlement_names") and not Settlements.valid_names(data.settlement_names,data.get("camp_sites",{})):
 		return false
-	if data.has("caches") and not GroundCache.valid_caches(data.caches,world,data.get("camp_sites",{})):
+	if data.has("charters") and not TownFounding.valid_state(data.charters,data.get("camp_sites",{}),data.get("settlement_names",{}),int(data.time)):
+		return false
+	if data.has("caches") and not GroundCache.valid_caches(data.caches,world,data.get("camp_sites",{}),data.get("charters",{})):
 		return false
 	if int(world.land[int(data.p)])==4 or int(world.tile[int(data.p)]) in [10,21]:
 		return false
 	if data.local>=0:
+		if data.get("charters",{}).has(str(int(data.p))):
+			return true
 		for c in world.cities:
 			if int(c.p)==int(data.p):
 				return true
@@ -137,6 +142,8 @@ static func read_one(path: String) -> Dictionary:
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
 		var parsed:Dictionary=document.data
+		for cell in parsed.get("charters",{}):
+			parsed.charters[cell]=int(parsed.charters[cell])
 		if parsed.has("caravan"):
 			parsed.caravan.started=int(parsed.caravan.started)
 			for index in parsed.caravan.route.size():

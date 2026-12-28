@@ -12,8 +12,9 @@ const INN_COST := 2
 static func name_at(game) -> String:
 	var cell: int=game.position()
 	if game.inside():
-		if Town.SITES.has(cell):
-			return Town.SITES[cell].name
+		var sites:=Town.sites(game)
+		if sites.has(cell):
+			return sites[cell].name
 		if Town.is_road(cell):
 			return "Городская улица"
 		if Town.DECOR.has(cell):
@@ -38,9 +39,14 @@ static func name_at(game) -> String:
 
 static func primary(game) -> String:
 	if not game.inside():
+		if Town.owned(game): return "enter"
 		if CampSites.built(game,"hall"):
 			return "hall"
 		return "inspect" if game.city_name().is_empty() else "enter"
+	if Town.owned(game):
+		if game.position()==Town.GATE: return "exit"
+		if Town.at_owned_services(game): return "hall"
+		return "inspect"
 	match int(game.position()):
 		Town.GATE: return "exit"
 		Town.MARKET: return "market"
@@ -52,6 +58,10 @@ static func primary(game) -> String:
 
 static func inspect(game) -> String:
 	if game.inside():
+		if Town.owned(game) and Town.at_owned_services(game):
+			return "Здесь доступны запасы и журнал вашего посёлка."
+		if Town.owned(game) and game.position()!=Town.GATE:
+			return "Улица вашего посёлка. Общий зал и торговый навес связаны со складом."
 		match int(game.position()):
 			Town.GATE: return "Ворота выводят на тракт. Выйти можно даже без сил."
 			Town.MARKET: return "У прилавков можно купить припасы или продать находки."

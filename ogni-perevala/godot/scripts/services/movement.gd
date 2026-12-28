@@ -4,9 +4,10 @@ const Clock = preload("res://scripts/services/clock.gd")
 const Survival = preload("res://scripts/services/survival.gd")
 const Nutrition = preload("res://scripts/services/nutrition.gd")
 const Weather = preload("res://scripts/services/weather.gd")
+const Town = preload("res://scripts/town_layout.gd")
 
 static func can_passage(game) -> bool:
-	return game.position()==game.GATE if game.inside() else not game.city_name().is_empty()
+	return game.position()==game.GATE if game.inside() else not game.city_name().is_empty() or Town.owned(game)
 
 static func walk(game, to: int) -> String:
 	var state: Dictionary = game.state
@@ -44,4 +45,5 @@ static func passage(game) -> String:
 		return "Для входа встаньте на гекс города."
 	state.local=game.GATE
 	game.reveal()
-	return "Вы вошли в "+game.city_name()+". Шаг по улицам стоит 1 силу."
+	var title: String=game.state.settlement_names[str(state.p)] if Town.owned(game) else game.city_name()
+	return "Вы вошли в "+title+". Шаг по улицам стоит 1 силу."

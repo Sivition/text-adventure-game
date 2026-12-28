@@ -5,12 +5,23 @@ const INN := 41
 const MARKET := 71
 const WELL := 85
 const TOWER := 86
+const OWN_HALL := 86
+const OWN_GARDEN := 85
+const OWN_HOUSING := 41
 const SITES := {
 	INN:{"tile":35,"name":"Постоялый двор"},
 	45:{"tile":17,"name":"Мельница"},
 	MARKET:{"tile":34,"name":"Рынок"},
 	WELL:{"tile":48,"name":"Колодец"},
 	TOWER:{"tile":16,"name":"Дозорная башня"},
+	GATE:{"tile":19,"name":"Ворота"},
+}
+const OWN_SITES := {
+	OWN_HOUSING:{"tile":35,"name":"Жилой дом"},
+	45:{"tile":17,"name":"Верстак"},
+	MARKET:{"tile":34,"name":"Торговый навес"},
+	OWN_GARDEN:{"tile":11,"name":"Огород"},
+	OWN_HALL:{"tile":14,"name":"Общий зал"},
 	GATE:{"tile":19,"name":"Ворота"},
 }
 const ROUTES := [
@@ -38,3 +49,12 @@ static func is_road(cell: int) -> bool:
 		if cell in route:
 			return true
 	return false
+
+static func owned(game) -> bool:
+	return game.state.get("charters",{}).has(str(game.state.p))
+
+static func sites(game) -> Dictionary:
+	return OWN_SITES if owned(game) else SITES
+
+static func at_owned_services(game) -> bool:
+	return game.inside() and owned(game) and game.position() in [OWN_HALL,MARKET,OWN_HOUSING,OWN_GARDEN]

@@ -31,6 +31,7 @@ const Lighting = preload("res://scripts/services/lighting.gd")
 const Deliveries = preload("res://scripts/services/deliveries.gd")
 const Caravans = preload("res://scripts/services/caravans.gd")
 const JourneyLog = preload("res://scripts/services/journey_log.gd")
+const TownFounding = preload("res://scripts/services/town_founding.gd")
 const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","garden","housing","stall"]
 const FULLSCREEN := "user://fullscreen"
@@ -695,7 +696,8 @@ func feedback(info: String):
 
 func refresh():
 	var s: Dictionary=game.state
-	caption.text=("%s · %s" % [s.name,game.city_name() if game.inside() else "Перевал"])
+	var place: String=Settlements.name_for(game) if TownLayout.owned(game) else (game.city_name() if game.inside() else "Перевал")
+	caption.text="%s · %s" % [s.name,place]
 	status.text="День %d · %s · ОХ %s/8" % [1+floori(s.time/128.0),Journey.PHASES[floori(s.time/32.0)%4],String.num(game.ap()/4.0,2)]
 	if not game.inside():
 		status.text+=" · "+Weather.name_for(s)
@@ -821,6 +823,14 @@ func open_hall(notice: String = ""):
 			if int(caravan.route[0])==int(game.state.p):
 				var receipt:=button(body,"Получить плату за груз",func(): open_hall(Caravans.collect(game)))
 				receipt.disabled=Caravans.position(game)!=int(caravan.route.back())
+		if TownFounding.registered(game):
+			words(body,"Посёлок основан",17,accent)
+		else:
+			var founding_error:=TownFounding.error_at_site(game)
+			var found:=button(body,"Основать посёлок · 12 монет",func(): open_hall(TownFounding.found(game)))
+			found.disabled=not founding_error.is_empty()
+			if found.disabled:
+				words(body,founding_error,14,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	if not notice.is_empty():
 		words(body,notice,16,accent).autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 

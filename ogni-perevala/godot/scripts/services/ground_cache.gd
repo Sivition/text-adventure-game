@@ -2,11 +2,12 @@ extends RefCounted
 
 const Inventory = preload("res://scripts/services/inventory.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
+const Town = preload("res://scripts/town_layout.gd")
 const MAX_LOCATIONS := 1000
 const STORAGE_CAPACITY := 54.0
 
 static func key(game) -> String:
-	return "%d/%d" % [int(game.state.p),int(game.state.local)]
+	return "%d/%d" % [int(game.state.p),-1 if Town.at_owned_services(game) else int(game.state.local)]
 
 static func items_at(game) -> Dictionary:
 	return game.state.get("caches",{}).get(key(game),{})
@@ -36,7 +37,7 @@ static func transfer(game, id: String, taking: bool) -> String:
 		state.caches[location]=items
 	return "%s · %s ×1" % ["В рюкзаке" if taking else "Оставлено на клетке",Inventory.item(id).name]
 
-static func valid_caches(value: Variant, world: Dictionary, camp_sites: Dictionary = {}) -> bool:
+static func valid_caches(value: Variant, world: Dictionary, camp_sites: Dictionary = {}, charters: Dictionary = {}) -> bool:
 	if not value is Dictionary or value.size()>MAX_LOCATIONS:
 		return false
 	var cities: Dictionary={}
@@ -52,7 +53,7 @@ static func valid_caches(value: Variant, world: Dictionary, camp_sites: Dictiona
 		var local:=int(parts[1])
 		if address!="%d/%d" % [cell,local] or cell<0 or cell>=world.land.size() or local< -1 or local>=143:
 			return false
-		if int(world.land[cell])==4 or int(world.tile[cell]) in [10,21] or (local>=0 and not cities.has(cell)):
+		if int(world.land[cell])==4 or int(world.tile[cell]) in [10,21] or (local>=0 and not cities.has(cell) and not charters.has(str(cell))):
 			return false
 		var limit:=STORAGE_CAPACITY if local==-1 and camp_sites.get(str(cell),{}).has("storage") else Inventory.CAPACITY
 		if not Inventory.valid_items(value[address],limit) or value[address].is_empty():
