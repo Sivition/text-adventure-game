@@ -70,6 +70,7 @@ func _draw():
 	var adjacent: Array=Journey.neighbours(game.position(),dims)
 	var titles: Dictionary={}
 	var camps: Dictionary=game.state.get("camp_sites",{})
+	var caches: Dictionary=game.state.get("caches",{})
 	var visible:=Exploration.visible(game)
 	var memory:=Exploration.memory(game)
 	var resident_cell:=TownLayout.resident_cell(game) if town else -1
@@ -116,6 +117,11 @@ func _draw():
 			sprite(tile,at,1.16 if town and titles.has(p) else 1.0,Color.WHITE if visible.has(p) else Color("#65747a"))
 		if not town and visible.has(p) and camps.has(str(p)):
 			draw_camp_marker(at)
+		var cache_key:="%d/%d" % [int(game.state.p),p] if town else "%d/-1" % p
+		if visible.has(p) and caches.has(cache_key):
+			var badge:=at+Vector2(-radius*0.52,radius*0.35)
+			draw_rect(Rect2(badge-Vector2(4,3),Vector2(8,6)),Color("#c39058"))
+			draw_line(badge-Vector2(4,1),badge+Vector2(4,-1),Color("#684725"),1.0)
 	if town and visible.has(resident_cell):
 		draw_resident(center(resident_cell),resident_cell==game.position())
 	var hero:=center(game.position())+hero_walk_delta

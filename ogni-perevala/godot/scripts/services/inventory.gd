@@ -1,4 +1,5 @@
 extends RefCounted
+const Survival = preload("res://scripts/services/survival.gd")
 
 const ITEMS = preload("res://assets/items.json")
 const CAPACITY := 18.0
@@ -75,6 +76,10 @@ static func use_error(state: Dictionary, id: String) -> String:
 			return "" if int(state.get("thirst",0)) > 0 else "Жажды нет."
 		"restPack":
 			return "" if int(state.get("tired",0)) > 0 else "Усталость уже снята."
+		"antiseptic":
+			return "" if Survival.illness(state)>0 else "Признаков болезни нет."
+		"purifier":
+			return "" if int(state.dirty)>0 else "Нет сырой воды для очистки."
 		_:
 			return "Для этого предмета ещё нет действия."
 
@@ -92,6 +97,13 @@ static func use(state: Dictionary, id: String) -> String:
 	if id == "berryDrink":
 		state.thirst = maxi(0,int(state.thirst) - 25)
 		return "Ягодный напиток · жажда −25"
+	if id == "antiseptic":
+		Survival.recovery(state,35)
+		return "Антисептический отвар · болезнь −35"
+	if id == "purifier":
+		state.dirty-=1
+		state.water+=1
+		return "Очищающая смесь · чистая вода +1"
 	state.tired = maxi(0,int(state.tired)-5)
 	state.stamina = mini(100,int(state.stamina)+10)
 	return "Сухой дорожный набор · усталость −5, силы +10"

@@ -18,6 +18,8 @@ const CampSites = preload("res://scripts/services/camp_sites.gd")
 const TileActions = preload("res://scripts/services/tile_actions.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
 const Scavenging = preload("res://scripts/services/scavenging.gd")
+const Survival = preload("res://scripts/services/survival.gd")
+const GroundCache = preload("res://scripts/services/ground_cache.gd")
 const CAMP_PROJECTS := ["site","hearth","shelter"]
 const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
@@ -86,8 +88,8 @@ func _ready():
 	add_child(title_art)
 	title_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	confirm_discard=ConfirmationDialog.new()
-	confirm_discard.title="Выбросить предмет?"
-	confirm_discard.ok_button_text="Выбросить"
+	confirm_discard.title="Оставить предмет?"
+	confirm_discard.ok_button_text="Оставить здесь"
 	confirm_discard.cancel_button_text="Оставить"
 	add_child(confirm_discard)
 	confirm_discard.confirmed.connect(func(): discard_inventory_item(str(confirm_discard.get_meta("item"))))
@@ -383,9 +385,9 @@ func open_inventory(notice: String = ""):
 		item_info.add_child(actions)
 		if Inventory.can_use(game.state,id):
 			button(actions,"Применить",func(): use_inventory_item(id))
-		button(actions,"Выбросить…",func():
+		button(actions,"Оставить…",func():
 			confirm_discard.set_meta("item",id)
-			confirm_discard.dialog_text="Выбросить один предмет из рюкзака?\n%s" % definition.name
+			confirm_discard.dialog_text="Оставить один предмет на этой клетке?\n%s" % definition.name
 			confirm_discard.popup_centered())
 	if not inventory_notice.is_empty():
 		var result:=words(item_info,inventory_notice,15,accent)
@@ -406,6 +408,15 @@ func open_inventory(notice: String = ""):
 		var gather_button:=button(gather_actions,str(Inventory.item(id).name),func(): gather_inventory_item(id))
 		gather_button.disabled=not game.can_gather_item(id)
 		inventory_gather_buttons[id]=gather_button
+	var ground:=GroundCache.items_at(game)
+	if not ground.is_empty():
+		words(page,"Предметы на этой клетке",19,accent)
+		var ground_actions:=HFlowContainer.new()
+		page.add_child(ground_actions)
+		for id in ground:
+			var take:=button(ground_actions,"Взять %s · %d" % [Inventory.item(id).name,ground[id]],func():
+				open_inventory(GroundCache.transfer(game,id,true)))
+			take.disabled=not Inventory.can_add(game.state,id)
 	layout_inventory()
 	inventory_scroll.set_deferred("scroll_vertical",scroll_position)
 
@@ -428,7 +439,12 @@ func open_crafting(notice: String = ""):
 	words(content,"Рецепты · 1 ОХ и 3 силы за изготовление. Недоступные рецепты покажут, чего не хватает.",14)
 	var listing:=VBoxContainer.new()
 	listing.add_theme_constant_override("separation",7)
-	content.add_child(listing)
+	var scroll:=ScrollContainer.new()
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(scroll)
+	listing.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(listing)
 	for definition in Crafting.RECIPES.data:
 		var card:=PanelContainer.new()
 		card.add_theme_stylebox_override("panel",skin(Color("#182720")))
@@ -628,7 +644,7 @@ func use_inventory_item(id: String):
 	open_inventory(result)
 
 func discard_inventory_item(id: String):
-	var result: String="Предмет выброшен." if Inventory.remove(game.state,id) else "Предмет нельзя выбросить."
+	var result:=GroundCache.transfer(game,id,false)
 	if Inventory.count(game.state,id)==0:
 		inventory_selected=""
 	open_inventory(result)
@@ -653,11 +669,15 @@ func refresh():
 	var s: Dictionary=game.state
 	caption.text=("%s · %s" % [s.name,game.city_name() if game.inside() else "Перевал"])
 	status.text="День %d · %s · ОХ %s/8" % [1+floori(s.time/128.0),Journey.PHASES[floori(s.time/32.0)%4],String.num(game.ap()/4.0,2)]
+	if Survival.illness(s)>0:
+		status.text+=" · Болезнь %d" % Survival.illness(s)
 	energy.value=s.stamina
 	thirst.value=s.thirst
 	energy.get_child(0).text="Силы  %d" % s.stamina
 	thirst.get_child(0).text="Жажда  %d" % s.thirst
 	tile_name.text="Здесь · "+TileActions.name_at(game)
+	if not GroundCache.items_at(game).is_empty():
+		tile_name.text+=" · Припасы"
 	var action:=TileActions.primary(game)
 	var has_npc: bool=Residents.can_talk_here(game)
 	if has_npc:
@@ -690,6 +710,12 @@ func add_field_option(id: int, title: String, allowed: bool=true):
 	tile.custom_minimum_size=Vector2(0,66)
 	tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tile.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	if id in [4,5,6,9]:
+		tile.add_theme_stylebox_override("normal",skin(Color("#26393b") if id!=9 else Color("#4c2b25")))
+	elif id>=10 and id<20 or id==7:
+		tile.add_theme_stylebox_override("normal",skin(Color("#363d2a")))
+	elif id>=20 or id in [2,3,8]:
+		tile.add_theme_stylebox_override("normal",skin(Color("#423326")))
 	tile.disabled=not allowed
 	field_tiles[id]=tile
 
@@ -701,12 +727,16 @@ func refresh_field_actions():
 	field_grid.columns=clampi(floori((get_viewport_rect().size.x-32)/155.0),1,3)
 	var available: Dictionary=Availability.evaluate(game)
 	add_field_option(0,"Осмотреть клетку")
+	if not GroundCache.items_at(game).is_empty():
+		add_field_option(15,"Подобрать припасы")
 	if Residents.can_talk_here(game):
 		add_field_option(1,"Поговорить")
 	add_field_option(2,"Передохнуть · 2 ОХ",Camp.breath_error(game).is_empty())
 	var shelter:=CampSites.built(game,"shelter")
 	add_field_option(3,"Привал до следующей фазы · +%d сил" % (37 if shelter else 30))
 	add_field_option(4,"Выпить чистую воду · %d" % game.state.water,available.drink)
+	if game.state.dirty>0:
+		add_field_option(9,"Выпить сырую · риск болезни 35%",Survival.raw_water_error(game.state).is_empty())
 	add_field_option(6,"Очистить на кострище · 1 ОХ" if CampSites.built(game,"hearth") else "Очистить воду · 1 полено",available.boil)
 	if game.inside():
 		if game.position()==TownLayout.INN:
@@ -735,6 +765,8 @@ func field_action(id: int):
 		6: run_command(game.boil,"fire")
 		7: run_command(game.gather,"wood")
 		8: run_command(func(): return TileActions.rest_at_inn(game),"fire")
+		9: run_command(game.drink_raw,"water")
+		15: show_pack()
 		_:
 			if id>=10 and id<10+GATHER_ITEMS.size():
 				run_command(func(): return game.gather_item(GATHER_ITEMS[id-10]),"wood")

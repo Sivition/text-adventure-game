@@ -1,4 +1,5 @@
 extends RefCounted
+const Survival = preload("res://scripts/services/survival.gd")
 
 static func can_passage(game) -> bool:
 	return game.position()==game.GATE if game.inside() else not game.city_name().is_empty()
@@ -21,7 +22,7 @@ static func walk(game, to: int) -> String:
 		return "Перед дорогой нужен привал."
 	state.p=to
 	state.time+=cost
-	state.stamina=maxi(0,state.stamina-(8 if state.thirst>=80 else 4))
+	state.stamina=maxi(0,state.stamina-(8 if state.thirst>=80 else 4)-Survival.walking_cost(state))
 	state.tired=mini(30,state.tired+1)
 	game.reveal()
 	return "Шаг · −%s ОХ" % (cost/4.0)

@@ -8,6 +8,7 @@ const Commerce = preload("res://scripts/services/commerce.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const Combat = preload("res://scripts/services/combat.gd")
 const CampSites = preload("res://scripts/services/camp_sites.gd")
+const GroundCache = preload("res://scripts/services/ground_cache.gd")
 
 static func whole(value: Variant, low: int, high: int) -> bool:
 	return typeof(value) in [TYPE_FLOAT,TYPE_INT] and value>=low and value<=high and floor(value)==value
@@ -66,6 +67,8 @@ static func valid(data: Variant) -> bool:
 		return false
 	if data.has("event_last") and not whole(data.event_last,-1,Events.EVENT_COUNT-1):
 		return false
+	if data.has("illness") and not whole(data.illness,0,100):
+		return false
 	if data.has("coins") and not whole(data.coins,0,1000000000):
 		return false
 	if data.has("markets") and not Commerce.valid_markets(data.markets,int(data.region),Journey.WORLDS.data):
@@ -75,6 +78,8 @@ static func valid(data: Variant) -> bool:
 	if data.has("combat") and not Combat.valid_state(data.combat):
 		return false
 	var world: Dictionary=Journey.WORLDS.data[int(data.region)]
+	if data.has("caches") and not GroundCache.valid_caches(data.caches,world):
+		return false
 	if data.has("town_seen") and not valid_town_memory(data.town_seen,world):
 		return false
 	if data.has("camp_sites") and not CampSites.valid_sites(data.camp_sites,world):
@@ -94,6 +99,9 @@ static func read_one(path: String) -> Dictionary:
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
 		var parsed:Dictionary=document.data
+		for cell in parsed.get("caches",{}):
+			for id in parsed.caches[cell]:
+				parsed.caches[cell][id]=int(parsed.caches[cell][id])
 		if not parsed.has("town_seen"):
 			parsed.town_seen={}
 		if not parsed.has("camp_sites"):

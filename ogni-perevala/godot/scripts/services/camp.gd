@@ -1,5 +1,6 @@
 extends RefCounted
 const CampSites = preload("res://scripts/services/camp_sites.gd")
+const Survival = preload("res://scripts/services/survival.gd")
 
 static func breath_error(game) -> String:
 	if game.combat_active():
@@ -27,4 +28,5 @@ static func rest(game) -> String:
 	state.stamina=mini(100,state.stamina+30+(7 if shelter else 0))
 	state.tired=maxi(0,state.tired-5)
 	state.thirst=mini(100,state.thirst+3)
+	Survival.recovery(state,10)
 	return "Привал под навесом окончен. Началась следующая часть дня." if shelter else "Привал окончен. Началась следующая часть дня."

@@ -14,6 +14,7 @@ const Commerce = preload("res://scripts/services/commerce.gd")
 const Residents = preload("res://scripts/services/residents.gd")
 const Combat = preload("res://scripts/services/combat.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
+const Survival = preload("res://scripts/services/survival.gd")
 
 const WORLDS = preload("res://assets/worlds.json")
 const ORIGINS = preload("res://assets/origins.json")
@@ -94,6 +95,12 @@ func boil() -> String:
 
 func drink() -> String:
 	return Water.drink(self)
+
+func drink_raw() -> String:
+	var error:=Survival.raw_water_error(state)
+	if not error.is_empty():
+		return error
+	return Survival.drink_raw(state,Events.next_random(state)%100)
 
 func rest() -> String:
 	var before := int(state.time)

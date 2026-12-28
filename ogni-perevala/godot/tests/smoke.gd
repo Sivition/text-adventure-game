@@ -13,6 +13,8 @@ const Residents=preload("res://scripts/services/residents.gd")
 const Combat=preload("res://scripts/services/combat.gd")
 const Exploration=preload("res://scripts/services/exploration.gd")
 const TileActions=preload("res://scripts/services/tile_actions.gd")
+const Survival=preload("res://scripts/services/survival.gd")
+const GroundCache=preload("res://scripts/services/ground_cache.gd")
 const TownLayout=preload("res://scripts/town_layout.gd")
 var failures:=0
 var checks:=0
@@ -438,6 +440,29 @@ func tile_context_checks(path: String):
 	game.state.time=96
 	expect(TownLayout.resident_cell(game)==41 and not Residents.can_talk_here(game),"resident moves to the inn at night")
 
+func survival_checks():
+	var game=Journey.new()
+	game.begin(0,"Инженер","Мирон")
+	game.state.event_rng=1
+	expect(game.drink_raw()=="Нет сырой воды." and game.state.event_rng==1,"refused raw drink preserves RNG")
+	game.state.event_rng=0
+	game.state.thirst=50
+	game.state.dirty=2
+	expect(game.drink_raw().contains("утолили") and game.state.thirst==5 and game.state.dirty==1,"raw drink uses one portion")
+	game.state.event_rng=3
+	game.state.thirst=25
+	game.drink_raw()
+	expect(Survival.illness(game.state)==35 and Survival.walking_cost(game.state)==1,"unsafe water can cause a walking penalty")
+	Inventory.add(game.state,"antiseptic")
+	expect(Inventory.use(game.state,"antiseptic").contains("болезнь") and Survival.illness(game.state)==0,"medicine treats illness")
+	game.state.dirty=1
+	Inventory.add(game.state,"purifier")
+	expect(Inventory.use(game.state,"purifier").contains("чистая вода") and game.state.dirty==0 and game.state.water==3,"portable purification uses no campfire")
+	game.state.illness=35
+	game.state.event_rng=1
+	game.rest()
+	expect(Survival.illness(game.state)==25 and Storage.valid(game.state),"rest improves persistent illness")
+
 
 func combat_checks():
 	var game=Journey.new()
@@ -596,6 +621,7 @@ func exercise():
 	combat_checks()
 	camp_checks(file_path+"-camp")
 	tile_context_checks(file_path+"-tiles")
+	survival_checks()
 	var available: Dictionary=Availability.evaluate(game)
 	ui.refresh_field_actions()
 	var tiles: Dictionary=ui.field_tiles
@@ -725,7 +751,7 @@ func exercise():
 	expect(game.state.stamina==95 and Inventory.count(game.state,"tonic")==0,"inventory use action")
 	ui.open_inventory_selection("berryDrink")
 	for control in ui.inventory_details.find_children("*","Button",true,false):
-		if control.text.begins_with("Выбросить"):
+		if control.text.begins_with("Оставить"):
 			control.pressed.emit()
 			break
 	expect(ui.confirm_discard.visible and Inventory.count(game.state,"berryDrink")==1,"discard waits for confirmation")
@@ -733,6 +759,10 @@ func exercise():
 	ui.confirm_discard.confirmed.emit()
 	await process_frame
 	expect(Inventory.count(game.state,"berryDrink")==0,"inventory discard action")
+	expect(GroundCache.items_at(game).get("berryDrink",0)==1,"discard leaves a recoverable item on the current cell")
+	expect(Storage.write(file_path,game.state) and Storage.restore(file_path).caches==game.state.caches,"cache survives save and load")
+	GroundCache.transfer(game,"berryDrink",true)
+	expect(Inventory.count(game.state,"berryDrink")==1 and GroundCache.items_at(game).is_empty(),"recover item and remove empty cache")
 	ui.play("Поход продолжается.")
 	await process_frame
 	expect(ui.screen=="play","return from inventory")
