@@ -2,6 +2,7 @@ extends Control
 
 signal cell_chosen(cell: int)
 signal route_cancelled
+const PASS=preload("res://assets/title-pass.jpg")
 const ATLAS = preload("res://assets/atlas.png")
 const Journey = preload("res://scripts/journey.gd")
 const GROUND := ["#75854f","#809556","#8c9955","#58754e","#316776","#586950","#a48a61"]
@@ -66,6 +67,10 @@ func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#172824"))
 	if not game or game.state.is_empty() or size.x<=10 or size.y<=10:
 		return
+	var art_size:=PASS.get_size()
+	var extent:=art_size*maxf(size.x/art_size.x,size.y/art_size.y)
+	draw_texture_rect(PASS,Rect2((size-extent)*0.5,extent),false,Color("#8195ac"))
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#0c1b31a6"))
 	var town: bool=game.inside()
 	var player_town:=town and TownLayout.owned(game)
 	var decor:=TownLayout.OWN_DECOR if player_town else TownLayout.DECOR
@@ -115,7 +120,12 @@ func _draw():
 				color=color.lerp(Color("#d39753"),light*0.25)
 		if discovered and not clear_tile:
 			color=color.lerp(Color("#19292e"),0.62)
-		draw_colored_polygon(outline(at,0.986 if town else 0.978),color)
+		if not discovered:
+			continue
+		var face:=outline(at,0.987)
+		var sun:=color.lightened(0.13)
+		var shade:=color.darkened(0.16)
+		draw_polygon(face,PackedColorArray([sun,color,shade,shade,color,sun]))
 		if clear_tile:
 			draw_ground_detail(at,p,color,town,road)
 		if discovered:
@@ -142,7 +152,17 @@ func _draw():
 			tile=14 if charters.has(str(p)) else 37
 			titles[p]=settlement_names.get(str(p),"Свой лагерь")
 		if tile>0:
-			sprite(tile,at,1.16 if town and titles.has(p) else 1.0,Color.WHITE if visible.has(p) else Color("#65747a"))
+			var tint:=Color.WHITE if visible.has(p) else Color("#65747a")
+			var scale_factor:=1.16 if town and titles.has(p) else 1.0
+			if tile in [8,9]:
+				scale_factor=0.82+(p%5)*0.055
+				tint*=Color("#ffe6aa") if p%4==0 else Color("#c9faff")
+				if p%3==0:
+					sprite(tile,at+Vector2(-0.4,-0.23)*radius,0.64,tint.darkened(0.18))
+			draw_set_transform(at+Vector2(0.08,0.32)*radius,0,Vector2(1,0.4))
+			draw_circle(Vector2.ZERO,radius*0.68,Color("#101b2880"),true,-1,true)
+			draw_set_transform(Vector2.ZERO)
+			sprite(tile,at,scale_factor,tint)
 		if not town and visible.has(p) and camps.has(str(p)):
 			draw_camp_marker(at)
 		if p==caravan_cell and visible.has(p):
@@ -166,9 +186,11 @@ func _draw():
 			sprite(23,at,0.82,Color("#88dbff"))
 	var hero:=center(game.position())+hero_walk_delta
 	draw_circle(hero+Vector2(0,radius*0.35),radius*0.43,Color("#10171299"))
-	hero.y-=lift
 	draw_arc(hero+Vector2(0,radius*0.30),radius*0.43,0,TAU,32,Color("#e9c97bcc"),1.4,true)
-	sprite(23,hero)
+	hero.y-=lift
+	draw_set_transform(hero,lean,Vector2(facing,1))
+	sprite(23,Vector2.ZERO,1.06)
+	draw_set_transform(Vector2.ZERO)
 	if hovered>=0 and adjacent.has(hovered):
 		draw_circle(center(hovered),radius*0.1,Color("#fff0c8"))
 	var label_cells: Array[int]=[]
@@ -291,6 +313,8 @@ func hit_cell(point: Vector2) -> int:
 var shift:=Vector2.ZERO
 var hero_walk_delta:=Vector2.ZERO
 var lift:=0.0
+var lean:=0.0
+var facing:=1.0
 var moving:=false
 var reduced_motion:=false
 var travel_tween: Tween
@@ -302,6 +326,7 @@ func set_motion_reduced(value: bool):
 		shift=Vector2.ZERO
 		hero_walk_delta=Vector2.ZERO
 		lift=0.0
+		lean=0.0
 		moving=false
 	queue_redraw()
 
@@ -310,6 +335,7 @@ func travel(old:int):
 		shift=Vector2.ZERO
 		hero_walk_delta=Vector2.ZERO
 		lift=0.0
+		lean=0.0
 		moving=false
 		queue_redraw()
 		return
@@ -317,13 +343,16 @@ func travel(old:int):
 	var current: int=game.position()
 	var camera_offset:=camera_anchor(current)-camera_anchor(old)
 	var walk_offset:=plane(old)-plane(current)
+	if not is_zero_approx(walk_offset.x):
+		facing=1.0 if walk_offset.x<0 else -1.0
 	var frame:=func(t:float):
 		var remaining:=1.0-smoothstep(0.0,1.0,t)
 		shift=camera_offset*remaining
 		hero_walk_delta=walk_offset*remaining
-		lift=sin(t*PI)*radius*0.34
+		lift=sin(t*TAU)*sin(t*TAU)*radius*0.13
+		lean=facing*(sin(t*PI)*0.08+sin(t*TAU)*0.075)
 		queue_redraw()
 	frame.call(0.0)
-	travel_tween=create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	travel_tween=create_tween()
 	travel_tween.tween_method(frame,0.0,1.0,0.32)
 	travel_tween.tween_callback(func(): moving=false)
