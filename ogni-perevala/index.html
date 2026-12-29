@@ -1202,7 +1202,7 @@ function enter(){
  s.local=123
  gameCue('enter');
  localReveal()
- if(s.mail?.dest===s.p){s.gold+=12;note('Письмо доставлено · +12 монет.');s.mail=null}
+ if(s.mail?.dest===s.p&&s.mail.issued==null){s.gold+=12;note('Письмо доставлено · +12 монет.');s.mail=null}
  render()
 }
 function exitTown(){halt();s.local=null;render()}
@@ -1320,9 +1320,25 @@ function paintTown(){
  }
  const [hx,hy]=hexXY(s.local,true);hexEdge(hx,hy,40,true);paintTraveller(hx,hy,40)
 }
+function canHandOffLetter(){
+ if(!inside()||s.finished||s.mail?.dest!==s.p)return false;
+ const room=rooms(current()).find(r=>r.loc===s.local);
+ return room?.id===0||(phase()!==3&&cellPeople().length>0);
+}
+function handOffLetter(){
+ if(!canHandOffLetter()||left()<4)return;
+ const reward=s.mail.issued===s.day?12:8;
+ s.mail=null;
+ s.gold+=reward;
+ tick(4);
+ note('Письмо передано · +'+reward+' монет.');
+ render();
+ townActions();
+}
 function townPanel(){
  const t=current(),r=rooms(t).find(x=>x.loc===s.local)
  let html='<h2>'+esc(t.name)+'</h2><p>'+esc(cellSummary())+'</p>'+btn('Окружение клетки','environment()')+btn('Выйти из поселения','exitTown()')
+ if(canHandOffLetter())html+=btn('Передать письмо · 1 ОХ','handOffLetter()',left()>=4,true);
  if(r){
   const v=venues[r.id]
   html+='<h3>'+esc(r.name)+'</h3>'+esc(v[2])
@@ -1349,7 +1365,7 @@ function service(){
  switch(v[3]){
  case 'survey':if(s.discovered.length<3)return alert('Сначала войдите в три поселения.');if(t.report)return alert('Отчёт уже сдан.');t.report=true;s.gold+=12;msg='Отчёт принят · +12 монет';break
  case 'mail':if(s.mail)return alert('Сначала доставьте текущее письмо.')
- {const dest=s.places[(s.places.indexOf(t)+1+rand(s.places.length-1))%s.places.length];s.mail={dest:dest.p};msg='Доставьте письмо. Войдите в '+dest.name};break
+ {const dest=s.places[(s.places.indexOf(t)+1+rand(s.places.length-1))%s.places.length];s.mail={dest:dest.p,issued:s.day};msg='Передайте письмо жителю или на рынке: '+dest.name};break
  case 'track':{
  const ways=[]
  for(let p=0;p<N;p++)if(s.tile[p]===11+k){const n=path(s.p,p).length;if(n)ways.push([n,p])}
@@ -2695,12 +2711,28 @@ function workTabs(active){return '<div class="work-tabs">'+[['inventory','Рюк
 function vitalHpAvailable(){return condition().hp<100}
 function itemTile(id,n,k){const equipped=k.equipped===id;return '<div class="item-tile'+(equipped?' equipped':'')+'"><div class="item-ico">'+craftIcons[id]+'</div><b>'+esc(craftItems[id])+' ×'+n+'</b><small>'+((craftWeights[id]||0)*n).toFixed(1)+' кг'+(craftToolNames[id]?' · '+Math.round(k.durability[id]??100)+'%':'')+'</small><div class="item-actions">'+(craftToolNames[id]?btn(equipped?'Снять':'Надеть',"equipCraft('"+id+"')"):'')+(['berries','bandage','filter','ration','salve','tonic','antiseptic','purifier','berryDrink','splint','restPack'].includes(id)?btn('Применить',"useCraft('"+id+"')",id==='berries'&&k.hunger>0||id==='bandage'&&s.trek.wound>0&&left()>=4||id==='filter'&&k.dirtyWater>0||id==='ration'&&k.hunger>0||id==='salve'&&vitalHpAvailable()||id==='tonic'&&condition().stamina<100||id==='antiseptic'&&condition().illness>0||id==='purifier'&&k.dirtyWater>0||id==='berryDrink'&&k.thirst>0||id==='splint'&&s.trek.wound>0&&left()>=4||id==='restPack'&&(s.trek.tired>0||k.hunger>0)):'')+btn('В тайник',"stashPut('"+id+"')",stashWeight()+(craftWeights[id]||0)<=stashCapacity)+(stashWeight()+(craftWeights[id]||0)>stashLimit()+.001?'<small class="work-caption">Тайник заполнен: нужно '+(craftWeights[id]||0).toFixed(1)+' кг свободного места.</small>':'')+btn('Выбросить',"dropCraft('"+id+"')")+'</div></div>'}
 // Inventory selection is UI-only; it is deliberately not part of the save schema.
-let inventorySelected='';
+const inventoryGroups={
+ all:['Все'],
+ materials:['Материалы','branch','fiber','stone','herb','scrap','wood','rope'],
+ supplies:['Припасы','berries','bandage','ration','salve','tonic','antiseptic','purifier','berryDrink','splint','restPack'],
+ gear:['Снаряжение','torch','spear','filter','trap']
+};
+let inventorySelected='',inventoryGroup='all';
+function setInventoryGroup(group){
+ if(!Object.hasOwn(inventoryGroups,group))return;
+ inventoryGroup=group;
+ inventory();
+}
+function inventoryFilters(){
+ return '<div class="work-tabs" aria-label="Категории рюкзака">'+Object.entries(inventoryGroups).map(([key,[name]])=>
+  `<button aria-pressed="${key===inventoryGroup}" class="${key===inventoryGroup?'active':''}" onclick="setInventoryGroup('${key}')">${name}</button>`
+ ).join('')+'</div>';
+}
 function inventorySelect(id){inventorySelected=id;inventory()}
 function inventoryUse(id){useCraft(id);inventory()}
 function inventory(){
  const k=survival(),r=k.resources,weight=totalWeight(),cap=capacity();
- const ids=Object.keys(craftItems).filter(id=>r[id]>0);
+ const ids=Object.keys(craftItems).filter(id=>r[id]>0&&(inventoryGroup==='all'||inventoryGroups[inventoryGroup].includes(id)));
  if(!ids.includes(inventorySelected))inventorySelected=ids[0]||'';
  const id=inventorySelected,qty=id?r[id]:0,unit=id?(craftWeights[id]||0):0;
  const usable=['berries','bandage','filter','ration','salve','tonic','antiseptic','purifier','berryDrink','splint','restPack'].includes(id);
@@ -2708,7 +2740,7 @@ function inventory(){
  const cells=Array.from({length:Math.max(24,Math.ceil(ids.length/6)*6)},(_,i)=>{const key=ids[i];return key?'<button type="button" class="bag-slot'+(key===id?' chosen':'')+'" onclick="inventorySelect(\''+key+'\')" aria-label="'+esc(craftItems[key])+' '+r[key]+'" title="'+esc(craftItems[key])+'"><span class="bag-glyph">'+craftIcons[key]+'</span><span class="bag-count">'+r[key]+'</span></button>':'<div class="bag-slot empty" aria-hidden="true"></div>'}).join('');
  const details=id?'<div class="bag-selected-head"><span class="bag-selected-icon">'+craftIcons[id]+'</span><div><h3>'+esc(craftItems[id])+'</h3><p>В рюкзаке: '+qty+' шт. · '+unit.toFixed(2)+' кг/шт.</p></div></div>'+(craftToolNames[id]?'<p>Состояние: '+Math.round(k.durability[id]??100)+'% · '+(k.equipped===id?'В руках':'Не экипировано')+'</p>':'')+'<div class="bag-actions">'+(craftToolNames[id]?btn(k.equipped===id?'Снять':'Экипировать',"equipCraft('"+id+"')"):'')+(usable?btn('Применить',"inventoryUse('"+id+"')",canUse):'')+btn('В тайник',"stashPut('"+id+"')",stashWeight()+unit<=stashLimit())+btn('Выбросить',"dropCraft('"+id+"')")+'</div>':'<div class="work-empty">Выберите предмет в рюкзаке.</div>';
  const pct=Math.min(100,Math.round(weight/Math.max(1,cap)*100));
- box('Рюкзак · '+weight.toFixed(1)+' / '+cap+' кг',workTabs('inventory')+'<div class="bag-layout"><section class="bag-main"><div class="bag-title">Дорожный мешок <span>'+ids.length+' видов предметов</span></div><div class="work-meter"><i style="width:'+pct+'%;background:'+(weight>cap?'#c86b63':'')+'"></i></div><div class="bag-grid">'+cells+'</div><p class="work-caption">Нажмите на предмет, чтобы увидеть его свойства и доступные действия.</p></section><aside class="bag-detail">'+details+'<div class="bag-provisions"><h3>Походные припасы</h3><p>Вода '+k.water+' · сырая вода '+k.dirtyWater+'</p><p>Пайки '+k.food+' · бинты '+k.bandages+'</p><p>В руках: '+esc(craftItems[k.equipped]||'ничего')+'</p></div></aside></div><div class="bag-stores">'+stashPanel()+groundPanel()+'</div>');
+ box('Рюкзак · '+weight.toFixed(1)+' / '+cap+' кг',workTabs('inventory')+inventoryFilters()+'<div class="bag-layout"><section class="bag-main"><div class="bag-title">Дорожный мешок <span>'+ids.length+' видов предметов</span></div><div class="work-meter"><i style="width:'+pct+'%;background:'+(weight>cap?'#c86b63':'')+'"></i></div><div class="bag-grid">'+cells+'</div><p class="work-caption">Нажмите на предмет, чтобы увидеть его свойства и доступные действия.</p></section><aside class="bag-detail">'+details+'<div class="bag-provisions"><h3>Походные припасы</h3><p>Вода '+k.water+' · сырая вода '+k.dirtyWater+'</p><p>Пайки '+k.food+' · бинты '+k.bandages+'</p><p>В руках: '+esc(craftItems[k.equipped]||'ничего')+'</p></div></aside></div><div class="bag-stores">'+stashPanel()+groundPanel()+'</div>');
 }
 // 0.9.8: location-bound caches with explicit weight limits.
 const stashCapacity=18;
@@ -3245,6 +3277,26 @@ function buildSettlementUpgrade(id){const site=campSite(),b=settlementBuildings.
 function assignSettlementJob(id,delta){const site=campSite();if(!site?.hall||!settlementJobs[id])return;const people=settlementPeople(site);const i=delta>0?people.findIndex(a=>!a.job):people.findIndex(a=>a.job===id);if(i>=0)assignResidentJob(i,delta>0?id:'')}
 function establishSettlement(){const site=campSite();if(!site||site.hall||s.finished||inside()||current()||left()<8||condition().stamina<12||!['hearth','shelter','storage','bench'].every(id=>site.buildings?.[id]))return;const r=survival().resources;if(!Object.entries(settlementHallNeed).every(([id,n])=>r[id]>=n))return;for(const [id,n] of Object.entries(settlementHallNeed))r[id]-=n;site.hall=true;site.residents=0;site.jobs={wood:0,stone:0,fiber:0};site.jobsAssigned=true;site.upgrades={};site.stock={branch:0,stone:0,fiber:0};site.events=[];site.lastProduction=s.day;site.morale=65;site.safety=55;site.foodStock=0;tick(8);condition().stamina-=12;note('Построен общинный дом. Лагерь стал поселением.');render();camp()}
 function recruitSettler(){const site=campSite();if(!site?.hall||site.residents>=settlementCapacity(site)||inside()||current()||s.finished||left()<4||condition().stamina<3)return;const k=survival();if(k.food<2||s.gold<5)return;k.food-=2;s.gold-=5;settlementPeople(site);site.residents++;if(site.residents>=settlementCapacity(site))delete site.guest;const newcomer=settlementPeople(site).at(-1);newcomer.job='wood';residentJobTotals(site);settlementLog(site,'Прибыл новый житель: '+newcomer.name+'.');tick(4);condition().stamina-=3;note('В поселение прибыл житель. Всего: '+site.residents+'.');render();camp()}
+function settlementRationError(){
+ const site=campSite();
+ if(!site?.hall||inside()||current()||s.finished)return 'Доступно в своём поселении с общим залом.';
+ const stock=site.stock||{};
+ if((stock.berries||0)<3||(stock.fiber||0)<1)return 'На складе нужны 3 ягоды и 1 волокно.';
+ if(left()<4)return 'Нужен 1 ОХ.';
+ if(!roomFor('ration'))return 'В рюкзаке не хватает места.';
+ return '';
+}
+function packSettlementRation(){
+ if(settlementRationError())return;
+ const stock=campSite().stock,r=survival().resources;
+ stock.berries-=3;
+ stock.fiber-=1;
+ r.ration=(r.ration||0)+1;
+ tick(4);
+ note('Кухня поселения упаковала дорожный паёк.');
+ render();
+ camp();
+}
 function collectSettlementStock(){const site=campSite();if(!site?.hall||inside()||current()||s.finished||left()<4)return;const stock=site.stock||{},r=survival().resources;const available=Object.entries(stock).filter(([id,n])=>n>0);if(!available.length)return;const free=Math.max(0,capacity()-totalWeight());let taken=0;for(const [id,n] of available){const weight=craftWeights[id]||.1,qty=Math.min(n,Math.floor((free-taken+.001)/weight));if(qty>0){r[id]=(r[id]||0)+qty;stock[id]-=qty;taken+=qty*weight}}if(taken<=0){note('Рюкзак переполнен.');render();camp();return}tick(4);note('Получены припасы из поселения.');render();camp()}
 function settlementPanel(){
  const site=campSite();if(!site)return '';
@@ -3292,7 +3344,7 @@ function camp(){
   action('✚','Купить бинт','3 монеты','supply(-3)',s.gold>=3):
   action('❧','Собирать еду','2 ОХ · один раз в день','forage()',left()>=8&&k.found!==s.day);
  const gear=cfg.gear.map(([n,c,m,a],i)=>action('♜',n,m+' кг · +'+a+' °C · '+(k.gear.includes(i)?'в наличии':c+' мон.'),'supply('+i+')',safe&&!k.gear.includes(i)&&s.gold>=c)).join('');
- const body='<div class="camp-panel">'+(campSite()?.hall?btn('Совет общины · жители и просьбы','council()',true,true):'')+
+ const body='<div class="camp-panel">'+(campSite()?.hall?btn('Совет общины · жители и просьбы','council()',true,true)+btn('Упаковать паёк со склада · 1 ОХ','packSettlementRation()',!settlementRationError())+(settlementRationError()?'<small>'+esc(settlementRationError())+'</small>':''):'')+
   '<div class="camp-overview"><div><span class="camp-overview-title">Условия привала</span><strong>'+esc(phases[phase()])+' · '+w.temp+' °C</strong><small>'+(w.wind?'Ветер':'Штиль')+' · '+(w.rain?'Дождь':'Сухо')+' · '+esc(s.hero.sleep||'Обычный сон')+'</small></div><div class="camp-provisions">'+
   '<span>Голод <b>'+k.hunger+'/100</b></span><span>Жажда <b>'+k.thirst+'/100</b></span><span>Пайки <b>'+k.food+'</b></span><span>Вода <b>'+k.water+'</b></span><span>Сырая вода <b>'+k.dirtyWater+'</b></span><span>Бинты <b>'+k.bandages+'</b></span><span>Монеты <b>'+s.gold+'</b></span></div></div>'+
   '<section class="camp-group">'+heading('Еда и вода','Восстановление потребностей')+'<div class="camp-actions">'+food+drinkWater+water+purify+raw+'</div></section>'+
@@ -3491,7 +3543,7 @@ function validSaveDetails(v){
   if(!Array.isArray(v.places)||!v.places.every(t=>t&&integer(t.p)&&t.p>=0&&t.p<N&&['Город','Деревня','Хутор'].includes(t.type)&&Array.isArray(t.list)&&t.list.every(i=>integer(i)&&i>=0&&i<venues.length))||
     !Array.isArray(v.discovered)||!v.used||typeof v.used!=='object'||
     (v.local!=null&&(!integer(v.local)||v.local<0||v.local>=143||!v.places.some(t=>t.p===v.p)))||
-    (v.mail&&(!integer(v.mail.dest)||!v.places.some(t=>t.p===v.mail.dest))))return false;
+    (v.mail&&(!integer(v.mail.dest)||!v.places.some(t=>t.p===v.mail.dest)||(v.mail.issued!=null&&(!integer(v.mail.issued)||v.mail.issued<0||v.mail.issued>v.day)))))return false;
  }
  for(const t of [v.trek,v.duo?.other?.trek]){
   for(const site of Object.values(t?.camp?.campSites||{})){
