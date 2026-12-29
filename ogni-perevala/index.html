@@ -1965,7 +1965,7 @@ function knownTownRoute(start,dest,isKnown){
 }
 function townBuildingArtwork(t,room){
  if(!t.own&&room.id===5)return innArtwork();
- return envArtwork(room.id===0?'marketBuilding':room.id===15?'gateBuilding':'building');
+ return envArtwork(({0:'marketBuilding',1:'hallBuilding',2:'forgeBuilding',3:'archiveBuilding',4:'healerBuilding',15:'gateBuilding'})[room.id]||'building');
 }
 function townOverview(){
  const t=current();
@@ -2168,7 +2168,7 @@ function townPanel(){
   if(r.id===4&&s.trek.wound)html+=btn("Вылечить все раны · 2 монеты","heal()",s.gold>=2)
   if(r.id!==0&&r.id!==15){
    const used=s.used[s.p+'_'+r.id]===s.day
-   html+=btn(used?'Приходите завтра':'Выполнить','service()',!used,true)
+   html+=btn(used?'Приходите завтра':'Выполнить · '+fmt(bill().q)+' ОХ','service()',!used&&left()>=bill().q,true)
   }
  }else html+='<p>Вы на улице. У каждой клетки своё окружение.</p>'+btn('Осмотреть эту клетку','environment()')
  html+='<p class="work-caption">Передвижение: стрелки, WASD или соседняя клетка на карте. Здания открываются при приближении; неизвестные клетки скрыты туманом.</p>'
@@ -3730,7 +3730,7 @@ function arrive(j=-1,speech=''){
  html+='<p>'+esc(v[2])+'</p>'
  if(phase()!==3)for(const g of guests)html+=btn(g.name+(g.met===s.day?' · до завтра':' · говорить, '+fmt(bill().q)+' ОХ'),'chat('+t.folk.indexOf(g)+')',g.met!==s.day&&left()>=bill().q)
  if(r.id===0)html+=nearby(true)
- else html+=btn(s.used[s.p+'_'+r.id]===s.day?'Приходите завтра':'Выполнить','service()',s.used[s.p+'_'+r.id]!==s.day&&left()>=bill().q,true)
+ else html+=btn(s.used[s.p+'_'+r.id]===s.day?'Приходите завтра':'Выполнить · '+fmt(bill().q)+' ОХ','service()',s.used[s.p+'_'+r.id]!==s.day&&left()>=bill().q,true)
  html+=btn('Осмотреть окружение','environment()');
   if(r.id===4&&s.trek.wound)html+=btn('Лечение · 2 монеты','heal()',s.gold>=2)
  html+=btn('К зданиям','townOverview()')
@@ -5412,6 +5412,12 @@ function envArtwork(id){
  altar:'<ellipse cx="100" cy="148" rx="80" ry="15" fill="#15251a" opacity=".7"/><path d="M35 118 L165 118 L176 146 L23 146Z" fill="#555e62" stroke="#252c31" stroke-width="5"/><path d="M49 66 L151 66 L143 123 L57 123Z" fill="#78868a" stroke="#343c42" stroke-width="5"/><path d="M35 63 L165 63 L156 78 L45 78Z" fill="#a3a7a1" stroke="#343c42" stroke-width="4"/><path d="M100 82l12 18-12 17-12-17Z" fill="#c9a66c" stroke="#f3dca0" stroke-width="2"/><circle class="env-altar-glow" cx="100" cy="96" r="32" fill="#f0d48b" opacity=".15"/><path d="M100 35v26m-13-13h26" stroke="#e4d29a" stroke-width="4"/>',
  table:'<ellipse cx="100" cy="148" rx="83" ry="14" fill="#15251a" opacity=".7"/><path d="M31 83 L169 83 L177 105 L23 105Z" fill="#ac8252" stroke="#3c2e26" stroke-width="5"/><path d="M42 104h17v43H43Zm99 0h17v43h-16Z" fill="#65432f" stroke="#332b26" stroke-width="4"/><path d="M54 80v-27h37v27m19 0v-38h35v38" fill="#7d9a73" stroke="#302e25" stroke-width="4"/><path d="M63 56h19m36-4h20" stroke="#d4c596" stroke-width="3"/>'
  };
+ Object.assign(art,{
+  hallBuilding:art.building+'<path d="M72 36h56v47H72z" fill="#d5b879" stroke="#493646" stroke-width="4"/><path d="M100 42v34m-18-17h36" stroke="#704853" stroke-width="6"/><path d="M57 123h86" stroke="#e9c985" stroke-width="5"/>',
+  forgeBuilding:art.building+'<path d="M53 109h94v12q-19 2-23 13H76q-4-11-23-13z" fill="#47404a" stroke="#27242f" stroke-width="4"/><path d="M89 71h22l-5 27H94z" fill="#e19b5c"/><path d="M79 97h42m-54 9h66" stroke="#f2d394" stroke-width="5"/>',
+  archiveBuilding:art.building+'<path d="M65 70q17-7 35 4 18-11 35-4v45q-18-7-35 4-18-11-35-4z" fill="#e3cc97" stroke="#573c42" stroke-width="4"/><path d="M100 75v43m-25-32h16m18 0h16m-50 13h16m18 0h16" stroke="#886e64" stroke-width="3"/>',
+  healerBuilding:art.building+'<path d="M78 70h44v42H78z" fill="#f1e2bd" stroke="#573e49" stroke-width="4"/><path d="M100 77v28m-15-14h30" stroke="#bd5f61" stroke-width="8"/>'
+ });
  return '<svg class="env-art" viewBox="0 0 200 160" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+(art[id]||art.crate)+'</svg>';
 }
 function envTerrain(){
@@ -5478,7 +5484,7 @@ function envSceneObjects(){
  if(fieldSceneAllowed()&&campStructureBuilt('hearth'))props.push({name:fieldFireLit()?'Горящий костёр':'Кострище',art:envArtwork(fieldFireLit()?'fire':'hearth'),action:'fieldFirePanel()'});
  if(fieldSceneAllowed()&&surveySource())props.push({name:surveySource()==='marsh'?'Болотная заводь':'Ручей',art:envArtwork(surveySource()==='marsh'?'marshWater':'stream'),action:'fieldWaterPanel()'});
  if(inn||room){
-  const art=inn?innArtwork():envArtwork(({0:'marketBuilding',15:'gateBuilding'})[room.id]||'building');
+  const art=inn?innArtwork():townBuildingArtwork(current(),room);
   props.push({name:inn?.name||room.name,art,action:'openSceneBuilding()'});
  }else if(!inside()){
   const town=current(),tile=s.tile[s.p];

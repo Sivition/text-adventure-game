@@ -93,6 +93,8 @@ chrome.stderr.on('data',async function listener(chunk){
    fresh(42086);s.hero.ready=true;s.p=s.places[0].p;
    condition().stamina=100;enter();
    const overview=modal.querySelectorAll('.town-building').length;
+   const faces=[1,2,3,4].map(id=>townBuildingArtwork(current(),rooms(current()).find(r=>r.id===id)));
+   const distinctFaces=new Set(faces).size===4;
    let passed=0,cost=0;
    for(const target of rooms(current()).filter(r=>r.id!==15)){
     condition().stamina=100;const start=s.local,stamina=condition().stamina;
@@ -104,10 +106,21 @@ chrome.stderr.on('data',async function listener(chunk){
     passed++;if(modal.open)modal.close();townOverview();
    }
    const returned=modal.querySelectorAll('.town-building').length===overview;
-   return {overview,passed,cost,returned,visibleMap:board.parentElement.getBoundingClientRect().top<innerHeight};
+   return {overview,passed,cost,returned,distinctFaces,visibleMap:board.parentElement.getBoundingClientRect().top<innerHeight};
   })()`);
-  assert(town.overview>=3&&town.passed===town.overview-1&&town.cost>0&&town.returned&&town.visibleMap,'town navigation '+JSON.stringify(town));
+  assert(town.overview>=3&&town.passed===town.overview-1&&town.cost>0&&town.returned&&town.distinctFaces&&town.visibleMap,'town navigation '+JSON.stringify(town));
   console.log('browser town OK',JSON.stringify(town));
+  const buildings=await run(`(()=>{
+   const setup=id=>{fresh(42087);s.hero.ready=true;s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===id).loc;condition().stamina=100;modal.close();arrive();};
+   setup(1);s.discovered=s.places.slice(0,3).map(t=>t.p);const hallButton=modal.textContent.includes('ОХ');service();const hall=!!current().report;
+   setup(2);s.bag=[3,3,1];const forgeButton=modal.textContent.includes('ОХ');service();const forge=s.gold>8&&s.bag[0]===2&&s.bag[1]===2;
+   setup(4);s.trek.wound=1;condition().injuries=['test'];const beforeGold=s.gold;heal();const healer=s.gold===beforeGold-2&&s.trek.wound===0;
+   setup(3);const archiveButton=modal.querySelector('#interior')!==null&&modal.textContent.includes('ОХ');service();const archive=s.local===null&&Number.isInteger(s.navTarget);
+   fresh(42088);s.hero.ready=true;s.p=s.cities[0].p+2;s.tile[s.p]=17;s.bag=[3,2,1];openSceneBuilding();const millButton=modal.textContent.includes('2 леса, 1 руда');transact('mill');const mill=s.flags.includes(s.p)&&s.orders===1;
+   return {hallButton,hall,forgeButton,forge,healer,archiveButton,archive,millButton,mill};
+  })()`);
+  for(const [key,value] of Object.entries(buildings))assert(value,'building '+key);
+  console.log('browser buildings OK',JSON.stringify(buildings));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
