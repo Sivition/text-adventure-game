@@ -150,11 +150,26 @@ chrome.stderr.on('data',async function listener(chunk){
    return {closed,locked,opened,taken,persistent};
   })()`);
   for(const [key,value] of Object.entries(loot))assert(value,'loot '+key);
+  await new Promise(resolve=>setTimeout(resolve,450));
   const hit=await run(`(()=>{openObject('crate');const r=modal.querySelector('.env-object-item').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,rect:[r.x,r.y,r.width,r.height]}})()`);
+  await new Promise(resolve=>setTimeout(resolve,450));
   await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:hit.x,y:hit.y});
   const hover=await run(`(()=>{const r=modal.querySelector('.env-object-item').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()`);
   assert.deepEqual(hover,hit.rect,'loot hit area moves on hover');
   console.log('browser loot OK',JSON.stringify(loot));
+  const items=await run(`(()=>{
+   fresh(42091);s.hero.ready=true;
+   const ids=Object.keys(craftItems),complete=ids.every(id=>craftWeights[id]>0&&craftIcons[id]&&craftItemPrices[id]>0&&craftItemGuide[id]?.every(Boolean));
+   const categories=ids.every(id=>Object.values(inventoryGroups).some(group=>group.includes(id)));
+   const uniqueRecipes=new Set(craftRecipes.map(r=>r.id)).size===craftRecipes.length;
+   const k=survival();k.resources.scrap=2;k.resources.stone=1;k.lifeSkills['Ремесло']=1;k.recipes.push('pot');k.fieldBenches[fieldBenchKey()]=true;
+   makeCraft('pot');const crafted=k.resources.pot===1&&k.resources.scrap===0;
+   setInventoryGroup('gear');inventorySelect('pot');const described=modal.textContent.includes('Кипятить сырую воду')&&modal.textContent.includes('цена 5 мон.');
+   const clothing=cfg.gear[2][0]==='Тёплый плащ'&&cfg.gear[2][1]>0;
+   return {count:ids.length,complete,categories,uniqueRecipes,crafted,described,clothing};
+  })()`);
+  assert(items.count>=22&&items.complete&&items.categories&&items.uniqueRecipes&&items.crafted&&items.described&&items.clothing,'item catalog '+JSON.stringify(items));
+  console.log('browser items OK',JSON.stringify(items));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });

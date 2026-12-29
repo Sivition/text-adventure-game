@@ -3919,7 +3919,17 @@ function forecast(fire=false,bed=false){
 }
 // Scavenging and crafting: additive save-safe state, no external assets.
 const craftItems={pot:'Походный котелок',branch:'Ветки',fiber:'Волокно',stone:'Камни',herb:'Травы',scrap:'Металлолом',berries:'Ягоды',wood:'Дрова',rope:'Верёвка',torch:'Факел',spear:'Копьё',bandage:'Повязка',filter:'Фильтр',trap:'Силок',ration:'Походный паёк',salve:'Заживляющая мазь',tonic:'Травяной настой',antiseptic:'Антисептический отвар',purifier:'Очищающая смесь',berryDrink:'Ягодный напиток',splint:'Походная шина',restPack:'Сухой дорожный набор'};
+// Stable item IDs; descriptions are interface metadata and never enter saved games.
+const craftItemGuide={
+ pot:['Рецепт у верстака','Кипятить сырую воду у огня'],branch:['Лес и поиск','Костёр, верстак и рецепты'],fiber:['Поиск и ящики','Верёвка, повязка и рецепты'],stone:['Осмотр клетки и поиск','Лагерь, верстак и рецепты'],
+ herb:['Поиск и жители','Медицина и пищевые рецепты'],scrap:['Ящики и поиск','Фильтр и другие рецепты'],berries:['Лес и поиск','Еда и рецепты'],wood:['Поиск и обработка веток','Огонь и строительство'],
+ rope:['Рецепты и торговля','Силок, копьё и верстак'],torch:['Рецепты','Свет, огонь и инструмент'],spear:['Рецепты','Оружие, охота и инструмент'],bandage:['Рецепты и торговля','Перевязать рану'],
+ filter:['Рецепт','Очистить порцию сырой воды'],trap:['Рецепты','Повысить шанс добычи пищи'],ration:['Рецепты','Снизить голод'],salve:['Рецепты','Восстановить здоровье'],
+ tonic:['Рецепты','Восстановить силы'],antiseptic:['Рецепты','Снизить болезнь'],purifier:['Рецепты','Очистить две порции воды'],berryDrink:['Рецепты','Утолить жажду'],splint:['Рецепты','Уменьшить тяжесть ранения'],restPack:['Рецепты','Снизить голод и усталость']
+};
+const craftItemPrices={pot:5,branch:2,fiber:2,stone:5,herb:5,scrap:4,berries:3,wood:4,rope:6,torch:5,spear:9,bandage:6,filter:8,trap:6,ration:5,salve:7,tonic:7,antiseptic:8,purifier:8,berryDrink:5,splint:7,restPack:8};
 const craftRecipes=[
+ {id:'pot',name:'Походный котелок',need:{scrap:2,stone:1},out:{pot:1},skill:'Ремесло',level:1,desc:'Собрать котелок для кипячения воды у костра.',station:'bench'},
  {id:'rope',name:'Верёвка',need:{fiber:3},out:{rope:1},skill:'Ремесло',level:0,desc:'Свить волокна.'},
  {id:'bandage',name:'Повязка',need:{fiber:2,herb:1},out:{bandage:1},skill:'Медицина',level:0,desc:'Перевязочный материал.'},
  {id:'torch',name:'Факел',need:{branch:1,fiber:1},out:{torch:1},skill:'Ремесло',level:0,desc:'Освещение в темноте.'},
@@ -3968,7 +3978,7 @@ const inventoryGroups={
  all:['Все'],
  materials:['Материалы','branch','fiber','stone','herb','scrap','wood','rope'],
  supplies:['Припасы','berries','bandage','ration','salve','tonic','antiseptic','purifier','berryDrink','splint','restPack'],
- gear:['Снаряжение','torch','spear','filter','trap']
+ gear:['Снаряжение','pot','torch','spear','filter','trap']
 };
 let inventorySelected='',inventoryGroup='all';
 function setInventoryGroup(group){
@@ -3992,7 +4002,7 @@ function inventory(){
  const usable=['berries','bandage','filter','ration','salve','tonic','antiseptic','purifier','berryDrink','splint','restPack'].includes(id);
  const canUse=id==='berries'&&k.hunger>0||id==='bandage'&&s.trek.wound>0&&left()>=4||id==='filter'&&k.dirtyWater>0||id==='ration'&&k.hunger>0||id==='salve'&&vitalHpAvailable()||id==='tonic'&&condition().stamina<100||id==='antiseptic'&&condition().illness>0||id==='purifier'&&k.dirtyWater>0||id==='berryDrink'&&k.thirst>0||id==='splint'&&s.trek.wound>0&&left()>=4||id==='restPack'&&(s.trek.tired>0||k.hunger>0);
  const cells=Array.from({length:Math.max(24,Math.ceil(ids.length/6)*6)},(_,i)=>{const key=ids[i];return key?'<button type="button" class="bag-slot'+(key===id?' chosen':'')+'" onclick="inventorySelect(\''+key+'\')" aria-label="'+esc(craftItems[key])+' '+r[key]+'" title="'+esc(craftItems[key])+'"><span class="bag-glyph">'+craftIcons[key]+'</span><span class="bag-count">'+r[key]+'</span></button>':'<div class="bag-slot empty" aria-hidden="true"></div>'}).join('');
- const details=id?'<div class="bag-selected-head"><span class="bag-selected-icon">'+craftIcons[id]+'</span><div><h3>'+esc(craftItems[id])+'</h3><p>В рюкзаке: '+qty+' шт. · '+unit.toFixed(2)+' кг/шт.</p></div></div>'+(craftToolNames[id]?'<p>Состояние: '+Math.round(k.durability[id]??100)+'% · '+(k.equipped===id?'В руках':'Не экипировано')+'</p>':'')+'<div class="bag-actions">'+(craftToolNames[id]?btn(k.equipped===id?'Снять':'Экипировать',"equipCraft('"+id+"')"):'')+(usable?btn('Применить',"inventoryUse('"+id+"')",canUse):'')+btn('В тайник',"stashPut('"+id+"')",stashWeight()+unit<=stashLimit())+btn('Выбросить',"dropCraft('"+id+"')")+'</div>':'<div class="work-empty">Выберите предмет в рюкзаке.</div>';
+ const details=id?'<div class="bag-selected-head"><span class="bag-selected-icon">'+craftIcons[id]+'</span><div><h3>'+esc(craftItems[id])+'</h3><p>В рюкзаке: '+qty+' шт. · '+unit.toFixed(2)+' кг/шт. · цена '+craftItemPrices[id]+' мон.</p></div></div><p>Источник: '+esc(craftItemGuide[id][0])+'. Назначение: '+esc(craftItemGuide[id][1])+'.</p>'+(craftToolNames[id]?'<p>Состояние: '+Math.round(k.durability[id]??100)+'% · '+(k.equipped===id?'В руках':'Не экипировано')+'</p>':'')+'<div class="bag-actions">'+(craftToolNames[id]?btn(k.equipped===id?'Снять':'Экипировать',"equipCraft('"+id+"')"):'')+(usable?btn('Применить',"inventoryUse('"+id+"')",canUse):'')+btn('В тайник',"stashPut('"+id+"')",stashWeight()+unit<=stashLimit())+btn('Выбросить',"dropCraft('"+id+"')")+'</div>':'<div class="work-empty">Выберите предмет в рюкзаке.</div>';
  const pct=Math.min(100,Math.round(weight/Math.max(1,cap)*100));
  box('Рюкзак · '+weight.toFixed(1)+' / '+cap+' кг',workTabs('inventory')+inventoryFilters()+'<div class="bag-layout"><section class="bag-main"><div class="bag-title">Дорожный мешок <span>'+ids.length+' видов предметов</span></div><div class="work-meter"><i style="width:'+pct+'%;background:'+(weight>cap?'#c86b63':'')+'"></i></div><div class="bag-grid">'+cells+'</div><p class="work-caption">Нажмите на предмет, чтобы увидеть его свойства и доступные действия.</p></section><aside class="bag-detail">'+details+'<div class="bag-provisions"><h3>Походные припасы</h3><p>Вода '+k.water+' · сырая вода '+k.dirtyWater+'</p><p>Пайки '+k.food+' · бинты '+k.bandages+'</p><p>В руках: '+esc(craftItems[k.equipped]||'ничего')+'</p></div></aside></div><div class="bag-stores">'+stashPanel()+groundPanel()+'</div>');
 }
@@ -5623,7 +5633,7 @@ function npcGoodsAt(t,j){
  return n.personalItems;
 }
 function npcTradePrice(n,id,buying=true){
- const base={berries:3,rope:6,herb:5,wood:4,stone:5,cloth:7,water:4,food:5};
+ const base={...craftItemPrices,water:4,food:5};
  const trust=Math.max(-10,Math.min(10,n.trust||0));
  return Math.max(1,(base[id]||5)+(trust<=-3?2:trust>=5?-1:0)-(buying?socialRank('charisma'):0));
 }
