@@ -814,6 +814,7 @@ main aside>section,main #turn-dock,main .travel-toolbar,main #stats {background:
 .market-card small {font:500 13px var(--game-text);color:#553b35!important}
 .market-card .market-controls {display:flex;flex-wrap:wrap;gap:5px}
 .market-card .market-controls button {margin:0}
+.market-block{display:block}
 @media(max-width:540px){
  main .fantasy-header{padding:7px 9px}
  .expedition-dock{flex-wrap:wrap}
@@ -1023,6 +1024,11 @@ main :is(#field-guide-title,.vital-head,.toolbar-group>strong,#turn-count),
 #panel .expedition-market h3{color:var(--market-ink)!important}
 #panel .market-card{background:var(--market-tile);border-color:var(--panel-edge)}
 #panel .market-card small{color:var(--market-ink)!important}
+#panel .expedition-market button:focus-visible{
+ outline:2px solid var(--market-ink);
+ outline-offset:2px;
+ box-shadow:0 0 0 2px var(--market-tile);
+}
 #panel .combat-commands button:disabled{
  background:#493e4a;color:#e3d5ce;opacity:1;box-shadow:none;
 }
@@ -5250,10 +5256,15 @@ function expeditionMarket(city){
  const icons=['▥','◆','✦'];
  const cards=goods.map((name,k)=>{
   const buy=price(k),sell=Math.max(1,buy-1),stock=city.stock[k],held=s.bag[k];
-  const buyButton=btn('Купить · '+buy,"expeditionTrade('buy',"+k+")",canTrade&&s.gold>=buy&&stock>0).replace('class=""','class="market-buy"');
-  return `<div class="market-card"><strong><span aria-hidden="true">${icons[k]}</span> ${esc(name)}</strong><small>На рынке ${stock} · У вас ${held}</small><div class="market-controls">${buyButton}${btn('Продать · '+sell,"expeditionTrade('sell',"+k+")",canTrade&&held>0)}</div></div>`;
+  const buyReason=!stock?'Нет в продаже':s.gold<buy?'Не хватает монет':'';
+  const sellReason=held>0?'':'У вас нет этого товара';
+  const turnReason='Не хватает ОХ на сделку';
+  const buyButton=btn('Купить · '+buy,"expeditionTrade('buy',"+k+")",canTrade&&!buyReason,false,canTrade?buyReason:turnReason).replace('class=""','class="market-buy"');
+  const sellButton=btn('Продать · '+sell,"expeditionTrade('sell',"+k+")",canTrade&&!sellReason,false,canTrade?sellReason:turnReason);
+  const reasons=canTrade?[buyReason&&'Покупка · '+buyReason,sellReason&&'Продажа · '+sellReason].filter(Boolean).map(reason=>'<small class="market-block">'+esc(reason)+'</small>').join(''):'';
+  return `<div class="market-card"><strong><span aria-hidden="true">${icons[k]}</span> ${esc(name)}</strong><small>На рынке ${stock} · У вас ${held}</small><div class="market-controls">${buyButton}${sellButton}</div>${reasons}</div>`;
  }).join('');
- return `<section class="expedition-market"><div class="market-head"><h3 tabindex="-1">Рынок</h3><span class="market-balance">${s.gold} мон. · Сделка ${fmt(cost)} ОХ</span></div><div class="market-grid">${cards}</div></section>`;
+ return `<section class="expedition-market"><div class="market-head"><h3 tabindex="-1">Рынок</h3><span class="market-balance">${s.gold} мон. · Сделка ${fmt(cost)} ОХ</span></div>${canTrade?'':'<p class="market-block">Не хватает ОХ на сделку.</p>'}<div class="market-grid">${cards}</div></section>`;
 }
 function market(){
  // Legacy menu: only discovered settlements, no remote quests, stocks or automatic travel.
