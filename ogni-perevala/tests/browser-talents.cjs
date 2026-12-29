@@ -185,6 +185,18 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(pack))assert(value,'pack '+key);
   console.log('browser pack OK',JSON.stringify(pack));
+  const crafting=await run(`(()=>{
+   fresh(42093);s.hero.ready=true;let k=survival();k.recipes.push('herbalInfusion');k.lifeSkills['Медицина']=1;k.resources.herb=3;k.resources.berries=2;
+   makeCraft('herbalInfusion');const fireBlocked=k.resources.herb===3&&k.resources.tonic===0;
+   k.resources.torch=1;makeCraft('herbalInfusion');const fireMade=k.resources.herb===0&&k.resources.berries===0&&k.resources.tonic===1;
+   fresh(42094);s.hero.ready=true;k=survival();k.recipes.push('forgedSpear');k.lifeSkills['Ремесло']=2;k.resources.scrap=2;k.resources.wood=1;k.resources.rope=1;
+   makeCraft('forgedSpear');const forgeBlocked=k.resources.scrap===2&&k.resources.spear===0;
+   s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===2).loc;modal.close();
+   makeCraft('forgedSpear');const forgeMade=k.resources.scrap===0&&k.resources.wood===0&&k.resources.rope===0&&k.resources.spear===1;
+   return {fireBlocked,fireMade,forgeBlocked,forgeMade};
+  })()`);
+  for(const [key,value] of Object.entries(crafting))assert(value,'craft '+key);
+  console.log('browser crafting OK',JSON.stringify(crafting));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
