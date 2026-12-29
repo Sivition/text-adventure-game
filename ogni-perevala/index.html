@@ -435,6 +435,9 @@ main{max-width:none!important;width:100%!important;margin:0!important;padding:8p
 .ogni-feedback.motion-reduced{animation:none}.ogni-feedback.motion-reduced.out{transform:none;transition:none}
 .resident-portrait-art{display:block;width:52px;height:58px;object-fit:cover;object-position:50% 18%;border-radius:8px}
 .resident-portrait-art.large{width:100%;height:auto;max-height:300px;aspect-ratio:4/5}
+.resident-change{margin:8px 0;color:#d1e9ab;font-weight:700}
+.resident-request{padding:8px 10px;border-left:2px solid #c09a5e;background:#18251e;color:#e5d5ad;overflow-wrap:anywhere}
+.resident-overview :is(h3,.resident-consequence){overflow-wrap:anywhere}
 @media(max-width:600px){
  .resident-sheet:has(.resident-portrait-art.large){grid-template-columns:minmax(0,1fr);gap:10px}
  .resident-sheet:has(.resident-portrait-art.large) .resident-portrait-frame{width:auto}
@@ -1811,14 +1814,26 @@ function rate(c,k){
  const stock=c.stock[k],base=[2,3,6][k];
  return Math.max(1,base+(stock===0?3:stock<3?2:stock<6?1:stock>12?-2:stock>8?-1:0)+(c.need===k?1:0));
 }
-function chat(j){
+function conversationUnavailable(n){
+ if(s.finished)return 'Поход завершён';
+ if(phase()===3)return 'Житель отдыхает ночью';
+ if(n.met===s.day)return 'Сегодня вы уже поговорили';
+ if(left()<bill().q)return 'Не хватает очков хода';
+ return '';
+}
+function chat(j,returnToCard=false){
  halt();const t=current(),n=t?.folk?.[j];
- if(!n||s.finished||phase()===3||n.met===s.day||!inside()||!rooms(t).some(r=>r.loc===s.local&&r.id===n.at))return;
+ if(!n||conversationUnavailable(n)||!inside()||!rooms(t).some(r=>r.loc===s.local&&r.id===n.at))return;
  if(!afford())return
+ const before=n.trust;
  n.met=s.day;n.trust++
  if(n.trust===3){s.rep++;s.gold+=4}
  const msg=n.name+' · '+npcVoice(n,t)+(n.trust===3?' Подарок · 4 монеты и 1 славы.':'')
- eventOf(t,msg);note(msg);tick();render();arrive(j,msg.slice(n.name.length+3))
+ const receipt={speech:msg.slice(n.name.length+3),trustDelta:n.trust-before};
+ eventOf(t,msg);note(msg);tick();render();
+ if(returnToCard&&npcPresent(j)){npcInventory(j,null,receipt);return}
+ if(returnToCard&&receipt.trustDelta>0)gameToast('Доверие +'+receipt.trustDelta);
+ arrive(j,receipt.speech);
 }
 
 const lifeSkillNames=['Марафонец','Разведка','Зоркость'],left=()=>32-(s.duo?s.duo.spent:s.time%32),fmt=q=>String(q/4).replace('.',','),mass=()=>s.bag[0]*3+s.bag[1]*5+s.bag[2]+burden()+craftWeight(),capacity=()=>s.trek.team?36:18
@@ -4440,14 +4455,29 @@ function residentPortrait(n,large=false){
  const hash=Array.from(String(n.name||'')).reduce((a,c)=>(a*33+c.charCodeAt(0))>>>0,5381),c=palettes[hash%palettes.length],beard=(Number(n.job)||0)%3===0,wrap=(Number(n.job)||0)%4===1;
  return '<svg class="resident-portrait-svg'+(large?' large':'')+'" viewBox="0 0 160 176" role="img" aria-label="Портрет: '+esc(n.name)+'" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="154" height="170" rx="25" fill="'+c[2]+'"/><path d="M20 171q4-58 45-64h30q41 6 45 64" fill="'+c[2]+'" stroke="#d5b779" stroke-width="3"/><path d="M49 73q0-42 31-42t31 42l-7 25q-23 20-48 0z" fill="'+c[0]+'" stroke="#392b28" stroke-width="4"/><path d="M46 69q-5-47 34-48 39 1 36 49l-12-17q-24 8-46-3z" fill="'+c[1]+'" stroke="#302624" stroke-width="4"/><ellipse cx="66" cy="75" rx="4" ry="3" fill="#241f20"/><ellipse cx="95" cy="75" rx="4" ry="3" fill="#241f20"/><path d="M70 91q9 7 19 0" fill="none" stroke="#713c36" stroke-width="3"/>'+(beard?'<path d="M56 91q24 12 48 0l-7 21q-17 16-34 0z" fill="'+c[1]+'"/>':'')+(wrap?'<path d="M47 58q7-35 33-37 25 3 35 37l-12 5q-20-10-44 0z" fill="#d5b779" stroke="#392b28" stroke-width="4"/>':'')+'<path d="M57 112l23 18 23-18 17 10 14 49H27l13-49z" fill="'+c[2]+'" stroke="#302b27" stroke-width="4"/><path d="M80 130v41" stroke="#d5b779" stroke-width="6"/><circle cx="80" cy="145" r="4" fill="#e6d39c"/></svg>';
 }
-function npcInventory(j,scroll=null){
+function residentConversation(t,n,j,receipt){
+ const trust=Number(n.trust)||0;
+ const trustLabel=trust>=5?'Расположен':trust>=1?'Доброжелателен':trust<=-3?'Не доверяет':'Осторожен';
+ const reason=conversationUnavailable(n);
+ const status=reason||(trust>0?'Вы уже знакомы':'Первая беседа');
+ const role=esc(n.role||jobs[n.job]||'Житель');
+ const city=townIndex(),order=city>=0?orderAt(city):null;
+ const request=order?'<p class="resident-request"><strong>Просьба поселения</strong> · '+esc(order.title)+' · '+esc(goods[order.item])+' ×'+order.qty+'</p>':'';
+ const change=receipt?.trustDelta?'<p class="resident-change" role="status">Доверие '+(receipt.trustDelta>0?'+':'')+receipt.trustDelta+'</p>':'';
+ return '<section class="resident-sheet"><div class="resident-portrait-frame">'+residentPortrait(n,true)+'<span>'+role+'</span></div>'+
+  '<div class="resident-overview"><h3>'+esc(n.name)+'</h3><p class="resident-role">'+role+'</p>'+
+  '<div class="resident-trust"><b>'+trustLabel+'</b><span>Доверие '+trust+' / 10</span><i><em style="width:'+Math.max(0,Math.min(100,(trust+10)*5))+'%"></em></i></div>'+
+  change+'<p class="resident-line">'+(phase()===3&&!receipt?'Разговор можно продолжить утром.':'«'+esc(receipt?.speech||npcVoice(n,t))+'»')+'</p>'+
+  request+'<p class="resident-consequence">'+esc(s.hero?.name||'Путник')+' · '+status+'</p>'+
+  '<div class="resident-answers">'+btn('Расспросить о дороге · '+fmt(bill().q)+' ОХ','chat('+j+',true)',!reason,false,reason)+'</div></div></section>';
+}
+function npcInventory(j,scroll=null,receipt=null){
  if(!npcPresent(j))return;
- const t=current(),n=t.folk[j],inv=npcGoods(j),open=npcTradeOpen(n),cost=bill().q,canTalk=phase()!==3&&n.met!==s.day&&left()>=cost;
+ const t=current(),n=t.folk[j],inv=npcGoods(j),open=npcTradeOpen(n),cost=bill().q;
  const visible=Object.keys(craftItems).filter(id=>inv.visible[id]>0),hidden=inv.inspected?Object.keys(craftItems).filter(id=>inv.hidden[id]>0):[];
  const rows=visible.map(id=>{const price=npcTradePrice(n,id),reason=!open?'Сейчас торговля закрыта':s.gold<price?'Не хватает монет':!roomFor(id)?'В рюкзаке нет места':left()<cost?'Не хватает очков хода':'';return '<article class="npc-good"><span class="npc-good-icon" aria-hidden="true">'+craftIcons[id]+'</span><div class="npc-good-copy"><b>'+esc(craftItems[id])+'</b><small>На прилавке · '+inv.visible[id]+' шт.</small></div><strong class="npc-price">'+price+' <small>мон.</small></strong>'+btn('Купить',"npcBuy("+j+",'"+id+"')",!reason)+'<small class="npc-good-reason">'+reason+'</small></article>'}).join('')+hidden.map(id=>'<article class="npc-good npc-private"><span class="npc-good-icon">'+craftIcons[id]+'</span><div class="npc-good-copy"><b>'+esc(craftItems[id])+'</b><small>Личная вещь · не продаётся</small></div></article>').join('');
  const owned=survival().resources,offers=Object.keys(craftItems).filter(id=>owned[id]>0).map(id=>{const price=Math.max(1,Math.floor(npcTradePrice(n,id)*.6)),reason=!open?'Торговля закрыта':inv.coins<price?'У жителя не хватает монет':left()<cost?'Не хватает очков хода':'';return '<article class="npc-good npc-offer"><span class="npc-good-icon">'+craftIcons[id]+'</span><div class="npc-good-copy"><b>'+esc(craftItems[id])+'</b><small>Ваш предмет · '+owned[id]+' шт.</small></div><strong class="npc-price">'+price+' <small>мон.</small></strong>'+btn('Продать',"npcSell("+j+",'"+id+"')",!reason)+'<small class="npc-good-reason">'+reason+'</small></article>'}).join('');
- const trust=Number(n.trust)||0,trustLabel=trust>=5?'Расположен':trust>=1?'Доброжелателен':trust<=-3?'Не доверяет':'Осторожен';
- box('Встреча · '+n.name,'<section class="resident-sheet"><div class="resident-portrait-frame">'+residentPortrait(n,true)+'<span>'+esc(n.role||jobs[n.job]||'Житель')+'</span></div><div class="resident-overview"><div class="resident-eyebrow">ЖИТЕЛЬ ПОСЕЛЕНИЯ</div><h3>'+esc(n.name)+'</h3><p class="resident-role">'+esc(n.role||jobs[n.job]||'Житель')+'</p><div class="resident-trust"><b>'+trustLabel+'</b><span>Доверие '+trust+' / 10</span><i><em style="width:'+Math.max(0,Math.min(100,(trust+10)*5))+'%"></em></i></div><p class="resident-line">«'+esc(npcVoice(n,t))+'»</p><div class="resident-answers">'+btn(canTalk?'Расспросить о дороге · '+fmt(cost)+' ОХ':n.met===s.day?'Сегодня вы уже поговорили':phase()===3?'Житель отдыхает ночью':'Не хватает очков хода','chat('+j+')',canTalk)+'</div><small class="resident-consequence">Разговор укрепляет знакомство. Торговля меняет запас и монеты.</small></div></section><section id="npc-trade" class="npc-counter"><header><div><h3>Прилавок · '+esc(n.name)+'</h3><p>'+(open?'Торговля открыта':'Торговля закрыта · ночь или отношения')+'</p></div><div class="npc-purses"><span>У вас <b>'+s.gold+'</b> мон.</span><span>У жителя <b>'+inv.coins+'</b> мон.</span></div></header><div class="npc-stock" tabindex="0" aria-label="Товары и предложения жителя"><h4>Купить</h4><div class="npc-goods-grid">'+(rows||'<p class="work-empty">На прилавке пока пусто.</p>')+'</div><h4>Продать</h4><div class="npc-goods-grid">'+(offers||'<p class="work-empty">В рюкзаке нет предметов для продажи.</p>')+'</div></div><footer>'+btn('Осмотреть · '+fmt(cost)+' ОХ','npcInspect('+j+')',left()>=cost&&!inv.inspected)+btn('Попытаться украсть · '+fmt(cost)+' ОХ','npcSteal('+j+')',left()>=cost)+btn('Назад','environment()')+'</footer></section>');
+ box('Встреча · '+n.name,residentConversation(t,n,j,receipt)+'<section id="npc-trade" class="npc-counter"><header><div><h3>Прилавок · '+esc(n.name)+'</h3><p>'+(open?'Торговля открыта':'Торговля закрыта · ночь или отношения')+'</p></div><div class="npc-purses"><span>У вас <b>'+s.gold+'</b> мон.</span><span>У жителя <b>'+inv.coins+'</b> мон.</span></div></header><div class="npc-stock" tabindex="0" aria-label="Товары и предложения жителя"><h4>Купить</h4><div class="npc-goods-grid">'+(rows||'<p class="work-empty">На прилавке пока пусто.</p>')+'</div><h4>Продать</h4><div class="npc-goods-grid">'+(offers||'<p class="work-empty">В рюкзаке нет предметов для продажи.</p>')+'</div></div><footer>'+btn('Осмотреть · '+fmt(cost)+' ОХ','npcInspect('+j+')',left()>=cost&&!inv.inspected)+btn('Попытаться украсть · '+fmt(cost)+' ОХ','npcSteal('+j+')',left()>=cost)+btn('Назад','environment()')+'</footer></section>');
  if(scroll){modal.scrollTop=scroll.dialog;const stock=modal.querySelector('.npc-stock');if(stock)stock.scrollTop=scroll.stock}
 }
 /* VISUAL 05: conversation card and compact merchant tiles. */
