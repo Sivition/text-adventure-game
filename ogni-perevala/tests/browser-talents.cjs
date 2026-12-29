@@ -319,6 +319,26 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(settlement))assert(value,'settlement '+key);
   console.log('browser settlement OK',JSON.stringify(settlement));
+  const duo=await run(`(()=>{
+   localStorage.clear();fresh(42103);startPairDraft('coop');
+   $('who').value='Ада';begin();const first=s.duo?.setup&&s.duo.turn===1;
+   $('who').value='Бор';begin();const created=first&&!s.duo.setup&&s.duo.turn===0&&s.hero.name==='Ада'&&s.duo.other.hero.name==='Бор';
+   s.bag[0]=2;s.gold=5;s.trek.points=1;manage(0,true);
+   const beforeGift={bag:s.bag[0],otherBag:s.duo.other.bag[0],gold:s.gold,otherGold:s.duo.other.gold,p:s.p,otherP:s.duo.other.p};
+   gift(0);gift(-1);const afterGift={bag:s.bag[0],otherBag:s.duo.other.bag[0],gold:s.gold,otherGold:s.duo.other.gold};
+   const transfer=s.bag[0]===beforeGift.bag-1&&s.duo.other.bag[0]===beforeGift.otherBag+1&&s.gold===4&&s.duo.other.gold===beforeGift.otherGold+1;
+   pass();const second=s.duo.turn===1&&s.hero.name==='Бор'&&s.bag[0]===beforeGift.otherBag+1&&s.trek.skills[0]===0;
+   s.trek.points=1;manage(1,true);pass();const returned=s.duo.turn===0&&s.hero.name==='Ада'&&s.trek.skills[0]===1&&s.duo.other.trek.skills[1]===1;
+   const time=s.time;pass();pass();const world=s.time===time+32&&s.duo.turn===0;
+   flushSave();const saved=JSON.parse(localStorage.getItem(storage));const valid=validSaveForLoad(saved)&&saved.duo.turn===0;
+   return {created,transfer,second,returned,world,valid,firstName:s.hero.name,secondName:s.duo.other.hero.name,beforeGift,afterGift,time,timeAfter:s.time};
+  })()`);
+  for(const key of ['created','transfer','second','returned','world','valid'])assert(duo[key],'duo '+key+' '+JSON.stringify(duo));
+  await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
+  for(let i=0;i<80;i++){if(await run('typeof pass')==='function')break;await new Promise(r=>setTimeout(r,50))}
+  const duoReload=await run(`(()=>({turn:s.duo.turn,first:s.hero.name,second:s.duo.other.hero.name,firstSkill:s.trek.skills[0],secondSkill:s.duo.other.trek.skills[1]}))()`);
+  assert.deepEqual(duoReload,{turn:0,first:'Ада',second:'Бор',firstSkill:1,secondSkill:1});
+  console.log('browser duo OK',JSON.stringify(duoReload));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
