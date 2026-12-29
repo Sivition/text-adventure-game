@@ -647,7 +647,7 @@ h3{text-transform:none;letter-spacing:.035em}
 #field-guide-title{font-size:14px!important;min-width:0!important}
 #field-guide-text{font-size:12px!important}
 #field-guide-action{min-height:36px!important;padding:7px 10px!important}
-#hint:empty{display:none!important}
+#hint{box-sizing:border-box;block-size:calc(3lh + 12px);overflow:auto;scrollbar-width:thin}
 @media(min-width:850px){#step-pad{display:none!important}}
 
 /* 1.0.12.52: reserve a dedicated top-right control dock; no header controls underneath */
@@ -974,6 +974,31 @@ main :is(#field-guide-title,.vital-head,.toolbar-group>strong,#turn-count),
 :is(main,#panel,#title-screen) :is(button,h1,h2,h3,h4,summary){overflow-wrap:anywhere}
 #panel :is(.resident-line,.inn-dialog p){line-height:1.55}
 
+
+/* Title navigation and interaction targets. */
+#title-screen{padding-top:62px}
+#title-screen .title-scene{max-height:calc(100dvh - 78px)}
+#title-screen .title-tools{position:absolute;top:12px;right:14px;display:flex;gap:8px;z-index:2}
+#title-screen .title-tools button{width:44px;height:44px;padding:0;font:24px/1 system-ui!important}
+#title-screen .title-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#title-screen .title-actions button:first-child{grid-column:1/-1}
+#title-screen .title-actions button{margin:0;min-height:44px}
+@media(min-width:1051px){main .grid>article>.frame{width:min(100%,92dvh)!important}}
+#panel button.env-object-item:not(:disabled):is(:hover,:active,:focus-visible){transform:translate(-50%,-50%);z-index:5}
+#panel .env-object-item{animation:none}
+#panel .env-object-item span{transition:scale .16s;pointer-events:none}
+#panel .env-object-item:not(:disabled):is(:hover,:focus-visible) span{scale:1.13}
+#panel .env-loot-action{color:#ffdc91}
+#panel button.env-stage-prop:is(:hover,:focus-visible,:active){transform:none}
+.env-stage.env-landscape{height:clamp(240px,38vh,330px)}
+.env-stage .env-scene-caption{bottom:8px;left:8px;max-width:60%}
+.env-stage-prop{width:var(--scene-prop-width);bottom:24%}
+.env-stage-prop-label{font-family:var(--game-text)}
+.env-survey-done{align-self:center;color:#e5d7a4;padding:8px 12px}
+.env-weather-rain{inset:-116px 0 0;background:repeating-linear-gradient(105deg,transparent 0 28.8px,#c5d7d642 29px 30px);animation:env-rain-drift .85s linear infinite;opacity:.48}
+@keyframes env-rain-drift{to{transform:translateY(115.91px)}}
+@media(prefers-reduced-motion:reduce){.env-weather-rain{animation:none}}
+:root[data-motion-reduced] .env-weather-rain{animation:none}
 </style>
 <!-- Embedded fonts: SIL Open Font License 1.1.
 Copyright 2011 Oleg Snarsky, Denis Masharov, Vladimir Rabdu, with Reserved Font Name 'Ruslan', 'Ruslan Display'.
@@ -1173,7 +1198,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </article>
 <aside><section class="sidebar-tools"><h3>Снаряжение и отряд</h3><div id="ui-shortcuts" class="party-summary" aria-label="Сведения об отряде"><div class="party-fact"><span>Груз</span><strong>—</strong></div><div class="party-fact"><span>Спутник</span><strong>—</strong></div></div>
 </section><section id="mission"></section><section id="place"></section><section><h3>Вести с дорог</h3><div id="feed"></div></section></aside></div>
-<div id="title-screen" role="dialog" aria-modal="true" aria-label="Главное меню игры" hidden><div class="title-scene"><div class="title-brand"><div class="title-sub title-series">ХРОНИКИ ПОГРАНИЧЬЯ</div><h2>Огни Перевала</h2><div class="title-sub title-tagline">Истории тех, кто не вернулся</div></div><div class="title-story"><div class="title-story-label" id="title-story-label">ПРЕДАНИЕ ПЕРЕВАЛА</div><p class="title-lore" id="title-lore">За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом, а чужие имена остаются на камнях.</p></div><div class="title-actions" id="title-actions"><button onclick="titleContinue()">Продолжить</button><button onclick="titleNewGame()">Новая игра</button><button onclick="saveLibrary()">Сохранения</button></div><div class="title-foot">Одиночный поход и игра вдвоём · локальные сохранения</div></div></div><div id="ogni-feedback-stack" aria-live="polite" aria-atomic="false"></div><dialog id="panel"></dialog><input id="load" type="file" accept=".json" hidden>
+<div id="title-screen" role="dialog" aria-modal="true" aria-label="Главное меню игры" hidden><div class="title-tools"><button id="title-fullscreen" onclick="toggleGameFullscreen()">⛶</button><button id="title-music" onclick="music()">♫</button></div><div class="title-scene"><div class="title-brand"><div class="title-sub title-series">ХРОНИКИ ПОГРАНИЧЬЯ</div><h2>Огни Перевала</h2><div class="title-sub title-tagline">Истории тех, кто не вернулся</div></div><div class="title-story"><div class="title-story-label" id="title-story-label">ПРЕДАНИЕ ПЕРЕВАЛА</div><p class="title-lore" id="title-lore">За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом, а чужие имена остаются на камнях.</p></div><div class="title-actions" id="title-actions"><button onclick="titleContinue()">Продолжить</button><button onclick="titleNewGame()">Новая игра</button><button onclick="saveLibrary()">Сохранения</button></div><div class="title-foot">Одиночный поход и игра вдвоём · локальные сохранения</div></div></div><div id="ogni-feedback-stack" aria-live="polite" aria-atomic="false"></div><dialog id="panel"></dialog><input id="load" type="file" accept=".json" hidden>
 <style>
 /* VISUAL 05: conversation card and compact merchant tiles. */
 .resident-sheet{display:grid;grid-template-columns:minmax(155px,.72fr) minmax(0,1.7fr);gap:18px;padding:14px;border:1px solid #9a7a48;border-radius:12px;background:linear-gradient(145deg,#344438,#182820)}.resident-portrait-frame{align-self:start;height:max-content;padding:7px;border:2px ridge #b99559;border-radius:12px;background:#17231e}.resident-portrait-frame>span{display:block;padding:7px 2px 1px;text-align:center;color:#e5ca8a;font:600 14px var(--game-text)}.resident-portrait-svg{display:block;width:100%;max-height:270px;border-radius:8px}.resident-overview{min-width:0}.resident-eyebrow{font:700 10px var(--game-text);letter-spacing:.16em;color:#d9bd7a}.resident-overview h3{margin:4px 0!important;font-size:clamp(23px,3vw,34px)!important;color:#f0d496!important}.resident-role{margin:0 0 10px;color:#b9cbb9}.resident-trust{display:grid;grid-template-columns:1fr auto;gap:6px;padding:9px 11px;border:1px solid #726748;border-radius:7px;background:#111d18}.resident-trust b{color:#e7d19b}.resident-trust span{color:#bdc7b5;font-size:13px}.resident-trust i{grid-column:1/-1;display:block;height:7px;overflow:hidden;border-radius:9px;background:#34443a}.resident-trust em{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9b704d,#d9bd76)}.resident-line{margin:12px 0;padding:12px 14px;border-left:3px solid #c5a366;background:#15241e;color:#f0e2c2;line-height:1.55}.resident-answers{display:flex;flex-wrap:wrap;gap:8px}.resident-answers button{flex:1 1 175px}.resident-consequence{display:block;margin-top:9px;color:#b8c5b4;line-height:1.4}.npc-counter{margin-top:14px;padding:12px;border:1px solid #8e7448;border-radius:10px;background:linear-gradient(145deg,#252f27,#111d18)}.npc-counter>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 2px 10px;border-bottom:1px solid #64583e}.npc-counter h3{margin:0;color:#e5c889;font:700 21px var(--game-text)}.npc-counter header p{margin:4px 0 0;color:#b7c5b4}.npc-purses{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.npc-purses span{padding:7px 10px;border:1px solid #766745;border-radius:7px;background:#18251e;color:#d9d4c0;font-size:13px}.npc-purses b{color:#f0d08a}.npc-stock{max-height:min(53vh,460px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2px 4px 6px}.npc-stock h4{margin:12px 0 7px;color:#e1c383;font:700 17px var(--game-text)}.npc-goods-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.npc-good{display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:5px 9px;align-items:center;min-width:0;padding:9px;border:1px solid #756342;border-radius:8px;background:linear-gradient(130deg,#30392d,#192720)}.npc-good-icon{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border:1px ridge #a48b56;border-radius:50%;background:#17251f;color:#e8c77d;font-size:22px}.npc-good-copy{display:grid;min-width:0}.npc-good-copy b{overflow-wrap:anywhere;color:#f0dfb8}.npc-good-copy small{color:#bdc6b3;font-size:12px}.npc-price{grid-column:3;grid-row:1;color:#f0ce84;white-space:nowrap}.npc-price small{font-size:11px}.npc-good button{grid-column:2/4;min-height:38px!important;padding:5px 9px!important;font-size:14px!important}.npc-good-reason{grid-column:2/4;min-height:1em;color:#d9a77c;font-size:11px;line-height:1.25}.npc-private{opacity:.68}.npc-counter>footer{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid #64583e}.npc-counter>footer button{flex:1 1 145px}@media(max-width:620px){.resident-sheet{grid-template-columns:100px minmax(0,1fr);gap:10px;padding:9px}.resident-portrait-svg{max-height:145px}.resident-portrait-frame{padding:4px}.resident-portrait-frame>span{font-size:11px}.resident-line{font-size:14px;padding:9px}.resident-answers{display:grid;grid-template-columns:1fr}.resident-answers button{width:100%}.npc-counter{padding:8px}.npc-counter>header{align-items:flex-start;flex-direction:column}.npc-purses{justify-content:flex-start}.npc-stock{max-height:49vh}.npc-goods-grid{grid-template-columns:1fr}.npc-good{grid-template-columns:38px minmax(0,1fr) auto}.npc-good-icon{width:36px;height:36px}}.env-person-portrait{display:block;flex:0 0 52px;width:52px;height:58px}.env-person-portrait .resident-portrait-svg{width:52px;height:58px;max-height:none}
@@ -1185,7 +1210,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </style>
 </main><script>
 const $=id=>document.getElementById(id);
-function syncFullscreenButton(){const b=$('fullscreen-toggle');if(b){const active=!!document.fullscreenElement;b.textContent=active?'Выйти из полного экрана':'На весь экран ⛶';b.setAttribute('aria-pressed',String(active))}const q=$('quick-fullscreen');if(q){q.textContent=document.fullscreenElement?'▣':'⛶';q.setAttribute('aria-pressed',String(!!document.fullscreenElement));q.title=document.fullscreenElement?'Выйти из полного экрана':'Полный экран'}}
+function syncFullscreenButton(){const b=$('fullscreen-toggle');if(b){const active=!!document.fullscreenElement;b.textContent=active?'Выйти из полного экрана':'На весь экран ⛶';b.setAttribute('aria-pressed',String(active))}for(const q of [$('quick-fullscreen'),$('title-fullscreen')])if(q){q.textContent=document.fullscreenElement?'▣':'⛶';q.setAttribute('aria-pressed',String(!!document.fullscreenElement));q.title=document.fullscreenElement?'Выйти из полного экрана':'Полный экран';q.setAttribute('aria-label',q.title)}}
 async function toggleGameFullscreen(){try{if(document.fullscreenElement){await document.exitFullscreen()}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen()}else{alert('Полноэкранный режим не поддерживается. Используйте F11.')}}catch(e){alert('Браузер не разрешил полноэкранный режим. Нажмите F11.')}syncFullscreenButton()}
 function openGameWindow(){const w=window.open(location.href,'_blank');if(!w){alert('Браузер заблокировал новое окно. Разрешите всплывающие окна или используйте кнопку «На весь экран».')}}
 document.addEventListener('fullscreenchange',syncFullscreenButton);
@@ -2795,7 +2820,7 @@ function cast(){
  }})
 }
 function creator(){
- box(s.duo?'Игрок '+(s.duo.turn+1)+' · создайте героя':'Кем вы были до перехода?',(s.duo?'':'<section>Один игрок — заполните карточку ниже. Для двух на одном устройстве выберите режим.'+modeButtons()+'</section>')+ '<section><p>Ещё минуту назад за окном шумел город. Теперь у дороги стоит каменный столб. На нём мелом выведено «До перевала — три дня».</p><label>Имя <input id="who" maxlength="32" placeholder="Путник"></label> <label>Возраст <input id="years" type="number" min="16" max="110" value="30" style="width:5em"></label><p>Сон <select id="sleepType"><option>Обычный сон</option><option>Крепкий сон</option><option>Чуткий сон</option></select></p><h3>Земная профессия</h3>'+backgrounds.presets.map(([p],i)=>btn(p,'preset('+i+')')).join(' ')+'<p><input id="prof" maxlength="48" placeholder="Своя профессия"></p><h3>Что вы умеете? До трёх компетенций</h3><div class="talents">'+backgrounds.skills.map((v,i)=>'<label><input type="checkbox" id="skill'+i+'"> '+v+'</label>').join('')+'</div><p>Знания открывают местные заказы. Ориентирование и наблюдательность также расширяют обзор.</p><div id="err"></div>'+btn('Перейти в другой мир','begin()',true,true)+' '+btn('Случайная профессия','preset(Math.floor(Math.random()*backgrounds.presets.length))')+'</section>')
+ box(s.duo?'Игрок '+(s.duo.turn+1)+' · создайте героя':'Кем вы были до перехода?',(s.duo?'':'<section>Один игрок — заполните карточку ниже. Для двух на одном устройстве выберите режим.'+modeButtons()+'</section>')+ '<section><p>Ещё минуту назад за окном шумел город. Теперь у дороги стоит каменный столб. На нём мелом выведено «До перевала — три дня».</p><label>Имя <input id="who" maxlength="32" placeholder="Путник"></label> <label>Возраст <input id="years" type="number" min="16" max="110" value="30" style="width:5em"></label><p>Сон <select id="sleepType"><option>Обычный сон</option><option>Крепкий сон</option><option>Чуткий сон</option></select></p><h3>Земная профессия</h3>'+backgrounds.presets.map(([p],i)=>btn(p,'preset('+i+')')).join(' ')+'<p><input id="prof" maxlength="48" placeholder="Своя профессия"></p><h3>Что вы умеете? До трёх компетенций</h3><div class="talents">'+backgrounds.skills.map((v,i)=>'<label><input type="checkbox" id="skill'+i+'"> '+v+'</label>').join('')+'</div><p>Знания открывают местные заказы. Ориентирование и наблюдательность также расширяют обзор.</p><div id="err"></div>'+btn('Перейти в другой мир','begin()',true,true)+' '+btn('Случайная профессия','preset(Math.floor(Math.random()*backgrounds.presets.length))')+(s.duo?'':btn('Назад',"modal.close();if(!$('title-screen').hidden)storyVoice();else titleShow()"))+'</section>')
  preset(s.duo?.turn?1:0)
 }
 function preset(i){
@@ -3380,7 +3405,7 @@ function volume(v){
 }
 function syncMusicButtons(){
  const b=$('music');if(b)b.textContent=musicEnabled?'♫ Выключить музыку':'♫ Включить музыку';
- const q=$('quick-music');if(q){q.textContent=musicEnabled?'♫':'♫̸';q.title=musicEnabled?'Выключить музыку':'Включить музыку';q.setAttribute('aria-label',q.title);q.setAttribute('aria-pressed',String(musicEnabled))}
+ for(const q of [$('quick-music'),$('title-music')])if(q){q.textContent=musicEnabled?'♫':'♫̸';q.title=musicEnabled?'Выключить музыку':'Включить музыку';q.setAttribute('aria-label',q.title);q.setAttribute('aria-pressed',String(musicEnabled))}
 }
 async function music(){
  try{
@@ -3578,6 +3603,23 @@ function paintFog(cols,rows,z,startX,startY,isKnown,isVisible,local){
  ctx.drawImage(fogTexture,-startX*z,-startY*z*hexPitch-z/2,(width+1)*z,(height*hexPitch+1)*z);
  ctx.restore();
 }
+const surveyMarksKey='ogni.map.survey-marks';
+let showSurveyMarks=true;
+try{showSurveyMarks=localStorage.getItem(surveyMarksKey)!=='off'}catch{}
+function toggleSurveyMarks(){
+ showSurveyMarks=!showSurveyMarks;
+ try{localStorage.setItem(surveyMarksKey,showSurveyMarks?'on':'off')}catch{}
+ draw();settings();
+}
+function paintSurveyMarks(){
+ for(const [cell,record] of Object.entries(kit().fieldSurvey||{})){
+  const p=Number(cell);
+  if(!record?.searched||!known(p)||X(p)<ox-2||X(p)>=ox+nx+2||Y(p)<oy-2||Y(p)>=oy+ny+2)continue;
+  const [x,y]=hexXY(p);
+  ctx.fillStyle='#192330';ctx.beginPath();ctx.arc(x+24,y+23,4.7,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#e2d4a0';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+21.5,y+23);ctx.lineTo(x+23.4,y+25);ctx.lineTo(x+26.5,y+21.5);ctx.stroke();
+ }
+}
 function veil(){
  paintFog(nx,ny,32,ox,oy,known,p=>visible.has(p),false);
 }
@@ -3738,7 +3780,8 @@ function stashTake(id){const k=survival(),stash=stashHere();if(!Object.hasOwn(cr
 function stashPanel(){const st=stashHere(),ids=Object.keys(craftItems).filter(id=>st[id]>0);return '<h3 class="work-subtitle">Тайник на этой клетке · '+stashWeight().toFixed(1)+' / '+stashLimit()+' кг</h3><p class="work-caption">Тайник привязан к местности и сохраняется в походе. Вещи можно забрать, вернувшись сюда.</p>'+(ids.length?'<div class="item-grid">'+ids.map(id=>'<div class="item-tile"><div class="item-ico">'+craftIcons[id]+'</div><b>'+esc(craftItems[id])+' ×'+st[id]+'</b>'+btn('Взять',"stashTake('"+id+"')",roomFor(id))+(roomFor(id)?'':'<small class="work-caption">Недостаточно места в рюкзаке.</small>')+'</div>').join('')+'</div>':'<div class="work-empty">Тайник пуст.</div>')}
 function groundHere(){const k=survival(),key=String(s.p)+(inside()?':local:'+s.local:'');if(!k.ground[key]||typeof k.ground[key]!=='object')k.ground[key]={};return k.ground[key]}
 function dropCraft(id){const k=survival();if(!Object.hasOwn(craftItems,id)||!k.resources[id])return;k.resources[id]--;const g=groundHere();g[id]=(g[id]||0)+1;if(k.equipped===id&&!k.resources[id])k.equipped='';note('Положено на землю: '+craftItems[id]);render();inventory()}
-function takeGround(id){const k=survival(),g=groundHere();if(!Object.hasOwn(craftItems,id)||!g[id])return;if(!roomFor(id)){note('В рюкзаке не хватает места.');inventory();return}g[id]--;k.resources[id]++;note('Подобрано: '+craftItems[id]);render();inventory()}
+function takeGround(id,returnTo=inventory){const k=survival(),g=groundHere();if(!Object.hasOwn(craftItems,id)||!g[id])return;if(!roomFor(id)){note('В рюкзаке не хватает места.');returnTo();return}g[id]--;k.resources[id]++;note('Подобрано: '+craftItems[id]);render();returnTo()}
+function takeSceneGround(id){takeGround(id,environment)}
 function groundPanel(){const g=groundHere(),ids=Object.keys(craftItems).filter(id=>g[id]>0);return '<h3 class="work-subtitle">Предметы на земле</h3>'+(ids.length?'<div class="item-grid">'+ids.map(id=>'<div class="item-tile"><div class="item-ico">'+craftIcons[id]+'</div><b>'+esc(craftItems[id])+' ×'+g[id]+'</b>'+btn('Подобрать',"takeGround('"+id+"')",roomFor(id))+'</div>').join('')+'</div>':'<div class="work-empty">Здесь ничего не оставлено.</div>')}
 
 // 1.0.12.59: portable workshop and repairs. Both are location-bound and save-safe.
@@ -4373,10 +4416,6 @@ function settlementPanel(){
 // Persistent discoveries belong to the current hero and cell.
 function fieldSceneAllowed(){return !s.finished&&!inside()&&!current()&&!combatRecord()}
 function surveySource(){return kit().fieldSurvey?.[s.p]?.source||''}
-function plainSurveyAllowed(){
- return fieldSceneAllowed()&&![14,15,16,17,19,32,33].includes(s.tile[s.p])&&
-  !objectAt().some(o=>['tree','rock','ravine','altar'].includes(o.id));
-}
 function surveyCost(){return 4*(1+worldHash(s.p,819)%2)}
 function revealCellSource(){
  const records=kit().fieldSurvey??={};
@@ -4388,15 +4427,13 @@ function revealCellSource(){
 }
 function surveyCell(){
  const cost=surveyCost();
- if(!plainSurveyAllowed()||kit().fieldSurvey?.[s.p]?.surveyed||left()<cost)return;
+ if(!fieldSceneAllowed()||kit().fieldSurvey?.[s.p]?.searched||left()<cost)return;
  tick(cost);
  revealCellSource();
- const roll=worldHash(s.p,827)%4;
- if(roll<2){
-  const found=roll===0?'branch':'stone',ground=groundHere();
-  ground[found]=(ground[found]||0)+1;
-  note('На земле найдено: '+craftItems[found]+'.');
- }
+ kit().fieldSurvey[s.p].searched=true;
+ const ground=groundHere();
+ ground.stone=(ground.stone||0)+1;
+ note('На земле найден камень.');
  render();environment();
 }
 function fieldWaterRisk(){return surveySource()==='marsh'?70:35}
@@ -4469,12 +4506,12 @@ function fieldStorage(){
 }
 function sceneCampControls(){
  if(!fieldSceneAllowed())return '';
- const site=campSite(),searched=kit().fieldSurvey?.[s.p]?.surveyed;
+ const site=campSite(),searched=kit().fieldSurvey?.[s.p]?.searched;
  const overview=site?campStructures.filter(b=>campStructureBuilt(b.id)&&b.id!=='hearth').map(b=>
   btn(b.name,b.id==='bench'?'crafting()':b.id==='shelter'?'camp()':'fieldStorage()')
  ).join(''):'';
  return '<div class="env-actions">'+btn(site?'Построить на стоянке':'Устроить стоянку','sceneBuilding()')+overview+
-  (plainSurveyAllowed()&&!searched?btn('Обследовать местность · '+fmt(surveyCost())+' ОХ','surveyCell()',left()>=surveyCost()):'')+'</div>';
+  (searched?'<span class="env-survey-done">Местность обследована</span>':btn('Обследовать местность · '+fmt(surveyCost())+' ОХ','surveyCell()',left()>=surveyCost(),true))+'</div>';
 }
 function campConstruction(){
  const k=survival(),site=campSite(),r=k.resources,canPlace=!inside()&&!current()&&!s.finished;
@@ -4633,6 +4670,7 @@ function draw(){
  }
  veil();paintRoute(route,false)
  terrainAtmosphere(false)
+ if(showSurveyMarks)paintSurveyMarks();
  if(!inside()&&Number.isInteger(s.navTarget)&&s.navTarget>=0&&s.navTarget<N){const q=s.navTarget,[x,y]=hexXY(q);if(x>=0&&y>=0&&x<nx*32&&y<ny*32){ctx.strokeStyle='#ffcb55';ctx.lineWidth=2;hexShape(x,y,32,.79);ctx.stroke()}}
  const [hx,hy]=hexXY(s.p);hexEdge(hx,hy,32,true);paintTraveller(hx,hy,32)
  for(const label of labels)paintMapLabel(...label);
@@ -5064,7 +5102,7 @@ const objectTransferCost=1;
 function canTransferObject(){if(s.finished)return false;if(left()>=objectTransferCost)return true;gameToast('Для переноса предмета нужно 0,25 ОХ. Завершите ход.','warn');return false}
 function itemTable(items,action,allowed=true){const ids=Object.keys(craftItems).filter(id=>items[id]>0);return '<div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Предмет</th><th>Шт.</th><th>Вес</th><th>Действие</th></tr></thead><tbody>'+(ids.length?ids.map(id=>'<tr><td><span class="inv-symbol">'+craftIcons[id]+'</span> '+esc(craftItems[id])+'</td><td>'+items[id]+'</td><td>'+((craftWeights[id]||0)*items[id]).toFixed(1)+' кг</td><td>'+btn(action==='objectTake'?'Взять':'Подобрать',action+"('"+id+"')",allowed&&roomFor(id))+'</td></tr>').join(''):'<tr><td colspan="4">Нет видимых предметов</td></tr>')+'</tbody></table></div>'}
 function cellPeople(){const t=current();if(!t||!inside())return [];const room=rooms(t).find(x=>x.loc===s.local);return t.folk.map((n,j)=>({n,j})).filter(({n})=>room&&n.at===room.id)}
-function cellSummary(){const t=current();if(!t||!inside())return 'Дикая местность · клетка '+s.p;const r=rooms(t).find(x=>x.loc===s.local);return t.name+' · '+(r?r.name:'улица')+' · клетка '+(s.local%13+1)+','+(Math.floor(s.local/13)+1)}
+function cellSummary(){const t=current();if(!t||!inside())return t?.name||envTerrain().name;const r=rooms(t).find(x=>x.loc===s.local);return t.name+' · '+(r?r.name:'улица')}
 function containerContents(items,cb,allowed){const ids=Object.keys(craftItems).filter(id=>items[id]>0);return ids.length?'<div class="item-grid">'+ids.map(id=>'<div class="item-tile"><div class="item-ico">'+craftIcons[id]+'</div><b>'+esc(craftItems[id])+' ×'+items[id]+'</b>'+btn('Взять',cb+"('"+id+"')",allowed&&roomFor(id))+'</div>').join('')+'</div>':'<p class="work-empty">Видимых предметов нет.</p>'}
 // Illustrated scene is derived only from the current world state; no new save fields.
 function envArtwork(id){
@@ -5095,9 +5133,11 @@ function envTerrain(){
  if(t===18||site.includes('болот'))return {id:'marsh',name:'Сырые низины'};
  if(t===16)return {id:'road',name:'Дорога к дозорной башне'};
  if(t===14||t===15)return {id:'town',name:'Окрестности поселения'};
- if(t===13)return {id:'marsh',name:'Берег реки'};
+ if(s.land[s.p]===4)return {id:'marsh',name:'Река'};
+ if([20,21].includes(t))return {id:'road',name:'Мост через реку'};
+ if(byWater())return {id:'marsh',name:'Берег реки'};
  if(t===17)return {id:'forest',name:'Лесозаготовки'};
- return {id:'road',name:'Путь через предгорья'};
+ return {id:'road',name:t===6?'Дорога через предгорья':'Предгорья'};
 }
 // Scenery is derived from the tile index: revisiting a cell never rerolls its decoration.
 function envSceneSeed(){
@@ -5134,7 +5174,7 @@ function envLandscape(){
   marsh:'<span class="env-tree t2"></span><span class="env-detail env-reeds"></span><span class="env-detail env-water"></span><span class="env-detail env-mist"></span>',
   mountains:'<span class="env-detail env-boulder b1"></span><span class="env-detail env-boulder b2"></span><span class="env-detail env-scree"></span>'
  };
- return '<div class="env-landscape env-biome-'+terrain.id+' env-variant-'+variation.variant+(night?' env-night':'')+'" role="group" aria-label="'+esc(terrain.name)+(night?', ночь':'')+'"><div class="env-sky"><span class="env-moon"></span></div><div class="env-ridge env-ridge-far"></div><div class="env-ridge env-ridge-near"></div><div class="env-scenery">'+scenery[terrain.id]+variation.markup+'</div><div class="env-ground"></div>'+envSceneWeather()+'<div class="env-scene-caption"><b>'+esc(terrain.name)+'</b><small>'+esc(cellSummary())+'</small></div></div>';
+ return '<div class="env-landscape env-biome-'+terrain.id+' env-variant-'+variation.variant+(night?' env-night':'')+'" role="group" aria-label="'+esc(terrain.name)+(night?', ночь':'')+'"><div class="env-sky"><span class="env-moon"></span></div><div class="env-ridge env-ridge-far"></div><div class="env-ridge env-ridge-near"></div><div class="env-scenery">'+scenery[terrain.id]+variation.markup+'</div><div class="env-ground"></div>'+envSceneWeather()+'<div class="env-scene-caption"><b>'+esc(terrain.name)+'</b></div></div>';
 }
 
 function envLoot(items,action,allowed=true){
@@ -5162,7 +5202,7 @@ function envSceneObjects(){
  }).join('');
 }
 function envSceneGround(){
- return Object.keys(craftItems).filter(id=>groundHere()[id]>0).slice(0,5).map(id=>'<button class="env-stage-item" onclick="takeGround(\''+id+'\')" title="Подобрать: '+esc(craftItems[id])+' ×'+groundHere()[id]+'" aria-label="Подобрать '+esc(craftItems[id])+'">'+(craftIcons[id]||'◆')+'</button>').join('');
+ return Object.keys(craftItems).filter(id=>groundHere()[id]>0).slice(0,5).map(id=>'<button class="env-stage-item" onclick="takeSceneGround(\''+id+'\')" title="Подобрать: '+esc(craftItems[id])+' ×'+groundHere()[id]+'" aria-label="Подобрать '+esc(craftItems[id])+'">'+(craftIcons[id]||'◆')+'</button>').join('');
 }
 function envObjectVisibleItems(x){
  const o=x.obj,d=x.data;
@@ -5173,7 +5213,7 @@ function envObjectVisibleItems(x){
  return ids.map((id,i)=>{
   const [px,py]=positions[i%positions.length];
   const disabled=o.owner==='town'||!roomFor(id);
-  return '<button class="env-object-item" style="--item-x:'+px+'%;--item-y:'+py+'%;--item-delay:'+(i*60)+'ms" onclick="objectTake(\''+id+'\')" '+(disabled?'disabled title="Нельзя взять"':'title="'+(o.owner==='merchant'?'Купить':'Взять')+' '+esc(craftItems[id])+'"')+'><span>'+(craftIcons[id]||'◆')+'</span><small>'+esc(craftItems[id])+' ×'+d.items[id]+'</small></button>';
+  return '<button class="env-object-item" style="--item-x:'+px+'%;--item-y:'+py+'%;--item-delay:'+(i*60)+'ms" onclick="objectTake(\''+id+'\')" '+(disabled?'disabled title="Нельзя взять"':'title="'+(o.owner==='merchant'?'Купить':'Взять')+' '+esc(craftItems[id])+'"')+'><span>'+(craftIcons[id]||'◆')+'</span><small>'+esc(craftItems[id])+' ×'+d.items[id]+'</small>'+(disabled?'':'<small class="env-loot-action">'+(o.owner==='merchant'?'Купить':'Взять')+'</small>')+'</button>';
  }).join('');
 }
 let activeObject='',activeObjectState=null;
@@ -5200,7 +5240,7 @@ function environment(){
  if(combatWorldLocked()||!s||!s.hero)return;
  const landscape=envLandscape().replace('env-landscape ','env-landscape env-stage ').replace('<div class="env-scene-caption">',envSceneObjects()+'<div class="env-stage-items">'+envSceneGround()+'</div><div class="env-scene-caption">');
  const people=cellPeople().map(({n,j})=>'<button class="env-person" onclick="npcInventory('+j+')">'+residentPortrait(n)+'<span><b>'+esc(n.name)+'</b><small>'+esc(n.job??'Житель')+'</small></span></button>').join('');
- box('Окружение · '+cellSummary(),'<div class="env-panel env-illustrated">'+landscape+sceneCampControls()+'<div class="env-scene-hint">Нажмите на объект, чтобы осмотреть его. Предметы с земли можно подобрать отдельно.</div>'+(people?'<div class="env-scene-section"><h3 class="env-subtitle">Жители</h3><div class="env-people">'+people+'</div></div>':'')+'<details class="env-drawer"><summary>Все предметы на земле</summary>'+envLoot(groundHere(),'takeGround')+'</details><details class="env-drawer"><summary>Тайник</summary>'+envLoot(stashHere(),'stashTake')+'</details><div class="env-actions">'+btn('Рюкзак','inventory()')+btn('Назад к игре','modal.close()')+'</div></div>');
+ box('Местность · '+cellSummary(),'<div class="env-panel env-illustrated">'+landscape+sceneCampControls()+'<div class="env-scene-hint">Нажмите на объект, чтобы осмотреть его. Предметы с земли можно подобрать отдельно.</div>'+(people?'<div class="env-scene-section"><h3 class="env-subtitle">Жители</h3><div class="env-people">'+people+'</div></div>':'')+'<details class="env-drawer"'+(Object.values(groundHere()).some(n=>n>0)?' open':'')+'><summary>Предметы на земле</summary>'+envLoot(groundHere(),'takeSceneGround')+'</details><details class="env-drawer"><summary>Тайник</summary>'+envLoot(stashHere(),'stashTake')+'</details><div class="env-actions">'+btn('Рюкзак','inventory()')+btn('Назад к игре','modal.close()')+'</div></div>');
 }
 function openObject(id){
  const x=getObject(id);if(!x||s.finished)return;selectObject(x);
@@ -5444,7 +5484,7 @@ function restoreBackup(){
  render();settings();if(!s.hero.ready)creator();
 }
 function settings(){
- box('Мир №'+s.seed,oddsPanel()+motionSettings()+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Контрольная точка','saveLibrary()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section>Вероятность ярмарки на рассвете <output id="prob">'+s.chance+'%</output><input type="range" value="'+s.chance+'" oninput="s.chance=+this.value;document.getElementById(\'prob\').textContent=this.value+\'%\';save()"></section><section>Номер нового мира<input id="seed" type="number" value="'+Math.floor(Math.random()*1e8)+'">'+btn('Начать новый поход','restart()')+'</section>')
+ box('Мир №'+s.seed,oddsPanel()+motionSettings()+'<section><h3>Карта</h3>'+btn('Отметки осмотра · '+(showSurveyMarks?'вкл.':'выкл.'),'toggleSurveyMarks()')+'</section>'+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Контрольная точка','saveLibrary()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section>Вероятность ярмарки на рассвете <output id="prob">'+s.chance+'%</output><input type="range" value="'+s.chance+'" oninput="s.chance=+this.value;document.getElementById(\'prob\').textContent=this.value+\'%\';save()"></section><section>Номер нового мира<input id="seed" type="number" value="'+Math.floor(Math.random()*1e8)+'">'+btn('Начать новый поход','restart()')+'</section>')
 }
 function loadFile(kind){$('load').dataset.kind=kind;$('load').click()}
 $('load').onchange=async function(){
@@ -5463,7 +5503,7 @@ $('load').onchange=async function(){
  if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null}
  s=data;lastSavedJSON=null;lastVerifiedJSON=null;upgrade();settle();equip();cast();flushSave()
  }
- render();modal.close();if(!s.hero.ready)creator()
+ render();modal.close();if(this.dataset.kind==='save'){if(s.hero.ready)titleHide();else titleShow()}
  }catch(e){s=old;lastSavedJSON=oldSavedJSON;lastVerifiedJSON=oldVerifiedJSON;alert(e.message)}finally{this.value=''}
 }
 // In-game field guide: marker meanings are derived from the actual map renderer and game rules.
@@ -5492,14 +5532,14 @@ function help(){
 let titleHasSave=false;
 function titleShow(){
  finishCombatPresentation();
- syncMusicTheme();const el=$('title-screen');el.hidden=false;
+ const el=$('title-screen');el.hidden=false;syncMusicTheme();syncFullscreenButton();syncMusicButtons();
+ $('title-lore').textContent='За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом.';
  $('title-story-label').textContent='ГЛАВНОЕ МЕНЮ';$('title-actions').innerHTML='<button onclick="titleContinue()">'+(s.hero?.ready?'Продолжить поход':'Создать героя')+'</button><button onclick="newJourneyMenu()">Новый поход</button><button onclick="saveLibrary()">Сохранения</button><button onclick="settings()">Настройки</button>';
  el.querySelector('.title-foot').textContent=s.hero?.ready?'День '+s.day+' · '+(s.duo?'Ходит: '+s.hero.name+' · '+(s.duo.mode==='coop'?'вместе':'соперники'):'Одиночный поход')+' · Мир №'+s.seed:'Новый путь · одиночный поход или игра вдвоём';
- el.querySelector('button')?.focus({preventScroll:true});
+ el.querySelector('#title-actions button')?.focus({preventScroll:true});
 }
-function startTitleMusic(){if(!musicEnabled)music();else syncMusicTheme()}
 function titleHide(){ $('title-screen').hidden=true;syncMusicTheme();$('map').focus({preventScroll:true}) }
-function titleContinue(){startTitleMusic();titleHide();if(!s.hero?.ready)storyBegin()}
+function titleContinue(){if(s.hero?.ready)titleHide();else storyBegin()}
 function newJourneyMenu(){
  box('Начать новый поход','<div class="chronicle-book"><section>'+btn('Один герой','titleNewGame()')+modeButtons()+
   '<p>Здесь можно начать сначала или выбрать поход вдвоём.</p></section></div>');
@@ -5519,7 +5559,7 @@ function titleNewGame(){
 function startSoloJourney(){
  if(modal.open)modal.close();
  create(Math.floor(Math.random()*1e8));upgrade();settle();equip();cast();render();
- titleHasSave=false;startTitleMusic();storyBegin();
+ titleHasSave=false;storyBegin();
 }
 function storyScene(lore,buttons){
  const el=$('title-screen');el.hidden=false;syncMusicTheme();
@@ -5529,13 +5569,12 @@ function storyScene(lore,buttons){
  el.querySelector('#title-actions button')?.focus({preventScroll:true});
 }
 function storyBegin(){
- storyScene('Обычный вечер. Вы стоите на остановке, разглядывая мокрый асфальт. Автобус задерживается. Фонари мигают, а вокруг почему-то становится тихо. Даже дождь застывает в воздухе.<p class="story-voice">— Слышишь ли ты меня, странник?</p>', '<button onclick="storyVoice()">Оглянуться</button>');
+ storyScene('Обычный вечер. Вы стоите на остановке, разглядывая мокрый асфальт. Автобус задерживается. Фонари мигают, а вокруг почему-то становится тихо. Даже дождь застывает в воздухе.<p class="story-voice">— Слышишь ли ты меня, странник?</p>', '<button onclick="storyVoice()">Оглянуться</button><button onclick="titleShow()">Назад в меню</button>');
 }
 function storyVoice(){
- storyScene('Мир вокруг рассыпается на искры. Сквозь темноту доносится голос, которому невозможно определить ни возраст, ни пол.<p class="story-voice">— Кем ты станешь по ту сторону перевала? Воином? Мастером? Тем, кто умеет выживать?</p><p class="story-choice">Тебе предлагают ответить, но ты ещё помнишь свою прежнюю жизнь.</p>', '<button onclick="storyIdentity(false)">Я сам решу, кто я</button><button onclick="storyIdentity(true)">Мне всё равно. Пусть решит судьба</button>');
+ storyScene('Мир вокруг рассыпается на искры. Сквозь темноту доносится голос, которому невозможно определить ни возраст, ни пол.<p class="story-voice">— Кем ты станешь по ту сторону перевала? Воином? Мастером? Тем, кто умеет выживать?</p><p class="story-choice">Тебе предлагают ответить, но ты ещё помнишь свою прежнюю жизнь.</p>', '<button onclick="storyIdentity(false)">Я сам решу, кто я</button><button onclick="storyIdentity(true)">Мне всё равно. Пусть решит судьба</button><button onclick="storyBegin()">Назад</button>');
 }
 function storyIdentity(random){
- titleHide();
  if(random){
   const i=Math.floor(Math.random()*backgrounds.presets.length),row=backgrounds.presets[i];
   const names=['Странник','Путник','Безымянный','Скиталец','Заблудший'];
@@ -5571,7 +5610,7 @@ function loadCheckpoint(){
  s=point;lastSavedJSON=null;lastVerifiedJSON=null;upgrade();settle();equip();cast();flushSave();
  modal.close();titleHide();render();
 }
-function titleLoad(){titleHide();loadFile('save')}
+function titleLoad(){loadFile('save')}
 function titlePrologue(){
  const el=$('title-screen');el.hidden=false;syncMusicTheme();
  $('title-story-label').textContent='НАЧАЛО ПУТИ';$('title-lore').textContent='Последний знакомый звук — далёкий гул города. Затем тишина. Под ногами холодный камень, над дорогой незнакомые звёзды. На дорожном столбе вырезано: «До перевала — три дня». Вдалеке вспыхивает одинокий огонь. Кто-то ещё ждёт.';
@@ -5583,9 +5622,8 @@ titleHasSave=!!s
 if(!s)create(Math.floor(Math.random()*1e8))
 upgrade();settle();equip();cast();ensureRecoveryCommitted()
 art.src='data:image/png;base64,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'
-render()
 titleShow()
-syncMusicButtons()
+render()
 
 
 // UI-09: visual feedback derives from actual before/after state, never predicted costs.
