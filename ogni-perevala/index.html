@@ -1252,8 +1252,11 @@ function hexXY(p,local=false){
  return [(p%w-(local?0:ox)+.5*(row&1))*z,(row-(local?0:oy))*z*hexPitch];
 }
 function hexShape(x,y,z,scale=1){
+ ctx.beginPath();appendHex(x,y,z,scale);
+}
+function appendHex(x,y,z,scale){
  const cx=x+z/2,cy=y+z/2,r=z/Math.sqrt(3)*scale,d=z/2*scale;
- ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+d,cy-r/2);ctx.lineTo(cx+d,cy+r/2);
+ ctx.moveTo(cx,cy-r);ctx.lineTo(cx+d,cy-r/2);ctx.lineTo(cx+d,cy+r/2);
  ctx.lineTo(cx,cy+r);ctx.lineTo(cx-d,cy+r/2);ctx.lineTo(cx-d,cy-r/2);ctx.closePath();
 }
 function hexBoard(cols,rows,z){
@@ -1931,16 +1934,7 @@ function paintTown(){
   if(t.type==='Деревня'&&i===71)sprite(9,i)
  }
  terrainAtmosphere(true);
- // Draw unexplored cells as dense fog; explored but unseen cells retain a dim memory.
- for(let i=0;i<143;i++){
-  const [x,y]=hexXY(i,true);hexShape(x,y,40);
-  if(!localKnown(i)){
-   ctx.fillStyle='#07101a';ctx.fill();
-   const v=visualHash(i+s.seed);ctx.fillStyle='#182431';ctx.fillRect(x+5+v%21,y+6+(v>>>8)%23,2,2);
-  }else if(!localVisible(i)){
-   ctx.fillStyle='rgba(10,23,28,.38)';ctx.fill();
-  }
- }
+ paintFog(13,11,40,0,0,localKnown,localVisible,true);
  for(const r of rows){
   if(!localVisible(r.loc))continue;
   let [x,y]=hexXY(r.loc,true);x+=20
@@ -3528,49 +3522,64 @@ function observe(){
 }
 const known=p=>!!s.trek.memory?.[p]
 const mistCache=new Map()
-function fogEdges(p){
- return (X(p)>0&&known(p-1)?1:0)|(X(p)<W-1&&known(p+1)?2:0)|(known(p-W)?4:0)|(known(p+W)?8:0);
+// A single low-resolution field of layered noise, sampled in map coordinates.
+let fogTexture;
+function fogNoise(x,y,layer){
+ const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;
+ const u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+ const sample=(dx,dy)=>visualHash((ix+dx)*92821+(iy+dy)*68917+layer*31769)/4294967295;
+ const top=sample(0,0)*(1-u)+sample(1,0)*u;
+ const bottom=sample(0,1)*(1-u)+sample(1,1)*u;
+ return top*(1-v)+bottom*v;
 }
-function mist(c,x,y,p,edges){
- // Painted, seed-stable fog. It conceals terrain without implying its layout.
- const seed=visualHash((p+1)^Math.imul(s.seed||17,17837));
- const fog=c.createLinearGradient(x,y,x+29,y+31);fog.addColorStop(0,'#303a32');fog.addColorStop(.52,'#26322e');fog.addColorStop(1,'#1b2929');c.fillStyle=fog;c.fillRect(x,y,32,34);
- const gx=x+7+(seed%17),gy=y+6+((seed>>>8)%19),glow=c.createRadialGradient(gx,gy,0,gx+5,gy+4,20);
- glow.addColorStop(0,'#c4b99820');glow.addColorStop(.55,'#a9b0a10c');glow.addColorStop(1,'#a9b0a100');c.fillStyle=glow;c.fillRect(x,y,32,34);
- const h=visualHash(seed+7919),sx=x+((h>>>2)%31),sy=y+((h>>>9)%31),ex=x+((h>>>15)%31),ey=y+((h>>>21)%31);
- c.strokeStyle='#c2c1aa16';c.lineWidth=3;c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(x+7+(h%18),y+8+((h>>>6)%17),ex,ey);c.stroke();
- for(let i=0;i<3;i++){const g=visualHash(seed+i*977);c.fillStyle=i===0?'#d7cfb044':'#b8bca628';c.beginPath();c.arc(x+5+g%22,y+6+(g>>>8)%21,.7+(g>>>16)%2*.22,0,Math.PI*2);c.fill()}
- // Open borders feather into discovered cells instead of making a square seam.
- c.globalAlpha=.12;c.fillStyle='#c1c0ac';if(edges&1)c.fillRect(x,y,2,34);if(edges&2)c.fillRect(x+30,y,2,34);if(edges&4)c.fillRect(x,y,32,2);if(edges&8)c.fillRect(x,y+31,32,2);c.globalAlpha=1;
-}
-const fogTiles=new Map();
-let fogAtlasSeed=null,fogAtlasScale=1;
-function cachedFog(p){
- const edges=fogEdges(p),cached=fogTiles.get(p);
- if(cached?.edges===edges)return cached.texture;
+function makeFogTexture(){
  const texture=document.createElement('canvas');
- texture.width=32*fogAtlasScale;texture.height=34*fogAtlasScale;
+ texture.width=160;texture.height=112;
  const fog=texture.getContext('2d');
- fog.scale(fogAtlasScale,fogAtlasScale);
- mist(fog,0,0,p,edges);
- fogTiles.set(p,{edges,texture});
+ const pixels=fog.createImageData(texture.width,texture.height);
+ for(let y=0;y<texture.height;y++)for(let x=0;x<texture.width;x++){
+  const broad=fogNoise(x/21,y/13,1);
+  const folds=fogNoise(x/9+broad,y/7,2);
+  const detail=fogNoise(x/4,y/3,3);
+  const cloud=Math.pow(.58*broad+.32*folds+.10*detail,1.35);
+  const offset=(y*texture.width+x)*4;
+  pixels.data[offset]=23+cloud*68;
+  pixels.data[offset+1]=29+cloud*73;
+  pixels.data[offset+2]=44+cloud*82;
+  pixels.data[offset+3]=255;
+ }
+ fog.putImageData(pixels,0,0);
  return texture;
 }
+function paintFog(cols,rows,z,startX,startY,isKnown,isVisible,local){
+ const width=local?cols:W,height=local?rows:H,pad=local?0:2;
+ ctx.beginPath();
+ for(let row=startY-pad;row<startY+rows+pad;row++)for(let col=startX-pad;col<startX+cols+pad;col++){
+  if(col<0||col>=width||row<0||row>=height)continue;
+  const p=row*width+col;
+  if(isKnown(p)&&!isVisible(p))appendHex(...hexXY(p,local),z,1.012);
+ }
+ ctx.fillStyle=local?'rgba(13,22,42,.40)':'rgba(13,22,42,.65)';
+ ctx.fill();
+ ctx.beginPath();
+ let hasFog=false;
+ for(let row=startY-pad;row<startY+rows+pad;row++)for(let col=startX-pad;col<startX+cols+pad;col++){
+  if(col<0||col>=width||row<0||row>=height)continue;
+  const p=row*width+col;
+  if(isKnown(p))continue;
+  appendHex(...hexXY(p,local),z,1.012);
+  hasFog=true;
+ }
+ if(!hasFog)return;
+ fogTexture??=makeFogTexture();
+ ctx.save();
+ ctx.clip();
+ ctx.imageSmoothingEnabled=true;
+ ctx.drawImage(fogTexture,-startX*z,-startY*z*hexPitch-z/2,(width+1)*z,(height*hexPitch+1)*z);
+ ctx.restore();
+}
 function veil(){
- const scale=board.width>mapWidth?2:1;
- if(s.seed!==fogAtlasSeed||scale!==fogAtlasScale){
-  fogTiles.clear();fogAtlasSeed=s.seed;fogAtlasScale=scale;
- }
- for(let j=-2;j<ny+2;j++)for(let i=-2;i<nx+2;i++){
-  if(ox+i<0||ox+i>=W||oy+j<0||oy+j>=H)continue;
-  const p=at(ox+i,oy+j),[x,y]=hexXY(p)
-  if(!known(p)){
-   const fog=cachedFog(p);
-   ctx.save();hexShape(x,y,32);ctx.clip();ctx.imageSmoothingEnabled=true;
-   ctx.drawImage(fog,x,y-3,32,34*1.2);ctx.restore();
-  }
-  else if(!visible.has(p)){ctx.fillStyle='#182326b8';hexShape(x,y,32);ctx.fill();ctx.strokeStyle='#9b9d8b24';ctx.lineWidth=1;hexShape(x,y,32,.92);ctx.stroke()}
- }
+ paintFog(nx,ny,32,ox,oy,known,p=>visible.has(p),false);
 }
 
 const cfg={"temperature":[7,15,5,-2],"foodPrice":2,"meal":45,"hunger":8,"gear":[["Палатка",9,4,5],["Спальник",6,2,8],["Тёплый плащ",5,1,5]]}
