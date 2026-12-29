@@ -2369,6 +2369,11 @@ const regionalWitnesses=[
 ];
 const socialTalents={insight:'Проницательность',charisma:'Харизма'};
 function socialRank(id){return Math.max(0,Math.min(2,Number(s.trek.socialTalents?.[id])||0))}
+const travelPointLimit=6;
+function earnedTravelPoints(){
+ const t=s.trek;
+ return t.points+t.skills.reduce((sum,rank)=>sum+rank,0)+Object.keys(socialTalents).reduce((sum,id)=>sum+socialRank(id),0);
+}
 function studySocialTalent(id){
  if(s.finished||combatRecord()||!Object.hasOwn(socialTalents,id)||s.trek.points<1||socialRank(id)>=2)return;
  (s.trek.socialTalents??={})[id]=socialRank(id)+1;
@@ -2521,7 +2526,7 @@ function stride(p,local){
   if(risk()&&rand(100)<risk()&&t.wound<3){t.wound++;hurt(t,12,'Ушиб при падении');note('Вы оступились. Рана · +0,25 ОХ к действиям. Лечение доступно в меню отряда.')}
  }
  t.steps++;t.tired=Math.min(30,t.tired+1);stepVitals(t)
- if(t.steps%40===0&&t.points+t.skills.reduce((a,b)=>a+b,0)<6){t.points++;note('Получено очко навыка. Откройте «Отряд».')}
+ if(t.steps%40===0&&earnedTravelPoints()<travelPointLimit){t.points++;note('Получено очко навыка. Откройте «Отряд».')}
  encounter('step');tick(q);return true
 }
 function risk(){return inside()?0:Math.max(0,(phase()===3?6:0)+(s.trek.tired>=20?4:0)-s.trek.skills[1]*2)}
@@ -2533,9 +2538,12 @@ function travelBar(){
 function party(){
  if(combatWorldLocked())return
  const t=s.trek
+ const progress=earnedTravelPoints()<travelPointLimit
+  ?'Следующее очко через '+(40-t.steps%40)+' шаг.'
+  :'Все очки за шаги получены.';
  box('Отряд · '+fmt(left())+' ОХ', '<div class="party-book"><section><h3>'+(t.team?'Вы и носильщик':'Вы идёте один')+'</h3>Лес 3 кг · руда 5 кг · кристалл 1 кг. Груз '+mass()+' из '+capacity()+' кг. Каждые лишние 5 кг или их часть добавляют 0,25 ОХ к шагу, максимум 1,5. В отряде все идут обычным общим темпом.<p>'+btn(t.team?'Отпустить носильщика':'Нанять за 6 монет · +18 кг','manage(3)',inside()&&(t.team||s.gold>=6)&&!s.finished)+' В поселении</p>'+
  ['walk','act','scan'].map((k,i)=>'<p>'+['Шаг','Обычное действие','Разведка'][i]+' · '+fmt(bill(k).q)+' ОХ<small>'+bill(k).text+'</small></p>').join('')+
- 'Усталость '+t.tired+'/30 · каждые 10 дают +0,25 ОХ. Шаг +1, разведка +2. Ран '+t.wound+'/3 · риск на шаг '+risk()+'%. Ночью и при сильной усталости опаснее.<p>'+btn('Привал и еда','manage(4)',!s.finished)+btn('Перевязка · 3 монеты и '+fmt(bill().q)+' ОХ','manage(5)',t.wound&&s.gold>=3&&!s.finished)+'</p>Сон зависит от погоды и снаряжения.</section><section><h3>Навыки · свободно '+t.points+'</h3>Следующее очко через '+(40-t.steps%40)+' шаг. Всего 6 очков.'+
+ 'Усталость '+t.tired+'/30 · каждые 10 дают +0,25 ОХ. Шаг +1, разведка +2. Ран '+t.wound+'/3 · риск на шаг '+risk()+'%. Ночью и при сильной усталости опаснее.<p>'+btn('Привал и еда','manage(4)',!s.finished)+btn('Перевязка · 3 монеты и '+fmt(bill().q)+' ОХ','manage(5)',t.wound&&s.gold>=3&&!s.finished)+'</p>Сон зависит от погоды и снаряжения.</section><section><h3>Навыки · свободно '+t.points+'</h3>'+progress+
  lifeSkillNames.map((n,i)=>'<article class="party-skill">'+skillRank(n,t.skills[i],2)+
  '<small>'+['−0,25 ОХ за шаг только в одиночку','−0,25 ОХ за поиск, +2 клетки, −2 п.п. риска','+1 клетка обзора при ходьбе и поиске'][i]+'</small>'+
  btn('Улучшить','manage('+i+')',t.points&&t.skills[i]<2&&!s.finished)+'</article>').join('')+'<p>Обнаружение тайников '+radius(false)+' · поиск '+radius(true)+' · собрано '+t.finds+'. Ночью радиус меньше на 2.</p></section>'+
