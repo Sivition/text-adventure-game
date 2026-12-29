@@ -1197,8 +1197,17 @@ function upgrade(){
   s.places.push({p,name,region:i%4,type:farm?'Хутор':'Деревня',list});s.tile[p]=farm?33:32;s.sites[p]=name
  }
 }
-function current(){return s.places.find(t=>t.p===s.p)}
+function current(){
+ const town=s.places.find(t=>t.p===s.p);
+ if(town||!inside())return town;
+ const site=s.trek?.camp?.campSites?.[s.p];
+ return site?.charter?{p:s.p,name:site.charter.name,type:'Община',folk:[],own:true}:undefined;
+}
 function rooms(t){
+ if(t.own)return [
+  {id:0,loc:71,name:'Торговый навес'},{id:1,loc:45,name:'Общий зал'},
+  {id:14,loc:84,name:'Колодец'},{id:15,loc:136,name:'Ворота'}
+ ];
  const count=t.list.length-1
  const shift=(s.seed+t.p)%count
  const spots=count===3?[3,4,5]:count===6?[0,1,2,6,7,8]:[0,1,2,3,4,5,6,7,8]
@@ -1214,7 +1223,29 @@ function enter(){
  if(s.mail?.dest===s.p&&s.mail.issued==null){s.gold+=12;note('Письмо доставлено · +12 монет.');s.mail=null}
  render()
 }
-function exitTown(){halt();s.local=null;render()}
+function enterOwnTown(){
+ if(inside()||s.finished||current()||!campSite()?.charter)return;
+ halt();s.local=136;localReveal();render();
+}
+function ownTownPanel(){
+ const site=campSite(),room=rooms(current()).find(r=>r.loc===s.local);
+ let actions=room?.id===15?btn('Выйти за ворота','exitTown()'):btn('Осмотреть улицу','environment()');
+ if(room?.id===1)actions=settlementProductionSummary(site);
+ if(room?.id===0){
+  const cargo=caravans().find(c=>c.seller===(s.duo?.turn??0)&&c.home===s.p);
+  actions=cargo?'<p>На рынке осталось продать древесину ×'+cargo.qty+'.</p>':'<p>Торговых караванов в пути нет.</p>';
+ }
+ if(room?.id===14)actions=btn('Набрать чистую воду · 1 ОХ','ownTownWater()',left()>=4&&kit().water<6);
+ return '<h3>'+esc(site.charter.name)+' · '+esc(room?.name||'улица')+'</h3>'+actions;
+}
+function ownTownWater(){
+ if(!current()?.own||s.local!==84||s.finished||left()<4||kit().water>=6)return;
+ kit().water++;tick(4);note('В колодце набрана чистая вода.');render();
+}
+function exitTown(){
+ if(current()?.own&&s.local!==136){gameToast('Выход через ворота поселения.','warn');return}
+ halt();s.local=null;render();
+}
 // Persistent local fog: generated town layout is independent of player knowledge.
 function localRecord(){
  if(!s.localMemory||typeof s.localMemory!=='object')s.localMemory={};
@@ -1379,6 +1410,7 @@ function handOffLetter(){
  townActions();
 }
 function townPanel(){
+ if(current()?.own)return ownTownPanel();
  const t=current(),r=rooms(t).find(x=>x.loc===s.local)
  let html='<h2>'+esc(t.name)+'</h2><p>'+esc(cellSummary())+'</p>'+btn('Окружение клетки','environment()')+btn('Выйти из поселения','exitTown()')
  if(canHandOffLetter())html+=btn('Передать письмо · 1 ОХ','handOffLetter()',left()>=4,true);
@@ -1398,9 +1430,11 @@ function townPanel(){
  return html
 }
 function service(){
+ if(current()?.own)return;
  if(!afford())return
  if(!inside()||s.finished)return
- const t=current(),r=rooms(t).find(x=>x.loc===s.local)
+ const t=current();if(t?.own)return townActions();
+ const r=rooms(t).find(x=>x.loc===s.local)
  if(!r)return
  const key=s.p+'_'+r.id,v=venues[r.id],k=v[4]
  if(s.used[key]===s.day)return
@@ -3381,6 +3415,25 @@ function villageShipmentPanel(site){
  const plan=villageShipmentPlan();
  return plan.error?'<p>'+esc(plan.error)+'</p>':btn('Отправить древесину ×2 · '+esc(s.cities[plan.target].name)+' · '+(2*plan.price)+' мон.','dispatchVillageShipment()');
 }
+function villageCharterError(site){
+ if(!site?.hall||inside()||current()||s.finished||site.charter)return 'Оформить грамоту можно в своей незарегистрированной общине.';
+ if(!site.upgrades?.stall||(site.residents||0)<2||!site.report?.day||(site.foodStock||0)<2)
+  return 'Нужны торговый навес, два жителя, рабочий отчёт и две порции еды.';
+ if(s.gold<12||left()<4)return 'Нужны 12 монет и 1 ОХ.';
+ return '';
+}
+function charterVillage(){
+ const site=campSite();
+ if(villageCharterError(site))return;
+ const name=prompt('Назовите поселение','Огни у тракта')?.trim().slice(0,40);
+ if(!name)return;
+ site.charter={name,day:s.day};
+ s.gold-=12;
+ tick(4);
+ note('Основано поселение «'+name+'».');
+ render();
+ camp();
+}
 function settlementProductionSummary(site){
  const report=site.report;
  if(!report?.output)return '<p>Первый отчёт появится после рассвета.</p>';
@@ -3401,7 +3454,7 @@ function settlementPanel(){
  const upgrades=settlementBuildings.map(b=>{const done=!!up[b.id],available=!inside()&&!current()&&!s.finished&&left()>=4&&condition().stamina>=6&&Object.entries(b.need).every(([id,n])=>(r[id]||0)>=n);return '<div class="camp-building"><strong>'+b.icon+' '+b.name+'</strong><small>'+b.desc+'</small><small>'+Object.entries(b.need).map(([id,n])=>esc(craftItems[id]||id)+' ×'+n).join(' · ')+' · 1 ОХ · 6 выносливости</small>'+(done?'<b>Построено</b>':btn('Построить',"buildSettlementUpgrade('"+b.id+"')",available))+'</div>'}).join('');
  const people=settlementPeople(site);
  const jobsHtml=btn('Совет общины · жители и связи','council()',true,true);
- return '<section class="camp-group"><div class="camp-group-head"><h3>Своё поселение</h3><small>'+esc(settlementBiomeName(settlementBiome(s.p)))+'</small></div><p>Общинный дом · жителей: <b>'+site.residents+'/'+settlementCapacity(site)+'</b>. Работают: '+workers+'. Свободны: '+Math.max(0,site.residents-workers)+'.</p><div class="camp-actions">'+btn('Пригласить жителя · 2 пайка, 5 монет','recruitSettler()',site.residents<settlementCapacity(site)&&kit().food>=2&&s.gold>=5&&left()>=4&&condition().stamina>=3)+btn('Забрать припасы · 1 ОХ','collectSettlementStock()',Object.values(stock).some(n=>n>0)&&left()>=4)+'</div><h4>Жизнь поселения</h4>'+settlementProductionSummary(site)+villageShipmentPanel(site)+'<div class="settlement-welfare"><span>Продовольствие: <b>'+site.foodStock+'</b> / 120 (расход '+site.residents+'/день)</span><span>Настроение: <b>'+site.morale+'</b> / 100</span><span>Безопасность: <b>'+site.safety+'</b> / 100</span></div><p>Огород даёт +2 еды в день. Недостаток еды снижает настроение, низкая безопасность повышает риск налётов.</p><div class="camp-actions">'+btn('Отдать 1 паёк с привала · +3 еды','shareFood()',kit().food>0&&site.foodStock<=117)+btn('Передать походные пайки из рюкзака (до 5)','supplySettlement()',!!survival().resources.ration&&site.foodStock<=117)+btn('Патрулировать · 1 ОХ','patrolSettlement()',left()>=4&&condition().stamina>=6)+'</div><h4>Жители и их занятия</h4><p>Здоровье влияет на способность работать. Мастерство 4–5 даёт дополнительную единицу продукции. Больных можно лечить повязками.</p>'+jobsHtml+'<p>Склад: '+Object.entries(stock).map(([id,n])=>esc(craftItems[id]||id)+' ×'+n).join(' · ')+' (до 60 каждого).</p><h4>Развитие поселения</h4><div class="camp-buildings">'+upgrades+'</div><details><summary>События поселения ('+events.length+')</summary>'+(events.length?events.map(e=>'<p>'+esc(e)+'</p>').join(''):'<p>Пока событий нет. Время идёт во время путешествий и отдыха.</p>')+'</details></section>';
+ return '<section class="camp-group"><div class="camp-group-head"><h3>Своё поселение</h3><small>'+esc(settlementBiomeName(settlementBiome(s.p)))+'</small></div><p>Общинный дом · жителей: <b>'+site.residents+'/'+settlementCapacity(site)+'</b>. Работают: '+workers+'. Свободны: '+Math.max(0,site.residents-workers)+'.</p><div class="camp-actions">'+btn('Пригласить жителя · 2 пайка, 5 монет','recruitSettler()',site.residents<settlementCapacity(site)&&kit().food>=2&&s.gold>=5&&left()>=4&&condition().stamina>=3)+btn('Забрать припасы · 1 ОХ','collectSettlementStock()',Object.values(stock).some(n=>n>0)&&left()>=4)+'</div><h4>Жизнь поселения</h4>'+settlementProductionSummary(site)+villageShipmentPanel(site)+(site.charter?btn('Войти в общину','modal.close();enterOwnTown()'):btn('Оформить грамоту · 12 монет и 1 ОХ','charterVillage()',!villageCharterError(site)))+'<div class="settlement-welfare"><span>Продовольствие: <b>'+site.foodStock+'</b> / 120 (расход '+site.residents+'/день)</span><span>Настроение: <b>'+site.morale+'</b> / 100</span><span>Безопасность: <b>'+site.safety+'</b> / 100</span></div><p>Огород даёт +2 еды в день. Недостаток еды снижает настроение, низкая безопасность повышает риск налётов.</p><div class="camp-actions">'+btn('Отдать 1 паёк с привала · +3 еды','shareFood()',kit().food>0&&site.foodStock<=117)+btn('Передать походные пайки из рюкзака (до 5)','supplySettlement()',!!survival().resources.ration&&site.foodStock<=117)+btn('Патрулировать · 1 ОХ','patrolSettlement()',left()>=4&&condition().stamina>=6)+'</div><h4>Жители и их занятия</h4><p>Здоровье влияет на способность работать. Мастерство 4–5 даёт дополнительную единицу продукции. Больных можно лечить повязками.</p>'+jobsHtml+'<p>Склад: '+Object.entries(stock).map(([id,n])=>esc(craftItems[id]||id)+' ×'+n).join(' · ')+' (до 60 каждого).</p><h4>Развитие поселения</h4><div class="camp-buildings">'+upgrades+'</div><details><summary>События поселения ('+events.length+')</summary>'+(events.length?events.map(e=>'<p>'+esc(e)+'</p>').join(''):'<p>Пока событий нет. Время идёт во время путешествий и отдыха.</p>')+'</details></section>';
 }
 function campConstruction(){
  const k=survival(),site=campSite(),r=k.resources,canPlace=!inside()&&!current()&&!s.finished;
@@ -3564,7 +3617,7 @@ function halt(){if(frameId)cancelAnimationFrame(frameId);frameId=0;anim=null;rou
 function march(p){
  halt();if(s.finished)return;
  if(inside()){exitTown();if(inside())return}
- if(p===s.p){if(current())enter();else if(campSite()?.hall)council();return}
+ if(p===s.p){if(current())enter();else if(campSite()?.charter)enterOwnTown();else if(campSite()?.hall)council();return}
  if(!near(s.p).includes(p)){
   $('hint').textContent='Цель отмечена. Идите по соседним клеткам (стрелки/WASD).';
   s.navTarget=p;draw();save();return
@@ -3639,11 +3692,13 @@ function validSaveDetails(v){
  if(v.places!==undefined){
   if(!Array.isArray(v.places)||!v.places.every(t=>t&&integer(t.p)&&t.p>=0&&t.p<N&&['Город','Деревня','Хутор'].includes(t.type)&&Array.isArray(t.list)&&t.list.every(i=>integer(i)&&i>=0&&i<venues.length))||
     !Array.isArray(v.discovered)||!v.used||typeof v.used!=='object'||
-    (v.local!=null&&(!integer(v.local)||v.local<0||v.local>=143||!v.places.some(t=>t.p===v.p)))||
+    (v.local!=null&&(!integer(v.local)||v.local<0||v.local>=143||(!v.places.some(t=>t.p===v.p)&&!v.trek?.camp?.campSites?.[v.p]?.charter)))||
     (v.mail&&(!integer(v.mail.dest)||!v.places.some(t=>t.p===v.mail.dest)||(v.mail.issued!=null&&(!integer(v.mail.issued)||v.mail.issued<0||v.mail.issued>v.day)))))return false;
  }
  for(const t of [v.trek,v.duo?.other?.trek]){
   for(const site of Object.values(t?.camp?.campSites||{})){
+   if(site?.charter&&(!site.hall||!site.upgrades?.stall||typeof site.charter.name!=='string'||
+    !site.charter.name.trim()||site.charter.name.length>40||!integer(site.charter.day)||site.charter.day<0||site.charter.day>v.day))return false;
    if(!site?.hall)continue;
    const ok=a=>a&&/^r\d{1,10}$/.test(a.id)&&typeof a.name==='string'&&(!a.wish||(integer(a.wish.kind)&&a.wish.kind>=0&&a.wish.kind<villageNeeds.length&&integer(a.wish.until)));
    if(site.people&&(!Array.isArray(site.people)||site.people.length>5||!site.people.every(ok)||new Set(site.people.map(a=>a.id)).size!==site.people.length))return false;
@@ -3797,6 +3852,7 @@ function approachTower(p){if(!near(s.p).includes(p)||s.tile[p]!==16)return; marc
 function contextHere(){
  if(inside())return '';
  if(isWatchtower())return towerPanel();
+ if(campSite()?.charter)return '<h3>'+esc(campSite().charter.name)+'</h3>'+btn('Войти в свою общину','enterOwnTown()',true,true)+btn('Совет общины','council()');
  if(current())return '<h3>'+esc(current().name)+'</h3><p>Вы на территории поселения. Откройте локальную карту, чтобы исследовать улицы и здания.</p><div class="context-actions">'+btn('Войти в поселение','enter()',true,true)+btn('Осмотреть окружение','environment()')+'</div>';
  if(!s.finished&&[15,17].includes(s.tile[s.p]))return nearby()+btn('Осмотреть','environment()');
  if(s.sites[s.p])return '<h3>'+esc(s.sites[s.p])+'</h3>'+btn('Осмотреть','environment()');
@@ -4112,7 +4168,7 @@ function updateFieldGuide(){
  }
 }
 function render(){lastHoverCell=-1;heroVitals();syncMusicTheme();
- $('turn-main').textContent=s.duo?'Передать ход ↻':'Завершить ход ↻';$('turn-count').textContent='Очки хода: '+fmt(left())+'/8';$('turn-advice').textContent=inside()?'В поселении шаги бесплатны':left()<bill('walk').q?'Не хватает очков — завершите ход':'Шаг: '+fmt(bill('walk').q)+' ОХ';$('turn-dock').classList.toggle('turn-needed',!inside()&&left()<bill('walk').q);
+ $('turn-main').textContent=s.duo?'Передать ход ↻':'Завершить ход ↻';$('turn-count').textContent='Очки хода: '+fmt(left())+'/8';$('turn-advice').textContent=inside()?'Шаг по улице · 1 сила':left()<bill('walk').q?'Не хватает очков — завершите ход':'Шаг: '+fmt(bill('walk').q)+' ОХ';$('turn-dock').classList.toggle('turn-needed',!inside()&&left()<bill('walk').q);
  $('rest').textContent='Привал · '+weather().temp+'° · голод '+kit().hunger+'%'
  const vision=observe();travelBar();if(!inside())$('pace').innerHTML+=' · Обзор '+vision;if(left()>=Math.max(bill().q,bill('walk').q))$('msg').textContent=''
  $('stats').innerHTML=[...(s.duo?['Игрок '+(s.duo.turn+1)+' · '+esc(s.hero.name)]:[]),'День '+s.day+' · '+phases[phase()]+' · ОХ '+fmt(left())+'/8','Монеты '+s.gold,'Лес '+s.bag[0],'Руда '+s.bag[1],'Кристаллы '+s.bag[2],'★ '+(s.duo?pairRows()[s.duo.turn].total:score())].map(x=>'<span>'+x+'</span>').join('')
