@@ -1928,7 +1928,7 @@ function paintTown(){
  for(let i=0;i<143;i++){
   const x=i%13,y=Math.floor(i/13)
   if(!localKnown(i))continue;
-  if((x===0||x===12||y===0)&&i!==s.local)sprite(t.type==='Хутор'?50:8+i%2,i)
+  if(x===0||x===12||y===0)sprite(t.type==='Хутор'?50:8+i%2,i)
   if(t.type==='Хутор'&&(y===2||y===3||y===8)&&x>0&&x<12&&x!==6)sprite(50,i)
   if(t.type==='Деревня'&&y===5&&[2,3,9,10].includes(x))sprite(9,i)
   if(t.type==='Деревня'&&i===71)sprite(9,i)
@@ -4609,14 +4609,14 @@ function draw(){
  hexBoard(nx,ny,32)
  ctx.save();ctx.translate(cameraShiftX,cameraShiftY)
  const fieldMarks=new Set([8,9,10,11,12,13,14,15,16,20,21,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]);
- const sprite=(i,x,y,p=s.p)=>fieldMarks.has(i)?paintMapMark(i===15?39:i,x,y-4,32,visualHash((p+1)^Math.imul(s.seed||17,17837))):ctx.drawImage(art,i%8*32,Math.floor(i/8)*36,32,36,x,y-4,32,36)
+ const sprite=(i,x,y,p)=>fieldMarks.has(i)?paintMapMark(i===15?39:i,x,y-4,32,visualHash((p+1)^Math.imul(s.seed||17,17837))):ctx.drawImage(art,i%8*32,Math.floor(i/8)*36,32,36,x,y-4,32,36)
  const target=quest()[0]
  const labels=[];
  for(let layer=0;layer<2;layer++)for(let j=-2;j<ny+2;j++)for(let i=-2;i<nx+2;i++){
   const wx=ox+i,wy=oy+j;if(wx<0||wx>=W||wy<0||wy>=H)continue;const p=at(wx,wy),[x,y]=hexXY(p),t=s.trek.memory?.[p]?.[1]||0
   if(!known(p))continue
   if(!layer){hexBase(t===20||t===21?4:s.trek.memory[p][0],x,y,32);continue}
-  if(t)sprite(t,x,y)
+  if(t)sprite(t,x,y,p)
   if(!inside()&&survival().campSites?.[String(p)]){ctx.fillStyle='#192e25';ctx.fillRect(x+5,y+7,23,20);ctx.strokeStyle='#e3bb6e';ctx.strokeRect(x+5.5,y+7.5,22,19);ctx.fillStyle='#ffe2a1';ctx.font='bold 17px Georgia,serif';ctx.textAlign='center';ctx.fillText(survival().campSites[String(p)].hall?'♜':'⌂',x+16,y+24)}
   if(s.trek.marked.includes(p)){ctx.fillStyle='#181834';ctx.fillRect(x+6,y+5,20,22);ctx.strokeStyle='#f4d277';ctx.lineWidth=1;ctx.strokeRect(x+6.5,y+5.5,19,21);ctx.fillStyle='#ffe45d';ctx.font='bold 18px Georgia,serif';ctx.textAlign='center';ctx.fillText('?',x+16,y+23)}
   const who=s.npcs.findIndex(z=>!z.arrest&&z.p===p)
