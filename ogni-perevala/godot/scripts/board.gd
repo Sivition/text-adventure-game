@@ -4,7 +4,7 @@ signal cell_chosen(cell: int)
 signal route_cancelled
 const ATLAS = preload("res://assets/atlas.png")
 const Journey = preload("res://scripts/journey.gd")
-const GROUND := ["#677449","#718051","#778753","#66774e","#36596a","#566648","#938365"]
+const GROUND := ["#75854f","#809556","#8c9955","#58754e","#316776","#586950","#a48a61"]
 const Exploration = preload("res://scripts/services/exploration.gd")
 const TownLayout = preload("res://scripts/town_layout.gd")
 const Residents = preload("res://scripts/services/residents.gd")
@@ -116,8 +116,8 @@ func _draw():
 		if discovered and not clear_tile:
 			color=color.lerp(Color("#19292e"),0.62)
 		draw_colored_polygon(outline(at,0.986 if town else 0.978),color)
-		if town and clear_tile and not road:
-			draw_ground_detail(at,p,color)
+		if clear_tile:
+			draw_ground_detail(at,p,color,town,road)
 		if discovered:
 			drawn.append(p)
 	if town:
@@ -159,7 +159,7 @@ func _draw():
 	var hero:=center(game.position())+hero_walk_delta
 	draw_circle(hero+Vector2(0,radius*0.35),radius*0.43,Color("#10171299"))
 	hero.y-=lift
-	draw_circle(hero,radius*0.55,Color("#e9c97b99"))
+	draw_arc(hero+Vector2(0,radius*0.30),radius*0.43,0,TAU,32,Color("#e9c97bcc"),1.4,true)
 	sprite(23,hero)
 	if hovered>=0 and adjacent.has(hovered):
 		draw_circle(center(hovered),radius*0.1,Color("#fff0c8"))
@@ -170,11 +170,18 @@ func _draw():
 	draw_landmark_labels(titles,label_cells,hero)
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#937949"),false,2)
 
-func draw_ground_detail(at: Vector2, cell: int, color: Color):
+func draw_ground_detail(at: Vector2, cell: int, color: Color, town: bool, road: bool):
+	var rim:=outline(at,0.93)
+	draw_polyline(PackedVector2Array([rim[4],rim[5],rim[0]]),color.lightened(0.13),1.0,true)
+	draw_polyline(PackedVector2Array([rim[1],rim[2],rim[3]]),color.darkened(0.19),1.0,true)
+	if road:
+		return
+	var water: bool=not town and int(game.world().land[cell])==4
 	for i in 3:
 		var noise:=posmod(cell*59+i*37,97)
 		var offset:=Vector2(posmod(noise*19,31)-15,posmod(noise*7,23)-11)*radius/25.0
-		draw_line(at+offset,at+offset+Vector2(3.0,-0.5),color.lightened(0.13),1.0,true)
+		var mark:=Vector2(8,0) if water else Vector2(3,-1)
+		draw_line(at+offset,at+offset+mark,color.lightened(0.20 if water else 0.13),1.0,true)
 
 func draw_town_routes(visible: Dictionary, memory: Dictionary, player_town: bool):
 	for route in TownLayout.OWN_ROUTES if player_town else TownLayout.ROUTES:
@@ -184,7 +191,7 @@ func draw_town_routes(visible: Dictionary, memory: Dictionary, player_town: bool
 			if not (visible.has(from) or memory.has(str(from))) or not (visible.has(to) or memory.has(str(to))):
 				continue
 			var lit:=visible.has(from) and visible.has(to)
-			var color:=Color("#a68761") if lit else Color("#46504a")
+			var color:=Color("#bc9a6c") if lit else Color("#46504a")
 			var start:=center(from)
 			var end:=center(to)
 			draw_line(start,end,Color("#40382a") if lit else Color("#293234"),radius*0.49,true)
