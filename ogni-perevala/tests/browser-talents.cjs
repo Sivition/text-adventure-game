@@ -300,6 +300,25 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   assert(combat.kinds==='bandit,wolf,boar,marsh'&&combat.started&&combat.won&&combat.once&&combat.turn,'combat '+JSON.stringify(combat));
   console.log('browser combat OK',JSON.stringify(combat));
+  const settlement=await run(`(()=>{
+   fresh(42102);s.hero.ready=true;s.local=null;const home=s.p,k=survival();
+   campSites()[home]={buildings:{hearth:true,shelter:true,storage:true,bench:true},foundedDay:s.day};
+   Object.assign(k.resources,{branch:40,stone:25,rope:10,fiber:10});condition().stamina=100;s.gold=30;k.food=10;
+   establishSettlement();const site=campSite(),hall=!!site.hall;
+   recruitSettler();const resident=site.residents===1;
+   buildSettlementUpgrade('stall');const stall=site.upgrades.stall===1;
+   site.stock.branch=2;const before=s.caravans.length;dispatchVillageShipment();
+   const shipped=s.caravans.length===before+1&&site.stock.branch===0;
+   site.foodStock=20;const last=site.lastProduction;s.p=s.cities[0].p;s.day+=1;settlementsDaily();
+   const away=site.lastProduction===last+1&&site.report?.day===s.day;
+   s.p=home;const restored=campSite()===site;
+   condition().stamina=100;const safety=site.safety;patrolSettlement();const defended=site.safety===Math.min(100,safety+12);
+   const saved=JSON.parse(JSON.stringify(s));s=saved;
+   const persistent=campSite().hall&&campSite().upgrades.stall&&campSite().lastProduction===last+1;
+   return {hall,resident,stall,shipped,away,restored,defended,persistent};
+  })()`);
+  for(const [key,value] of Object.entries(settlement))assert(value,'settlement '+key);
+  console.log('browser settlement OK',JSON.stringify(settlement));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
