@@ -4535,6 +4535,7 @@ function envSceneGround(){
 }
 function envObjectVisibleItems(x){
  const o=x.obj,d=x.data;
+ if(objectNeedsInspection(x))return '';
  const ids=Object.keys(craftItems).filter(id=>d.items[id]>0);
  // The position belongs to the scene, not the save: items appear on the object surface.
  const positions=o.id==='stump'?[[40,42],[57,39],[50,56],[32,57],[68,57]]:o.id==='table'?[[30,39],[50,34],[70,39],[40,52],[61,52]]:o.id==='altar'?[[40,43],[60,43],[50,34],[33,56],[68,56]]:[[37,51],[57,46],[72,55],[46,63],[62,65]];
@@ -4544,7 +4545,13 @@ function envObjectVisibleItems(x){
   return '<button class="env-object-item" style="--item-x:'+px+'%;--item-y:'+py+'%;--item-delay:'+(i*60)+'ms" onclick="objectTake(\''+id+'\')" '+(disabled?'disabled title="Нельзя взять"':'title="'+(o.owner==='merchant'?'Купить':'Взять')+' '+esc(craftItems[id])+'"')+'><span>'+(craftIcons[id]||'◆')+'</span><small>'+esc(craftItems[id])+' ×'+d.items[id]+'</small></button>';
  }).join('');
 }
-let activeObject='';
+let activeObject='',activeObjectState=null;
+function objectNeedsInspection(x){return x.obj.id==='crate'&&!x.data.inspected}
+function selectObject(x){activeObject=x.obj.id;activeObjectState=x.data}
+function selectedObject(){
+ const x=getObject(activeObject);
+ return x?.data===activeObjectState?x:null;
+}
 function fieldDeck(){
  const lockedSearch=inside()?'Поиск доступен только на большой карте':left()<8?'Не хватает 2 ОХ':condition().stamina<6?'Нужно восстановить 6 сил':'';
  const cards=[
@@ -4562,18 +4569,18 @@ function environment(){
  if(combatWorldLocked()||!s||!s.hero)return;
  const landscape=envLandscape().replace('env-landscape ','env-landscape env-stage ').replace('<div class="env-scene-caption">',envSceneObjects()+'<div class="env-stage-items">'+envSceneGround()+'</div><div class="env-scene-caption">');
  const people=cellPeople().map(({n,j})=>'<button class="env-person" onclick="npcInventory('+j+')">'+residentPortrait(n)+'<span><b>'+esc(n.name)+'</b><small>'+esc(n.job??'Житель')+'</small></span></button>').join('');
- box('Окружение · '+cellSummary(),'<div class="env-panel env-illustrated">'+landscape+'<div class="env-scene-hint">Нажмите на предмет прямо в сцене. Объекты и находки зависят от клетки и времени суток.</div>'+(people?'<div class="env-scene-section"><h3 class="env-subtitle">Жители</h3><div class="env-people">'+people+'</div></div>':'')+'<details class="env-drawer"><summary>Все предметы на земле</summary>'+envLoot(groundHere(),'takeGround')+'</details><details class="env-drawer"><summary>Тайник</summary>'+envLoot(stashHere(),'stashTake')+'</details><div class="env-actions">'+btn('Рюкзак','inventory()')+btn('Назад к игре','modal.close()')+'</div></div>');
+ box('Окружение · '+cellSummary(),'<div class="env-panel env-illustrated">'+landscape+'<div class="env-scene-hint">Нажмите на объект, чтобы осмотреть его. Предметы с земли можно подобрать отдельно.</div>'+(people?'<div class="env-scene-section"><h3 class="env-subtitle">Жители</h3><div class="env-people">'+people+'</div></div>':'')+'<details class="env-drawer"><summary>Все предметы на земле</summary>'+envLoot(groundHere(),'takeGround')+'</details><details class="env-drawer"><summary>Тайник</summary>'+envLoot(stashHere(),'stashTake')+'</details><div class="env-actions">'+btn('Рюкзак','inventory()')+btn('Назад к игре','modal.close()')+'</div></div>');
 }
 function openObject(id){
- const x=getObject(id);if(!x||s.finished)return;activeObject=id;
- const d=x.data,o=x.obj,owned=o.owner!=='none',cost=bill().q,visible=envObjectVisibleItems(x),remaining=Object.values(d.items).reduce((a,n)=>a+n,0);
+ const x=getObject(id);if(!x||s.finished)return;selectObject(x);
+ const d=x.data,o=x.obj,owned=o.owner!=='none',cost=bill().q,visible=envObjectVisibleItems(x),closed=objectNeedsInspection(x);
  const inspect=btn(d.inspected?'Уже осмотрено':'Осмотреть · '+fmt(cost)+' ОХ',"inspectObject('"+id+"')",!d.inspected&&left()>=cost);
- box(o.name,'<div class="env-panel"><div class="env-object-visual '+(d.inspected?'is-open':'')+'"><div class="env-object-stage-label">'+(d.inspected?'Осмотрено · содержимое видно':'Не исследовано · возможны находки')+'</div><div class="env-scene-dust" aria-hidden="true"></div>'+envArtwork(o.id)+'<div class="env-object-items">'+(visible||'<span class="env-object-closed">'+(d.inspected?'Предметов нет':'Пока ничего не видно')+'</span>')+'</div></div><div class="env-card-head"><div><b>'+esc(o.name)+'</b><small>'+(owned?'Чужая собственность':'Свободный доступ')+' · '+objectWeight(d.items).toFixed(1)+' / '+o.cap+' кг</small></div></div>'+(d.trap&&!d.disarmed?'<p class="scavenge-warning">Возможна опасность при взаимодействии.</p>':'')+'<div class="env-object-tools">'+inspect+btn('Положить предмет',"objectDepositMenu('"+id+"')")+btn('← Окружение','environment()')+'</div>'+(d.inspected?'<small class="env-scene-hint">Осмотр выполнен. Повторно тратить очки хода не нужно.</small>':'<small class="env-scene-hint">Осмотр может обнаружить скрытые предметы или ловушку.</small>')+(owned?'<p class="work-caption">Чужие вещи нельзя свободно забирать. У торговца действует оплата.</p>'+btn('Попытаться украсть · '+fmt(cost)+' ОХ',"objectSteal('"+id+"')",left()>=cost):'')+'</div>');
+ box(o.name,'<div class="env-panel"><div class="env-object-visual '+(d.inspected?'is-open':'')+'"><div class="env-object-stage-label">'+(closed?'Ящик закрыт':d.inspected?(id==='crate'?'Внутри ящика':'Осмотрено · содержимое видно'):'Не исследовано · возможны находки')+'</div><div class="env-scene-dust" aria-hidden="true"></div>'+envArtwork(o.id)+'<div class="env-object-items">'+(visible||'<span class="env-object-closed">'+(closed?'Осмотрите ящик, чтобы открыть его':d.inspected?'Предметов нет':'Пока ничего не видно')+'</span>')+'</div></div><div class="env-card-head"><div><b>'+esc(o.name)+'</b><small>'+(owned?'Чужая собственность':'Свободный доступ')+(closed?'':' · '+objectWeight(d.items).toFixed(1)+' / '+o.cap+' кг')+'</small></div></div>'+(d.trap&&!d.disarmed?'<p class="scavenge-warning">Возможна опасность при взаимодействии.</p>':'')+'<div class="env-object-tools">'+inspect+btn('Положить предмет',"objectDepositMenu('"+id+"')",!closed,false,closed?'Сначала осмотрите ящик':'')+btn('← Окружение','environment()')+'</div>'+(d.inspected?'<small class="env-scene-hint">Осмотр выполнен. Повторно тратить очки хода не нужно.</small>':'<small class="env-scene-hint">Осмотр может обнаружить скрытые предметы или ловушку.</small>')+(owned?'<p class="work-caption">Чужие вещи нельзя свободно забирать. У торговца действует оплата.</p>'+btn('Попытаться украсть · '+fmt(cost)+' ОХ',"objectSteal('"+id+"')",!closed&&left()>=cost,false,closed?'Сначала осмотрите ящик':''):'')+'</div>');
 }
 function inspectObject(id){const x=getObject(id);if(!x||s.finished)return;if(x.data.inspected){note('Объект уже осмотрен.');openObject(id);return}if(!afford())return;tick(bill().q);const d=x.data;d.inspected=true;for(const [item,n] of Object.entries(d.hidden)){d.items[item]=(d.items[item]||0)+n;delete d.hidden[item]}if(d.trap&&!d.disarmed)note('Осмотр обнаружил подозрительный механизм на объекте.');else note('Осмотрено: '+x.obj.name);gameToast('✦ Объект исследован','good');render();openObject(id)}
 function objectTake(id){
- const x=getObject(activeObject);
- if(!x||!Object.hasOwn(craftItems,id)||!x.data.items[id]||!roomFor(id)||s.finished)return;
+ const x=selectedObject();
+ if(!x||objectNeedsInspection(x)||!Object.hasOwn(craftItems,id)||!x.data.items[id]||!roomFor(id)||s.finished)return;
  const d=x.data,o=x.obj,k=survival();
  if(o.owner==='town'){note('Это имущество поселения. Используйте действие «Попытаться украсть».');openObject(activeObject);return}
  // Purchases from a merchant's counter obey the same time and night rules as NPC trades.
@@ -4593,9 +4600,9 @@ function objectTake(id){
  }else{tick(objectTransferCost);note('Взято из '+o.name+': '+craftItems[id]+' · −0,25 ОХ.');gameToast('✦ '+craftItems[id]+' +1 · −0,25 ОХ','good');}
  d.items[id]--;k.resources[id]++;render();openObject(activeObject);
 }
-function objectSteal(id){const x=getObject(id);if(!x||x.obj.owner==='none'||s.finished)return;const d=x.data,ids=Object.keys(craftItems).filter(i=>d.items[i]>0&&roomFor(i));if(!ids.length){note('Нет доступных предметов.');openObject(id);return}if(!afford())return;const q=bill().q;tick(q);const skill=survival().lifeSkills['Выживание']||0,chance=18+skill*9+(phase()===3?15:0);if(worldHash(s.p,s.day*29+survival().scavengeCount++)%100>=chance){s.rep=Math.max(0,s.rep-1);note('Кража замечена! Репутация −1.')}else{const item=ids[0];d.items[item]--;survival().resources[item]++;note('Вы незаметно взяли: '+craftItems[item]+'.')}render();openObject(id)}
-function objectDepositMenu(id){const x=getObject(id);if(!x||s.finished)return;activeObject=id;const r=survival().resources;box('Положить в '+x.obj.name,'<section>'+Object.keys(craftItems).filter(i=>r[i]>0).map(i=>btn(craftItems[i]+' ×'+r[i],"objectDeposit('"+i+"')",objectWeight(x.data.items)+(craftWeights[i]||0)<=x.obj.cap&&left()>=objectTransferCost)).join('')+btn('Назад',"openObject('"+id+"')")+'</section>')}
-function objectDeposit(id){const x=getObject(activeObject),r=survival().resources;if(!x||s.finished||!Object.hasOwn(craftItems,id)||!r[id]||objectWeight(x.data.items)+(craftWeights[id]||0)>x.obj.cap)return;if(!canTransferObject())return;tick(objectTransferCost);r[id]--;if(!r[id]&&kit().equipped===id)kit().equipped="";x.data.items[id]=(x.data.items[id]||0)+1;note('Положено: '+craftItems[id]+' · −0,25 ОХ.');gameToast('✦ '+craftItems[id]+' размещён · −0,25 ОХ','good');render();objectDepositMenu(activeObject)}
+function objectSteal(id){const x=getObject(id);if(!x||objectNeedsInspection(x)||x.obj.owner==='none'||s.finished)return;const d=x.data,ids=Object.keys(craftItems).filter(i=>d.items[i]>0&&roomFor(i));if(!ids.length){note('Нет доступных предметов.');openObject(id);return}if(!afford())return;const q=bill().q;tick(q);const skill=survival().lifeSkills['Выживание']||0,chance=18+skill*9+(phase()===3?15:0);if(worldHash(s.p,s.day*29+survival().scavengeCount++)%100>=chance){s.rep=Math.max(0,s.rep-1);note('Кража замечена! Репутация −1.')}else{const item=ids[0];d.items[item]--;survival().resources[item]++;note('Вы незаметно взяли: '+craftItems[item]+'.')}render();openObject(id)}
+function objectDepositMenu(id){const x=getObject(id);if(!x||objectNeedsInspection(x)||s.finished)return;selectObject(x);const r=survival().resources;box('Положить в '+x.obj.name,'<section>'+Object.keys(craftItems).filter(i=>r[i]>0).map(i=>btn(craftItems[i]+' ×'+r[i],"objectDeposit('"+i+"')",objectWeight(x.data.items)+(craftWeights[i]||0)<=x.obj.cap&&left()>=objectTransferCost)).join('')+btn('Назад',"openObject('"+id+"')")+'</section>')}
+function objectDeposit(id){const x=selectedObject(),r=survival().resources;if(!x||objectNeedsInspection(x)||s.finished||!Object.hasOwn(craftItems,id)||!r[id]||objectWeight(x.data.items)+(craftWeights[id]||0)>x.obj.cap)return;if(!canTransferObject())return;tick(objectTransferCost);r[id]--;if(!r[id]&&kit().equipped===id)kit().equipped="";x.data.items[id]=(x.data.items[id]||0)+1;note('Положено: '+craftItems[id]+' · −0,25 ОХ.');gameToast('✦ '+craftItems[id]+' размещён · −0,25 ОХ','good');render();objectDepositMenu(activeObject)}
 function npcGoods(j){return npcGoodsAt(current(),j)}
 // 1.0.6: NPC stock, money, and relationships are persisted with each resident.
 // Daily economy: bounded deterministic restocking, no rerolls when revisiting a settlement.
