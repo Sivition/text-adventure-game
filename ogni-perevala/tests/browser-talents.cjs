@@ -1,0 +1,59 @@
+// Optional Chrome integration check: run with `node tests/browser-talents.cjs`.
+const assert=require('node:assert/strict');
+const {spawn}=require('node:child_process');
+const fs=require('node:fs');
+const os=require('node:os');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const chromePath=process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ogni-talents-'));
+const chrome=spawn(chromePath,['--headless','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});
+let done=false;
+chrome.stderr.on('data',async function listener(chunk){
+ const match=String(chunk).match(/DevTools listening on (ws:\/\/[^/]+)\//);
+ if(!match||done)return;done=true;chrome.stderr.off('data',listener);
+ try{
+  const [page]=await (await fetch(match[1].replace('ws:','http:')+'/json/list')).json();
+  const ws=new WebSocket(page.webSocketDebuggerUrl),pending=new Map();let id=0;
+  ws.onmessage=e=>{const r=JSON.parse(e.data);if(r.id&&pending.has(r.id)){pending.get(r.id)(r);pending.delete(r.id)}};
+  await new Promise(resolve=>ws.onopen=resolve);
+  const call=(method,params={})=>new Promise(resolve=>{pending.set(++id,resolve);ws.send(JSON.stringify({id,method,params}))});
+  const run=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(r.result.exceptionDetails.exception?.description||r.result.exceptionDetails.text);return r.result.result.value};
+  await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
+  for(let i=0;i<80;i++){if(await run('typeof fresh')==='function')break;await new Promise(r=>setTimeout(r,50))}
+  const result=await run(`(()=>{
+   const check=(ok,message)=>{if(!ok)throw Error(message)};
+   localStorage.clear();fresh(42084);s.hero.ready=true;
+   delete s.trek.fieldTalents;
+   check(validSaveForLoad(s),'legacy single rejected');
+   s.trek.points=6;
+   studyFieldTalent('builder');studyFieldTalent('builder');studyFieldTalent('builder');
+   check(fieldTalentRank('builder')===2&&campBuildStamina(4)===2&&s.trek.points===4,'builder rank or limit');
+   studyFieldTalent('toolcare');studyFieldTalent('guard');
+   check(craftToolWear()===3&&guardStaminaCost()===2,'field action effects');
+   studySocialTalent('insight');manage(0);check(s.trek.points===0&&s.trek.skills[0]===1,'old rank or points');
+   studyFieldTalent('guard');check(fieldTalentRank('guard')===1,'purchase without points');
+   const single=JSON.parse(JSON.stringify(s));check(validSaveForLoad(single),'single save rejected');
+   s=single;check(fieldTalentRank('builder')===2&&socialRank('insight')===1&&s.trek.skills[0]===1,'single reload lost ranks');
+   fresh(42085);s.hero.ready=true;s.hero.name='Первый';
+   s.duo={mode:'coop',turn:0,spent:0,setup:false,other:JSON.parse(JSON.stringify(personal())),clues:[0,0],bridge:-1,proposal:null};
+   s.duo.other.hero.name='Второй';delete s.trek.fieldTalents;delete s.duo.other.trek.fieldTalents;
+   check(validSaveForLoad(s),'legacy pair rejected');
+   s.trek.points=2;studyFieldTalent('guard');
+   swap();check(s.hero.name==='Второй'&&fieldTalentRank('guard')===0,'second inherited first rank');
+   s.trek.points=2;studyFieldTalent('toolcare');studySocialTalent('charisma');
+   const pair=JSON.parse(JSON.stringify(s));check(validSaveForLoad(pair),'pair save rejected');
+   s=pair;check(fieldTalentRank('toolcare')===1&&socialRank('charisma')===1,'second reload lost ranks');
+   swap();check(s.hero.name==='Первый'&&fieldTalentRank('guard')===1&&fieldTalentRank('toolcare')===0,'first reload lost ranks');
+   check(guardStaminaCost()===2&&craftToolWear()===4,'first action effects leaked');
+   flushSave();
+   return {single:single.trek.fieldTalents,pairFirst:s.trek.fieldTalents,pairSecond:s.duo.other.trek.fieldTalents};
+  })()`);
+  assert.equal(result.single.builder,2);assert.equal(result.pairFirst.guard,1);assert.equal(result.pairSecond.toolcare,1);
+  await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
+  for(let i=0;i<80;i++){if(await run('typeof fieldTalentRank')==='function')break;await new Promise(r=>setTimeout(r,50))}
+  assert.deepEqual(await run('[s.hero.name,fieldTalentRank("guard"),s.duo.other.trek.fieldTalents.toolcare]'),['Первый',1,1]);
+  console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
+ }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
+});
+setTimeout(()=>{if(!done){console.error('Chrome did not start');process.exitCode=1;chrome.kill()}},15000).unref();
