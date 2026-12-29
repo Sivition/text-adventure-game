@@ -253,6 +253,24 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(events))assert(value,'events '+key);
   console.log('browser events OK',JSON.stringify(events));
+  const residents=await run(`(()=>{
+   fresh(42099);s.hero.ready=true;s.p=s.places[0].p;enter();const town=current(),person=town.folk[0],uid=person.uid;
+   const room=rooms(town).find(r=>r.id===person.at);s.local=room.loc;modal.close();
+   const faces=town.folk.map(n=>residentPortrait(n,true));
+   const registry=town.folk.length>=3&&new Set(town.folk.map(n=>n.uid)).size===town.folk.length&&new Set(faces).size>=3&&town.folk.every(n=>n.traits?.length&&typeof n.summary==='function');
+   const portrait=residentPortrait(person,true),hidden=residentInsight(person).includes('познакомьтесь');
+   const trust=person.trust||0;chat(0);const met=person.trust===trust+1&&s.trek.residentContacts[uid]===true;
+   s.trek.points=2;studySocialTalent('insight');const traits=residentInsight(person).includes(person.traits[0]);
+   studySocialTalent('insight');const skill=residentInsight(person).includes(person.summary());
+   const samePortrait=residentPortrait(person,true)===portrait;
+   const beforeRumor=districtScouted(town);s.trek.scoutedDistricts??={};s.trek.scoutedDistricts[town.p]=true;
+   const rumor=!beforeRumor&&regionalWitness(town).length>0;
+   const saved=JSON.parse(JSON.stringify(s));s=saved;
+   const persistent=s.trek.residentContacts[uid]===true&&current().folk[0].trust===trust+1&&residentPortrait(current().folk[0],true)===portrait;
+   return {registry,hidden,met,traits,skill,samePortrait,rumor,persistent};
+  })()`);
+  for(const [key,value] of Object.entries(residents))assert(value,'resident '+key);
+  console.log('browser residents OK',JSON.stringify(residents));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
