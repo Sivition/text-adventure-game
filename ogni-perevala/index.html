@@ -3299,6 +3299,7 @@ function settlementProduction(site,p,day=s.day){
  const consumed=Math.min(site.foodStock,site.residents);
  site.foodStock-=consumed;
  villageDay(site,p,day,consumed<site.residents);
+ if(site.report){site.report.food=consumed;site.report.foodNeeded=site.residents}
  if(consumed<site.residents){site.morale=Math.max(0,site.morale-6);settlementLog(site,'Недостаток еды: настроение −6.',day)}
  else if(site.residents>0)site.morale=Math.min(100,site.morale+1);
  const roll=((Math.imul(Number(p)+11,1103515245)^Math.imul(day+3,12345))>>>0)%100;
@@ -3321,16 +3322,16 @@ function settlementRationError(){
  const site=campSite();
  if(!site?.hall||inside()||current()||s.finished)return 'Доступно в своём поселении с общим залом.';
  const stock=site.stock||{};
- if((stock.berries||0)<3||(stock.fiber||0)<1)return 'На складе нужны 3 ягоды и 1 волокно.';
+ if((site.foodStock||0)<3||(stock.fiber||0)<1)return 'На складе нужны 3 порции еды и 1 волокно.';
  if(left()<4)return 'Нужен 1 ОХ.';
  if(!roomFor('ration'))return 'В рюкзаке не хватает места.';
  return '';
 }
 function packSettlementRation(){
  if(settlementRationError())return;
- const stock=campSite().stock,r=survival().resources;
- stock.berries-=3;
- stock.fiber-=1;
+ const site=campSite(),r=survival().resources;
+ site.foodStock-=3;
+ site.stock.fiber-=1;
  r.ration=(r.ration||0)+1;
  tick(4);
  note('Кухня поселения упаковала дорожный паёк.');
@@ -3338,6 +3339,16 @@ function packSettlementRation(){
  camp();
 }
 function collectSettlementStock(){const site=campSite();if(!site?.hall||inside()||current()||s.finished||left()<4)return;const stock=site.stock||{},r=survival().resources;const available=Object.entries(stock).filter(([id,n])=>n>0);if(!available.length)return;const free=Math.max(0,capacity()-totalWeight());let taken=0;for(const [id,n] of available){const weight=craftWeights[id]||.1,qty=Math.min(n,Math.floor((free-taken+.001)/weight));if(qty>0){r[id]=(r[id]||0)+qty;stock[id]-=qty;taken+=qty*weight}}if(taken<=0){note('Рюкзак переполнен.');render();camp();return}tick(4);note('Получены припасы из поселения.');render();camp()}
+function settlementProductionSummary(site){
+ const report=site.report;
+ if(!report?.output)return '<p>Первый отчёт появится после рассвета.</p>';
+ const products=Object.entries(craftItems)
+  .filter(([id])=>Number.isFinite(report.output[id]?.[0])&&report.output[id][0]>0)
+  .map(([id,name])=>esc(name)+' ×'+report.output[id][0]);
+ const meals=Number.isInteger(report.food)&&Number.isInteger(report.foodNeeded)
+  ?' · Еда '+report.food+'/'+report.foodNeeded:'';
+ return '<p>Последняя смена · день '+Number(report.day)+meals+' · '+(products.join(' · ')||'без выработки')+'</p>';
+}
 function settlementPanel(){
  const site=campSite();if(!site)return '';
  const need=buildCounts(settlementHallNeed);
@@ -3348,7 +3359,7 @@ function settlementPanel(){
  const upgrades=settlementBuildings.map(b=>{const done=!!up[b.id],available=!inside()&&!current()&&!s.finished&&left()>=4&&condition().stamina>=6&&Object.entries(b.need).every(([id,n])=>(r[id]||0)>=n);return '<div class="camp-building"><strong>'+b.icon+' '+b.name+'</strong><small>'+b.desc+'</small><small>'+Object.entries(b.need).map(([id,n])=>esc(craftItems[id]||id)+' ×'+n).join(' · ')+' · 1 ОХ · 6 выносливости</small>'+(done?'<b>Построено</b>':btn('Построить',"buildSettlementUpgrade('"+b.id+"')",available))+'</div>'}).join('');
  const people=settlementPeople(site);
  const jobsHtml=btn('Совет общины · жители и связи','council()',true,true);
- return '<section class="camp-group"><div class="camp-group-head"><h3>Своё поселение</h3><small>'+esc(settlementBiomeName(settlementBiome(s.p)))+'</small></div><p>Общинный дом · жителей: <b>'+site.residents+'/'+settlementCapacity(site)+'</b>. Работают: '+workers+'. Свободны: '+Math.max(0,site.residents-workers)+'.</p><div class="camp-actions">'+btn('Пригласить жителя · 2 пайка, 5 монет','recruitSettler()',site.residents<settlementCapacity(site)&&kit().food>=2&&s.gold>=5&&left()>=4&&condition().stamina>=3)+btn('Забрать припасы · 1 ОХ','collectSettlementStock()',Object.values(stock).some(n=>n>0)&&left()>=4)+'</div><h4>Жизнь поселения</h4><div class="settlement-welfare"><span>Продовольствие: <b>'+site.foodStock+'</b> / 120 (расход '+site.residents+'/день)</span><span>Настроение: <b>'+site.morale+'</b> / 100</span><span>Безопасность: <b>'+site.safety+'</b> / 100</span></div><p>Огород даёт +2 еды в день. Недостаток еды снижает настроение, низкая безопасность повышает риск налётов.</p><div class="camp-actions">'+btn('Отдать 1 паёк с привала · +3 еды','shareFood()',kit().food>0&&site.foodStock<=117)+btn('Передать походные пайки из рюкзака (до 5)','supplySettlement()',!!survival().resources.ration&&site.foodStock<=117)+btn('Патрулировать · 1 ОХ','patrolSettlement()',left()>=4&&condition().stamina>=6)+'</div><h4>Жители и их занятия</h4><p>Здоровье влияет на способность работать. Мастерство 4–5 даёт дополнительную единицу продукции. Больных можно лечить повязками.</p>'+jobsHtml+'<p>Склад: '+Object.entries(stock).map(([id,n])=>esc(craftItems[id]||id)+' ×'+n).join(' · ')+' (до 60 каждого).</p><h4>Развитие поселения</h4><div class="camp-buildings">'+upgrades+'</div><details><summary>События поселения ('+events.length+')</summary>'+(events.length?events.map(e=>'<p>'+esc(e)+'</p>').join(''):'<p>Пока событий нет. Время идёт во время путешествий и отдыха.</p>')+'</details></section>';
+ return '<section class="camp-group"><div class="camp-group-head"><h3>Своё поселение</h3><small>'+esc(settlementBiomeName(settlementBiome(s.p)))+'</small></div><p>Общинный дом · жителей: <b>'+site.residents+'/'+settlementCapacity(site)+'</b>. Работают: '+workers+'. Свободны: '+Math.max(0,site.residents-workers)+'.</p><div class="camp-actions">'+btn('Пригласить жителя · 2 пайка, 5 монет','recruitSettler()',site.residents<settlementCapacity(site)&&kit().food>=2&&s.gold>=5&&left()>=4&&condition().stamina>=3)+btn('Забрать припасы · 1 ОХ','collectSettlementStock()',Object.values(stock).some(n=>n>0)&&left()>=4)+'</div><h4>Жизнь поселения</h4>'+settlementProductionSummary(site)+'<div class="settlement-welfare"><span>Продовольствие: <b>'+site.foodStock+'</b> / 120 (расход '+site.residents+'/день)</span><span>Настроение: <b>'+site.morale+'</b> / 100</span><span>Безопасность: <b>'+site.safety+'</b> / 100</span></div><p>Огород даёт +2 еды в день. Недостаток еды снижает настроение, низкая безопасность повышает риск налётов.</p><div class="camp-actions">'+btn('Отдать 1 паёк с привала · +3 еды','shareFood()',kit().food>0&&site.foodStock<=117)+btn('Передать походные пайки из рюкзака (до 5)','supplySettlement()',!!survival().resources.ration&&site.foodStock<=117)+btn('Патрулировать · 1 ОХ','patrolSettlement()',left()>=4&&condition().stamina>=6)+'</div><h4>Жители и их занятия</h4><p>Здоровье влияет на способность работать. Мастерство 4–5 даёт дополнительную единицу продукции. Больных можно лечить повязками.</p>'+jobsHtml+'<p>Склад: '+Object.entries(stock).map(([id,n])=>esc(craftItems[id]||id)+' ×'+n).join(' · ')+' (до 60 каждого).</p><h4>Развитие поселения</h4><div class="camp-buildings">'+upgrades+'</div><details><summary>События поселения ('+events.length+')</summary>'+(events.length?events.map(e=>'<p>'+esc(e)+'</p>').join(''):'<p>Пока событий нет. Время идёт во время путешествий и отдыха.</p>')+'</details></section>';
 }
 function campConstruction(){
  const k=survival(),site=campSite(),r=k.resources,canPlace=!inside()&&!current()&&!s.finished;
