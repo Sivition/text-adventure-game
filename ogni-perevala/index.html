@@ -1941,12 +1941,17 @@ function walkTown(dest,visit=false){
 
 // Small original silhouettes for the field map. These use only the cell and
 // world seed, so exploration art cannot alter travel, loot or event rolls.
-function paintMapMark(type,x,y,size,seed=0){
+function paintMapMark(type,x,y,size,seed=0,sway=0){
  const u=size/32;ctx.save();ctx.translate(x,y);ctx.scale(u,u);
  const oval=(cx,cy,rx,ry,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fill()};
  const tree=(cx,cy,k)=>{oval(cx,cy+11,8,2.4,'#17332988');ctx.fillStyle='#704a35';ctx.fillRect(cx-1,cy+2,2,9);miniShape([[cx,cy-11-k],[cx-7,cy+1-k],[cx-4,cy+1-k],[cx-10,cy+8-k],[cx+10,cy+8-k],[cx+4,cy+1-k],[cx+7,cy+1-k]],k%2?'#376b47':'#497d50');miniShape([[cx,cy-11-k],[cx-5,cy-k],[cx-2,cy-k],[cx-6,cy+5-k],[cx+1,cy+5-k]],'#77a965')};
  oval(16,25,13,3,'#16241d80');
- if(type===8||type===9){tree(11,14,seed%3);tree(22,16,(seed>>>3)%5);tree(17,11,(seed>>>6)%3)}
+ if(type===8||type===9){
+  ctx.save();
+  ctx.transform(1,0,sway,1,-25*sway,0);
+  tree(11,14,seed%3);tree(22,16,(seed>>>3)%5);tree(17,11,(seed>>>6)%3);
+  ctx.restore();
+ }
  else if(type===10){miniShape([[3,24],[12,7],[17,14],[22,4],[30,24]],'#65736b');miniShape([[9,17],[12,7],[17,14],[22,4],[26,15],[22,12],[18,17],[14,12]],'#e4ddc4');miniShape([[3,24],[13,15],[18,22],[24,12],[30,24]],'#414f4b')}
  else if(type>=11&&type<=13){if(type===11){for(const [cx,cy]of [[10,17],[18,13],[23,19],[15,22]]){oval(cx,cy,2.2,2.5,'#bd6a4d');oval(cx-.4,cy-.5,.8,.7,'#f3bf83')}}else if(type===12){ctx.fillStyle='#75513b';ctx.fillRect(6,16,19,7);ctx.fillRect(9,11,16,6);ctx.strokeStyle='#d5a967';ctx.lineWidth=1;ctx.strokeRect(6.5,16.5,18,6);ctx.strokeRect(9.5,11.5,15,5)}else{for(let i=0;i<3;i++){const cx=10+i*6,cy=22-(i%2)*5;miniShape([[cx-3,cy],[cx-1,cy-9],[cx+1,cy-13],[cx+4,cy-4],[cx+3,cy]],i===1?'#bd9be8':'#7b84c7');ctx.strokeStyle='#f0d7ff';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(cx+1,cy-10);ctx.lineTo(cx+2,cy-3);ctx.stroke()}}}
  else if(type===14){ctx.fillStyle='#4b3930';ctx.beginPath();ctx.arc(16,18,9,Math.PI,0);ctx.fill();ctx.fillRect(7,18,18,3);oval(16,20,7,2,'#d58b45');oval(16,19,3,1.2,'#ffdb85')}
@@ -4716,6 +4721,17 @@ function sleepNow(fire,bed,untilMorning=false){
 const board=$('map'),ctx=board.getContext('2d'),art=new Image(),heroMapArt=new Image()
 let mapWidth=board.width,mapHeight=board.height;
 let full=false,ox=0,oy=0,nx=0,ny=0,route=[],timer
+let forestRefresh=0;
+function forestMotionAllowed(){
+ return !full&&!inside()&&!document.hidden&&!modal.open&&$('title-screen').hidden&&!motionReduced();
+}
+function scheduleForestRefresh(){
+ if(forestRefresh)return;
+ forestRefresh=setTimeout(()=>{
+  forestRefresh=0;
+  if(forestMotionAllowed()&&!anim&&!cameraFrameId)draw();
+ },125);
+}
 function zoom(){if(inside())return exitTown();full=!full;stopCameraPan();cameraOriginReady=false;draw();syncMusicTheme()}
 function draw(){
  if(!art.naturalWidth)return
@@ -4733,7 +4749,15 @@ function draw(){
  hexBoard(nx,ny,32)
  ctx.save();ctx.translate(cameraShiftX,cameraShiftY)
  const fieldMarks=new Set([8,9,10,11,12,13,14,15,16,20,21,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]);
- const sprite=(i,x,y,p)=>fieldMarks.has(i)?paintMapMark(i===15?39:i,x,y-4,32,visualHash((p+1)^Math.imul(s.seed||17,17837))):ctx.drawImage(art,i%8*32,Math.floor(i/8)*36,32,36,x,y-4,32,36)
+ const animateForest=forestMotionAllowed(),forestTime=performance.now()/900;
+ let movingForest=false;
+ const sprite=(i,x,y,p)=>{
+  if(!fieldMarks.has(i))return ctx.drawImage(art,i%8*32,Math.floor(i/8)*36,32,36,x,y-4,32,36);
+  const seed=visualHash((p+1)^Math.imul(s.seed||17,17837));
+  const sway=animateForest&&(i===8||i===9)&&visible.has(p)&&(seed%3===0);
+  movingForest||=sway;
+ paintMapMark(i===15?39:i,x,y-4,32,seed,sway ? .045*Math.sin(forestTime+(seed%360)*Math.PI/180) : 0);
+ };
  const target=quest()[0]
  const labels=[];
  for(let layer=0;layer<2;layer++)for(let j=-2;j<ny+2;j++)for(let i=-2;i<nx+2;i++){
@@ -4763,6 +4787,7 @@ function draw(){
  for(const label of labels)paintMapLabel(...label);
  ctx.restore()
  $('zoom').textContent=full?'К герою':'Весь мир'
+ if(movingForest)scheduleForestRefresh();
 }
 function halt(){if(frameId)cancelAnimationFrame(frameId);frameId=0;anim=null;route=[];townPreview=[];draw()}
 function march(p,visit=false){
@@ -4812,6 +4837,7 @@ document.fonts?.load('14px "Ruslan Display"', 'Луняр Каменмир 123')
 heroMapArt.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABP0lEQVR42mNkwAHs1Qz/o4sdvHWeEV2MkRiN+AxhxKe5zk0Szm7a9RyrIUzYNJuLsqJoholhU8uE7kRzUVYGd0MRDKe7G4qgGAIDLOgCBt94GF4e/QHRZK8MF9958C6DAQMPw0mG9/gNELfmYLAKs2BgYGBgeHXjMVw8MMiBgYGBgWFmynoU9RhegGnWzzzEIKYhC8f6mYewxgqGAci2EiOH4YW4njMMi0oYGC5Ot2Oor9wCF9+dr89w59JTBqwJCTla0rkFGS5wfUEJ/Z3n38ADeObX9yjpgRFZc52bJDwGkBXCDIYFMnKiYkHWrKInzcDA8JTh5dEf8IQEMxCmWUVPmqEOKWWiBOKdS0/hEi+P/mB4efQHg7g1B4O4NQc8OaOHAyO2zANLcSdf/8bKR4lGbFnU3VAEJTmj85EDEQDKFHnlozyBYQAAAABJRU5ErkJggg==';
 
 const storage='ogni-07',modal=$('panel')
+modal.addEventListener('close',()=>{if(forestMotionAllowed())draw()});
 let modalReturnFocus=null;
 // Return focus to the control that opened a dialog; use the map when it was
 // opened indirectly by an automatic transition.
@@ -4916,7 +4942,7 @@ function save(){if(saveTimer!==null)clearTimeout(saveTimer);saveTimer=setTimeout
 // A recovered backup must be committed before the player starts making changes.
 function ensureRecoveryCommitted(){if(recoveryPending)flushSave()}
 addEventListener('pagehide',flushSave);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){finishCombatPresentation();halt();stopCameraPan();draw();flushSave()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){finishCombatPresentation();halt();stopCameraPan();draw();flushSave()}else draw()});
 function recoverSavedGame(){
  try{
   const primary=localStorage.getItem(storage);
@@ -5672,7 +5698,7 @@ function titleShow(){
  el.querySelector('.title-foot').textContent=s.hero?.ready?'День '+s.day+' · '+(s.duo?'Ходит: '+s.hero.name+' · '+(s.duo.mode==='coop'?'вместе':'соперники'):'Одиночный поход')+' · Мир №'+s.seed:'Новый путь · одиночный поход или игра вдвоём';
  el.querySelector('#title-actions button')?.focus({preventScroll:true});
 }
-function titleHide(){ $('title-screen').hidden=true;syncMusicTheme();$('map').focus({preventScroll:true}) }
+function titleHide(){ $('title-screen').hidden=true;syncMusicTheme();draw();$('map').focus({preventScroll:true}) }
 function titleContinue(){if(s.hero?.ready)titleHide();else storyBegin()}
 function newJourneyMenu(){
  box('Начать новый поход','<div class="chronicle-book"><section>'+btn('Один герой','titleNewGame()')+modeButtons()+
