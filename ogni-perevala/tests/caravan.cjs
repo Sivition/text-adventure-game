@@ -19,5 +19,16 @@ assert.equal(b.stock[0],24);assert.equal(caravans()[0].qty,2)
 b.stock[0]--;advanceCaravans();assert.equal(caravans()[0].qty,1)
 b.stock[0]--;advanceCaravans();advanceCaravans()
 assert.deepEqual([a.stock[0],b.stock[0],caravans().length,a.treasury,b.treasury],[8,24,0,80,80])
+s.gold=2;s.duo={turn:0,other:{gold:3}};
+b.stock[0]=23;b.treasury=6;
+caravans().push({from:0,to:1,kind:0,qty:2,p:8,seller:1,home:0,price:4});
+s.caravans=JSON.parse(JSON.stringify(s.caravans));
+advanceCaravans();
+assert.deepEqual([s.gold,s.duo.other.gold,b.treasury,b.stock[0],caravans()[0].qty],[2,7,2,24,1]);
+b.stock[0]--;
+advanceCaravans();
+assert.equal(caravans()[0].qty,1);
+b.treasury=4;advanceCaravans();
+assert.deepEqual([s.duo.other.gold,b.treasury,b.stock[0],caravans().length],[11,0,24,0]);
 console.log('caravan OK')
 `)
