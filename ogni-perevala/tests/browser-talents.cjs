@@ -208,6 +208,19 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   assert(market.cards===3&&market.before>0&&Math.abs(market.after-market.before)<3&&market.focused&&market.safe,'market '+JSON.stringify(market));
   console.log('browser market OK',JSON.stringify(market));
+  const camp=await run(`(()=>{
+   fresh(42096);s.hero.ready=true;s.local=null;const k=survival();
+   Object.assign(k.resources,{branch:11,stone:4,fiber:4,rope:1,wood:1,pot:1});k.dirtyWater=1;
+   const home=s.p;foundCampSite();buildCampStructure('hearth');buildCampStructure('shelter');
+   const built=campStructureBuilt('hearth')&&campStructureBuilt('shelter');
+   lightFieldFire();const lit=fieldFireLit()&&k.resources.wood===0;
+   boilFieldWater();const boiled=k.dirtyWater===0&&k.water===3;
+   const saved=JSON.parse(JSON.stringify(s));s.p=near(home).find(p=>free(p))??home;s.p=home;
+   const returned=campStructureBuilt('shelter')&&fieldFireLit();s=saved;
+   return {built,lit,boiled,returned,persistent:campStructureBuilt('hearth')&&campStructureBuilt('shelter')};
+  })()`);
+  for(const [key,value] of Object.entries(camp))assert(value,'camp '+key);
+  console.log('browser camp OK',JSON.stringify(camp));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
