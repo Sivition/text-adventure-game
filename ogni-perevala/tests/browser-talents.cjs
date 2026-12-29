@@ -121,6 +121,21 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(buildings))assert(value,'building '+key);
   console.log('browser buildings OK',JSON.stringify(buildings));
+  const survey=await run(`(()=>{
+   fresh(42089);s.hero.ready=true;s.local=null;const cost=surveyCost();
+   const before=s.time;environment();const offered=modal.textContent.includes('Обследовать местность');
+   surveyCell();const record=kit().fieldSurvey[s.p],stone=groundHere().stone;
+   const spent=s.time-before;
+   surveyCell();const repeat=s.time===before+cost&&groundHere().stone===stone;
+   const copy=JSON.parse(JSON.stringify(s));s=copy;
+   const restored=kit().fieldSurvey[s.p].searched&&groundHere().stone===stone;
+   const original=s.p;s.p=s.cities[0].p+3;s.tile[s.p]=18;revealCellSource();const marsh=surveySource()==='marsh';
+   s.p=original;const streamCell=Array.from({length:875},(_,p)=>p).find(p=>!s.sites[p]&&worldHash(p,821)%3===0&&worldHash(p,823)%5!==0);
+   s.p=streamCell;s.tile[s.p]=0;revealCellSource();const stream=surveySource()==='stream';
+   return {offered,cost,spent,stone,repeat,restored,marsh,stream,source:record.source||'none'};
+  })()`);
+  assert(survey.offered&&survey.spent===survey.cost&&survey.stone>0&&survey.repeat&&survey.restored&&survey.marsh&&survey.stream,'survey '+JSON.stringify(survey));
+  console.log('browser survey OK',JSON.stringify(survey));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
