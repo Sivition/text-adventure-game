@@ -53,6 +53,25 @@ chrome.stderr.on('data',async function listener(chunk){
   await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
   for(let i=0;i<80;i++){if(await run('typeof fieldTalentRank')==='function')break;await new Promise(r=>setTimeout(r,50))}
   assert.deepEqual(await run('[s.hero.name,fieldTalentRank("guard"),s.duo.other.trek.fieldTalents.toolcare]'),['Первый',1,1]);
+  for(const [width,height] of [[1280,800],[390,844]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+   const menu=await run(`(()=>{
+    titleShow();const actions=[...document.querySelectorAll('#title-actions button')].map(b=>b.textContent.trim());
+    titleContinue();const continued=$('title-screen').hidden;
+    titleShow();newJourneyMenu();const offered=modal.textContent.includes('Один герой');
+    titleNewGame();const warned=modal.textContent.includes('Начать без сохранения текущего');
+    newJourneyMenu();const cancelled=s.hero.name==='Первый'&&s.duo.turn===0;
+    modal.close();storyBegin();const backFromStory=[...document.querySelectorAll('#title-actions button')].some(b=>b.textContent.includes('Назад в меню'));
+    titleShow();startPairDraft('coop');creator();const backFromCreator=[...modal.querySelectorAll('button')].some(b=>b.textContent.includes('Назад'));
+    cancelPair();const pairCancelled=s.hero.name==='Первый'&&s.duo.turn===0&&!s.duo.setup;
+    titleShow();
+    return {actions,continued,offered,warned,cancelled,backFromStory,backFromCreator,pairCancelled,overflow:document.documentElement.scrollWidth>innerWidth};
+   })()`);
+   assert(menu.actions.includes('Продолжить поход')&&menu.actions.includes('Новый поход')&&menu.actions.includes('Сохранения'));
+   for(const key of ['continued','offered','warned','cancelled','backFromStory','backFromCreator','pairCancelled'])assert(menu[key],width+' '+key);
+   assert(!menu.overflow,width+' horizontal overflow');
+   console.log('browser menu OK',width,height,JSON.stringify(menu));
+  }
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });

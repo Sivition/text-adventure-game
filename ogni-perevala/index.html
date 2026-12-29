@@ -3025,6 +3025,7 @@ function cast(){
 }
 function creator(){
  box(s.duo?'Игрок '+(s.duo.turn+1)+' · создайте героя':'Кем вы были до перехода?',(s.duo?'':'<section>Один игрок — заполните карточку ниже. Для двух на одном устройстве выберите режим.'+modeButtons()+'</section>')+ '<section><p>Ещё минуту назад за окном шумел город. Теперь у дороги стоит каменный столб. На нём мелом выведено «До перевала — три дня».</p><label>Имя <input id="who" maxlength="32" placeholder="Путник"></label> <label>Возраст <input id="years" type="number" min="16" max="110" value="30" style="width:5em"></label><p>Сон <select id="sleepType"><option>Обычный сон</option><option>Крепкий сон</option><option>Чуткий сон</option></select></p><h3>Земная профессия</h3>'+backgrounds.presets.map(([p],i)=>btn(p,'preset('+i+')')).join(' ')+'<p><input id="prof" maxlength="48" placeholder="Своя профессия"></p><h3>Что вы умеете? До трёх компетенций</h3><div class="talents">'+backgrounds.skills.map((v,i)=>'<label><input type="checkbox" id="skill'+i+'"> '+v+'</label>').join('')+'</div><p>Знания открывают местные заказы. Ориентирование и наблюдательность также расширяют обзор.</p><div id="err"></div>'+btn('Перейти в другой мир','begin()',true,true)+' '+btn('Случайная профессия','preset(Math.floor(Math.random()*backgrounds.presets.length))')+(s.duo?'':btn('Назад',"modal.close();if(!$('title-screen').hidden)storyVoice();else titleShow()"))+'</section>')
+ if(s.duo)modal.querySelector('section:last-of-type')?.insertAdjacentHTML('beforeend',btn('Назад','cancelPair()'));
  preset(s.duo?.turn?1:0)
 }
 function preset(i){
