@@ -3391,7 +3391,12 @@ function encounter(source){
  const base=s.roadOdds??5,odds=Math.min(80,base+Math.min(30,Math.floor(Math.max(0,t.steps||0)/5)))
  if(!base||rand(1000)>=odds*(source==='scan'?3:1))return
  let kind=source==='scan'?'trail':near(s.p).some(p=>[8,9].includes(s.tile[p]))?'forest':phase()===3?'night':'cart'
- if(source!=='scan'&&kind!=='night'&&worldHash(s.p,s.day*43+Math.floor(s.time/4))%5===0)kind='ambush'
+ if(source!=='scan'&&kind!=='night'){
+  const roll=worldHash(s.p,s.day*43+Math.floor(s.time/4))%11;
+  if(roll===0||roll===5)kind='ambush';
+  else if(roll===2)kind='herbalist';
+  else if(roll===7)kind='wayfarer';
+ }
  t.encounter={kind,p:s.p};t.lastEvent=s.day
 }
 // COMBAT SERVICE BEGIN · state lives inside the existing, optional trek.encounter record.
@@ -3551,6 +3556,8 @@ const encounters={
  forest:['На опушке лесоруб просит помочь вытащить застрявшее бревно.','Помочь · +2 леса, +4 усталости'],
  night:['У дороги догорает костёр. Пастух приглашает разделить ужин.','Заплатить 1 монету · −8 усталости'],
  cart:['На дороге у повозки слетело колесо. Возница ищет помощника.','Починить · +4 монеты, +3 усталости'],
+ herbalist:['Травница предлагает охапку лечебных листьев. «Дёшево, пока не пришлось искать лекаря», — замечает она.','Купить травы ×2 · 1 монета'],
+ wayfarer:['У обочины путник делится сухарями и новостями о дороге. Можно задержаться и передохнуть.','Выслушать · −5 усталости, +5 жажды'],
  ambush:['Из укрытия выходит противник и требует бросить груз. Можно принять бой или уйти.','Встать в стойку · начать схватку']
 }
 function eventPanel(){
@@ -3558,15 +3565,17 @@ function eventPanel(){
  if(!e||e.p!==s.p||inside()||s.finished)return ''
  if(e.fight)return combatPanel(e)
  const [title,label]=encounters[e.kind]
- return '<section style="border:2px solid #edbb63"><h3>Встреча в пути</h3><p>'+title+'</p>'+btn(label,'respond(true)',e.kind!=='night'||s.gold>0,true)+btn('Пройти мимо','respond(false)')+'</section>'
+ return '<section style="border:2px solid #edbb63"><h3>Встреча в пути</h3><p>'+title+'</p>'+btn(label,'respond(true)',!['night','herbalist'].includes(e.kind)||s.gold>0&&(e.kind!=='herbalist'||roomFor('herb',2)),true)+btn('Пройти мимо','respond(false)')+'</section>'
 }
 function respond(yes){
  halt()
  const t=s.trek,e=t.encounter
- if(!eventPanel()||yes&&e.kind==='night'&&!s.gold)return
+ if(!eventPanel()||yes&&['night','herbalist'].includes(e.kind)&&!s.gold||yes&&e.kind==='herbalist'&&!roomFor('herb',2))return
  if(yes&&e.kind==='ambush'){combatStart();return}
  if(yes){
   if(e.kind==='night'){s.gold--;t.tired=Math.max(0,t.tired-8)}
+  else if(e.kind==='herbalist'){s.gold--;survival().resources.herb+=2}
+  else if(e.kind==='wayfarer'){t.tired=Math.max(0,t.tired-5);kit().thirst=Math.min(100,kit().thirst+5)}
   else{
    if(e.kind==='cart')s.gold+=4
    if(e.kind==='forest')s.bag[0]+=2

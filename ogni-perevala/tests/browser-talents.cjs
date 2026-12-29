@@ -237,6 +237,22 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(survivalCheck))if(key!=='forecastValue')assert(value,'survival '+key);
   console.log('browser survival OK',JSON.stringify(survivalCheck));
+  const events=await run(`(()=>{
+   fresh(42098);s.hero.ready=true;s.local=null;const original=rand;
+   s.roadOdds=5;s.trek.steps=0;rand=()=>20;encounter('scan');const low=!s.trek.encounter;
+   s.trek.steps=200;rand=()=>20;encounter('scan');const high=s.trek.encounter?.kind==='trail';
+   rand=original;const crystals=s.bag[2];respond(true);const rewarded=s.bag[2]===crystals+1&&!s.trek.encounter;
+   respond(true);const once=s.bag[2]===crystals+1;
+   const copy=JSON.parse(JSON.stringify(s));s=copy;rand=()=>0;encounter('scan');rand=original;
+   const dayLimit=!s.trek.encounter&&s.bag[2]===crystals+1;
+   s.trek.encounter={kind:'herbalist',p:s.p};const gold=s.gold,herbs=survival().resources.herb;
+   respond(true);respond(true);const herbalist=s.gold===gold-1&&survival().resources.herb===herbs+2;
+   s.trek.encounter={kind:'wayfarer',p:s.p};s.trek.tired=10;kit().thirst=10;respond(true);
+   const wayfarer=s.trek.tired===5&&kit().thirst===15;
+   return {low,high,rewarded,once,dayLimit,herbalist,wayfarer};
+  })()`);
+  for(const [key,value] of Object.entries(events))assert(value,'events '+key);
+  console.log('browser events OK',JSON.stringify(events));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
