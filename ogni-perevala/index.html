@@ -975,6 +975,20 @@ main :is(#field-guide-title,.vital-head,.toolbar-group>strong,#turn-count),
 #panel :is(.resident-line,.inn-dialog p){line-height:1.55}
 
 
+/* Keep readable ink on dark dialogs and reserve display type for the title and map. */
+#panel{background:#211b2c;color:#f4eadc;font:400 16px/1.5 var(--game-text)}
+#panel :is(h2,h3,h4,button,summary){font-family:var(--game-text)!important;font-weight:700!important;letter-spacing:normal}
+#panel > header h2{font-size:clamp(20px,3vw,28px);text-transform:none;text-shadow:none}
+#panel button{min-height:36px}
+#panel button:disabled{opacity:.72}
+#panel .town-overview{display:grid;gap:12px}
+#panel .town-buildings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:9px}
+#panel .town-building{display:grid;grid-template-rows:75px auto auto;gap:4px;padding:8px;align-items:center;justify-items:center;margin:0;background:linear-gradient(#3a4850,#242834);color:#fff3dd}
+#panel .town-building svg{height:75px;width:100%;pointer-events:none}
+#panel .town-building small{color:#e2d3b8}
+#panel .town-building[aria-current=true]{border:2px solid #efcc86}
+#panel .town-overview-actions{display:flex;flex-wrap:wrap;gap:8px}
+#panel #interior{display:block;width:100%;height:auto;max-height:36dvh;object-fit:contain;background:#221928}
 /* Title navigation and interaction targets. */
 #title-screen{padding-top:62px}
 #title-screen .title-scene{max-height:calc(100dvh - 78px)}
@@ -1804,7 +1818,7 @@ function enter(){
  gameCue('enter');
  localReveal()
  if(s.mail?.dest===s.p&&s.mail.issued==null){s.gold+=12;note('Письмо доставлено · +12 монет.');s.mail=null}
- render();positionTownMap();
+ render();positionTownMap();townOverview();
 }
 function positionTownMap(){
  const frame=board.parentElement;
@@ -1813,7 +1827,7 @@ function positionTownMap(){
 }
 function enterOwnTown(){
  if(inside()||s.finished||current()||!campSite()?.charter)return;
- halt();s.local=136;localReveal();render();positionTownMap();
+ halt();s.local=136;localReveal();render();positionTownMap();townOverview();
 }
 function ownTownPanel(){
  const site=campSite(),room=rooms(current()).find(r=>r.loc===s.local);
@@ -1827,7 +1841,7 @@ function ownTownPanel(){
   actions=cargo?'<p>На рынке осталось продать древесину ×'+cargo.qty+'.</p>':'<p>Торговых караванов в пути нет.</p>';
  }
  if(room?.id===14)actions=btn('Набрать чистую воду · 1 ОХ','ownTownWater()',left()>=4&&kit().water<6);
- return '<h3>'+esc(site.charter.name)+' · '+esc(room?.name||'улица')+'</h3>'+actions;
+ return '<h3>'+esc(site.charter.name)+' · '+esc(room?.name||'улица')+'</h3>'+btn('Здания поселения','townOverview()',true,true)+actions;
 }
 function ownTownWater(){
  if(!current()?.own||s.local!==84||s.finished||left()<4||kit().water>=6)return;
@@ -1876,6 +1890,36 @@ function knownTownRoute(start,dest,isKnown){
   }
  }
  return [];
+}
+function townBuildingArtwork(t,room){
+ if(!t.own&&room.id===5)return innArtwork();
+ return envArtwork(room.id===0?'marketBuilding':room.id===15?'gateBuilding':'building');
+}
+function townOverview(){
+ const t=current();
+ if(!inside()||!t||s.finished)return;
+ const cards=rooms(t).map(room=>{
+  const distance=hexDist(s.local,room.loc,13);
+  const label=distance?distance+' шаг. · '+distance+' сил':room.id===15?'Выйти за ворота':'Вы здесь';
+  const unavailable=condition().stamina<distance;
+  return '<button class="town-building" '+(!distance?'aria-current="true" ':'')+(unavailable?'disabled ':'')+
+   'onclick="visitTownBuilding('+room.id+')">'+townBuildingArtwork(t,room)+
+   '<strong>'+esc(room.name)+'</strong><small>'+label+'</small></button>';
+ }).join('');
+ box(t.name,'<div class="town-overview"><div class="town-buildings" aria-label="Здания поселения">'+cards+
+  '</div><div class="town-overview-actions">'+btn('На карту улиц','modal.close()')+
+  btn('Осмотреть улицу','environment()')+'</div></div>');
+}
+function visitTownBuilding(id){
+ const t=current();
+ if(!inside()||!t||s.finished||combatWorldLocked())return;
+ const room=rooms(t).find(r=>r.id===id);
+ if(!room)return;
+ if(room.loc===s.local)return openSceneBuilding();
+ // Public streets are shown on the town plan; scenery is revealed on each step.
+ const steps=knownTownRoute(s.local,room.loc,()=>true);
+ if(!steps.length||condition().stamina<steps.length)return;
+ halt();if(modal.open)modal.close();route=steps;animatePath(true);
 }
 function walkTown(dest,visit=false){
  if(!inside()||s.finished||!Number.isInteger(dest)||dest<0||dest>=143)return;
@@ -2036,14 +2080,14 @@ function townPanel(){
  if(innContext())return innSceneCard();
  if(current()?.own)return ownTownPanel();
  const t=current(),r=rooms(t).find(x=>x.loc===s.local)
- let html='<h2>'+esc(t.name)+'</h2><p>'+esc(cellSummary())+'</p>'+btn('Окружение клетки','environment()')+btn('Выйти из поселения','exitTown()')
+ let html='<h2>'+esc(t.name)+'</h2><p>'+esc(cellSummary())+'</p>'+btn('Здания поселения','townOverview()',true,true)+btn('Выйти из поселения','exitTown()')
  if(canHandOffLetter())html+=btn('Передать письмо · 1 ОХ','handOffLetter()',left()>=4,true);
  if(r){
   const v=venues[r.id]
   if(r.id===0)html=nearby(true)+html;
   html+='<h3>'+esc(r.name)+'</h3>'+esc(v[2])
   t.folk.forEach((n,j)=>{if(n.at===r.id)html+=btn(n.name+(phase()===3?' · спит':n.met===s.day?' · до завтра':' · поговорить'),'chat('+j+')',phase()!==3&&n.met!==s.day)+btn('Вещи: '+n.name,'npcInventory('+j+')')})
-  html+=btn('Осмотреть окружение','environment()');
+  html+=btn('Осмотреть рядом','environment()');
   if(r.id===4&&s.trek.wound)html+=btn("Вылечить все раны · 2 монеты","heal()",s.gold>=2)
   if(r.id!==0&&r.id!==15){
    const used=s.used[s.p+'_'+r.id]===s.day
@@ -3548,7 +3592,7 @@ function arrive(j=-1,speech=''){
  else html+=btn(s.used[s.p+'_'+r.id]===s.day?'Приходите завтра':'Выполнить','service()',s.used[s.p+'_'+r.id]!==s.day&&left()>=bill().q,true)
  html+=btn('Осмотреть окружение','environment()');
   if(r.id===4&&s.trek.wound)html+=btn('Лечение · 2 монеты','heal()',s.gold>=2)
- html+=btn('На улицу','modal.close()')
+ html+=btn('К зданиям','townOverview()')
  box(r.name+' · '+t.name,html.replace(/onclick="(?!expeditionTrade\()/g,'onclick="modal.close();')+'</section>')
  artRoom($('interior').getContext('2d'),r.id,n?(t.p*104729+n.job*8191+57):0,t.p+r.id,phase()===3)
 }
@@ -5158,7 +5202,20 @@ const objectTransferCost=1;
 function canTransferObject(){if(s.finished)return false;if(left()>=objectTransferCost)return true;gameToast('Для переноса предмета нужно 0,25 ОХ. Завершите ход.','warn');return false}
 function itemTable(items,action,allowed=true){const ids=Object.keys(craftItems).filter(id=>items[id]>0);return '<div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Предмет</th><th>Шт.</th><th>Вес</th><th>Действие</th></tr></thead><tbody>'+(ids.length?ids.map(id=>'<tr><td><span class="inv-symbol">'+craftIcons[id]+'</span> '+esc(craftItems[id])+'</td><td>'+items[id]+'</td><td>'+((craftWeights[id]||0)*items[id]).toFixed(1)+' кг</td><td>'+btn(action==='objectTake'?'Взять':'Подобрать',action+"('"+id+"')",allowed&&roomFor(id))+'</td></tr>').join(''):'<tr><td colspan="4">Нет видимых предметов</td></tr>')+'</tbody></table></div>'}
 function cellPeople(){const t=current();if(!t||!inside())return [];const room=rooms(t).find(x=>x.loc===s.local);return t.folk.map((n,j)=>({n,j})).filter(({n})=>room&&n.at===room.id)}
-function cellSummary(){const t=current();if(!t||!inside())return t?.name||envTerrain().name;const r=rooms(t).find(x=>x.loc===s.local);return t.name+' · '+(r?r.name:'улица')}
+const coordinatesKey='ogni.map.cell-coordinates';
+let showCellCoordinates=true;
+try{showCellCoordinates=localStorage.getItem(coordinatesKey)!=='off'}catch{}
+function toggleCellCoordinates(){
+ showCellCoordinates=!showCellCoordinates;
+ try{localStorage.setItem(coordinatesKey,showCellCoordinates?'on':'off')}catch{}
+ render();settings();
+}
+function cellSummary(){
+ const t=current();
+ if(!inside())return (t?.name||envTerrain().name)+(showCellCoordinates?' · клетка '+s.p:'');
+ const r=rooms(t).find(x=>x.loc===s.local);
+ return (r?r.name:'Улица')+(showCellCoordinates?' · клетка '+(s.local%13+1)+','+(Math.floor(s.local/13)+1):'');
+}
 function containerContents(items,cb,allowed){const ids=Object.keys(craftItems).filter(id=>items[id]>0);return ids.length?'<div class="item-grid">'+ids.map(id=>'<div class="item-tile"><div class="item-ico">'+craftIcons[id]+'</div><b>'+esc(craftItems[id])+' ×'+items[id]+'</b>'+btn('Взять',cb+"('"+id+"')",allowed&&roomFor(id))+'</div>').join('')+'</div>':'<p class="work-empty">Видимых предметов нет.</p>'}
 // Illustrated scene is derived only from the current world state; no new save fields.
 function envArtwork(id){
@@ -5306,11 +5363,14 @@ function roadPerson(j){
 }
 function environment(){
  if(combatWorldLocked()||!s||!s.hero)return;
- const landscape=envLandscape().replace('env-landscape ','env-landscape env-stage ').replace('<div class="env-scene-caption">',envSceneObjects()+'<div class="env-stage-items">'+envSceneGround()+'</div><div class="env-scene-caption">');
+ const local=inside();
+ const landscape=local?'':envLandscape().replace('env-landscape ','env-landscape env-stage ').replace('<div class="env-scene-caption">',envSceneObjects()+'<div class="env-stage-items">'+envSceneGround()+'</div><div class="env-scene-caption">');
  const residents=cellPeople().map(({n,j})=>'<button class="env-person" onclick="npcInventory('+j+')">'+residentPortrait(n)+'<span><b>'+esc(n.name)+'</b><small>'+esc(n.job??'Житель')+'</small></span></button>').join('');
  const travellers=inside()?'':s.npcs.map((n,j)=>n.p===s.p&&!n.arrest?'<button class="env-person" onclick="roadPerson('+j+')"><span class="env-person-portrait" aria-hidden="true">♙</span><span><b>'+esc(n.name)+'</b><small>Поговорить</small></span></button>':'').join('');
  const people=residents+travellers;
- box('Местность · '+cellSummary(),'<div class="env-panel env-illustrated">'+landscape+sceneCampControls()+'<div class="env-scene-hint">Нажмите на объект, чтобы осмотреть его. Предметы с земли можно подобрать отдельно.</div>'+(people?'<div class="env-scene-section"><h3 class="env-subtitle">Люди рядом</h3><div class="env-people">'+people+'</div></div>':'')+'<details class="env-drawer"'+(Object.values(groundHere()).some(n=>n>0)?' open':'')+'><summary>Предметы на земле</summary>'+envLoot(groundHere(),'takeSceneGround')+'</details><details class="env-drawer"><summary>Тайник</summary>'+envLoot(stashHere(),'stashTake')+'</details></div>');
+ const objects=local?objectAt().map(o=>btn(o.name,"openObject('"+o.id+"')")).join(''):'';
+ const street=local?'<div class="town-overview-actions">'+btn('К зданиям','townOverview()',true,true)+objects+'</div>':'';
+ box((local?'Осмотр · ':'Местность · ')+cellSummary(),'<div class="env-panel env-illustrated">'+landscape+street+sceneCampControls()+(!local?'<p class="env-scene-hint">Нажмите на объект, чтобы осмотреть его. Предметы с земли можно подобрать отдельно.</p>':'')+(people?'<div class="env-scene-section"><h3 class="env-subtitle">Люди рядом</h3><div class="env-people">'+people+'</div></div>':'')+'<details class="env-drawer"'+(Object.values(groundHere()).some(n=>n>0)?' open':'')+'><summary>Предметы на земле</summary>'+envLoot(groundHere(),'takeSceneGround')+'</details><details class="env-drawer"><summary>Тайник</summary>'+envLoot(stashHere(),'stashTake')+'</details></div>');
 }
 function openObject(id){
  const x=getObject(id);if(!x||s.finished)return;selectObject(x);
@@ -5554,7 +5614,7 @@ function restoreBackup(){
  render();settings();if(!s.hero.ready)creator();
 }
 function settings(){
- box('Мир №'+s.seed,oddsPanel()+motionSettings()+'<section><h3>Карта</h3>'+btn('Отметки осмотра · '+(showSurveyMarks?'вкл.':'выкл.'),'toggleSurveyMarks()')+btn('Размер карты · '+(compactMap?'компактный':'по экрану'),'toggleCompactMap()')+btn(document.fullscreenElement?'Выйти из полного экрана':'На весь экран','toggleGameFullscreen()')+'</section>'+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Контрольная точка','saveLibrary()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section>Вероятность ярмарки на рассвете <output id="prob">'+s.chance+'%</output><input type="range" value="'+s.chance+'" oninput="s.chance=+this.value;document.getElementById(\'prob\').textContent=this.value+\'%\';save()"></section><section>Номер нового мира<input id="seed" type="number" value="'+Math.floor(Math.random()*1e8)+'">'+btn('Начать новый поход','restart()')+'</section>')
+ box('Мир №'+s.seed,oddsPanel()+motionSettings()+'<section><h3>Карта</h3>'+btn('Отметки осмотра · '+(showSurveyMarks?'вкл.':'выкл.'),'toggleSurveyMarks()')+btn('Координаты клеток · '+(showCellCoordinates?'вкл.':'выкл.'),'toggleCellCoordinates()')+btn('Размер карты · '+(compactMap?'компактный':'по экрану'),'toggleCompactMap()')+btn(document.fullscreenElement?'Выйти из полного экрана':'На весь экран','toggleGameFullscreen()')+'</section>'+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Контрольная точка','saveLibrary()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section>Вероятность ярмарки на рассвете <output id="prob">'+s.chance+'%</output><input type="range" value="'+s.chance+'" oninput="s.chance=+this.value;document.getElementById(\'prob\').textContent=this.value+\'%\';save()"></section><section>Номер нового мира<input id="seed" type="number" value="'+Math.floor(Math.random()*1e8)+'">'+btn('Начать новый поход','restart()')+'</section>')
 }
 function loadFile(kind){$('load').dataset.kind=kind;$('load').click()}
 $('load').onchange=async function(){
