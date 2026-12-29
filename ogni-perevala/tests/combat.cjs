@@ -17,7 +17,8 @@ function fresh(tile=0){
  s={day:1,time:0,p:0,tile:[tile],gold:0,roadOdds:1000,hero:{name:'Странник',ready:true},trek:{wound:0,tired:0,encounter:{kind:'ambush',p:0}}}
  vit={hp:100,stamina:100};kit={equipped:'',resources:{trap:0,salve:0,bandage:0,tonic:0,berries:0},lifeSkills:{}};clock=0;roll=0;notes=[];renders=0;toolWear=[]
 }
-eval(source+String.raw`
+const talentRankSource=h.slice(h.indexOf('function fieldTalentRank('),h.indexOf('function studyFieldTalent('))
+eval(talentRankSource+source+String.raw`
 fresh();combatStart();let f=combatRecord()
 assert.equal(f.enemy,'bandit');assert.equal(f.intent,'charge');assert(validCombatState(f));assert.match(combatPanel(s.trek.encounter),/Замахивается/)
 combatStrike();assert.equal(f.hp,22);assert.equal(vit.hp,90);assert.equal(f.round,2);assert.equal(f.intent,'guard')
@@ -30,6 +31,7 @@ quick.run();assert.equal(f.hp,26);
 kit.resources.salve=1;vit.hp=100;assert.equal(combatCommands().find(command=>command.id==='salve').reason,'Здоровье уже полное');
 
 fresh();combatStart();f=combatRecord();f.intent='strike';combatGuard();assert.equal(vit.hp,100);assert.equal(f.round,2);assert.equal(vit.stamina,97)
+fresh();s.trek.fieldTalents={guard:2};combatStart();f=combatRecord();f.intent='strike';assert.equal(guardStaminaCost(),1);combatGuard();assert.equal(vit.stamina,99)
 fresh();combatStart();kit.resources.trap=1;combatTrap();assert.equal(kit.resources.trap,0);assert.equal(vit.hp,100);assert.equal(combatRecord().round,2)
 
 fresh();combatStart();kit.resources.salve=1;vit.hp=50;combatUse('salve');assert.equal(kit.resources.salve,0);assert.equal(vit.hp,52);assert.equal(combatRecord().round,2)

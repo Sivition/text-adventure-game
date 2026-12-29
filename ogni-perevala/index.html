@@ -2370,9 +2370,31 @@ const regionalWitnesses=[
 const socialTalents={insight:'Проницательность',charisma:'Харизма'};
 function socialRank(id){return Math.max(0,Math.min(2,Number(s.trek.socialTalents?.[id])||0))}
 const travelPointLimit=6;
+const fieldTalents={
+ builder:{name:'Лагерный мастер',effect:'−1 сила за ранг при основании лагеря и строительстве в нём.'},
+ toolcare:{name:'Бережный мастер',effect:'−1 п. п. износа инструмента за ранг при изготовлении по рецепту.'},
+ guard:{name:'Стойка',effect:'−1 сила за ранг при защите в бою.'}
+};
+function fieldTalentRank(id){
+ const rank=s.trek.fieldTalents?.[id];
+ return Number.isInteger(rank)?Math.max(0,Math.min(2,rank)):0;
+}
+function studyFieldTalent(id){
+ if(s.finished||combatRecord()||!Object.hasOwn(fieldTalents,id)||s.trek.points<1||fieldTalentRank(id)>=2)return;
+ (s.trek.fieldTalents??={})[id]=fieldTalentRank(id)+1;
+ s.trek.points--;render();party();
+}
+function fieldTalentCards(){
+ return Object.entries(fieldTalents).map(([id,talent])=>{
+  const rank=fieldTalentRank(id);
+  return '<article class="party-skill">'+skillRank(talent.name,rank,2)+'<small>'+talent.effect+'</small>'+
+   btn('Улучшить · 1 очко',"studyFieldTalent('"+id+"')",s.trek.points>0&&rank<2&&!s.finished)+'</article>';
+ }).join('');
+}
 function earnedTravelPoints(){
  const t=s.trek;
- return t.points+t.skills.reduce((sum,rank)=>sum+rank,0)+Object.keys(socialTalents).reduce((sum,id)=>sum+socialRank(id),0);
+ return t.points+t.skills.reduce((sum,rank)=>sum+rank,0)+Object.keys(socialTalents).reduce((sum,id)=>sum+socialRank(id),0)
+  +Object.keys(fieldTalents).reduce((sum,id)=>sum+fieldTalentRank(id),0);
 }
 function studySocialTalent(id){
  if(s.finished||combatRecord()||!Object.hasOwn(socialTalents,id)||s.trek.points<1||socialRank(id)>=2)return;
@@ -2547,7 +2569,7 @@ function party(){
  lifeSkillNames.map((n,i)=>'<article class="party-skill">'+skillRank(n,t.skills[i],2)+
  '<small>'+['−0,25 ОХ за шаг только в одиночку','−0,25 ОХ за поиск, +2 клетки, −2 п.п. риска','+1 клетка обзора при ходьбе и поиске'][i]+'</small>'+
  btn('Улучшить','manage('+i+')',t.points&&t.skills[i]<2&&!s.finished)+'</article>').join('')+'<p>Обнаружение тайников '+radius(false)+' · поиск '+radius(true)+' · собрано '+t.finds+'. Ночью радиус меньше на 2.</p></section>'+
- '<section><h3>Общение</h3>'+socialTalentCards()+'</section><section><h3>Полевые умения</h3>'+survivalSkillCards()+btn('Рецепты','crafting()')+'</section></div>')
+ '<section><h3>Общение</h3>'+socialTalentCards()+'</section><section><h3>Лагерь, ремесло и бой</h3>'+fieldTalentCards()+'</section><section><h3>Полевые умения</h3>'+survivalSkillCards()+btn('Рецепты','crafting()')+'</section></div>')
 }
 function skillRank(name,rank,max){
  return '<div class="skill-rank"><strong>'+esc(name)+'</strong><span>Уровень '+rank+' / '+max+'</span>'+
@@ -3366,7 +3388,8 @@ function combatEnemyTurn(playerGuard=0){
 }
 function combatVictory(){const e=s.trek.encounter,f=e?.fight;if(!f)return;const enemy=combatProfiles[f.enemy];s.gold+=enemy.reward;const gotBerry=roomFor('berries');if(gotBerry)survival().resources.berries++;s.trek.tired=Math.min(30,s.trek.tired+2);note('Победа над '+enemy.name+' · +'+enemy.reward+' монет'+(gotBerry?' и ягода.':'.'));delete s.trek.encounter;render()}
 function combatStrike(heavy=false){const f=combatRecord(),cost=heavy?12:5,reason=combatCanAct(cost);if(reason)return;const q=bill().q,weapon=survival().equipped;const damage=combatStrikeDamage(heavy,weapon,f.enemyGuard);f.enemyGuard=0;condition().stamina-=cost;if(['spear','torch'].includes(weapon))useTool(weapon,heavy?7:4);f.hp=Math.max(0,f.hp-damage);combatLog((heavy?'Тяжёлый':'Быстрый')+' удар наносит '+damage+' урона'+(weapon?' · '+craftToolNames[weapon]:'')+'.');tick(q);if(f.hp<=0){combatVictory();return}combatEnemyTurn()}
-function combatGuard(){const reason=combatCanAct(3);if(reason)return;condition().stamina-=3;combatLog('Ты закрываешься и следишь за плечом противника.');tick(bill().q);combatEnemyTurn(10)}
+function guardStaminaCost(){return 3-fieldTalentRank('guard')}
+function combatGuard(){const cost=guardStaminaCost(),reason=combatCanAct(cost);if(reason)return;condition().stamina-=cost;combatLog('Ты закрываешься и следишь за плечом противника.');tick(bill().q);combatEnemyTurn(10)}
 function combatTrap(){const f=combatRecord(),k=survival(),reason=combatCanAct(2);if(reason)return;if(!k.resources.trap){gameToast('В рюкзаке нет силка.','warn');return}k.resources.trap--;if(k.equipped==='trap')k.equipped='';f.stunned=true;condition().stamina-=2;combatLog('Силок цепляет ногу противника: следующий выпад сорван.');tick(bill().q);combatEnemyTurn()}
 function combatRetreatChance(){return Math.min(88,48+(survival().lifeSkills['Выживание']||0)*5+(s.tile[s.p]===16?12:0)-Math.floor(s.trek.tired/5))}
 function combatRetreat(){const reason=combatCanAct();if(reason)return;const f=combatRecord(),q=bill().q,chance=combatRetreatChance();tick(q);if(worldHash(s.p,s.day*61+f.round*997)%100<chance){note('Удалось уйти от '+combatProfiles[f.enemy].name+'. Схватка окончена.');delete s.trek.encounter;render();return}combatLog('Отступление сорвалось: путь назад перекрыт.');combatEnemyTurn()}
@@ -3392,7 +3415,7 @@ function combatCommands(){
  return [
   strike('quick','Быстрый удар',false,5),
   strike('heavy','Сильный удар',true,12),
-  {id:'guard',label:'Защититься',detail:'3 силы',reason:combatCanAct(3),run:combatGuard},
+  {id:'guard',label:'Защититься',detail:'Силы · '+guardStaminaCost(),reason:combatCanAct(guardStaminaCost()),run:combatGuard},
   {id:'trap',label:'Поставить силок',detail:'2 силы',reason:combatCanAct(2)||(!k.resources.trap?'Нет силка':''),run:combatTrap},
   ...items,
   {id:'retreat',label:'Отступить',detail:combatRetreatChance()+'% шанс',reason,run:combatRetreat}
@@ -4141,7 +4164,7 @@ function crafting(){
  if(selected){
   const ingredients=Object.entries(selected.need).map(([id,n])=>'<div class="craft-component '+(r[id]>=n?'':'missing')+'"><span class="craft-component-icon">'+(craftIcons[id]||'◇')+'</span><span>'+esc(craftItems[id])+'</span><b>'+r[id]+' / '+n+'</b></div>').join('');
   const blockers=[];if(!Object.entries(selected.need).every(([id,n])=>r[id]>=n))blockers.push('Недостаточно материалов');if(k.lifeSkills[selected.skill]<selected.level)blockers.push('Требуется '+selected.skill+' '+selected.level);if(!hasCraftTool(selected,k))blockers.push('Нужен инструмент: '+craftItems[selected.tool]);if(!hasCraftStation(selected))blockers.push('Нужно рабочее место: '+craftStationName(selected));if(totalWeight()+craftRecipeWeightDelta(selected)>capacity()+.001)blockers.push('Рюкзак переполнен');if(left()<4)blockers.push('Нужно 1 ОХ');if(condition().stamina<3)blockers.push('Нужно 3 выносливости');
-  detail='<div class="craft-detail-title"><span class="craft-big-icon">'+(craftIcons[Object.keys(selected.out)[0]]||'◇')+'</span><div><h3>'+esc(selected.name)+'</h3><small>'+esc(selected.skill)+' · уровень '+selected.level+'</small></div></div><p>'+esc(selected.desc)+'</p><p class="work-caption">Рабочее место: '+esc(craftStationName(selected))+(selected.tool?' · Инструмент: '+esc(craftItems[selected.tool]):'')+'</p><h4>Для изготовления</h4><div class="craft-components">'+ingredients+'</div><div class="craft-output">Результат: '+Object.entries(selected.out).map(([id,n])=>esc(craftItems[id])+' ×'+n).join(', ')+'</div>'+(blockers.length?'<p class="craft-blocker">'+esc(blockers.join(' · '))+'</p>':'')+btn('Изготовить · 1 ОХ',"makeCraft('"+selected.id+"')",!blockers.length);
+  detail='<div class="craft-detail-title"><span class="craft-big-icon">'+(craftIcons[Object.keys(selected.out)[0]]||'◇')+'</span><div><h3>'+esc(selected.name)+'</h3><small>'+esc(selected.skill)+' · уровень '+selected.level+'</small></div></div><p>'+esc(selected.desc)+'</p><p class="work-caption">Рабочее место: '+esc(craftStationName(selected))+(selected.tool?' · Инструмент: '+esc(craftItems[selected.tool])+' · износ '+craftToolWear()+'%':'')+'</p><h4>Для изготовления</h4><div class="craft-components">'+ingredients+'</div><div class="craft-output">Результат: '+Object.entries(selected.out).map(([id,n])=>esc(craftItems[id])+' ×'+n).join(', ')+'</div>'+(blockers.length?'<p class="craft-blocker">'+esc(blockers.join(' · '))+'</p>':'')+btn('Изготовить · 1 ОХ',"makeCraft('"+selected.id+"')",!blockers.length);
  }
  const materialIds=Object.keys(r).filter(id=>r[id]>0);
  const researchProgress=craftKnowledge(k);
@@ -4156,10 +4179,11 @@ function crafting(){
  box('Мастерская',workTabs('crafting')+'<div class="craft-v2"><header class="craft-toolbar"><label class="craft-check"><input type="checkbox" '+(craftFilter==='available'?'checked':'')+' onchange="setCraftFilter(this.checked?\'available\':\'all\')"> Можно изготовить</label><div class="craft-summary">Рецепты: '+known.length+' / '+craftRecipes.length+' · ОХ: '+Math.floor(left()/4)+' · Выносливость: '+Math.floor(condition().stamina)+'</div></header><div class="craft-categories">'+categories.map(cat=>'<button class="'+(cat===craftCategory?'active':'')+'" onclick="setCraftCategory(\''+cat+'\')">'+esc(cat)+'</button>').join('')+'</div><div class="craft-layout"><div class="craft-list" aria-label="Рецепты">'+list+'</div><section class="craft-detail">'+detail+'</section></div>'+craftWorkplace()+'<details class="craft-discovery"><summary>Изучение материалов и открытие рецептов</summary><p>Выберите предмет из рюкзака. Изучение занимает 1 ОХ и 4 выносливости, предмет не расходуется. Шанс открытия зависит от профильного навыка, профессии, опыта исследователя и прошлых попыток. Неудача повышает шанс следующей попытки; материалы сохраняются.</p><p class="craft-research-status">Опыт исследователя: <b>'+k.researchExperience+'</b> · Бонус опыта: +'+Math.min(12,Math.floor(k.researchExperience/5))+'% · 1 ОХ и 4 выносливости за попытку</p>'+clues+'<div class="craft-study-grid">'+materialList+'</div><p class="work-caption">Неизвестные рецепты скрыты до открытия. Для опытов с точным составом доступен отдельный режим.</p><details><summary>Ручной эксперимент (для опытных игроков)</summary>'+benchView(k)+'</details></details></div>');
 }
 function craftRecipeWeightDelta(rec){return Object.entries(rec.out).reduce((a,[i,n])=>a+n*(craftWeights[i]||0),0)-Object.entries(rec.need).reduce((a,[i,n])=>a+n*(craftWeights[i]||0),0)}
+function craftToolWear(){return 4-fieldTalentRank('toolcare')}
 function makeCraft(id){const rec=craftRecipes.find(x=>x.id===id);if(!rec||s.finished||left()<4||condition().stamina<3)return;const k=survival(),r=k.resources;if(!k.recipes.includes(id))return;if(k.lifeSkills[rec.skill]<rec.level||!Object.entries(rec.need).every(([item,n])=>r[item]>=n))return;
  if(!hasCraftTool(rec,k)){note('Для рецепта нужен инструмент: '+craftItems[rec.tool]);crafting();return}if(!hasCraftStation(rec)){note('Нужно рабочее место: '+craftStationName(rec));crafting();return}
  const weightDelta=craftRecipeWeightDelta(rec);if(totalWeight()+weightDelta>capacity()+.001){note('Недостаточно места в рюкзаке.');render();crafting();return;}for(const [item,n] of Object.entries(rec.need))r[item]-=n;for(const [item,n] of Object.entries(rec.out)){r[item]+=n;if(craftToolNames[item]&&!Number.isFinite(k.durability[item]))k.durability[item]=100;}
- tick(4);condition().stamina=Math.max(0,condition().stamina-3);if(rec.tool)useTool(rec.tool,4);if(rec.station==='fire'&&!inside()&&!current()&&!campStructureBuilt('hearth'))useTool('torch',2);k.crafted=(k.crafted||0)+1;practiceSkill(k,rec.skill);note('Изготовлено: '+rec.name+'.');render();crafting();}
+ tick(4);condition().stamina=Math.max(0,condition().stamina-3);if(rec.tool)useTool(rec.tool,craftToolWear());if(rec.station==='fire'&&!inside()&&!current()&&!campStructureBuilt('hearth'))useTool('torch',2);k.crafted=(k.crafted||0)+1;practiceSkill(k,rec.skill);note('Изготовлено: '+rec.name+'.');render();crafting();}
 function practiceSkill(k,skill){
  if(k.lifeSkills[skill]>=5)return;
  const progress=(k.practice[skill]||0)+1;
@@ -4681,16 +4705,17 @@ function sceneCampControls(){
  return '<div class="env-actions">'+btn(site?'Построить на стоянке':'Устроить стоянку','sceneBuilding()')+overview+
   (searched?'<span class="env-survey-done">Местность обследована</span>':btn('Обследовать местность · '+fmt(surveyCost())+' ОХ','surveyCell()',left()>=surveyCost(),true))+'</div>';
 }
+function campBuildStamina(base){return Math.max(1,base-fieldTalentRank('builder'))}
 function campConstruction(){
  const k=survival(),site=campSite(),r=k.resources,canPlace=!inside()&&!current()&&!s.finished;
  const resourceLabel=buildCounts;
  const intro=site?'<div class="camp-status"><strong>Постоянный лагерь</strong><p>Основан на этой клетке. Постройки действуют на этой клетке и сохраняются после ухода. Навес улучшает сон, кострище согревает и позволяет нагревать материалы, хранилище увеличивает тайник до 54 кг.</p></div>':
- '<div class="camp-status"><strong>Здесь ещё нет постоянного лагеря.</strong><p>Для стоянки · '+buildCounts({branch:2,stone:1})+' · 1 ОХ и 4 силы. Материалы можно собрать вручную в разделе «Добыча».</p>'+btn('Основать лагерь','foundCampSite()',canPlace&&r.branch>=2&&r.stone>=1&&left()>=4&&condition().stamina>=4)+'</div>';
- const buildings=site?'<div class="camp-buildings">'+campStructures.map(b=>{const done=campStructureBuilt(b.id),available=canPlace&&left()>=4&&condition().stamina>=b.stamina&&Object.entries(b.need).every(([id,n])=>r[id]>=n);return '<div class="camp-building"><strong>'+b.icon+' '+b.name+'</strong><small>'+b.desc+'</small><small>'+resourceLabel(b.need)+' · 1 ОХ · '+b.stamina+' выносливости</small>'+(done?'<b>Построено</b>':btn('Построить',"buildCampStructure('"+b.id+"')",available))+'</div>'}).join('')+'</div>':'';
+ '<div class="camp-status"><strong>Здесь ещё нет постоянного лагеря.</strong><p>Для стоянки · '+buildCounts({branch:2,stone:1})+' · 1 ОХ и '+campBuildStamina(4)+' сил. Материалы можно собрать вручную в разделе «Добыча».</p>'+btn('Основать лагерь','foundCampSite()',canPlace&&r.branch>=2&&r.stone>=1&&left()>=4&&condition().stamina>=campBuildStamina(4))+'</div>';
+ const buildings=site?'<div class="camp-buildings">'+campStructures.map(b=>{const done=campStructureBuilt(b.id),available=canPlace&&left()>=4&&condition().stamina>=campBuildStamina(b.stamina)&&Object.entries(b.need).every(([id,n])=>r[id]>=n);return '<div class="camp-building"><strong>'+b.icon+' '+b.name+'</strong><small>'+b.desc+'</small><small>'+resourceLabel(b.need)+' · 1 ОХ · '+campBuildStamina(b.stamina)+' выносливости</small>'+(done?'<b>Построено</b>':btn('Построить',"buildCampStructure('"+b.id+"')",available))+'</div>'}).join('')+'</div>':'';
  return '<section class="camp-group"><div class="camp-group-head"><h3>Постоянная стоянка</h3><small>Постройки привязаны к клетке мира</small></div>'+intro+buildings+'</section>';
 }
-function foundCampSite(){if(s.finished||inside()||current()||campSite()||left()<4||condition().stamina<4)return;const r=survival().resources;if(r.branch<2||r.stone<1)return;r.branch-=2;r.stone--;campSites()[campSiteKey()]={buildings:{},foundedDay:s.day};tick(4);condition().stamina-=4;note('Основан постоянный лагерь.');render();sceneBuilding()}
-function buildCampStructure(id){const b=campStructures.find(x=>x.id===id),site=campSite();if(!b||!site||s.finished||inside()||current()||campStructureBuilt(id)||left()<4||condition().stamina<b.stamina)return;const k=survival(),r=k.resources;if(!Object.entries(b.need).every(([item,n])=>r[item]>=n))return;for(const [item,n] of Object.entries(b.need))r[item]-=n;site.buildings[id]=true;if(id==='bench')k.fieldBenches[fieldBenchKey()]=true;tick(4);condition().stamina-=b.stamina;note('Лагерь: построено — '+b.name+'.');render();if(id==='hearth')fieldFirePanel();else sceneBuilding()}
+function foundCampSite(){if(s.finished||inside()||current()||campSite()||left()<4||condition().stamina<campBuildStamina(4))return;const r=survival().resources;if(r.branch<2||r.stone<1)return;r.branch-=2;r.stone--;campSites()[campSiteKey()]={buildings:{},foundedDay:s.day};tick(4);condition().stamina-=campBuildStamina(4);note('Основан постоянный лагерь.');render();sceneBuilding()}
+function buildCampStructure(id){const b=campStructures.find(x=>x.id===id),site=campSite();if(!b||!site||s.finished||inside()||current()||campStructureBuilt(id)||left()<4||condition().stamina<campBuildStamina(b.stamina))return;const k=survival(),r=k.resources;if(!Object.entries(b.need).every(([item,n])=>r[item]>=n))return;for(const [item,n] of Object.entries(b.need))r[item]-=n;site.buildings[id]=true;if(id==='bench')k.fieldBenches[fieldBenchKey()]=true;tick(4);condition().stamina-=campBuildStamina(b.stamina);note('Лагерь: построено — '+b.name+'.');render();if(id==='hearth')fieldFirePanel();else sceneBuilding()}
 function camp(){
  if(combatWorldLocked()||s.finished)return;
  const w=weather(),k=kit(),safe=!!current()||s.tile[s.p]===15;
