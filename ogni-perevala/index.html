@@ -707,6 +707,7 @@ main .frame canvas {display:block}
 .expedition-dock #field-guide-text {color:#f0d9c4}
 .expedition-dock .deck-open {flex:none;align-self:start;margin:0}
 main .expedition-dock #field-guide-action{min-height:44px!important}
+main .expedition-dock #field-guide-action:disabled{opacity:.58;filter:saturate(.45);cursor:not-allowed;box-shadow:none}
 @media(min-width:1051px){
  .grid>article>.expedition-dock {grid-column:2;grid-row:4;margin:0;flex-direction:column}
  .expedition-dock .deck-open,.expedition-dock #field-guide-action{width:100%}
@@ -733,6 +734,22 @@ main aside>section,main #turn-dock,main .travel-toolbar,main #stats {background:
 #panel .action-deck button {display:grid;grid-template-columns:35px 1fr;grid-template-rows:auto auto;place-content:initial;align-content:center;justify-items:start;text-align:left;gap:2px 9px;padding:9px;min-height:72px}
 #panel .action-deck b {grid-row:span 2;display:grid;place-items:center;align-self:center;width:34px;height:34px;border:1px solid #d5a35b;border-radius:7px;background:#372530;color:#ffd98d;font-size:22px}
 #panel .action-deck small {color:#f1d8b7;font:400 12px system-ui,sans-serif}
+#ui-shortcuts.party-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0 3px}
+.party-summary .party-fact{display:grid;gap:3px;padding:8px;background:#14221f;border:1px solid #766343;border-radius:6px;min-width:0}
+.party-summary .party-fact span{color:#c7bca2;font:600 10px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em}
+.party-summary .party-fact strong{color:#f2dfb6;font:600 12px/1.25 system-ui,sans-serif;overflow-wrap:anywhere}
+#panel .action-deck .action-tile{position:relative;grid-template-columns:39px minmax(0,1fr);grid-template-rows:auto auto;gap:4px 9px;min-height:84px;padding:10px 11px;border-color:#a27a4d;background:linear-gradient(145deg,#584039,#332b30);box-shadow:inset 0 1px #f4d29344,0 3px 0 #211d22;color:#ffe9c2}
+#panel .action-deck .action-tile:hover{filter:brightness(1.12);transform:translateY(-1px)}
+#panel .action-deck .action-tile b{grid-row:span 2;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#796043,#352b31 72%);font-size:21px}
+#panel .action-deck .action-tile span{align-self:end;font:700 14px Georgia,serif}
+#panel .action-deck .action-tile small{align-self:start;color:#f0d7b4;font:400 11px/1.3 system-ui,sans-serif}
+#panel .action-deck .action-tile.is-primary{border-color:#e4bd70;background:linear-gradient(145deg,#80603a,#47342f);box-shadow:inset 0 1px #fff0c966,0 3px 0 #30251f}
+#panel .action-deck .action-tile.is-primary:after{content:'НА КЛЕТКЕ';position:absolute;top:5px;right:7px;color:#ffe1a0;font:700 8px system-ui,sans-serif;letter-spacing:.08em}
+.expedition-dock #field-guide-icon{flex:none;display:grid;place-items:center;align-self:center;width:40px;height:40px;border:1px solid #d2ae6b;border-radius:50%;background:radial-gradient(circle at 35% 25%,#70533a,#302832 72%);box-shadow:inset 0 1px #ffdf9a55;color:#ffe1a0;font:700 21px Georgia,serif}
+.expedition-dock #field-guide-title{display:block;min-width:0;font:700 16px Georgia,serif;letter-spacing:.015em}
+.expedition-dock #field-guide-text{display:block;flex:initial;color:#d9cdb6;font:12px/1.35 system-ui,sans-serif}
+.expedition-dock #field-guide-copy{display:grid;align-content:center;gap:3px;flex:1;min-width:0}
+@media(max-width:600px){.expedition-dock #field-guide-icon{width:34px;height:34px;font-size:18px}.expedition-dock #field-guide-title{font-size:14px}.expedition-dock #field-guide-text{font-size:11px}#ui-shortcuts.party-summary{grid-template-columns:repeat(2,minmax(0,1fr))}#panel .action-deck .action-tile{min-height:86px;padding:8px;grid-template-columns:1fr;grid-template-rows:auto auto;justify-items:center;text-align:center;gap:4px}#panel .action-deck .action-tile b{grid-row:auto;width:33px;height:33px}#panel .action-deck .action-tile span{align-self:center}#panel .action-deck .action-tile small{font-size:10px}}
 #panel .expedition-market h3 {margin:0;color:var(--paper-ink)!important}
 .market-head {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .market-balance {font:700 14px system-ui,sans-serif;font-variant-numeric:tabular-nums}
@@ -756,10 +773,10 @@ main aside>section,main #turn-dock,main .travel-toolbar,main #stats {background:
 </style><main>
 <header class="fantasy-header"><div class="brand"><span class="brand-sigil" aria-hidden="true">✦</span><h1>Огни Перевала</h1><span class="brand-subtitle">Хроники пограничья</span></div><div class="buttons"><button class="guide-top-button" onclick="fieldEncyclopedia()" title="Путеводитель: карта, условные обозначения и правила" aria-label="Путеводитель и справка">?</button><button onclick="dossier()" title="Характеристики и история героя">Герой</button><button onclick="office()" title="Текущие поручения и цели">Задания</button><button onclick="chronicle()" title="Летопись событий">Летопись</button><details class="world-menu"><summary>Мир и справочники ▾</summary><div class="world-menu-items"><button onclick="village()">Округ и его дела</button><button onclick="directory()">Поселения</button><button onclick="citizens()">Жители</button><button onclick="rules()">Игра вдвоём</button></div></details><details class="world-menu"><summary>Меню ▾</summary><div class="world-menu-items"><button onclick="settings()">Сохранения и настройки мира</button><button onclick="help()">Как играть</button><button onclick="rules()">Новый поход на двоих</button></div></details><div id="quick-controls"><button id="quick-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Полный экран" aria-label="Полный экран">⛶</button><button id="quick-music" type="button" onclick="music()" title="Выключить музыку" aria-label="Выключить музыку">♫</button></div></div></header>
 <div class="grid"><article><div class="bar" id="stats"></div><div id="vitals" aria-label="Состояние персонажа"></div><div id="pace" style="padding:5px;color:#ffdb89;font-size:14px"></div><div class="frame"><canvas id="map" tabindex="0" aria-label="Карта. Стрелки или WASD для шага"></canvas></div>
-<div id="game-toast" role="status" aria-live="polite"></div><div class="expedition-dock"><div id="field-guide" aria-live="polite"><span id="field-guide-title">Местность</span><span id="field-guide-text">Выберите соседнюю клетку или используйте стрелки.</span><button id="field-guide-action" onclick="environment()">Осмотреть</button></div><button class="deck-open" onclick="fieldDeck()">Действия</button></div><div id="turn-dock"><div><strong id="turn-count">Очки хода</strong><small id="turn-advice">Шагайте по соседним клеткам</small></div><button id="turn-main" onclick="endTurn()">Завершить ход ↻</button></div><div id="step-pad" aria-label="Пошаговое управление"><div><button onclick="stepDir(-1,-1)" aria-label="Северо-запад">↖</button><button onclick="stepDir(1,-1)" aria-label="Северо-восток">↗</button></div><div><button onclick="stepDir(-1,0)" aria-label="Запад">←</button><button onclick="stepDir(1,0)" aria-label="Восток">→</button></div><div><button onclick="stepDir(-1,1)" aria-label="Юго-запад">↙</button><button onclick="stepDir(1,1)" aria-label="Юго-восток">↘</button></div></div><nav class="travel-toolbar" aria-label="Управление путешествием"><div class="toolbar-group"><button onclick="zoom()" id="zoom" title="Переключить местную и общую карту">Карта мира</button><button onclick="halt()" title="Остановить анимацию движения">Остановить</button></div><div class="toolbar-group audio-group"><button id="music" onclick="music()">♫ Музыка</button><input aria-label="Громкость музыки" type="range" min="0" max="50" value="14" oninput="volume(this.value)"></div><span id="msg"></span></nav>
+<div id="game-toast" role="status" aria-live="polite"></div><div class="expedition-dock"><div id="field-guide" aria-live="polite"><span id="field-guide-icon" aria-hidden="true">⌖</span><div id="field-guide-copy"><span id="field-guide-title">Местность</span><span id="field-guide-text">Выберите соседнюю клетку или используйте стрелки.</span></div><button id="field-guide-action" onclick="environment()">Осмотреть</button></div><button class="deck-open" onclick="fieldDeck()">Команды</button></div><div id="turn-dock"><div><strong id="turn-count">Очки хода</strong><small id="turn-advice">Шагайте по соседним клеткам</small></div><button id="turn-main" onclick="endTurn()">Завершить ход ↻</button></div><div id="step-pad" aria-label="Пошаговое управление"><div><button onclick="stepDir(-1,-1)" aria-label="Северо-запад">↖</button><button onclick="stepDir(1,-1)" aria-label="Северо-восток">↗</button></div><div><button onclick="stepDir(-1,0)" aria-label="Запад">←</button><button onclick="stepDir(1,0)" aria-label="Восток">→</button></div><div><button onclick="stepDir(-1,1)" aria-label="Юго-запад">↙</button><button onclick="stepDir(1,1)" aria-label="Юго-восток">↘</button></div></div><nav class="travel-toolbar" aria-label="Управление путешествием"><div class="toolbar-group"><button onclick="zoom()" id="zoom" title="Переключить местную и общую карту">Карта мира</button><button onclick="halt()" title="Остановить анимацию движения">Остановить</button></div><div class="toolbar-group audio-group"><button id="music" onclick="music()">♫ Музыка</button><input aria-label="Громкость музыки" type="range" min="0" max="50" value="14" oninput="volume(this.value)"></div><span id="msg"></span></nav>
 <button id="rest" class="sr-only" onclick="camp()" tabindex="-1" aria-hidden="true"></button><div id="hint" class="map-hint"></div><section class="map-legend"><small>Красная шапка — ваш герой. Нажмите на клетку, чтобы идти. Стрелки или WASD — один шаг. Можно ходить по лесу. Горы и вода непроходимы.</small></section>
 </article>
-<aside><section class="sidebar-tools"><h3>Снаряжение и действия</h3><div id="ui-shortcuts" aria-label="Быстрые действия"><button class="ui-primary" onclick="camp()">Привал</button><button onclick="inventory()">Рюкзак</button><button onclick="scavenging()">Добыча</button><button onclick="crafting()">Крафт</button></div>
+<aside><section class="sidebar-tools"><h3>Снаряжение и отряд</h3><div id="ui-shortcuts" class="party-summary" aria-label="Сведения об отряде"><div class="party-fact"><span>Груз</span><strong>—</strong></div><div class="party-fact"><span>Спутник</span><strong>—</strong></div></div>
 </section><section id="mission"></section><section id="place"></section><section><h3>Вести с дорог</h3><div id="feed"></div></section></aside></div>
 <div id="title-screen" role="dialog" aria-modal="true" aria-label="Главное меню игры" hidden><div class="title-scene"><div class="title-brand"><div class="title-sub title-series">ХРОНИКИ ПОГРАНИЧЬЯ</div><h2>Огни Перевала</h2><div class="title-sub title-tagline">Истории тех, кто не вернулся</div></div><div class="title-story"><div class="title-story-label" id="title-story-label">ПРЕДАНИЕ ПЕРЕВАЛА</div><p class="title-lore" id="title-lore">За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом, а чужие имена остаются на камнях.</p></div><div class="title-actions" id="title-actions"><button onclick="titleContinue()">Продолжить</button><button onclick="titleNewGame()">Новая игра</button><button onclick="saveLibrary()">Сохранения</button></div><div class="title-foot">Одиночный поход и игра вдвоём · локальные сохранения</div></div></div><div id="ogni-feedback-stack" aria-live="polite" aria-atomic="false"></div><dialog id="panel"></dialog><input id="load" type="file" accept=".json" hidden>
 </main><script>
@@ -3828,16 +3845,21 @@ addEventListener('resize',draw)
 art.onload=draw
 
 const storage='ogni-07',modal=$('panel')
-// Restore map keyboard control after a dialog closes, without stealing focus from other controls.
-modal.addEventListener('close',()=>{if(!modal.open&&!s.finished&&$('map')?.isConnected)$('map').focus({preventScroll:true})})
+let modalReturnFocus=null;
+// Return focus to the control that opened a dialog; use the map when it was
+// opened indirectly by an automatic transition.
+modal.addEventListener('close',()=>{if(modal.open||s.finished)return;const target=modalReturnFocus;modalReturnFocus=null;if(target&&target!==document.body&&target.isConnected&&typeof target.focus==='function')target.focus({preventScroll:true});else if($('map')?.isConnected)$('map').focus({preventScroll:true})})
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const btn=(text,cmd,ok=true,hot=false,reason='Действие сейчас недоступно')=>'<button '+(ok?'':'disabled title="'+esc(reason)+'"')+' class="'+(hot?'hot':'')+'" onclick="'+cmd+'">'+esc(text)+'</button>'
 const logList=arr=>arr.map(t=>'<div>'+esc(t)+'</div>').join('')
 function box(title,body){
  halt()
+ if(!modal.open)modalReturnFocus=document.activeElement instanceof HTMLElement&&document.activeElement!==document.body?document.activeElement:null;
  modal.oncancel=s.duo?.setup?e=>e.preventDefault():null
  modal.innerHTML='<header><h2>'+esc(title)+'</h2>'+(s.duo?.setup?btn('Отменить игру вдвоём','cancelPair()'):btn('Закрыть',"$('panel').close()"))+'</header>'+body
  if(!modal.open)modal.showModal()
+ const first=modal.querySelector('input:not([type="hidden"]),select,textarea')||modal.querySelector('.action-deck button')||[...modal.querySelectorAll('button:not(:disabled)')].find(node=>!node.closest('header'))
+ first?.focus({preventScroll:true})
 }
 // Save writes are coalesced; the last confirmed snapshot is retained as a fallback.
 const backupStorage=storage+'-backup';
@@ -4193,15 +4215,16 @@ function envObjectVisibleItems(x){
 }
 let activeObject='';
 function fieldDeck(){
+ const lockedSearch=inside()?'Поиск доступен только на большой карте':left()<8?'Не хватает 2 ОХ':condition().stamina<6?'Нужно восстановить 6 сил':'';
  const cards=[
-  ['◇','Осмотреть','Объекты и жители','environment()'],
-  ['♨','Привал и вода','Отдых и припасы','camp()'],
-  ['✦','Добыча','Находки на местности','scavenging()'],
-  ['⚒','Стройка и ремесло','Рецепты и материалы','crafting()'],
-  ['▣','Рюкзак','Предметы и вес','inventory()']
+  {icon:'⌖',name:'Осмотреть',detail:'Текущая клетка · жители · предметы · без затрат',action:'environment()',primary:true},
+  {icon:'♨',name:'Путник',detail:'Привал · вода · пища · состояние',action:'camp()'},
+  {icon:'✦',name:'Добыча',detail:lockedSearch?'Сейчас закрыта · '+lockedSearch:'Поиск · 2 ОХ · 6 сил · риск и шанс видны внутри',action:'scavenging()',locked:!!lockedSearch},
+  {icon:'⚒',name:'Стройка',detail:'Рецепты · инструменты · постоянный лагерь',action:'crafting()'},
+  {icon:'▣',name:'Рюкзак',detail:'Категории · вес · применение предметов',action:'inventory()'}
  ];
- box('Действия на клетке','<div class="expedition-window"><p class="deck-location">'+esc(cellSummary())+'</p><div class="action-deck">'+cards.map(([icon,name,detail,action])=>
-  `<button onclick="${action}"><b aria-hidden="true">${icon}</b><span>${name}</span><small>${detail}</small></button>`
+ box('Команды путешественника','<div class="expedition-window"><p class="deck-location">'+esc(cellSummary())+'</p><div class="action-deck" aria-label="Команды клетки">'+cards.map(card=>
+  `<button class="action-tile${card.primary?' is-primary':''}${card.locked?' is-locked':''}" aria-label="${card.name}. ${card.detail}" onclick="${card.action}"><b aria-hidden="true">${card.icon}</b><span>${card.name}</span><small>${card.detail}</small></button>`
  ).join('')+'</div></div>');
 }
 function environment(){
@@ -4340,39 +4363,29 @@ function interactionMenu(){
 }
 function townActions(){if(!inside())return;box('Действия здания',townPanel())}
 function updateFieldGuide(){
- const title=$('field-guide-title'),info=$('field-guide-text'),action=$('field-guide-action');
+ const title=$('field-guide-title'),info=$('field-guide-text'),action=$('field-guide-action'),mark=$('field-guide-icon');
  if(!title||!s||!s.hero)return;
  const objs=objectAt(),town=current();
+ const show=(icon,name,description,label,run,enabled=true,reason='')=>{mark.textContent=icon;title.textContent=name;info.textContent=enabled?description:description+' · '+reason;action.textContent=label;action.onclick=run;action.disabled=!enabled;action.title=enabled?'':reason};
  if(inside()){
-  title.textContent='Улицы · '+(town?.name||'поселение');
-  info.textContent='Осмотрите здания, жителей и находки на этой клетке.';
   const room=town&&rooms(town).find(r=>r.loc===s.local);
-  if(room?.id===0){
-   title.textContent='Рынок · '+town.name;
-   info.textContent=town.own?'Торговый навес общины.':'Товары, цены и поручения города.';
-   action.textContent=town.own?'Открыть навес':'Открыть рынок';
-   action.onclick=()=>townActions();
-  }else{
-   action.textContent='Осмотреть место';action.onclick=()=>environment();
-  }
- }else if(isWatchtower()){
-  title.textContent='Дозорная башня';info.textContent='Можно подняться и разведать окрестности.';
-  action.textContent='Подняться';action.onclick=()=>towerClimb();
- }else if(town){
-  title.textContent=town.name+' · '+town.type;
-  info.textContent='Вы стоите у входа в поселение.';
-  action.textContent='Войти в поселение';action.onclick=()=>enter();
- }else if(campSite()?.hall&&!s.finished){
-  title.textContent='Моё поселение';info.textContent='Жители, просьбы и отношения';action.textContent='Совет общины';action.onclick=()=>council();
- }else if(objs.length){
-  title.textContent='Рядом: '+objs[0].name;
-  info.textContent='В окружении есть '+objs.length+' объект(ов).';
-  action.textContent='Осмотреть окружение';action.onclick=()=>environment();
- }else{
-  title.textContent='Путешествие';
-  info.textContent='Q E · A D · Z X — шесть направлений. W и S — по колонке.';
-  action.textContent='Исследовать местность';action.onclick=()=>environment();
- }
+  const people=cellPeople();
+  if(room?.id===15)show('⌂',town.name+' · ворота','Выход из поселения. Переход не расходует ОХ.','Выйти на дорогу',()=>exitTown());
+  else if(room?.id===0)show('▤',town.name+' · рынок',town.own?'Проверить прилавок, остатки и дела общины.':'Цены, товары и городские поручения.','Открыть рынок',()=>townActions());
+  else if(room?.id===14&&town.own){const ok=left()>=4&&kit().water<6;show('◉',town.name+' · колодец','Набрать чистую воду во флягу. Расход: 1 ОХ.','Набрать воду',()=>ownTownWater(),ok,kit().water>=6?'Фляги полны':'Недостаточно ОХ')}
+  else if(room)show('⌂',town.name+' · '+room.name,people.length?'На месте есть житель. Осмотрите услуги и разговоры.':'Услуги здания и связанные с ним дела.','Открыть здание',()=>townActions());
+  else if(people.length)show('♙',people[0].n.name+' · '+(people[0].n.job||'житель'),'Житель на этой клетке. Откройте окружение, чтобы поговорить или обменяться вещами.','К жителю',()=>environment());
+  else show('⌖',town.name+' · улица','Осмотрите здания, жителей и находки на этой клетке.','Осмотреть клетку',()=>environment());
+ }else if(isWatchtower())show('⚑','Дозорная башня','Подъём открывает разведку окрестностей. Цена указана в карточке башни.','Подняться',()=>towerClimb());
+ else if(town)show('⌂',town.name+' · '+town.type,'Вы у входа. Войти, чтобы увидеть улицы, жителей и здания.','Войти в поселение',()=>enter());
+ else if(campSite()?.hall&&!s.finished)show('♨','Моя стоянка · совет','Здесь живут спутники, выполняют работу и просят о помощи.','Открыть совет',()=>council());
+ else if(objs.length)show('◇','Рядом · '+objs[0].name,'В окружении '+objs.length+' объект(ов). Осмотр покажет содержимое клетки.','Осмотреть клетку',()=>environment());
+ else show('⌖','Путешествие','Красная шапка — ваш герой. Выберите соседнюю открытую клетку; дальняя цель отмечает направление.','Осмотреть клетку',()=>environment());
+}
+function updatePartySummary(){
+ const node=$('ui-shortcuts');if(!node||!s?.hero)return;
+ const companion=survival().team?'Носильщик':'Пока нет';
+ node.innerHTML='<div class="party-fact"><span>Груз</span><strong>'+mass()+' / '+capacity()+' кг</strong></div><div class="party-fact"><span>Спутник</span><strong>'+companion+'</strong></div>';
 }
 function render(){lastHoverCell=-1;heroVitals();syncMusicTheme();
  $('turn-main').textContent=s.duo?'Передать ход ↻':'Завершить ход ↻';$('turn-count').textContent='Очки хода: '+fmt(left())+'/8';$('turn-advice').textContent=inside()?'Шаг по улице · 1 сила':left()<bill('walk').q?'Не хватает очков — завершите ход':'Шаг: '+fmt(bill('walk').q)+' ОХ';$('turn-dock').classList.toggle('turn-needed',!inside()&&left()<bill('walk').q);
@@ -4381,7 +4394,7 @@ function render(){lastHoverCell=-1;heroVitals();syncMusicTheme();
  $('stats').innerHTML=[...(s.duo?['Игрок '+(s.duo.turn+1)+' · '+esc(s.hero.name)]:[]),'День '+s.day+' · '+phases[phase()]+' · ОХ '+fmt(left())+'/8','Монеты '+s.gold,'Лес '+s.bag[0],'Руда '+s.bag[1],'Кристаллы '+s.bag[2],'★ '+(s.duo?pairRows()[s.duo.turn].total:score())].map(x=>'<span>'+x+'</span>').join('')
  $('mission').innerHTML=eventPanel()+'<details><summary>Журнал истории и заданий</summary>'+(s.mail?'<h3>Почта</h3>'+btn('Отметить цель · '+s.sites[s.mail.dest],'march('+s.mail.dest+')'):'')+(inside()?'В поселении · выберите здание':job())+'</details>';$('place').innerHTML=contextHere()||nearby()
  $('feed').innerHTML=logList(s.news.slice(0,5))||'Здесь появятся результаты ваших действий.';$('hint').textContent=s.finished?'Поход окончен':''
- updateFieldGuide();draw();save()
+  updateFieldGuide();updatePartySummary();draw();save()
 }
 function citizens(){
  box('Жители',s.npcs.map(n=>'<section><h3>'+esc(n.name)+' · '+esc(n.age)+'<small>'+esc(n.summary())+'</small>'+' · '+esc(s.cities[n.home].name)+'</h3>'+esc((n.done>=3?'Выполнено · ':'Цель · ')+ambition(n))+'<br>'+esc(n.arrest?'Под стражей':(n.load?'Везёт домой · ':'Собирает · ')+goods[n.kind]+' · доставок '+n.done+' · монет '+(n.coins||0)+' · заработано '+(n.earned||0))+logList(n.log.slice(0,2))+'</section>').join(''))
