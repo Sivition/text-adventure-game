@@ -170,6 +170,21 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   assert(items.count>=22&&items.complete&&items.categories&&items.uniqueRecipes&&items.crafted&&items.described&&items.clothing,'item catalog '+JSON.stringify(items));
   console.log('browser items OK',JSON.stringify(items));
+  const pack=await run(`(()=>{
+   fresh(42092);s.hero.ready=true;const k=survival(),ground=groundHere(),stash=stashHere();
+   ground.stone=1;k.resources.wood=20;
+   const full=!roomFor('stone');takeGround('stone',()=>{});
+   const groundKept=ground.stone===1&&k.resources.stone===0;
+   k.resources.wood=0;takeGround('stone',()=>{});
+   const picked=ground.stone===0&&k.resources.stone===1;
+   stashPut('stone');const stored=stash.stone===1&&k.resources.stone===0;
+   k.resources.wood=20;stashTake('stone');const stashKept=stash.stone===1&&k.resources.stone===0;
+   k.resources.wood=0;stashTake('stone');const retrieved=stash.stone===0&&k.resources.stone===1;
+   const save=JSON.parse(JSON.stringify(s));s=save;
+   return {full,groundKept,picked,stored,stashKept,retrieved,persistent:survival().resources.stone===1};
+  })()`);
+  for(const [key,value] of Object.entries(pack))assert(value,'pack '+key);
+  console.log('browser pack OK',JSON.stringify(pack));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
