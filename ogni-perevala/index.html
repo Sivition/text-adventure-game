@@ -432,6 +432,7 @@ main{max-width:none!important;width:100%!important;margin:0!important;padding:8p
 .ogni-feedback{padding:8px 12px;border:1px solid #ab8c4d;border-left:3px solid #d8ba70;border-radius:7px;background:rgba(23,30,25,.94);color:#f4e6c6;font:600 13px/1.3 Georgia,serif;box-shadow:0 5px 20px #0008;animation:ogni-feedback-in .22s ease-out both;}
 .ogni-feedback.positive{border-left-color:#78c89a}.ogni-feedback.negative{border-left-color:#db8b7c}
 .ogni-feedback.out{opacity:0;transform:translateX(-10px);transition:opacity .3s,transform .3s}
+.ogni-feedback.motion-reduced{animation:none}.ogni-feedback.motion-reduced.out{transform:none;transition:none}
 @keyframes ogni-feedback-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.ogni-feedback{animation:none}.ogni-feedback.out{transition:none}}
 
@@ -4707,7 +4708,7 @@ function actionChanges(a,b){
 function showActionFeedback(changes){
  const stack=document.getElementById('ogni-feedback-stack');if(!stack||!changes.length)return;
  for(const item of changes.slice(0,5)){
-  const node=document.createElement('div');node.className='ogni-feedback '+item.kind;
+  const node=document.createElement('div');node.className='ogni-feedback '+item.kind+(motionReduced()?' motion-reduced':'');
   node.textContent=item.text;stack.prepend(node);
   setTimeout(()=>{node.classList.add('out');setTimeout(()=>node.remove(),320)},2600);
  }
