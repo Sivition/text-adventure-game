@@ -913,6 +913,13 @@ main .expedition-dock button:enabled:hover,
  --game-text:Carlito,Calibri,"Segoe UI",system-ui,sans-serif;
 }
 body{font-family:var(--game-text)}
+#panel:has(.chronicle-book){background:#211a2d!important;color:#fff4e5!important}
+#panel .chronicle-book{font:400 16px/1.5 var(--game-text);color:#fff4e5}
+#panel .chronicle-book section{background:#30253c!important;color:inherit}
+.chronicle-book ol{list-style:none;padding:0;margin:0}
+.chronicle-entry{padding:9px 4px;overflow-wrap:anywhere}
+.chronicle-entry+.chronicle-entry{border-top:1px solid #816986}
+.chronicle-entry b{color:#ffd78b;margin-inline-end:.65em}
 :where(main,#panel,#title-screen){font-family:var(--game-text)}
 :is(main,#panel,#title-screen) :is(h1,h2,h3,h4,button,summary),
 :is(.world-menu-items,#game-help) button,
@@ -5194,7 +5201,13 @@ function render(){if(combatPresentation&&(combatPresentation.state!==s||combatPr
 function citizens(){
  box('Жители',s.npcs.map(n=>'<section><h3>'+esc(n.name)+' · '+esc(n.age)+'<small>'+esc(n.summary())+'</small>'+' · '+esc(s.cities[n.home].name)+'</h3>'+esc((n.done>=3?'Выполнено · ':'Цель · ')+ambition(n))+'<br>'+esc(n.arrest?'Под стражей':(n.load?'Везёт домой · ':'Собирает · ')+goods[n.kind]+' · доставок '+n.done+' · монет '+(n.coins||0)+' · заработано '+(n.earned||0))+logList(n.log.slice(0,2))+'</section>').join(''))
 }
-function chronicle(){box('Летопись', '<section>'+logList(s.history)+'</section>'+logList(s.news))}
+function chronicle(){
+ const entries=(title,rows)=>rows?.length?'<section><h3>'+title+'</h3><ol>'+rows.map(entry=>{
+  const [,day,body]=String(entry).match(/^(День \d+) · (.*)$/s)||[];
+  return '<li class="chronicle-entry">'+(day?'<b>'+esc(day)+'</b>':'')+esc(body??entry)+'</li>';
+ }).join('')+'</ol></section>':'';
+ box('Летопись','<div class="chronicle-book">'+(entries('Вехи похода',s.history)+entries('Последние события',s.news)||'<p>Записей пока нет.</p>')+'</div>');
+}
 function finish(){
  if(s.duo)return box('Судьба перевала','<section>'+esc(s.end||'Поход продолжается')+standings()+btn('Правила','rules()')+'</section>')
  box('Слава · '+score(),'<p>Разведка '+s.seen.length+' · поселения '+10*s.discovered.length+' · города '+25*s.visited.length+' · история '+50*s.stage+' · поручения '+40*s.completed.length+' · мост '+80*Number(s.built)+' · лесопилки '+35*s.orders+' · доверие '+10*s.rep+' · прибыль '+Math.max(0,s.gold-8)+'</p>'+(s.finished?'Поход окончен':btn('Завершить поход','retire()')+btn('Играть дальше',"$('panel').close()")))
