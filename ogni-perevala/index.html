@@ -744,7 +744,10 @@ main aside>section,main #turn-dock,main .travel-toolbar,main #stats {background:
 #panel .action-deck .action-tile span{align-self:end;font:700 14px Georgia,serif}
 #panel .action-deck .action-tile small{align-self:start;color:#f0d7b4;font:400 11px/1.3 system-ui,sans-serif}
 #panel .action-deck .action-tile.is-primary{border-color:#e4bd70;background:linear-gradient(145deg,#80603a,#47342f);box-shadow:inset 0 1px #fff0c966,0 3px 0 #30251f}
+#panel .action-deck .action-tile.is-locked{border-style:dashed;background:linear-gradient(145deg,#463b39,#302c2e)}
+#panel .action-deck .action-tile.is-locked small{color:#f0bb9d}
 #panel .action-deck .action-tile.is-primary:after{content:'НА КЛЕТКЕ';position:absolute;top:5px;right:7px;color:#ffe1a0;font:700 8px system-ui,sans-serif;letter-spacing:.08em}
+.motion-copy{color:#ddd9c5!important;line-height:1.5}.motion-choice{color:#f0d7a4!important}
 .expedition-dock #field-guide-icon{flex:none;display:grid;place-items:center;align-self:center;width:40px;height:40px;border:1px solid #d2ae6b;border-radius:50%;background:radial-gradient(circle at 35% 25%,#70533a,#302832 72%);box-shadow:inset 0 1px #ffdf9a55;color:#ffe1a0;font:700 21px Georgia,serif}
 .expedition-dock #field-guide-title{display:block;min-width:0;font:700 16px Georgia,serif;letter-spacing:.015em}
 .expedition-dock #field-guide-text{display:block;flex:initial;color:#d9cdb6;font:12px/1.35 system-ui,sans-serif}
@@ -875,6 +878,7 @@ function hexEdge(x,y,z,active=false,adj=false){
  hexShape(x,y,z,active?.93:1);ctx.strokeStyle=active?'#ffe492':adj?'#ffe6a7ac':'#13242491';ctx.lineWidth=active?2.3:adj?1.45:.9;ctx.stroke();
 }
 function hexPick(x,y,local){
+ x-=cameraShiftX;y-=cameraShiftY;
  const z=local?40:32,w=local?13:W,c=local?13:nx,n=local?11:ny;
  const row=(y/z-1/Math.sqrt(3))/hexPitch;
  for(let j=Math.max(0,Math.floor(row));j<=Math.min(n-1,Math.ceil(row));j++){
@@ -1419,15 +1423,26 @@ function paintCaravan(x,y){
  ctx.fillStyle='#342d28';for(const cx of [10,22]){ctx.beginPath();ctx.arc(cx,24,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#d6b675';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,24,1.3,0,Math.PI*2);ctx.stroke()}
  ctx.strokeStyle='#bda478';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(5,16);ctx.lineTo(2,20);ctx.lineTo(7,20);ctx.stroke();ctx.restore();
 }
+function paintRoute(steps,local){
+ if(!steps?.length)return;
+ const size=local?40:32,start=local?s.local:s.p,points=[start,...steps].map(p=>{const [x,y]=hexXY(p,local);return [x+size*.5,y+size*.5]});
+ ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash([size*.13,size*.11]);ctx.beginPath();
+ points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+ ctx.strokeStyle='#30251fbd';ctx.lineWidth=local?5:4.2;ctx.stroke();ctx.strokeStyle='#efcf81';ctx.lineWidth=local?2.2:1.9;ctx.stroke();ctx.setLineDash([]);
+ for(let i=1;i<points.length;i++){const [x,y]=points[i];ctx.fillStyle='#422f24';ctx.beginPath();ctx.arc(x,y,size*.105,0,Math.PI*2);ctx.fill();ctx.fillStyle=i===points.length-1?'#fff0bb':'#e6c47b';ctx.beginPath();ctx.arc(x,y,size*.055,0,Math.PI*2);ctx.fill()}
+ ctx.restore();
+}
 
 // Deterministic decorative marks: no changes to world RNG or saves.
 function visualHash(n){n=Math.imul(n^n>>>16,0x7feb352d);n=Math.imul(n^n>>>15,0x846ca68b);return (n^n>>>16)>>>0}
 function visualTerrain(local){
  const size=local?40:32,cols=local?13:nx,rows=local?11:ny;
  ctx.save();
- for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+ const pad=local?0:2;
+ for(let j=-pad;j<rows+pad;j++)for(let i=-pad;i<cols+pad;i++){
   const p=local?j*13+i:at(ox+i,oy+j);
   if(local&&!localKnown(p))continue;
+  if(!local&&(ox+i<0||ox+i>=W||oy+j<0||oy+j>=H))continue;
   if(!local&&(!known(p)||!visible.has(p)))continue;
   const [x,y]=hexXY(p,local),seed=visualHash((p+1)^Math.imul(s.seed||17,17837));
   const terrain=local?((i+j)%5):s.trek.memory?.[p]?.[0],tile=local?0:s.trek.memory?.[p]?.[1]||0;
@@ -1489,7 +1504,6 @@ function paintTown(){
   if(t.type==='Хутор'&&(y===2||y===3||y===8)&&x>0&&x<12&&x!==6)sprite(50,i)
   if(t.type==='Деревня'&&y===5&&[2,3,9,10].includes(x))sprite(9,i)
   if(t.type==='Деревня'&&i===71)sprite(9,i)
-  if(route.includes(i)){ctx.fillStyle='#fff3be';ctx.fillRect(hexXY(i,true)[0]+17,hexXY(i,true)[1]+17,6,6)}
  }
  terrainAtmosphere(true);
  // Draw unexplored cells as dense fog; explored but unseen cells retain a dim memory.
@@ -1515,15 +1529,7 @@ function paintTown(){
   if(Math.floor(s.local/13)===Math.floor(r.loc/13)-1)x+=(r.loc%13>6?-1:1)*(w/2+21)
   ctx.fillStyle=s.local===r.loc?'#ecc477':'#141d33';ctx.fillRect(x-w/2,Math.max(0,y-39),w,19);ctx.fillStyle=s.local===r.loc?'#161c34':'#fff2c7';ctx.fillText(r.name,x,Math.max(14,y-25),w-6)
  }
- const steps=townPreview.length?townPreview:route;
- if(steps.length){
-  ctx.strokeStyle='#ffdc87';ctx.lineWidth=2.8;ctx.lineJoin='round';ctx.beginPath();
-  [s.local,...steps].forEach((cell,i)=>{
-   const [x,y]=hexXY(cell,true);
-   if(i)ctx.lineTo(x+20,y+20);else ctx.moveTo(x+20,y+20);
-  });
-  ctx.stroke();
- }
+ const steps=townPreview.length?townPreview:route;paintRoute(steps,true);
  const [hx,hy]=hexXY(s.local,true);hexEdge(hx,hy,40,true);paintTraveller(hx,hy,40)
 }
 function canHandOffLetter(){
@@ -2513,7 +2519,22 @@ function resolveGate(fate){
  note(s.end);s.history.push(s.end);render();finish()
 }
 
-let anim=null,frameId=0
+let anim=null,frameId=0,cameraFrameId=0,cameraShiftX=0,cameraShiftY=0,cameraViewCols=0,cameraViewRows=0,cameraOriginReady=false
+function startCameraPan(dx,dy){
+ const fromX=cameraShiftX+dx,fromY=cameraShiftY+dy;
+ if(cameraFrameId)cancelAnimationFrame(cameraFrameId);
+ cameraFrameId=0;cameraShiftX=fromX;cameraShiftY=fromY;
+ if(motionReduced()){cameraShiftX=0;cameraShiftY=0;return}
+ let start;
+ function frame(now){
+  start??=now;const u=Math.min(1,(now-start)/190),ease=u*u*(3-2*u);
+  cameraShiftX=fromX*(1-ease);cameraShiftY=fromY*(1-ease);draw();
+  if(u<1)cameraFrameId=requestAnimationFrame(frame);
+  else{cameraFrameId=0;cameraShiftX=0;cameraShiftY=0;draw()}
+ }
+ cameraFrameId=requestAnimationFrame(frame)
+}
+function stopCameraPan(){if(cameraFrameId)cancelAnimationFrame(cameraFrameId);cameraFrameId=0;cameraShiftX=0;cameraShiftY=0}
 function animatePath(){
  const local=inside()
  function start(){
@@ -2525,7 +2546,7 @@ function animatePath(){
   function frame(now){
    if(!anim)return
    t0??=now
-   anim.u=Math.min(1,(now-t0)/(local?112:180))
+   anim.u=Math.min(1,(now-t0)/motionDuration(local))
    if(anim.u<1){draw();frameId=requestAnimationFrame(frame);return}
    anim=null
    const ok=local?stride(b,true):move(b)
@@ -2538,6 +2559,17 @@ function animatePath(){
  start()
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const motionStorage='ogni-motion-v1';
+function loadMotionMode(){try{const mode=localStorage.getItem(motionStorage);return ['smooth','reduced','system'].includes(mode)?mode:'system'}catch{return 'system'}}
+let motionMode=loadMotionMode();
+function motionReduced(){return motionMode==='reduced'||motionMode==='system'&&reducedMotion.matches}
+function motionDuration(local){return motionReduced()?92:local?175:235}
+function setMotionMode(mode){if(!['smooth','reduced','system'].includes(mode))return;motionMode=mode;try{localStorage.setItem(motionStorage,mode)}catch{}if(anim)halt();if(cameraFrameId){stopCameraPan();draw()}settings()}
+function motionSettings(){
+ const name=motionMode==='system'?'По настройкам системы':motionMode==='reduced'?'Короткие шаги':'Плавные шаги';
+ return '<section><h3>Движение карты</h3><p class="motion-copy">Герой всегда доходит до центра выбранного гекса. Выберите длительность и покачивание шага. Системное уменьшение движения отключает наклон и сокращает переход.</p><p class="motion-choice">Сейчас · <b>'+name+'</b></p>'+btn('Плавные шаги','setMotionMode(\'smooth\')',true,motionMode==='smooth')+btn('Короткие шаги','setMotionMode(\'reduced\')',true,motionMode==='reduced')+btn('Как в системе','setMotionMode(\'system\')',true,motionMode==='system')+'</section>'
+}
+reducedMotion.addEventListener?.('change',()=>{if(motionMode==='system'&&anim)halt()});
 // Drawn miniatures use the map's own scale and palette.
 function miniShape(points,color){
  ctx.beginPath();
@@ -2596,9 +2628,9 @@ function miniatureLandmark(id,x,y,z){
 }
 function paintTraveller(x,y,size){
  const progress=anim?.u||0,smooth=progress*progress*(3-2*progress);
- const motion=reducedMotion.matches?0:smooth;
+ const isReduced=motionReduced(),motion=isReduced?progress:smooth;
  const facing=(anim?.dx||0)<0?-1:1;
- const stride=reducedMotion.matches?0:Math.sin(progress*Math.PI*2);
+ const stride=isReduced?0:Math.sin(progress*Math.PI*2);
  const strideLift=stride*stride*size*.10;
  const centerX=x+size*.5+(anim?.dx||0)*motion*size;
  const centerY=y+size*.80+(anim?.dy||0)*motion*size;
@@ -2863,7 +2895,8 @@ function mist(c,x,y,p){
  c.globalAlpha=.12;c.fillStyle='#c1c0ac';if(left)c.fillRect(x,y,2,34);if(right)c.fillRect(x+30,y,2,34);if(top)c.fillRect(x,y,32,2);if(bottom)c.fillRect(x,y+31,32,2);c.globalAlpha=1;
 }
 function veil(){
- for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+ for(let j=-2;j<ny+2;j++)for(let i=-2;i<nx+2;i++){
+  if(ox+i<0||ox+i>=W||oy+j<0||oy+j>=H)continue;
   const p=at(ox+i,oy+j),[x,y]=hexXY(p)
   if(!known(p)){ctx.save();hexShape(x,y,32);ctx.clip();ctx.translate(x,y-3);ctx.scale(1,1.2);mist(ctx,0,0,p);ctx.restore()}
   else if(!visible.has(p)){ctx.fillStyle='#182326b8';hexShape(x,y,32);ctx.fill();ctx.strokeStyle='#9b9d8b24';ctx.lineWidth=1;hexShape(x,y,32,.92);ctx.stroke()}
@@ -3763,26 +3796,32 @@ function sleepNow(fire,bed){
 
 const board=$('map'),ctx=board.getContext('2d'),art=new Image()
 let full=false,ox=0,oy=0,nx=0,ny=0,route=[],timer
-function zoom(){if(inside())return exitTown();full=!full;draw();syncMusicTheme()}
+function zoom(){if(inside())return exitTown();full=!full;stopCameraPan();cameraOriginReady=false;draw();syncMusicTheme()}
 function draw(){
  if(!art.naturalWidth)return
  board.style.filter=['none','saturate(1.12)','sepia(.33) brightness(.91)','brightness(.72) hue-rotate(25deg)'][phase()]
  board.className=inside()?'local':''
- if(inside()){$('zoom').textContent='Выйти';return paintTown()}
+ if(inside()){stopCameraPan();cameraOriginReady=false;$('zoom').textContent='Выйти';return paintTown()}
  nx=full?W:innerWidth<700?11:19;ny=full?H:innerWidth<700?9:13
- ox=Math.max(0,Math.min(W-nx,X(s.p)-Math.floor(nx/2)));oy=Math.max(0,Math.min(H-ny,Y(s.p)-Math.floor(ny/2)))
+ const nextOx=Math.max(0,Math.min(W-nx,X(s.p)-Math.floor(nx/2))),nextOy=Math.max(0,Math.min(H-ny,Y(s.p)-Math.floor(ny/2)));
+ const resized=cameraViewCols!==nx||cameraViewRows!==ny,deltaX=nextOx-ox,deltaY=nextOy-oy;
+ if(resized){stopCameraPan();cameraOriginReady=false}
+ ox=nextOx;oy=nextOy;cameraViewCols=nx;cameraViewRows=ny;
+ if(cameraOriginReady&&(deltaX||deltaY)&&Math.abs(deltaX)<=1&&Math.abs(deltaY)<=1&&!full&&!motionReduced())startCameraPan(deltaX*32,deltaY*32*hexPitch);
+ else if((Math.abs(deltaX)>1||Math.abs(deltaY)>1)&&cameraFrameId)stopCameraPan();
+ cameraOriginReady=true
  hexBoard(nx,ny,32)
+ ctx.save();ctx.translate(cameraShiftX,cameraShiftY)
  const fieldMarks=new Set([8,9,10,11,12,13,14,16,20,21,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]);
  const sprite=(i,x,y,p=s.p)=>fieldMarks.has(i)?paintMapMark(i,x,y-4,32,visualHash((p+1)^Math.imul(s.seed||17,17837))):ctx.drawImage(art,i%8*32,Math.floor(i/8)*36,32,36,x,y-4,32,36)
  const target=quest()[0]
- for(let layer=0;layer<2;layer++)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-  const p=at(ox+i,oy+j),[x,y]=hexXY(p),t=s.trek.memory?.[p]?.[1]||0
+ for(let layer=0;layer<2;layer++)for(let j=-2;j<ny+2;j++)for(let i=-2;i<nx+2;i++){
+  const wx=ox+i,wy=oy+j;if(wx<0||wx>=W||wy<0||wy>=H)continue;const p=at(wx,wy),[x,y]=hexXY(p),t=s.trek.memory?.[p]?.[1]||0
   if(!known(p))continue
   if(!layer){hexBase(t===20||t===21?4:s.trek.memory[p][0],x,y,32);continue}
   if(t)sprite(t,x,y)
   if(!inside()&&survival().campSites?.[String(p)]){ctx.fillStyle='#192e25';ctx.fillRect(x+5,y+7,23,20);ctx.strokeStyle='#e3bb6e';ctx.strokeRect(x+5.5,y+7.5,22,19);ctx.fillStyle='#ffe2a1';ctx.font='bold 17px Georgia,serif';ctx.textAlign='center';ctx.fillText(survival().campSites[String(p)].hall?'♜':'⌂',x+16,y+24)}
   if(s.trek.marked.includes(p)){ctx.fillStyle='#181834';ctx.fillRect(x+6,y+5,20,22);ctx.strokeStyle='#f4d277';ctx.lineWidth=1;ctx.strokeRect(x+6.5,y+5.5,19,21);ctx.fillStyle='#ffe45d';ctx.font='bold 18px Georgia,serif';ctx.textAlign='center';ctx.fillText('?',x+16,y+23)}
-  if(route.includes(p)){ctx.fillStyle='#ffefa4';ctx.fillRect(x+13,y+13,6,6)}
   const who=s.npcs.findIndex(z=>!z.arrest&&z.p===p)
   if(visible.has(p)&&who>=0&&s.p!==p)sprite(24+who,x,y,p)
   if(visible.has(p)&&caravans().some(c=>c.p===p))paintCaravan(x,y)
@@ -3797,10 +3836,11 @@ function draw(){
    ctx.fillStyle=isPlace?'#fff2c7':'#ffe059';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText(text,center,top+11,width-3)
   }
  }
- veil()
+ veil();paintRoute(route,false)
  terrainAtmosphere(false)
  if(!inside()&&Number.isInteger(s.navTarget)&&s.navTarget>=0&&s.navTarget<N){const q=s.navTarget,[x,y]=hexXY(q);if(x>=0&&y>=0&&x<nx*32&&y<ny*32){ctx.strokeStyle='#ffcb55';ctx.lineWidth=2;hexShape(x,y,32,.79);ctx.stroke()}}
  const [hx,hy]=hexXY(s.p);hexEdge(hx,hy,32,true);paintTraveller(hx,hy,32)
+ ctx.restore()
  $('zoom').textContent=full?'К герою':'Весь мир'
 }
 function halt(){if(frameId)cancelAnimationFrame(frameId);frameId=0;anim=null;route=[];townPreview=[];draw()}
@@ -3948,7 +3988,7 @@ function save(){if(saveTimer!==null)clearTimeout(saveTimer);saveTimer=setTimeout
 // A recovered backup must be committed before the player starts making changes.
 function ensureRecoveryCommitted(){if(recoveryPending)flushSave()}
 addEventListener('pagehide',flushSave);
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSave()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){halt();stopCameraPan();draw();flushSave()}});
 function recoverSavedGame(){
  try{
   const primary=localStorage.getItem(storage);
@@ -4439,7 +4479,7 @@ function restoreBackup(){
  render();settings();if(!s.hero.ready)creator();
 }
 function settings(){
- box('Мир №'+s.seed,oddsPanel()+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Контрольная точка','saveLibrary()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section>Вероятность ярмарки на рассвете <output id="prob">'+s.chance+'%</output><input type="range" value="'+s.chance+'" oninput="s.chance=+this.value;document.getElementById(\'prob\').textContent=this.value+\'%\';save()"></section><section>Номер нового мира<input id="seed" type="number" value="'+Math.floor(Math.random()*1e8)+'">'+btn('Начать новый поход','restart()')+'</section>')
+ box('Мир №'+s.seed,oddsPanel()+motionSettings()+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Контрольная точка','saveLibrary()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section>Вероятность ярмарки на рассвете <output id="prob">'+s.chance+'%</output><input type="range" value="'+s.chance+'" oninput="s.chance=+this.value;document.getElementById(\'prob\').textContent=this.value+\'%\';save()"></section><section>Номер нового мира<input id="seed" type="number" value="'+Math.floor(Math.random()*1e8)+'">'+btn('Начать новый поход','restart()')+'</section>')
 }
 function loadFile(kind){$('load').dataset.kind=kind;$('load').click()}
 $('load').onchange=async function(){
