@@ -2379,16 +2379,26 @@ function fieldTalentRank(id){
  const rank=s.trek.fieldTalents?.[id];
  return Number.isInteger(rank)?Math.max(0,Math.min(2,rank)):0;
 }
-function studyFieldTalent(id){
+function studyFieldTalent(id,fromHero=false){
  if(s.finished||combatRecord()||!Object.hasOwn(fieldTalents,id)||s.trek.points<1||fieldTalentRank(id)>=2)return;
  (s.trek.fieldTalents??={})[id]=fieldTalentRank(id)+1;
- s.trek.points--;render();party();
+ s.trek.points--;render();fromHero?heroDevelopment():party();
 }
-function fieldTalentCards(){
+function talentCard(name,rank,effect,action){
+ const t=s.trek;
+ const reason=rank>=2?'Достигнут максимальный ранг':s.finished?'Поход завершён':t.points<1?'Нет свободных очков':'';
+ return '<article class="party-skill">'+skillRank(name,rank,2)+'<small>'+esc(effect)+'</small>'+
+  btn('Улучшить · 1 очко',action,!reason,false,reason)+(reason?'<small>'+esc(reason)+'</small>':'')+'</article>';
+}
+function fieldTalentCards(fromHero=false){
  return Object.entries(fieldTalents).map(([id,talent])=>{
   const rank=fieldTalentRank(id);
-  return '<article class="party-skill">'+skillRank(talent.name,rank,2)+'<small>'+talent.effect+'</small>'+
-   btn('Улучшить · 1 очко',"studyFieldTalent('"+id+"')",s.trek.points>0&&rank<2&&!s.finished)+'</article>';
+  const active={
+   builder:'Основание лагеря · '+campBuildStamina(4)+' сил.',
+   toolcare:'Износ инструмента за изготовление · '+craftToolWear()+'%.',
+   guard:'Защита в бою · '+guardStaminaCost()+' сил.'
+  };
+  return talentCard(talent.name,rank,talent.effect+' '+active[id],"studyFieldTalent('"+id+"',"+fromHero+")");
  }).join('');
 }
 function earnedTravelPoints(){
@@ -2396,15 +2406,19 @@ function earnedTravelPoints(){
  return t.points+t.skills.reduce((sum,rank)=>sum+rank,0)+Object.keys(socialTalents).reduce((sum,id)=>sum+socialRank(id),0)
   +Object.keys(fieldTalents).reduce((sum,id)=>sum+fieldTalentRank(id),0);
 }
-function studySocialTalent(id){
+function studySocialTalent(id,fromHero=false){
  if(s.finished||combatRecord()||!Object.hasOwn(socialTalents,id)||s.trek.points<1||socialRank(id)>=2)return;
  (s.trek.socialTalents??={})[id]=socialRank(id)+1;
- s.trek.points--;render();party();
+ s.trek.points--;render();fromHero?heroDevelopment():party();
 }
-function socialTalentCards(){
- return Object.entries(socialTalents).map(([id,name])=>'<article class="party-skill">'+skillRank(name,socialRank(id),2)+
-  '<small>'+(id==='insight'?'Первый ранг раскрывает черты знакомых жителей, второй — их умения.':'Каждый ранг снижает цену покупки у жителя на 1 монету. Минимум — 1.')+'</small>'+
-  btn('Улучшить · 1 очко',"studySocialTalent('"+id+"')",s.trek.points>0&&socialRank(id)<2&&!s.finished)+'</article>').join('');
+function socialTalentCards(fromHero=false){
+ return Object.entries(socialTalents).map(([id,name])=>{
+  const rank=socialRank(id);
+  const effect=id==='insight'?
+   ['Первый ранг раскрывает черты знакомых жителей.','Видны черты знакомых жителей. Второй ранг раскрывает умения.','Видны черты и умения знакомых жителей.'][rank]:
+   'Скидка при покупке у жителя · '+rank+' мон. Следующий ранг добавляет 1 монету скидки. Цена от 1 монеты.';
+  return talentCard(name,rank,effect,"studySocialTalent('"+id+"',"+fromHero+")");
+ }).join('');
 }
 function districtScouted(t){return !!(t&&s.trek.scoutedDistricts?.[t.p])}
 function residentInsight(n){
@@ -2575,14 +2589,14 @@ function skillRank(name,rank,max){
  return '<div class="skill-rank"><strong>'+esc(name)+'</strong><span>Уровень '+rank+' / '+max+'</span>'+
  '<meter min="0" max="'+max+'" value="'+rank+'" aria-label="'+esc(name)+'"></meter></div>';
 }
-function manage(i){
+function manage(i,fromHero=false){
  if(s.finished)return
  const t=s.trek
  if(i<3&&t.points&&t.skills[i]<2){t.skills[i]++;t.points--}
  else if(i===3&&inside()&&(t.team||s.gold>=6)){if(!t.team)s.gold-=6;t.team=!t.team}
  else if(i===4)return camp()
  else if(i===5&&t.wound&&s.gold>=3){if(!afford()){modal.close();return}const q=bill().q;t.wound--;s.gold-=3;const v=condition(t);v.hp=Math.min(100,v.hp+8);v.injuries.shift();tick(q)}
- render();party()
+ render();fromHero?heroDevelopment():party()
 }
 function heal(){
  if(!inside()||!rooms(current()).some(r=>r.id===4&&r.loc===s.local)||!s.trek.wound||s.gold<2||!afford())return
@@ -3024,17 +3038,35 @@ function begin(){
  Object.assign(s.hero,{age,expertise,sleep:$('sleepType').value||'Обычный сон',name:$('who').value.trim()||(s.duo?'Путник '+(s.duo.turn+1):'Путник'),profession:$('prof').value.trim()||'Самоучка',ready:true})
  modal.close();if(readyPair())return;render();save();titlePrologue();$('hint').textContent='Герой создан. Исследуйте соседние клетки карты; поселения и поручения откроются по мере знакомства с миром.'
 }
-function dossier(){
+function heroDevelopment(){
+ if(combatWorldLocked())return;
+ const t=s.trek;
+ const travel=lifeSkillNames.map((name,i)=>{
+  const rank=t.skills[i];
+  const effects=[
+   'Одиночный шаг · скидка '+fmt(rank)+' ОХ.',
+   'Разведка · скидка '+fmt(rank)+' ОХ, радиус +'+(2*rank)+', риск шага −'+(2*rank)+' п. п.',
+   'Обзор мира и поиск тайников · радиус +'+rank+'.'
+  ];
+  return talentCard(name,rank,effects[i],'manage('+i+',true)');
+ }).join('');
+ box('Развитие · '+s.hero.name,'<div class="party-book"><div>'+btn('К карточке героя','dossier(2)')+'</div>'+
+  '<section><h3>Походные таланты · свободно '+t.points+'</h3>'+travel+'</section>'+
+  '<section><h3>Общение</h3>'+socialTalentCards(true)+'</section>'+
+  '<section><h3>Лагерь, ремесло и бой</h3>'+fieldTalentCards(true)+'</section>'+
+  '<section><h3>Полевые умения</h3>'+survivalSkillCards()+'</section></div>');
+}
+function dossier(activeCard=0){
  if(!s.hero.ready)return creator()
  const h=s.hero,b=s.business,f=b.factory,t=s.trek,v=condition(),k=kit(),known=(h.expertise||[]).map(i=>backgrounds.skills[i]).filter(Boolean)
  const meter=(name,val,max)=>'<div class="hero-stat"><div><span>'+esc(name)+'</span><b>'+Math.round(val)+' / '+max+'</b></div><div class="hero-meter"><i style="width:'+Math.max(0,Math.min(100,val/max*100))+'%"></i></div></div>'
  const ability=lifeSkillNames.map((name,i)=>'<div class="hero-ability"><span>'+esc(name)+'</span><b>'+((t.skills||[])[i]||0)+' / 2</b></div>').join('')
  const nav='<nav class="hero-links">'+btn('Дела и деньги','office()',true,true)+btn('Известные места','directory()')+btn('Отряд и навыки','party()')+btn('Рюкзак','inventory()')+'</nav>'
- const html='<div class="hero-sheet"><div class="hero-profile"><div class="hero-portrait" aria-label="Герб героя"><span aria-hidden="true">⚔</span><small>'+esc(h.name.slice(0,1).toUpperCase())+'</small></div><div class="hero-identity"><span class="hero-eyebrow">ЛИЧНАЯ ЛЕТОПИСЬ</span><h3>'+esc(h.name)+'</h3><div class="hero-profession">'+esc(h.profession)+'</div><p>Возраст: '+esc(h.age)+' · День похода: '+s.day+'</p><p class="hero-description">'+esc(h.summary()||'Учусь на месте')+'</p></div></div><div class="hero-columns"><section class="hero-card"><h3>✧ Состояние</h3>'+meter('Здоровье',v.hp,100)+meter('Выносливость',v.stamina,100)+meter('Бодрость',v.wake,100)+'<div class="hero-facts"><span>Сытость: '+Math.round(100-(k.hunger||0))+'%</span><span>Вода: '+Math.round(100-(k.thirst||0))+'%</span><span>Ран: '+t.wound+'</span></div></section><section class="hero-card"><h3>✧ Путь и отряд</h3><div class="hero-facts"><span>Монеты: '+s.gold+'</span><span>Очки хода: '+fmt(left())+'</span><span>Груз: '+mass()+' / '+capacity()+' кг</span><span>Спутник: '+(t.team?'носильщик':'нет')+'</span></div><p class="hero-note">Поручения открываются при посещении поселений и разговорах с жителями.</p></section><section class="hero-card"><h3>✧ Земные умения</h3><div class="hero-tags">'+(known.length?known.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>Пока не выбраны</span>')+'</div><h3 class="hero-subtitle">Навыки похода</h3>'+ability+'<p class="hero-note">Свободные очки развития: '+t.points+'</p></section><section class="hero-card"><h3>✧ Дела и имущество</h3><div class="hero-facts"><span>Мастерская: '+(f?esc(s.places[f.i].name):'не открыта')+'</span><span>Доход мастерской: '+esc(b.paid)+' монет</span><span>Пайки: '+k.food+'</span><span>Питьевая вода: '+k.water+'</span></div><p class="hero-note">Сведения о снаряжении и предметах доступны в рюкзаке.</p></section></div>'+nav+'</div>'
+ const html='<div class="hero-sheet"><div class="hero-profile"><div class="hero-portrait" aria-label="Герб героя"><span aria-hidden="true">⚔</span><small>'+esc(h.name.slice(0,1).toUpperCase())+'</small></div><div class="hero-identity"><span class="hero-eyebrow">ЛИЧНАЯ ЛЕТОПИСЬ</span><h3>'+esc(h.name)+'</h3><div class="hero-profession">'+esc(h.profession)+'</div><p>Возраст: '+esc(h.age)+' · День похода: '+s.day+'</p><p class="hero-description">'+esc(h.summary()||'Учусь на месте')+'</p></div></div><div class="hero-columns"><section class="hero-card"><h3>✧ Состояние</h3>'+meter('Здоровье',v.hp,100)+meter('Выносливость',v.stamina,100)+meter('Бодрость',v.wake,100)+'<div class="hero-facts"><span>Сытость: '+Math.round(100-(k.hunger||0))+'%</span><span>Вода: '+Math.round(100-(k.thirst||0))+'%</span><span>Ран: '+t.wound+'</span></div></section><section class="hero-card"><h3>✧ Путь и отряд</h3><div class="hero-facts"><span>Монеты: '+s.gold+'</span><span>Очки хода: '+fmt(left())+'</span><span>Груз: '+mass()+' / '+capacity()+' кг</span><span>Спутник: '+(t.team?'носильщик':'нет')+'</span></div><p class="hero-note">Поручения открываются при посещении поселений и разговорах с жителями.</p></section><section class="hero-card"><h3>✧ Земные умения</h3><div class="hero-tags">'+(known.length?known.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>Пока не выбраны</span>')+'</div><h3 class="hero-subtitle">Навыки похода</h3>'+ability+'<p class="hero-note">Свободные очки развития: '+t.points+'</p>'+btn('Развитие и эффекты','heroDevelopment()',true,true)+'</section><section class="hero-card"><h3>✧ Дела и имущество</h3><div class="hero-facts"><span>Мастерская: '+(f?esc(s.places[f.i].name):'не открыта')+'</span><span>Доход мастерской: '+esc(b.paid)+' монет</span><span>Пайки: '+k.food+'</span><span>Питьевая вода: '+k.water+'</span></div><p class="hero-note">Сведения о снаряжении и предметах доступны в рюкзаке.</p></section></div>'+nav+'</div>'
  const tabs='<nav class="hero-tabs" aria-label="Разделы героя">'+['Состояние','Отряд','Умения','Имущество','О герое'].map((name,i)=>
   '<button type="button" aria-pressed="'+(i===0)+'" onclick="selectHeroCard('+i+')">'+name+'</button>').join('')+'</nav>';
  box(h.name+' · карточка героя',html.replace('<div class="hero-columns">',tabs+'<div class="hero-columns">'));
- selectHeroCard(0);
+ selectHeroCard(activeCard);
 }
 function selectHeroCard(index){
  [...modal.querySelectorAll('.hero-card'),modal.querySelector('.hero-profile')].forEach((card,i)=>card?.classList.toggle('hero-active',i===index));
@@ -4192,10 +4224,17 @@ function practiceSkill(k,skill){
 }
 function survivalSkillCards(){
  const k=survival();
+ const effects={
+  'Выживание':'Требования рецептов, шанс их изучения, отход из боя и проверки кражи.',
+  'Собирательство':'Шанс успешного поиска, количество находок и риск потери сил.',
+  'Ремесло':'Требования ремесленных рецептов и шанс их изучения.',
+  'Медицина':'Требования медицинских рецептов и шанс их изучения.',
+  'Охота':'Бонус к поиску с силком и требования охотничьих рецептов.'
+ };
  return survivalSkillNames.map(n=>{
   const gather=n==='Собирательство',level=k.lifeSkills[n],target=gather?5:4;
   const done=gather?k.scavengeCount%target:k.practice[n]||0;
-  return '<article class="party-skill">'+skillRank(n,level,5)+(level>=5?'<small>Максимальный уровень</small>':
+  return '<article class="party-skill">'+skillRank(n,level,5)+'<small>'+effects[n]+'</small>'+(level>=5?'<small>Максимальный уровень</small>':
    '<small>Практика до следующего уровня · '+done+' / '+target+'</small><progress max="'+target+'" value="'+done+'" aria-label="Практика: '+esc(n)+'"></progress>')+'</article>';
  }).join('');
 }
