@@ -675,6 +675,7 @@ main button.ui-primary,#title-screen .title-actions button:first-child { backgro
 #panel .action-deck button { min-height:83px; margin:0; display:grid; place-content:center; gap:5px; }
 .action-deck b { font-size:25px; color:#ffca81 }
 #title-screen .title-scene { border:2px solid #bb8b55; border-radius:22px; box-shadow:inset 0 0 0 5px #312037,0 18px 80px #170f22; }
+#panel .npc-stock { max-height: min(45vh,380px); overflow:auto; overscroll-behavior:contain; }
 @media(prefers-reduced-motion:reduce){ main button,#panel button,#title-screen button,#panel[open]{animation:none;transition:none;transform:none} }
 </style><main>
 <header class="fantasy-header"><div class="brand"><span class="brand-sigil" aria-hidden="true">✦</span><h1>Огни Перевала</h1><span class="brand-subtitle">Хроники пограничья</span></div><div class="buttons"><button class="guide-top-button" onclick="fieldEncyclopedia()" title="Путеводитель: карта, условные обозначения и правила" aria-label="Путеводитель и справка">?</button><button onclick="dossier()" title="Характеристики и история героя">Герой</button><button onclick="office()" title="Текущие поручения и цели">Задания</button><button onclick="chronicle()" title="Летопись событий">Летопись</button><details class="world-menu"><summary>Мир и справочники ▾</summary><div class="world-menu-items"><button onclick="village()">Округ и его дела</button><button onclick="directory()">Поселения</button><button onclick="citizens()">Жители</button><button onclick="rules()">Игра вдвоём</button></div></details><details class="world-menu"><summary>Меню ▾</summary><div class="world-menu-items"><button onclick="settings()">Сохранения и настройки мира</button><button onclick="help()">Как играть</button><button onclick="rules()">Новый поход на двоих</button></div></details><div id="quick-controls"><button id="quick-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Полный экран" aria-label="Полный экран">⛶</button><button id="quick-music" type="button" onclick="music()" title="Выключить музыку" aria-label="Выключить музыку">♫</button></div></div></header>
@@ -1255,7 +1256,7 @@ function walkTown(dest){
  if(!steps.length){gameToast('Нет известного пути до этой клетки.','warn');return}
  if(confirmed){route=steps;animatePath();return}
  townPreview=steps;
- gameToast('Маршрут: '+steps.length+' шагов. Нажмите на цель ещё раз.');
+ gameToast('Маршрут: '+steps.length+' шагов · '+steps.length+' сил. Нажмите на цель ещё раз.');
  draw();
 }
 
@@ -1673,7 +1674,12 @@ function scan(){
  t.tired=Math.min(30,t.tired+2);note(msg);encounter('scan');tick(q);render();$('hint').textContent=msg
 }
 function stride(p,local){
- if(local){s.local=p;gameCue('walk');localReveal();return true}
+ if(local){
+  const vit=condition();
+  if(vit.stamina<1){gameToast('Нет сил идти дальше. Передохните.','warn');return false}
+  vit.stamina-=1;
+  s.local=p;gameCue('walk');localReveal();return true;
+ }
  if(!afford('walk'))return false
  if(condition().hp<=0){gameToast('Критическое состояние. Необходимо лечение.','warn');return false}
  if(condition().stamina<4){gameToast('Недостаточно выносливости. Нужен отдых.','warn');return false}
@@ -3964,7 +3970,7 @@ function npcTradePrice(n,id){
  return Math.max(1,(base[id]||5)+(trust<=-3?2:trust>=5?-1:0));
 }
 function npcTradeOpen(n){return phase()!==3&&(n.trust||0)>-5}
-function npcInventory(j){
+function npcInventory(j,scroll=null){
  if(!npcPresent(j))return;
  const t=current(),n=t.folk[j],inv=npcGoods(j),open=npcTradeOpen(n),cost=bill().q;
  const visible=Object.keys(craftItems).filter(id=>inv.visible[id]>0);
@@ -3973,22 +3979,26 @@ function npcInventory(j){
  +hidden.map(id=>'<tr><td>'+craftIcons[id]+' '+esc(craftItems[id])+'</td><td>'+inv.hidden[id]+'</td><td>Личная вещь</td><td>Не продаётся</td></tr>').join('');
  const owned=survival().resources;
  const offers=Object.keys(craftItems).filter(id=>owned[id]>0).map(id=>{const price=Math.max(1,Math.floor(npcTradePrice(n,id)*0.6));return btn('Продать '+craftItems[id]+' · '+price+' мон.',"npcSell("+j+",'"+id+"')",open&&inv.coins>=price&&left()>=cost)}).join('');
- box('Инвентарь · '+n.name,'<p class="work-caption">'+(open?'Торговля доступна':'Торговля недоступна: ночь или плохие отношения')+' · Монеты жителя: '+inv.coins+' · Доверие: '+(n.trust||0)+' · Стоимость сделки: '+fmt(cost)+' ОХ.</p><div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Предмет</th><th>Шт.</th><th>Доступ</th><th>Действие</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">Ничего не видно</td></tr>')+'</tbody></table></div><h3>Продать жителю</h3>'+(offers||'<p>Нет предметов на продажу</p>')+btn('Осмотреть · '+fmt(cost)+' ОХ','npcInspect('+j+')',left()>=cost&&!inv.inspected)+btn('Попытаться украсть · '+fmt(cost)+' ОХ','npcSteal('+j+')',left()>=cost)+btn('Назад','environment()'));
+ box('Инвентарь · '+n.name,'<p class="work-caption">'+(open?'Торговля доступна':'Торговля недоступна: ночь или плохие отношения')+' · Монеты жителя: '+inv.coins+' · Доверие: '+(n.trust||0)+' · Стоимость сделки: '+fmt(cost)+' ОХ.</p><div class="inv-table-wrap npc-stock" tabindex="0" aria-label="Товары жителя"><table class="inv-table"><thead><tr><th>Предмет</th><th>Шт.</th><th>Доступ</th><th>Действие</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">Ничего не видно</td></tr>')+'</tbody></table></div><h3>Продать жителю</h3>'+(offers||'<p>Нет предметов на продажу</p>')+btn('Осмотреть · '+fmt(cost)+' ОХ','npcInspect('+j+')',left()>=cost&&!inv.inspected)+btn('Попытаться украсть · '+fmt(cost)+' ОХ','npcSteal('+j+')',left()>=cost)+btn('Назад','environment()'));
+ if(scroll){modal.scrollTop=scroll.dialog;const stock=modal.querySelector('.npc-stock');if(stock)stock.scrollTop=scroll.stock}
+}
+function npcTradeScroll(){
+ return {dialog:modal.scrollTop,stock:modal.querySelector('.npc-stock')?.scrollTop||0};
 }
 function npcInspect(j){if(!npcPresent(j)||s.finished)return;const inv=npcGoods(j);if(!inv||inv.inspected||!afford())return;const q=bill().q;tick(q);inv.inspected=true;note('Вы присмотрелись к вещам собеседника.');render();if(npcPresent(j))npcInventory(j)}
 function npcBuy(j,id){
  if(!npcPresent(j)||s.finished)return;
  const n=current().folk[j],inv=npcGoods(j),price=npcTradePrice(n,id);
  if(!npcTradeOpen(n)||!inv.visible[id]||s.gold<price||!roomFor(id)||!afford())return;
- const q=bill().q;inv.visible[id]--;inv.coins+=price;s.gold-=price;survival().resources[id]++;
- tick(q);note('Куплено у '+n.name+': '+craftItems[id]+' за '+price+' мон.');render();if(npcPresent(j))npcInventory(j);
+ const scroll=npcTradeScroll(),q=bill().q;inv.visible[id]--;inv.coins+=price;s.gold-=price;survival().resources[id]++;
+ tick(q);note('Куплено у '+n.name+': '+craftItems[id]+' за '+price+' мон.');render();if(npcPresent(j))npcInventory(j,scroll);
 }
 function npcSell(j,id){
  if(!npcPresent(j)||s.finished)return;
  const n=current().folk[j],inv=npcGoods(j),owned=survival().resources,price=Math.max(1,Math.floor(npcTradePrice(n,id)*0.6));
  if(!npcTradeOpen(n)||!owned[id]||inv.coins<price||!afford())return;
- const q=bill().q;owned[id]--;if(!owned[id]&&kit().equipped===id)kit().equipped="";inv.visible[id]=(inv.visible[id]||0)+1;inv.coins-=price;s.gold+=price;
- tick(q);note('Продано жителю '+n.name+': '+craftItems[id]+' за '+price+' мон.');render();if(npcPresent(j))npcInventory(j);
+ const scroll=npcTradeScroll(),q=bill().q;owned[id]--;if(!owned[id]&&kit().equipped===id)kit().equipped="";inv.visible[id]=(inv.visible[id]||0)+1;inv.coins-=price;s.gold+=price;
+ tick(q);note('Продано жителю '+n.name+': '+craftItems[id]+' за '+price+' мон.');render();if(npcPresent(j))npcInventory(j,scroll);
 }
 function npcPresent(j){return inside()&&cellPeople().some(x=>x.j===j)}
 function npcSteal(j){

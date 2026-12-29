@@ -2,7 +2,7 @@ const h=require('fs').readFileSync(process.argv[2],'utf8'),assert=require('asser
 const fn=n=>{const a=h.slice(h.indexOf("function "+n+"("));for(let i=a.indexOf("}");i>=0;i=a.indexOf("}",i+1)){try{new Function(a.slice(0,i+1));return a.slice(0,i+1)}catch{}}throw Error(n)}
 const s={day:1,gold:6},n={trust:0},inv={visible:{rope:1},coins:0},k={resources:{rope:0}}
 let hour=1,space=true,present=true,time=0
-const phase=()=>hour,current=()=>({folk:[n]}),npcGoods=()=>inv,npcPresent=()=>present,afford=()=>true,roomFor=()=>space,kit=()=>k,survival=kit,tick=q=>time+=q,bill=()=>({q:4}),note=()=>{},render=note,npcInventory=note
+const phase=()=>hour,current=()=>({folk:[n]}),npcGoods=()=>inv,npcPresent=()=>present,afford=()=>true,roomFor=()=>space,kit=()=>k,survival=kit,tick=q=>time+=q,bill=()=>({q:4}),note=()=>{},render=note,npcInventory=note,npcTradeScroll=()=>({dialog:0,stock:0})
 eval(h.slice(h.indexOf('const craftItems='),h.indexOf('const survivalSkillNames='))+h.match(/^const craftWeights=.*$/m)[0]+h.match(/^const CITY_STOCK_LIMIT=.*$/m)[0]+'npcBuy npcSell npcTradePrice npcTradeOpen cityDailyProduction'.split(' ').map(fn).join('\n')+`
 assert(craftRecipes.length>0)
 assert.equal(new Set(craftRecipes.map(r=>r.id)).size,craftRecipes.length)
