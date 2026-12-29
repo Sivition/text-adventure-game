@@ -2042,9 +2042,9 @@ function paintTown(){
   if(t.type==='Деревня'&&i===71)sprite(9,i)
  }
  terrainAtmosphere(true);
- paintFog(13,11,40,0,0,localKnown,localVisible,true);
+ paintFog(13,11,40,0,0,localKnown,localKnown,true);
  for(const r of rows){
-  if(!localVisible(r.loc))continue;
+  if(!localKnown(r.loc))continue;
   let [x,y]=hexXY(r.loc,true);x+=20
   const k=venues[r.id][1]
   ctx.save();ctx.filter="hue-rotate("+((t.p+s.seed)%7*9-27)+"deg)"
@@ -2056,7 +2056,7 @@ function paintTown(){
  const steps=townPreview.length?townPreview:route;paintRoute(steps,true);
  const [hx,hy]=hexXY(s.local,true);hexEdge(hx,hy,40,true);paintTraveller(hx,hy,40)
  for(const r of rows){
-  if(!localVisible(r.loc))continue;
+  if(!localKnown(r.loc))continue;
   const [x,y]=hexXY(r.loc,true);
   paintMapLabel(r.name,x+20,y-25,15,144);
  }
