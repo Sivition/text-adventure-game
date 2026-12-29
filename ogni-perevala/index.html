@@ -3423,6 +3423,7 @@ function encounter(source){
 const combatProfiles={
  bandit:{name:'Дорожный налётчик',glyph:'♞',maxHp:30,damage:7,reward:4,opening:'Перекрыл дорогу и проверяет, насколько крепко ты держишь сумку.'},
  wolf:{name:'Серый волк',glyph:'🐺',maxHp:24,damage:8,reward:2,opening:'Волк рычит у тропы, не сводя глаз с твоих припасов.'},
+ boar:{name:'Горный кабан',glyph:'♞',maxHp:28,damage:9,reward:3,opening:'Кабан роет землю у дороги. На спине у него застряла чья-то потерянная шапка.'},
  marsh:{name:'Топкий мародёр',glyph:'⚔',maxHp:34,damage:8,reward:5,opening:'Из камышей выходит мародёр. Отступать к вязкому берегу опасно.'}
 };
 let combatUsingItem=false;
@@ -3431,7 +3432,7 @@ const combatIntents={charge:'Замахивается · тяжёлый удар
 function validCombatState(f){return !!f&&typeof f==='object'&&!Array.isArray(f)&&Object.hasOwn(combatProfiles,f.enemy)&&Number.isSafeInteger(f.round)&&f.round>=1&&f.round<=99&&Number.isSafeInteger(f.hp)&&f.hp>=0&&f.hp<=combatProfiles[f.enemy].maxHp&&Object.hasOwn(combatIntents,f.intent)&&['active','down'].includes(f.status)&&Array.isArray(f.log)&&f.log.length<=8&&f.log.every(x=>typeof x==='string'&&x.length<=240)&&(!('stunned'in f)||typeof f.stunned==='boolean')&&(!('enemyGuard'in f)||Number.isSafeInteger(f.enemyGuard)&&f.enemyGuard>=0&&f.enemyGuard<=10)}
 function combatRecord(){const e=s?.trek?.encounter;return e?.kind==='ambush'&&e.fight?e.fight:null}
 function combatWorldLocked(){if(!combatRecord())return false;gameToast('\u0411\u043e\u0439 \u0443\u0436\u0435 \u0438\u0434\u0451\u0442. \u0414\u0435\u0439\u0441\u0442\u0432\u0443\u0439\u0442\u0435 \u0441 \u0431\u043e\u0435\u0432\u043e\u0439 \u043f\u0430\u043d\u0435\u043b\u0438.','warn');return true}
-function combatEnemyFor(p=s.p){const tile=s.tile[p];return tile===18||tile===19||tile===13?'marsh':[8,9].includes(tile)?'wolf':'bandit'}
+function combatEnemyFor(p=s.p){const tile=s.tile[p];return tile===18||tile===19||tile===13?'marsh':tile===9?'boar':tile===8?'wolf':'bandit'}
 function combatLog(text){const f=combatRecord();if(!f)return;f.log.unshift(text);if(f.log.length>6)f.log.length=6}
 function combatStart(){const e=s?.trek?.encounter;if(!e||e.kind!=='ambush'||e.fight||s.finished)return;const enemy=combatEnemyFor(e.p);e.fight={enemy,round:1,hp:combatProfiles[enemy].maxHp,intent:'charge',status:'active',stunned:false,log:[combatProfiles[enemy].opening]};note('Столкновение · '+combatProfiles[enemy].name+'. Прочтите намерение перед выбором действия.');render()}
 function combatClock(){return s.duo?s.duo.spent:(s.day||0)*128+(s.time||0)}

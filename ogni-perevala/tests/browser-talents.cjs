@@ -288,6 +288,18 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(companion))assert(value,'companion '+key);
   console.log('browser companion OK',JSON.stringify(companion));
+  const combat=await run(`(()=>{
+   fresh(42101);s.hero.ready=true;s.local=null;const kinds=[0,8,9,18].map(tile=>{const p=s.p;s.tile[p]=tile;const enemy=combatEnemyFor();s.tile[p]=0;return enemy});
+   const k=survival();k.resources.spear=1;equipCraft('spear');s.trek.encounter={kind:'ambush',p:s.p};combatStart();
+   const started=!!combatRecord()&&combatRecord().intent==='charge';
+   const before=s.gold,ox=left(),wear=k.durability.spear??100;combatRecord().hp=1;
+   combatStrike();const won=!combatRecord()&&s.gold===before+combatProfiles.bandit.reward&&k.durability.spear<wear;
+   combatVictory();const once=s.gold===before+combatProfiles.bandit.reward;
+   const turn=left()<ox&&left()>0;
+   return {kinds:kinds.join(','),started,won,once,turn};
+  })()`);
+  assert(combat.kinds==='bandit,wolf,boar,marsh'&&combat.started&&combat.won&&combat.once&&combat.turn,'combat '+JSON.stringify(combat));
+  console.log('browser combat OK',JSON.stringify(combat));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
