@@ -808,6 +808,53 @@ main aside>section,main #turn-dock,main .travel-toolbar,main #stats {background:
 @media(prefers-reduced-motion:reduce){
  main .expedition-dock button,#panel button{transition:none!important;transform:none!important}
 }
+/* Kenney Fantasy UI Borders (CC0), artwork sources in UI_ASSETS.md. */
+:root{
+ --carved-frame:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAyElEQVR42u1ZWw6AIAwbxqN6Mm/kieqPnxIGSsXR/ZiYQOw69+jSsW+wOkvXs/Zcl3sX+7mtNx7IGQqea7XWexGOAXPGIDp9C1qYCclALgZBzkLJw8jvGRCAkf4BbxZgGTzvQzBQyjZsSwXPx6sDIFfcpxUe03aj7Ji3KbpRARAAARAAARAAARAAARCAMVWJ3v38K5Pf1KoEyJOZVAnW7IzpVYkqfd54asXtfkKFTAA67sjYmmnTfiIkA159nr2lVDf69eY+JgMnFJkyQfjUrZcAAAAASUVORK5CYII=");
+ --carved-button:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAnElEQVR42u2ZSw6AMAhEO8areiev5KlwazR+Gq0t9M2qCxY8poQEtMyTJccaknONm7duYu1h3FtZTj6hHNhXoLbO8lDYHrgk/VHKccS9AwC01ANeJrJ1O4lrSyEnMQAAAAAAAAAAAAAAAAAAAAAAAABAam4zp5Y3ciG/kBxs5w550sQAFLyRWaXbmXXvgL6oTMFrJTeyv5ywLhxYAekwFDYBC78cAAAAAElFTkSuQmCC");
+ --carved-wood:linear-gradient(145deg,#432c41,#251e33 72%);
+ --carved-leather:linear-gradient(180deg,#66424e,#432a3e 58%,#342234);
+ --carved-active:linear-gradient(180deg,#a8663d,#784124 60%,#60321f);
+}
+#panel:has(.party-book){background:linear-gradient(145deg,#32263e,#1c1626)!important;border-color:#a87d4c}
+#panel .party-book p>small{display:block;color:#e1cdb1}
+main .fantasy-header,
+main .expedition-dock,
+#panel>header,
+#panel .party-book>section{
+ background:var(--carved-wood)!important;
+ border-image:var(--carved-frame) 17 / 12px / 0 stretch!important;
+ box-shadow:inset 0 0 0 3px #20182c88,0 3px 0 #17101e;
+}
+#title-screen .title-scene{
+ border-image:var(--carved-frame) 17 / 15px / 0 stretch;
+}
+#title-actions button,
+main .expedition-dock button,
+#panel :is(.action-deck,.party-book,.expedition-market) button,
+#panel>header button{
+ background:var(--carved-leather)!important;
+ color:#f9ead7!important;
+ border-image:var(--carved-button) 12 / 8px / 0 stretch!important;
+ box-shadow:inset 0 1px #e6b28945,0 2px 0 #201521;
+}
+#title-actions button:first-child,
+main .expedition-dock #field-guide-action,
+#panel .action-deck button.is-primary,
+#panel .expedition-market button.market-buy{
+ background:var(--carved-active)!important;
+}
+#title-actions button:disabled,
+main .expedition-dock button:disabled,
+#panel :is(.action-deck,.party-book,.expedition-market) button:disabled{
+ background:#413444!important;color:#d9c9b8!important;opacity:1;box-shadow:none;
+}
+#title-actions button:enabled:hover,
+main .expedition-dock button:enabled:hover,
+#panel :is(.action-deck,.party-book,.expedition-market) button:enabled:hover{filter:brightness(1.13)}
+#title-actions button:focus-visible,
+#panel :is(.action-deck,.party-book,.expedition-market) button:focus-visible{outline:2px solid #ffdc91;outline-offset:3px}
+
 </style><main>
 <header class="fantasy-header"><div class="brand"><span class="brand-sigil" aria-hidden="true">✦</span><h1>Огни Перевала</h1><span class="brand-subtitle">Хроники пограничья</span></div><div class="buttons"><button class="guide-top-button" onclick="fieldEncyclopedia()" title="Путеводитель: карта, условные обозначения и правила" aria-label="Путеводитель и справка">?</button><button onclick="dossier()" title="Характеристики и история героя">Герой</button><button onclick="office()" title="Текущие поручения и цели">Задания</button><button onclick="chronicle()" title="Летопись событий">Летопись</button><details class="world-menu"><summary>Мир и справочники ▾</summary><div class="world-menu-items"><button onclick="village()">Округ и его дела</button><button onclick="directory()">Поселения</button><button onclick="citizens()">Жители</button><button onclick="rules()">Игра вдвоём</button></div></details><details class="world-menu"><summary>Меню ▾</summary><div class="world-menu-items"><button onclick="settings()">Сохранения и настройки мира</button><button onclick="help()">Как играть</button><button onclick="rules()">Новый поход на двоих</button></div></details><div id="quick-controls"><button id="quick-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Полный экран" aria-label="Полный экран">⛶</button><button id="quick-music" type="button" onclick="music()" title="Выключить музыку" aria-label="Выключить музыку">♫</button></div></div></header>
 <div class="grid"><article><div class="bar" id="stats"></div><div id="vitals" aria-label="Состояние персонажа"></div><div id="pace" style="padding:5px;color:#ffdb89;font-size:14px"></div><div class="frame"><canvas id="map" tabindex="0" aria-label="Карта. Стрелки или WASD для шага"></canvas></div>
