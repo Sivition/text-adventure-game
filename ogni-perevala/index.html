@@ -223,7 +223,7 @@ canvas.local{max-width:100%;width:100%;height:auto}
 #place button{margin:3px;min-height:40px}
 @media(max-width:600px){#field-guide{gap:7px;padding:8px}#field-guide-title{min-width:0;width:100%}#field-guide-text{flex-basis:100%;font-size:12px}#field-guide-action{width:100%}#turn-dock{padding:7px!important}#turn-main{min-height:48px!important;font-size:14px!important;padding:8px 10px!important}}
 /* 1.0.12.27: viewport-first game layout */
-html{min-width:320px}body{overflow-x:hidden}
+body{overflow-x:hidden}
 main{width:100%;max-width:none!important;margin:0 auto;padding:clamp(8px,1vw,16px)!important}
 .grid{grid-template-columns:minmax(0,1fr) clamp(280px,23vw,390px);align-items:start;gap:clamp(8px,1vw,16px)}
 .grid>article,.grid>aside{min-width:0}
@@ -349,6 +349,7 @@ main{max-width:none!important;width:100%!important;margin:0!important;padding:8p
 .world-menu>summary:focus-visible{outline:2px solid #f5d994;outline-offset:2px}
 .world-menu-items.menu-portal{position:fixed!important;z-index:2147483000!important;display:grid!important;left:auto;right:auto;top:auto;min-width:220px;max-width:calc(100vw - 16px);max-height:min(70dvh,500px);overflow-y:auto;box-sizing:border-box;background:linear-gradient(#314137,#17231d)!important;border:2px ridge #d0b17a!important;box-shadow:0 14px 40px #000e!important;padding:9px!important}
 .world-menu-items.menu-portal button{width:100%;text-align:left;white-space:normal!important;min-height:39px}
+.world-menu:not([open])>.world-menu-items{display:none}
 
 /* UI-02: unified carved fantasy dialog shell. Visual-only: existing actions stay intact. */
 #panel{box-sizing:border-box;width:min(860px,calc(100vw - 28px))!important;max-width:860px;max-height:min(88dvh,900px);padding:19px!important;overflow-y:auto;overflow-x:hidden;color:#e9dfc5;background:radial-gradient(ellipse at 50% -18%,#465444 0%,transparent 55%),linear-gradient(130deg,#28362c 0%,#17261f 48%,#101b17 100%)!important;border:2px solid #bca371!important;border-radius:12px!important;box-shadow:0 0 0 4px #0e1712,0 0 0 6px #645637,0 25px 90px #000e,inset 0 0 0 2px #e6d5a522!important;scrollbar-color:#89744b #1b2b23;scrollbar-width:thin}
@@ -1558,7 +1559,7 @@ function paintTown(){
   let [x,y]=hexXY(r.loc,true);x+=20
   const k=venues[r.id][1]
   ctx.save();ctx.filter="hue-rotate("+((t.p+s.seed)%7*9-27)+"deg)"
-  if([34,35,49].includes(k))miniatureLandmark(k,x-29,y-13,58);
+  if([34,35,39,49].includes(k))miniatureLandmark(k,x-29,y-13,58);
   else ctx.drawImage(art,k%8*32,Math.floor(k/8)*36,32,36,x-32,y-19,64,62)
   ctx.restore()
   if(localVisible(r.loc)&&phase()!==3)t.folk.filter(n=>n.at===r.id).slice(0,3).forEach((n,j)=>ctx.drawImage(art,(24+n.job%4)%8*32,108,32,36,x+16+j*10,y+18,19,22))
@@ -3060,7 +3061,7 @@ function arrive(j=-1,speech=''){
  html+=btn('Осмотреть окружение','environment()');
   if(r.id===4&&s.trek.wound)html+=btn('Лечение · 2 монеты','heal()',s.gold>=2)
  html+=btn('На улицу','modal.close()')
- box(r.name+' · '+t.name,html.replaceAll('onclick="','onclick="modal.close();')+'</section>')
+ box(r.name+' · '+t.name,html.replace(/onclick="(?!expeditionTrade\()/g,'onclick="modal.close();')+'</section>')
  artRoom($('interior').getContext('2d'),r.id,n?(t.p*104729+n.job*8191+57):0,t.p+r.id,phase()===3)
 }
 
@@ -4335,15 +4336,21 @@ function nearby(nested=false){
  return nested?html:html
 }
 function expeditionTrade(kind,item){
- const tradeOpen=modal.open&&!!modal.querySelector('.expedition-market');
+ const market=modal.open?modal.querySelector('.expedition-market'):null;
  const y=modal.scrollTop;
+ const fromMarket=market?.contains(document.activeElement);
  const command=document.activeElement?.getAttribute('onclick');
  transact(kind,item);
- if(!tradeOpen||!inside())return;
- townActions();
+ const city=s.cities[townIndex()];
+ if(!market?.isConnected||!city)return;
+ market.outerHTML=expeditionMarket(city);
  modal.scrollTop=y;
- const focus=[...modal.querySelectorAll('button')].find(button=>!button.disabled&&button.getAttribute('onclick')===command);
- focus?.focus({preventScroll:true});
+ if(fromMarket){
+  const updated=modal.querySelector('.expedition-market');
+  const matching=[...updated.querySelectorAll('button:enabled')].find(button=>button.getAttribute('onclick')===command);
+  const card=updated.querySelectorAll('.market-card')[item];
+  (matching||card?.querySelector('button:enabled')||updated.querySelector('h3'))?.focus({preventScroll:true});
+ }
 }
 function expeditionMarket(city){
  const cost=bill().q,canTrade=left()>=cost;
@@ -4353,7 +4360,7 @@ function expeditionMarket(city){
   const buyButton=btn('Купить · '+buy,"expeditionTrade('buy',"+k+")",canTrade&&s.gold>=buy&&stock>0).replace('class=""','class="market-buy"');
   return `<div class="market-card"><strong><span aria-hidden="true">${icons[k]}</span> ${esc(name)}</strong><small>На рынке ${stock} · У вас ${held}</small><div class="market-controls">${buyButton}${btn('Продать · '+sell,"expeditionTrade('sell',"+k+")",canTrade&&held>0)}</div></div>`;
  }).join('');
- return `<section class="expedition-market"><div class="market-head"><h3>Рынок</h3><span class="market-balance">${s.gold} мон. · Сделка ${fmt(cost)} ОХ</span></div><div class="market-grid">${cards}</div></section>`;
+ return `<section class="expedition-market"><div class="market-head"><h3 tabindex="-1">Рынок</h3><span class="market-balance">${s.gold} мон. · Сделка ${fmt(cost)} ОХ</span></div><div class="market-grid">${cards}</div></section>`;
 }
 function market(){
  // Legacy menu: only discovered settlements, no remote quests, stocks or automatic travel.
@@ -4776,7 +4783,7 @@ function titleShow(){
  finishCombatPresentation();
  syncMusicTheme();const el=$('title-screen');el.hidden=false;
  $('title-story-label').textContent='ГЛАВНОЕ МЕНЮ';$('title-actions').innerHTML='<button onclick="titleContinue()">'+(s.hero?.ready?'Продолжить поход':'Создать героя')+'</button><button onclick="titleNewGame()">Новая игра</button><button onclick="rules()">Поход вдвоём</button><button onclick="saveLibrary()">Сохранения</button><button onclick="settings()">Настройки</button>';
- el.querySelector('.title-foot').textContent=s.hero?.ready?'День '+s.day+' · '+(s.duo?'Ходит: '+(s.duo.turn===0?s.hero.name:s.duo.other?.hero?.name||'Путник 2')+' · '+(s.duo.mode==='coop'?'вместе':'соперники'):'Одиночный поход')+' · Мир №'+s.seed:'Новый путь · одиночный поход или игра вдвоём';
+ el.querySelector('.title-foot').textContent=s.hero?.ready?'День '+s.day+' · '+(s.duo?'Ходит: '+s.hero.name+' · '+(s.duo.mode==='coop'?'вместе':'соперники'):'Одиночный поход')+' · Мир №'+s.seed:'Новый путь · одиночный поход или игра вдвоём';
  el.querySelector('button')?.focus({preventScroll:true});
 }
 function startTitleMusic(){if(!musicEnabled)music();else syncMusicTheme()}
