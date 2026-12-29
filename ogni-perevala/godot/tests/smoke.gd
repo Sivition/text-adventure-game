@@ -998,6 +998,10 @@ func exercise():
 	expect(ui.tile_btn.text=="Осмотреть" and not ui.field_btn.disabled,"current cell can be inspected")
 	expect(tiles[5].disabled==not available.forage and tiles[6].disabled==not available.boil and tiles[4].disabled==not available.drink,"context menu follows water availability")
 	expect(tiles[7].disabled==not available.gather,"context menu follows gathering availability")
+	ui.select_field_tab(1)
+	expect(tiles[7].visible and tiles[7].icon!=null and not tiles[4].visible,"gather tab isolates illustrated resource actions")
+	ui.select_field_tab(0)
+	expect(tiles[4].visible and not tiles[7].visible,"traveller tab restores water actions")
 	var stored_water: int=game.state.water
 	game.state.thirst=20
 	ui.refresh()

@@ -59,6 +59,9 @@ var confirm_load: ConfirmationDialog
 var tile_btn: Button
 var field_btn: Button
 var field_panel: PopupPanel
+const FieldCards=preload("res://scripts/field_cards.gd")
+var field_tabs: HFlowContainer
+var field_scroll: ScrollContainer
 var field_grid: GridContainer
 var field_tiles: Dictionary={}
 var tile_name: Label
@@ -367,21 +370,32 @@ func play(info: String):
 	tile_btn=button(actions,"Осмотреть",interact_tile)
 	field_btn=button(actions,"Действия",show_field_actions)
 	field_panel=PopupPanel.new()
-	field_panel.add_theme_stylebox_override("panel",skin(Color("#24231c")))
+	field_panel.add_theme_stylebox_override("panel",skin(Color("#111f2a")))
 	field_btn.add_child(field_panel)
 	var page:=VBoxContainer.new()
 	field_panel.add_child(page)
-	words(page,"Действия на клетке",24,accent)
-	var scroll:=ScrollContainer.new()
-	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
-	page.add_child(scroll)
+	var heading:=HBoxContainer.new()
+	page.add_child(heading)
+	var heading_text:=words(heading,"Действия на клетке",23,accent)
+	heading_text.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	heading_text.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	button(heading,"Закрыть",field_panel.hide)
+	field_tabs=HFlowContainer.new()
+	page.add_child(field_tabs)
+	for title in ["Путник","Добыча","Стройка"]:
+		var tab:=button(field_tabs,title,select_field_tab.bind(field_tabs.get_child_count()))
+		tab.toggle_mode=true
+		tab.add_theme_stylebox_override("pressed",skin(Color("#884122")))
+	field_scroll=ScrollContainer.new()
+	field_scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	field_scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	field_scroll.follow_focus=true
+	page.add_child(field_scroll)
 	field_grid=GridContainer.new()
 	field_grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	field_grid.add_theme_constant_override("h_separation",8)
 	field_grid.add_theme_constant_override("v_separation",8)
-	scroll.add_child(field_grid)
-	button(page,"Закрыть",field_panel.hide)
+	field_scroll.add_child(field_grid)
 	refresh()
 	if game.combat_active():
 		open_combat(info)
@@ -993,10 +1007,20 @@ func open_householder(home: String, notice: String = ""):
 	var recall:=button(controls,"Позвать в поход",func(): open_hall(Households.recall(game,home)))
 	recall.disabled=not Companions.current(game).is_empty()
 
+func refresh_field_actions():
+	build_field_actions()
+	for tab in field_tabs.get_children():
+		var count:=0
+		for id in field_tiles:
+			if FieldCards.category(id)==tab.get_index(): count+=1
+		tab.visible=count>0
+		tab.text=["Путник","Добыча","Стройка"][tab.get_index()]+"  "+str(count)
+
 func show_field_actions():
 	refresh_field_actions()
+	select_field_tab(0)
 	var viewport_size:=get_viewport_rect().size
-	field_panel.popup_centered(Vector2i(minf(670,viewport_size.x-24),minf(496,viewport_size.y-24)))
+	field_panel.popup_centered(Vector2i(minf(670,viewport_size.x-24),minf(310,viewport_size.y-24)))
 
 func add_field_option(id: int, title: String, allowed: bool=true, hint: String=""):
 	var tile:=button(field_grid,title,func():
@@ -1006,16 +1030,30 @@ func add_field_option(id: int, title: String, allowed: bool=true, hint: String="
 	tile.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tile.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	tile.tooltip_text=hint
-	if id in [4,5,6,9]:
-		tile.add_theme_stylebox_override("normal",skin(Color("#26393b") if id!=9 else Color("#4c2b25")))
-	elif id>=10 and id<20 or id==7:
-		tile.add_theme_stylebox_override("normal",skin(Color("#363d2a")))
-	elif id>=20 or id in [2,3,8]:
-		tile.add_theme_stylebox_override("normal",skin(Color("#423326")))
-	tile.disabled=not allowed
+	FieldCards.decorate(tile,id,allowed)
 	field_tiles[id]=tile
 
-func refresh_field_actions():
+func select_field_tab(index:int):
+	for tab in field_tabs.get_children():
+		tab.set_pressed_no_signal(tab.get_index()==index)
+	for id in field_tiles:
+		var tile:Button=field_tiles[id]
+		tile.visible=FieldCards.category(id)==index
+		if tile.visible and not reduced_motion:
+			tile.modulate.a=0.25
+			tile.create_tween().tween_property(tile,"modulate:a",1.0,0.16)
+	field_scroll.set_deferred("scroll_vertical",0)
+	resize_field_panel.call_deferred()
+
+func resize_field_panel():
+	if not is_instance_valid(field_panel) or not field_panel.visible: return
+	var bounds:=get_viewport_rect().size
+	var height:=clampf(field_grid.get_combined_minimum_size().y+126,270,440)
+	var old_height:=field_panel.size.y
+	field_panel.size.y=mini(int(height),int(bounds.y)-24)
+	field_panel.position.y+=roundi((old_height-field_panel.size.y)*0.5)
+
+func build_field_actions():
 	for tile in field_grid.get_children():
 		field_grid.remove_child(tile)
 		tile.queue_free()
@@ -1221,7 +1259,7 @@ func open_journey_log(notice: String = ""):
 	intro.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	for entry in JourneyLog.milestones(game):
 		var card:=PanelContainer.new()
-		card.add_theme_stylebox_override("panel",skin(Color("#24231c")))
+		card.add_theme_stylebox_override("panel",skin(Color("#111f2a")))
 		page.add_child(card)
 		var line:=VBoxContainer.new()
 		card.add_child(line)
