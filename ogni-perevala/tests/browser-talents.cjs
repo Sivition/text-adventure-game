@@ -339,6 +339,30 @@ chrome.stderr.on('data',async function listener(chunk){
   const duoReload=await run(`(()=>({turn:s.duo.turn,first:s.hero.name,second:s.duo.other.hero.name,firstSkill:s.trek.skills[0],secondSkill:s.duo.other.trek.skills[1]}))()`);
   assert.deepEqual(duoReload,{turn:0,first:'Ада',second:'Бор',firstSkill:1,secondSkill:1});
   console.log('browser duo OK',JSON.stringify(duoReload));
+  const audio=await run(`(async()=>{
+   let gestures=0;const Native=window.AudioContext;window.AudioContext=class extends Native{constructor(){super();gestures++;this.resume=async()=>{}}};
+   level=27;musicEnabled=false;trackName='';await music();
+   const started=musicEnabled&&trackName==='menu'&&gestures===1;
+   titleShow();syncMusicTheme();const menu=trackName==='menu';titleContinue();s.hero.ready=true;s.local=null;syncMusicTheme();const road=trackName==='local';
+   s.local=10;syncMusicTheme();const town=trackName==='town';s.time=96;syncMusicTheme();const night=trackName==='night';
+   volume(33);const loud=level===33;const cue=typeof gameCue==='function';
+   await music();const muted=!musicEnabled&&loop===null;await music();const resumed=musicEnabled&&trackName===desiredMusicTheme();
+   return {started,menu,road,town,night,loud,cue,muted,resumed};
+  })()`);
+  for(const key of ['started','menu','road','town','night','loud','cue','muted','resumed'])assert(audio[key],'audio '+key+' '+JSON.stringify(audio));
+  console.log('browser audio OK',JSON.stringify(audio));
+  const endings=await run(`(()=>{
+   const results=[];
+   for(const fate of ['home','crown']){
+    fresh(fate==='home'?42104:42105);s.hero.ready=true;s.local=null;s.stage=0;s.bag[2]=1;
+    for(let i=0;i<3;i++){s.p=quest()[0];investigate()}
+    s.p=quest()[0];s.bag[2]=1;decide(fate==='home');
+    const saved=JSON.parse(JSON.stringify(s));results.push({fate,stage:s.stage,choice:s.end.includes(fate==='home'?'Имя передано страже':'Имя осталось в тайне'),history:s.history.at(-1)===s.end,persistent:validSaveForLoad(saved)&&saved.stage===4});
+   }
+   return results;
+  })()`);
+  assert(endings.length===2&&endings.every(x=>x.stage===4&&x.choice&&x.history&&x.persistent),'story endings '+JSON.stringify(endings));
+  console.log('browser story endings OK',JSON.stringify(endings));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
