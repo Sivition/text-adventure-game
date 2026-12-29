@@ -23,6 +23,11 @@ assert.equal(f.enemy,'bandit');assert.equal(f.intent,'charge');assert(validComba
 combatStrike();assert.equal(f.hp,22);assert.equal(vit.hp,90);assert.equal(f.round,2);assert.equal(f.intent,'guard')
 f.enemyGuard=6;f.intent='strike';combatStrike();assert.equal(f.hp,20);assert.equal(vit.hp,83)
 fresh();combatStart();kit.equipped='spear';kit.resources.spear=1;combatStrike();assert.equal(s.trek.encounter.fight.hp,17);assert.deepEqual(toolWear,[['spear',4]])
+fresh();combatStart();f=combatRecord();f.enemyGuard=6;kit.equipped='torch';
+const quick=combatCommands().find(command=>command.id==='quick');
+assert.equal(quick.detail,'4 урона · 5 сил');
+quick.run();assert.equal(f.hp,26);
+kit.resources.salve=1;vit.hp=100;assert.equal(combatCommands().find(command=>command.id==='salve').reason,'Здоровье уже полное');
 
 fresh();combatStart();f=combatRecord();f.intent='strike';combatGuard();assert.equal(vit.hp,100);assert.equal(f.round,2);assert.equal(vit.stamina,97)
 fresh();combatStart();kit.resources.trap=1;combatTrap();assert.equal(kit.resources.trap,0);assert.equal(vit.hp,100);assert.equal(combatRecord().round,2)

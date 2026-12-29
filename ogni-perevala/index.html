@@ -438,6 +438,16 @@ main{max-width:none!important;width:100%!important;margin:0!important;padding:8p
 .resident-change{margin:8px 0;color:#d1e9ab;font-weight:700}
 .resident-request{padding:8px 10px;border-left:2px solid #c09a5e;background:#18251e;color:#e5d5ad;overflow-wrap:anywhere}
 .resident-overview :is(h3,.resident-consequence){overflow-wrap:anywhere}
+#combat-receipt{position:fixed;z-index:1000;inset:auto 12px 12px auto;width:min(410px,calc(100vw - 24px));padding:12px 15px;border:1px solid #9b824b;border-left:4px solid #d6b471;border-radius:8px;background:#182822;color:#fff0bd;box-shadow:0 6px 24px #0009;font:600 14px/1.45 system-ui,sans-serif;pointer-events:none}
+#combat-receipt[data-phase=enemy]{border-left-color:#d2826d;background:#31241f}
+#combat-receipt[data-phase=result]{border-left-color:#93b888}
+#combat-receipt[hidden]{display:none}
+body:has(#combat-receipt[data-phase=enemy]:not([hidden])) .combatant.enemy{border-color:#d2826d}
+.combat-commands .combat-card{display:grid;align-content:center;gap:3px;min-height:74px!important;text-align:left}
+.combat-card span{font-size:11px;color:#e3cf9f}
+.combatant.hero small{display:block;margin-top:3px}
+.combat-card small{color:#d8b69b;font:11px/1.2 system-ui,sans-serif}
+.combat-card.selected:disabled{opacity:1;outline:2px solid #d6b471;outline-offset:-3px}
 @media(max-width:600px){
  .resident-sheet:has(.resident-portrait-art.large){grid-template-columns:minmax(0,1fr);gap:10px}
  .resident-sheet:has(.resident-portrait-art.large) .resident-portrait-frame{width:auto}
@@ -2489,6 +2499,7 @@ function rules(){
 }
 function modeButtons(){return '<p>'+btn('Вместе',"chooseMode('coop')",true,true)+btn('Соперники',"chooseMode('race')")+'</p>'}
 function pass(rest=false){
+ finishCombatPresentation();
  halt()
  if(s.finished)return
  if(s.trek?.encounter?.fight&&!s.duo){gameToast('Завершите столкновение перед передачей хода.','warn');return}
@@ -2607,6 +2618,7 @@ function loadMotionMode(){try{const mode=localStorage.getItem(motionStorage);ret
 let motionMode=loadMotionMode();
 function motionReduced(){return motionMode==='reduced'||motionMode==='system'&&reducedMotion.matches}
 function syncMotionPreference(){
+ finishCombatPresentation();
  document.documentElement.toggleAttribute('data-motion-reduced',motionReduced());
  if(anim)halt();
  if(cameraFrameId){stopCameraPan();draw()}
@@ -2715,6 +2727,7 @@ const combatProfiles={
  marsh:{name:'Топкий мародёр',glyph:'⚔',maxHp:34,damage:8,reward:5,opening:'Из камышей выходит мародёр. Отступать к вязкому берегу опасно.'}
 };
 let combatUsingItem=false;
+let combatPresentation=null,combatReply=null;
 const combatIntents={charge:'Замахивается · тяжёлый удар',guard:'Прикрывается · ждёт атаки',strike:'Готовит быстрый удар',feint:'Отвлекает · обходит защиту'};
 function validCombatState(f){return !!f&&typeof f==='object'&&!Array.isArray(f)&&Object.hasOwn(combatProfiles,f.enemy)&&Number.isSafeInteger(f.round)&&f.round>=1&&f.round<=99&&Number.isSafeInteger(f.hp)&&f.hp>=0&&f.hp<=combatProfiles[f.enemy].maxHp&&Object.hasOwn(combatIntents,f.intent)&&['active','down'].includes(f.status)&&Array.isArray(f.log)&&f.log.length<=8&&f.log.every(x=>typeof x==='string'&&x.length<=240)&&(!('stunned'in f)||typeof f.stunned==='boolean')&&(!('enemyGuard'in f)||Number.isSafeInteger(f.enemyGuard)&&f.enemyGuard>=0&&f.enemyGuard<=10)}
 function combatRecord(){const e=s?.trek?.encounter;return e?.kind==='ambush'&&e.fight?e.fight:null}
@@ -2730,25 +2743,134 @@ function combatEnemyTurn(playerGuard=0){
  if(f.stunned){combatLog(enemy.name+' дёрнулся в силке и пропустил выпад.');f.stunned=false}
  else if(f.intent==='guard'){f.enemyGuard=6;combatLog(enemy.name+' закрылся и ждёт следующего шага.')}
  else{f.enemyGuard=0;damage=f.intent==='charge'?enemy.damage+3:f.intent==='feint'?Math.max(3,enemy.damage-2):enemy.damage;damage=Math.max(0,damage-(f.intent==='feint'?0:playerGuard));if(damage){hurt(s.trek,damage,'Рана в схватке');if(s.trek.wound<3)s.trek.wound++;combatLog(enemy.name+' наносит '+damage+' урона.')}else combatLog('Твоя защита отвела удар.');}
+ combatReply=f.log[0];
  if(condition().hp<=0){f.status='down';combatLog('Ты больше не можешь держать оружие.');note('Поражение в схватке. Враг отступил; сначала потребуется лечение.');render();return}
  f.round++;f.intent=['charge','guard','strike','feint'][(f.round-1)%4];render()
 }
 function combatVictory(){const e=s.trek.encounter,f=e?.fight;if(!f)return;const enemy=combatProfiles[f.enemy];s.gold+=enemy.reward;const gotBerry=roomFor('berries');if(gotBerry)survival().resources.berries++;s.trek.tired=Math.min(30,s.trek.tired+2);note('Победа над '+enemy.name+' · +'+enemy.reward+' монет'+(gotBerry?' и ягода.':'.'));delete s.trek.encounter;render()}
-function combatStrike(heavy=false){const f=combatRecord(),cost=heavy?12:5,reason=combatCanAct(cost);if(reason)return;const q=bill().q,weapon=survival().equipped;let damage=(heavy?13:8)+(weapon==='spear'?5:weapon==='torch'?2:0);if(f.enemyGuard){damage=Math.max(2,damage-f.enemyGuard);f.enemyGuard=0}condition().stamina-=cost;if(['spear','torch'].includes(weapon))useTool(weapon,heavy?7:4);f.hp=Math.max(0,f.hp-damage);combatLog((heavy?'Тяжёлый':'Быстрый')+' удар наносит '+damage+' урона'+(weapon?' · '+craftToolNames[weapon]:'')+'.');tick(q);if(f.hp<=0){combatVictory();return}combatEnemyTurn()}
+function combatStrike(heavy=false){const f=combatRecord(),cost=heavy?12:5,reason=combatCanAct(cost);if(reason)return;const q=bill().q,weapon=survival().equipped;const damage=combatStrikeDamage(heavy,weapon,f.enemyGuard);f.enemyGuard=0;condition().stamina-=cost;if(['spear','torch'].includes(weapon))useTool(weapon,heavy?7:4);f.hp=Math.max(0,f.hp-damage);combatLog((heavy?'Тяжёлый':'Быстрый')+' удар наносит '+damage+' урона'+(weapon?' · '+craftToolNames[weapon]:'')+'.');tick(q);if(f.hp<=0){combatVictory();return}combatEnemyTurn()}
 function combatGuard(){const reason=combatCanAct(3);if(reason)return;condition().stamina-=3;combatLog('Ты закрываешься и следишь за плечом противника.');tick(bill().q);combatEnemyTurn(10)}
 function combatTrap(){const f=combatRecord(),k=survival(),reason=combatCanAct(2);if(reason)return;if(!k.resources.trap){gameToast('В рюкзаке нет силка.','warn');return}k.resources.trap--;if(k.equipped==='trap')k.equipped='';f.stunned=true;condition().stamina-=2;combatLog('Силок цепляет ногу противника: следующий выпад сорван.');tick(bill().q);combatEnemyTurn()}
 function combatRetreatChance(){return Math.min(88,48+(survival().lifeSkills['Выживание']||0)*5+(s.tile[s.p]===16?12:0)-Math.floor(s.trek.tired/5))}
 function combatRetreat(){const reason=combatCanAct();if(reason)return;const f=combatRecord(),q=bill().q,chance=combatRetreatChance();tick(q);if(worldHash(s.p,s.day*61+f.round*997)%100<chance){note('Удалось уйти от '+combatProfiles[f.enemy].name+'. Схватка окончена.');delete s.trek.encounter;render();return}combatLog('Отступление сорвалось: путь назад перекрыт.');combatEnemyTurn()}
-function combatUse(id){const f=combatRecord(),reason=combatCanAct();if(reason)return;const k=survival(),allowed=id==='salve'&&condition().hp<100||id==='bandage'&&s.trek.wound>0&&left()>=4||id==='tonic'&&condition().stamina<100;if(!allowed||!k.resources[id])return;const before=k.resources[id],clock=combatClock(),q=bill().q;combatUsingItem=true;try{useCraft(id)}finally{combatUsingItem=false}if(k.resources[id]>=before)return;if(modal.open)modal.close();if(combatClock()===clock)tick(q);if(condition().hp>0)f.status='active';combatEnemyTurn()}
+function combatUse(id){const f=combatRecord(),reason=combatCanAct();if(reason)return;const k=survival();if(!['salve','bandage','tonic'].includes(id)||combatItemReason(id))return;const before=k.resources[id],clock=combatClock(),q=bill().q;combatUsingItem=true;try{useCraft(id)}finally{combatUsingItem=false}if(k.resources[id]>=before)return;if(modal.open)modal.close();if(combatClock()===clock)tick(q);if(condition().hp>0)f.status='active';combatEnemyTurn()}
 function combatSurrender(){const f=combatRecord();if(!f||f.status!=='down')return;s.gold=Math.max(0,s.gold-2);note('Ты отполз к дороге и потерял 2 монеты. Лечение вернёт тебя в строй.');delete s.trek.encounter;render()}
+function combatItemReason(id){
+ const vit=condition();
+ if(!survival().resources[id])return 'Нет в рюкзаке';
+ if(id==='salve'&&vit.hp>=100)return 'Здоровье уже полное';
+ if(id==='bandage'&&!s.trek.wound)return 'Нет раны для перевязки';
+ if(id==='bandage'&&left()<4)return 'Нужно 1 ОХ';
+ if(id==='tonic'&&vit.stamina>=100)return 'Силы уже полные';
+ return '';
+}
+function combatStrikeDamage(heavy,weapon,guard=0){
+ return Math.max(2,(heavy?13:8)+(weapon==='spear'?5:weapon==='torch'?2:0)-guard);
+}
+function combatCommands(){
+ const f=combatRecord(),k=survival(),weapon=k.equipped,reason=combatCanAct();
+ if(f.status==='down')return [{id:'surrender',label:'Отползти к дороге',detail:'До 2 монет',reason:'',run:combatSurrender}];
+ const strike=(id,label,heavy,cost)=>({id,label,detail:combatStrikeDamage(heavy,weapon,f.enemyGuard)+' урона · '+cost+' сил',reason:combatCanAct(cost),run:()=>combatStrike(heavy)});
+ const items=[['salve','Мазь'],['bandage','Повязка'],['tonic','Настой']].map(([id,label])=>({id,label,detail:'Предметов: '+k.resources[id],reason:reason||combatItemReason(id),run:()=>combatUse(id)}));
+ return [
+  strike('quick','Быстрый удар',false,5),
+  strike('heavy','Сильный удар',true,12),
+  {id:'guard',label:'Защититься',detail:'3 силы',reason:combatCanAct(3),run:combatGuard},
+  {id:'trap',label:'Поставить силок',detail:'2 силы',reason:combatCanAct(2)||(!k.resources.trap?'Нет силка':''),run:combatTrap},
+  ...items,
+  {id:'retreat',label:'Отступить',detail:combatRetreatChance()+'% шанс',reason,run:combatRetreat}
+ ];
+}
 function combatPanel(e){
- const f=e.fight,enemy=combatProfiles[f.enemy],vit=condition(),cost=bill().q,reason=combatCanAct(),bar=(value,max)=>'<div class="combat-meter"><i style="width:'+Math.max(0,Math.min(100,value/max*100))+'%"></i></div>';
- const commands=f.status==='down'?btn('Отползти к дороге · потерять 2 монеты','combatSurrender()'):'';
- const actions=f.status==='down'?commands:[btn('Быстрый удар · 8–13 урона · 5 сил','combatStrike(false)',!reason&&vit.stamina>=5,false,reason||'Нужно 5 сил'),btn('Сильный удар · 13–18 урона · 12 сил','combatStrike(true)',!reason&&vit.stamina>=12,false,reason||'Нужно 12 сил'),btn('Защититься · −3 силы','combatGuard()',!reason&&vit.stamina>=3,false,reason||'Нужно 3 силы'),btn('Силок · оглушить на ход','combatTrap()',!reason&&vit.stamina>=2&&survival().resources.trap>0,false,reason||'Нужен силок и 2 силы'),['salve','bandage','tonic'].filter(id=>survival().resources[id]>0).map(id=>btn(({salve:'Мазь',bandage:'Повязка',tonic:'Настой'})[id]+' ×'+survival().resources[id],'combatUse(\''+id+'\')',!reason,false,reason||'Сейчас применить нельзя')).join(''),btn('Отступить · '+combatRetreatChance()+'% шанс','combatRetreat()',!reason,false,reason)].join('');
+ const f=e.fight,enemy=combatProfiles[f.enemy],vit=condition(),cost=bill().q,hero=esc(s.hero?.name||'Путник');
+ const bar=(value,max)=>'<div class="combat-meter"><i style="width:'+Math.max(0,Math.min(100,value/max*100))+'%"></i></div>';
+ const actions=combatCommands().map(({id,label,detail,reason})=>{
+  const selected=combatPresentation?.command===id;
+  return '<button type="button" class="combat-card'+(selected?' selected':'')+'" data-combat-command="'+id+'" onclick="playCombatCommand(this)"'+(reason||combatPresentation?' disabled':'')+'><strong>'+esc(label)+'</strong><span>'+esc(detail)+'</span>'+(reason?'<small>'+esc(reason)+'</small>':'')+'</button>';
+ }).join('');
  const history='<details class="combat-history"><summary>Ход '+f.round+' · история столкновения</summary>'+f.log.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
-  return '<section class="combat-panel"><div class="combat-stage"><article class="combatant enemy"><span class="combat-glyph">'+enemy.glyph+'</span><div><small>ПРОТИВНИК · ХОД '+f.round+'</small><h3>'+esc(enemy.name)+'</h3><b>'+f.hp+' / '+enemy.maxHp+' здоровья</b>'+bar(f.hp,enemy.maxHp)+'</div></article><div class="combat-line"><i></i><strong>⚔</strong><i></i></div><article class="combatant hero"><span class="combat-glyph">'+esc((s.hero?.name||'Путник').slice(0,1))+'</span><div><small>ТВОЙ ХОД · '+(s.hero?.name||'Путник')+'</small><h3>'+Math.round(vit.hp)+' здоровья</h3><b>'+Math.round(vit.stamina)+' сил · '+fmt(left())+' ОХ · '+esc(craftToolNames[survival().equipped]||'без оружия')+'</b>'+bar(vit.hp,100)+'</div></article></div><div class="combat-intent"><span>НАМЕРЕНИЕ</span><b>'+esc(f.status==='down'?'Ты повержен':combatIntents[f.intent])+'</b><small>'+(f.status==='down'?'Можно отступить, затем лечиться.':'Очки действия: '+fmt(cost)+' ОХ. Выбери один приём.')+'</small></div><div class="combat-commands">'+actions+'</div>'+history+'</section>'
+ return '<section class="combat-panel"><div class="combat-stage"><article class="combatant enemy"><span class="combat-glyph">'+enemy.glyph+'</span><div><h3>'+esc(enemy.name)+'</h3><b>'+f.hp+' / '+enemy.maxHp+' здоровья</b>'+bar(f.hp,enemy.maxHp)+'</div></article>'+
+  '<div class="combat-intent"><span>НАМЕРЕНИЕ</span><b>'+esc(combatPresentation?.previewIntent||(f.status==='down'?'Ты повержен':combatIntents[f.intent]))+'</b><small>'+(f.status==='down'?'Можно отступить, затем лечиться.':'Цена приёма: '+fmt(cost)+' ОХ')+'</small></div>'+
+  '<article class="combatant hero"><span class="combat-glyph">'+hero.slice(0,1)+'</span><div><h3>'+hero+'</h3><b>'+Math.round(vit.hp)+' здоровья · '+Math.round(vit.stamina)+' сил · '+fmt(left())+' ОХ</b><small>'+esc(craftToolNames[survival().equipped]||'Без оружия')+'</small>'+bar(vit.hp,100)+'</div></article></div>'+
+  '<div class="combat-commands">'+actions+'</div>'+history+'</section>';
 }
 // COMBAT SERVICE END
+// Battle rules resolve and save synchronously. Presentation never mutates the fight.
+function finishCombatPresentation(restoreFocus=false){
+ const show=combatPresentation;
+ if(!show)return;
+ clearTimeout(show.timer);
+ combatPresentation=null;
+ const receipt=$('combat-receipt');
+ if(receipt){receipt.hidden=true;receipt.removeAttribute('data-phase')}
+ if(show.state!==s||show.trek!==s.trek)return;
+ const intent=document.querySelector('.combat-intent b'),fight=combatRecord();
+ if(intent&&fight)intent.textContent=fight.status==='down'?'Ты повержен':combatIntents[fight.intent];
+ for(const button of document.querySelectorAll('[data-combat-command]')){
+  const command=combatRecord()&&combatCommands().find(entry=>entry.id===button.dataset.combatCommand);
+  button.disabled=!command||!!command.reason;
+  button.classList.remove('selected');
+ }
+ if(restoreFocus&&show.focus&&!modal.open){
+  const cards=[...document.querySelectorAll('[data-combat-command]:enabled')];
+  (cards.find(button=>button.dataset.combatCommand===show.command)||cards[0]||$('map'))?.focus({preventScroll:true});
+ }
+}
+function combatReceipt(){
+ let node=$('combat-receipt');
+ if(!node){
+  node=document.createElement('aside');node.id='combat-receipt';
+  node.setAttribute('role','status');
+  document.body.append(node);
+ }
+ return node;
+}
+function playCombatCommand(button){
+ if(combatPresentation||button.disabled||!button.isConnected||!combatRecord())return;
+ const command=combatCommands().find(entry=>entry.id===button.dataset.combatCommand);
+ if(!command||command.reason)return;
+ const snapshot=()=>({hp:condition().hp,stamina:condition().stamina,enemy:combatRecord()?.hp,gold:s.gold});
+ const before=snapshot(),clock=combatClock(),fight=combatRecord(),round=fight.round;
+ const reduced=motionReduced();
+ const show={state:s,trek:s.trek,command:command.id,focus:document.activeElement===button,resolving:true,
+  previewIntent:reduced?'':fight.status==='down'?'Ты повержен':combatIntents[fight.intent]};
+ combatPresentation=show;
+ combatReply=null;
+ try{command.run()}catch(error){finishCombatPresentation();throw error}finally{show.resolving=false}
+ const next=combatRecord(),after=snapshot();
+ if(next===fight&&round===next.round&&clock===combatClock()&&before.hp===after.hp){finishCombatPresentation(true);return}
+ // Commit the completed round before any timers or announcements begin.
+ flushSave();
+ const ended=!next, reply=combatReply||(ended?'Ответного действия не было.':'Противник завершил ход.');
+ let end='Следующее намерение: '+combatIntents[next?.intent]+'.';
+ if(command.id==='retreat'&&!ended)end='Отступление сорвалось. '+end;
+ if(next?.status==='down')end='Поражение.';
+ if(ended)end={retreat:'Отступление удалось.',surrender:'Ты покинул схватку.'}[command.id]||'Победа.';
+ if(ended)after.enemy=fight.hp;
+ const delta=(key,label)=>before[key]===after[key]?'':label+' '+(after[key]>before[key]?'+':'')+(Math.round((after[key]-before[key])*10)/10);
+ const summary=[end,delta('enemy','Здоровье врага'),delta('hp','Здоровье'),delta('stamina','Силы'),delta('gold','Монеты')].filter(Boolean).join(' · ');
+ const phases=[['hero','Твой приём · '+command.label],['enemy','Ответ · '+reply],['result',summary]];
+ const receipt=combatReceipt();
+ const paint=(index)=>{
+  if(combatPresentation!==show)return;
+  if(show.state!==s||show.trek!==s.trek){finishCombatPresentation();return}
+  if(index===2){
+   show.previewIntent='';
+   const intent=document.querySelector('.combat-intent b');
+   if(intent&&next)intent.textContent=next.status==='down'?'Ты повержен':combatIntents[next.intent];
+  }
+  receipt.hidden=false;
+  receipt.dataset.phase=phases[index][0];
+  receipt.textContent=phases[index][1];
+  show.timer=setTimeout(index===2?()=>finishCombatPresentation(true):()=>paint(index+1),index===2?1200:330);
+ };
+ if(reduced){
+  receipt.hidden=false;receipt.dataset.phase='result';
+  receipt.textContent=phases.map(([,text])=>text).join(' · ');
+  show.timer=setTimeout(()=>finishCombatPresentation(true),1200);
+ }else paint(0);
+}
+
 const encounters={
  trail:['Во время разведки вы заметили свежие зарубки на камне. След ведёт к заброшенному схрону.','Проверить · +1 кристалл, +3 усталости'],
  forest:['На опушке лесоруб просит помочь вытащить застрявшее бревно.','Помочь · +2 леса, +4 усталости'],
@@ -3989,6 +4111,7 @@ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const btn=(text,cmd,ok=true,hot=false,reason='Действие сейчас недоступно')=>'<button '+(ok?'':'disabled title="'+esc(reason)+'"')+' class="'+(hot?'hot':'')+'" onclick="'+cmd+'">'+esc(text)+'</button>'
 const logList=arr=>arr.map(t=>'<div>'+esc(t)+'</div>').join('')
 function box(title,body){
+ if(!combatPresentation?.resolving)finishCombatPresentation();
  halt()
  if(!modal.open)modalReturnFocus=document.activeElement instanceof HTMLElement&&document.activeElement!==document.body?document.activeElement:null;
  modal.oncancel=s.duo?.setup?e=>e.preventDefault():null
@@ -4084,7 +4207,7 @@ function save(){if(saveTimer!==null)clearTimeout(saveTimer);saveTimer=setTimeout
 // A recovered backup must be committed before the player starts making changes.
 function ensureRecoveryCommitted(){if(recoveryPending)flushSave()}
 addEventListener('pagehide',flushSave);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){halt();stopCameraPan();draw();flushSave()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){finishCombatPresentation();halt();stopCameraPan();draw();flushSave()}});
 function recoverSavedGame(){
  try{
   const primary=localStorage.getItem(storage);
@@ -4551,7 +4674,7 @@ function updatePartySummary(){
  const companion=survival().team?'Носильщик':'Пока нет';
  node.innerHTML='<div class="party-fact"><span>Груз</span><strong>'+mass()+' / '+capacity()+' кг</strong></div><div class="party-fact"><span>Спутник</span><strong>'+companion+'</strong></div>';
 }
-function render(){lastHoverCell=-1;heroVitals();syncMusicTheme();
+function render(){if(combatPresentation&&(combatPresentation.state!==s||combatPresentation.trek!==s.trek))finishCombatPresentation();lastHoverCell=-1;heroVitals();syncMusicTheme();
  $('turn-main').textContent=s.duo?'Передать ход ↻':'Завершить ход ↻';$('turn-count').textContent='Очки хода: '+fmt(left())+'/8';$('turn-advice').textContent=inside()?'Шаг по улице · 1 сила':left()<bill('walk').q?'Не хватает очков — завершите ход':'Шаг: '+fmt(bill('walk').q)+' ОХ';$('turn-dock').classList.toggle('turn-needed',!inside()&&left()<bill('walk').q);
  $('rest').textContent='Привал · '+weather().temp+'° · голод '+kit().hunger+'%'
  const vision=observe();travelBar();if(!inside())$('pace').innerHTML+=' · Обзор '+vision;if(left()>=Math.max(bill().q,bill('walk').q))$('msg').textContent=''
@@ -4650,6 +4773,7 @@ function help(){
 }
 let titleHasSave=false;
 function titleShow(){
+ finishCombatPresentation();
  syncMusicTheme();const el=$('title-screen');el.hidden=false;
  $('title-story-label').textContent='ГЛАВНОЕ МЕНЮ';$('title-actions').innerHTML='<button onclick="titleContinue()">'+(s.hero?.ready?'Продолжить поход':'Создать героя')+'</button><button onclick="titleNewGame()">Новая игра</button><button onclick="rules()">Поход вдвоём</button><button onclick="saveLibrary()">Сохранения</button><button onclick="settings()">Настройки</button>';
  el.querySelector('.title-foot').textContent=s.hero?.ready?'День '+s.day+' · '+(s.duo?'Ходит: '+(s.duo.turn===0?s.hero.name:s.duo.other?.hero?.name||'Путник 2')+' · '+(s.duo.mode==='coop'?'вместе':'соперники'):'Одиночный поход')+' · Мир №'+s.seed:'Новый путь · одиночный поход или игра вдвоём';
@@ -4780,8 +4904,9 @@ function trackPlayerAction(){
  actionFeedbackPending=true;
  setTimeout(()=>{actionFeedbackPending=false;try{showActionFeedback(actionChanges(before,actionSnapshot()))}catch(e){console.warn('Action feedback:',e)}},0);
 }
-document.addEventListener('click',e=>{if(e.target.closest('button,[role="button"],.cell,canvas'))trackPlayerAction()},true);
+document.addEventListener('click',e=>{if(!e.target.closest('[data-combat-command]')&&e.target.closest('button,[role="button"],.cell,canvas'))trackPlayerAction()},true);
 document.addEventListener('keydown',e=>{
+ if(e.target.closest('[data-combat-command]'))return;
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d','W','A','S','D',' ','Enter'].includes(e.key)&&!e.target.closest('input,textarea,select,[contenteditable="true"]'))trackPlayerAction();
 },true);
 </script></html>
