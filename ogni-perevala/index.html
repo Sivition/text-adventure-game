@@ -2481,7 +2481,7 @@ function chat(j,returnToCard=false){
  arrive(j,receipt.speech);
 }
 
-const lifeSkillNames=['Марафонец','Разведка','Зоркость'],left=()=>32-(s.duo?s.duo.spent:s.time%32),fmt=q=>String(q/4).replace('.',','),mass=()=>s.bag[0]*3+s.bag[1]*5+s.bag[2]+burden()+craftWeight(),capacity=()=>s.trek.team?36:18
+const lifeSkillNames=['Марафонец','Разведка','Зоркость'],left=()=>32-(s.duo?s.duo.spent:s.time%32),fmt=q=>String(q/4).replace('.',','),mass=()=>s.bag[0]*3+s.bag[1]*5+s.bag[2]+burden()+craftWeight(),capacity=()=>18+companionCarryBonus()
 function equip(){
  if(s.trek)return
  s.time*=4
@@ -2563,7 +2563,7 @@ function stride(p,local){
   }
   if(risk()&&rand(100)<risk()&&t.wound<3){t.wound++;hurt(t,12,'Ушиб при падении');note('Вы оступились. Рана · +0,25 ОХ к действиям. Лечение доступно в меню отряда.')}
  }
- t.steps++;t.tired=Math.min(30,t.tired+1);stepVitals(t)
+ t.steps++;t.tired=Math.min(30,t.tired+1);stepVitals(t);companionReact(t)
  if(t.steps%40===0&&earnedTravelPoints()<travelPointLimit){t.points++;note('Получено очко навыка. Откройте «Отряд».')}
  encounter('step');tick(q);return true
 }
@@ -2579,7 +2579,7 @@ function party(){
  const progress=earnedTravelPoints()<travelPointLimit
   ?'Следующее очко через '+(40-t.steps%40)+' шаг.'
   :'Все очки за шаги получены.';
- box('Отряд · '+fmt(left())+' ОХ', '<div class="party-book"><section><h3>'+(t.team?'Вы и носильщик':'Вы идёте один')+'</h3>Лес 3 кг · руда 5 кг · кристалл 1 кг. Груз '+mass()+' из '+capacity()+' кг. Каждые лишние 5 кг или их часть добавляют 0,25 ОХ к шагу, максимум 1,5. В отряде все идут обычным общим темпом.<p>'+btn(t.team?'Отпустить носильщика':'Нанять за 6 монет · +18 кг','manage(3)',inside()&&(t.team||s.gold>=6)&&!s.finished)+' В поселении</p>'+
+ box('Отряд · '+fmt(left())+' ОХ', '<div class="party-book"><section><h3>'+(t.team?'Вы и '+companionName():'Вы идёте один')+'</h3>Лес 3 кг · руда 5 кг · кристалл 1 кг. Груз '+mass()+' из '+capacity()+' кг. Каждые лишние 5 кг или их часть добавляют 0,25 ОХ к шагу, максимум 1,5. В отряде все идут обычным общим темпом.<p>'+btn(t.team?'Отпустить спутника':'Нанять носильщика · 6 монет, +18 кг','manage(3)',inside()&&(t.team||s.gold>=6)&&!s.finished)+' В поселении</p>'+btn('Спутники и роли','companionPanel()',inside()&&!s.finished)+
  ['walk','act','scan'].map((k,i)=>'<p>'+['Шаг','Обычное действие','Разведка'][i]+' · '+fmt(bill(k).q)+' ОХ<small>'+bill(k).text+'</small></p>').join('')+
  'Усталость '+t.tired+'/30 · каждые 10 дают +0,25 ОХ. Шаг +1, разведка +2. Ран '+t.wound+'/3 · риск на шаг '+risk()+'%. Ночью и при сильной усталости опаснее.<p>'+btn('Привал и еда','manage(4)',!s.finished)+btn('Перевязка · 3 монеты и '+fmt(bill().q)+' ОХ','manage(5)',t.wound&&s.gold>=3&&!s.finished)+'</p>Сон зависит от погоды и снаряжения.</section><section><h3>Навыки · свободно '+t.points+'</h3>'+progress+
  lifeSkillNames.map((n,i)=>'<article class="party-skill">'+skillRank(n,t.skills[i],2)+
@@ -2591,11 +2591,31 @@ function skillRank(name,rank,max){
  return '<div class="skill-rank"><strong>'+esc(name)+'</strong><span>Уровень '+rank+' / '+max+'</span>'+
  '<meter min="0" max="'+max+'" value="'+rank+'" aria-label="'+esc(name)+'"></meter></div>';
 }
+// COMPANION SERVICE: optional trek.companion keeps old team saves valid.
+const companionRoles={
+ porter:{name:'Рада',role:'Носильщица',trait:'Упрямая, но надёжная',price:6,carry:18,sight:0,guard:0},
+ scout:{name:'Терен',role:'Разведчик',trait:'Считает тропы быстрее, чем монеты',price:7,carry:8,sight:1,guard:0},
+ guard:{name:'Мира',role:'Страж',trait:'Сухой юмор и твёрдая рука',price:8,carry:12,sight:0,guard:1}
+};
+function companionData(t=s.trek){return t.team?(t.companion&&companionRoles[t.companion.role]?t.companion:{role:'porter',trust:3}):null}
+function companionRole(t=s.trek){return companionData(t)?.role||''}
+function companionName(t=s.trek){return companionRoles[companionRole(t)]?.name||'спутник'}
+function companionCarryBonus(t=s.trek){return companionRoles[companionRole(t)]?.carry||0}
+function companionPanel(){
+ if(!inside()||s.finished)return;
+ const active=companionData();
+ box('Спутники','<div class="chronicle-book"><section><p>'+(active?'С вами '+companionName()+' · доверие '+active.trust+'/5.':'Вы идёте без спутника.')+'</p>'+
+  Object.entries(companionRoles).map(([id,role])=>'<p><b>'+role.name+' · '+role.role+'</b> · '+role.trait+' · груз +'+role.carry+' кг'+(role.sight?' · обзор +1':'')+(role.guard?' · урон по вам −1':'')+' · '+role.price+' монет'+btn('Нанять',"hireCompanion('"+id+"')",!active&&s.gold>=role.price)+'</p>').join('')+
+  (active?btn('Отпустить спутника','releaseCompanion()'):'')+btn('К отряду','party()')+'</section></div>');
+}
+function hireCompanion(id){const role=companionRoles[id];if(!role||!inside()||s.finished||s.trek.team||s.gold<role.price)return;const previous=s.trek.companion;s.gold-=role.price;s.trek.team=true;s.trek.companion={role:id,trust:Math.max(3,previous?.role===id?previous.trust||0:3)};note(role.name+' присоединяется к отряду.');render();companionPanel()}
+function releaseCompanion(){if(!inside()||!s.trek.team)return;const name=companionName();s.trek.team=false;note(name+' покидает отряд.');render();companionPanel()}
+function companionReact(t=s.trek){if(!t.team||!t.steps||t.steps%8)return;const k=kit(t),name=companionName(t);if(k.hunger<80&&k.thirst<80)return;const c=t.companion??={role:'porter',trust:3};c.trust=Math.max(0,c.trust-1);note(name+' недоволен нехваткой припасов · доверие '+c.trust+'.');if(!c.trust){t.team=false;note(name+' уходит. В поселении можно нанять снова.')}}
 function manage(i,fromHero=false){
  if(s.finished)return
  const t=s.trek
  if(i<3&&t.points&&t.skills[i]<2){t.skills[i]++;t.points--}
- else if(i===3&&inside()&&(t.team||s.gold>=6)){if(!t.team)s.gold-=6;t.team=!t.team}
+ else if(i===3&&inside()&&(t.team||s.gold>=6)){if(t.team)releaseCompanion();else hireCompanion('porter');return}
  else if(i===4)return camp()
  else if(i===5&&t.wound&&s.gold>=3){if(!afford()){modal.close();return}const q=bill().q;t.wound--;s.gold-=3;const v=condition(t);v.hp=Math.min(100,v.hp+8);v.injuries.shift();tick(q)}
  render();fromHero?heroDevelopment():party()
@@ -3065,7 +3085,7 @@ function dossier(activeCard=0){
  const meter=(name,val,max)=>'<div class="hero-stat"><div><span>'+esc(name)+'</span><b>'+Math.round(val)+' / '+max+'</b></div><div class="hero-meter"><i style="width:'+Math.max(0,Math.min(100,val/max*100))+'%"></i></div></div>'
  const ability=lifeSkillNames.map((name,i)=>'<div class="hero-ability"><span>'+esc(name)+'</span><b>'+((t.skills||[])[i]||0)+' / 2</b></div>').join('')
  const nav='<nav class="hero-links">'+btn('Дела и деньги','office()',true,true)+btn('Известные места','directory()')+btn('Отряд и навыки','party()')+btn('Рюкзак','inventory()')+'</nav>'
- const html='<div class="hero-sheet"><div class="hero-profile"><div class="hero-portrait" aria-label="Герб героя"><span aria-hidden="true">⚔</span><small>'+esc(h.name.slice(0,1).toUpperCase())+'</small></div><div class="hero-identity"><span class="hero-eyebrow">ЛИЧНАЯ ЛЕТОПИСЬ</span><h3>'+esc(h.name)+'</h3><div class="hero-profession">'+esc(h.profession)+'</div><p>Возраст: '+esc(h.age)+' · День похода: '+s.day+'</p><p class="hero-description">'+esc(h.summary()||'Учусь на месте')+'</p></div></div><div class="hero-columns"><section class="hero-card"><h3>✧ Состояние</h3>'+meter('Здоровье',v.hp,100)+meter('Выносливость',v.stamina,100)+meter('Бодрость',v.wake,100)+'<div class="hero-facts"><span>Сытость: '+Math.round(100-(k.hunger||0))+'%</span><span>Вода: '+Math.round(100-(k.thirst||0))+'%</span><span>Ран: '+t.wound+'</span></div></section><section class="hero-card"><h3>✧ Путь и отряд</h3><div class="hero-facts"><span>Монеты: '+s.gold+'</span><span>Очки хода: '+fmt(left())+'</span><span>Груз: '+mass()+' / '+capacity()+' кг</span><span>Спутник: '+(t.team?'носильщик':'нет')+'</span></div><p class="hero-note">Поручения открываются при посещении поселений и разговорах с жителями.</p></section><section class="hero-card"><h3>✧ Земные умения</h3><div class="hero-tags">'+(known.length?known.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>Пока не выбраны</span>')+'</div><h3 class="hero-subtitle">Навыки похода</h3>'+ability+'<p class="hero-note">Свободные очки развития: '+t.points+'</p>'+btn('Развитие и эффекты','heroDevelopment()',true,true)+'</section><section class="hero-card"><h3>✧ Дела и имущество</h3><div class="hero-facts"><span>Мастерская: '+(f?esc(s.places[f.i].name):'не открыта')+'</span><span>Доход мастерской: '+esc(b.paid)+' монет</span><span>Пайки: '+k.food+'</span><span>Питьевая вода: '+k.water+'</span></div><p class="hero-note">Сведения о снаряжении и предметах доступны в рюкзаке.</p></section></div>'+nav+'</div>'
+ const html='<div class="hero-sheet"><div class="hero-profile"><div class="hero-portrait" aria-label="Герб героя"><span aria-hidden="true">⚔</span><small>'+esc(h.name.slice(0,1).toUpperCase())+'</small></div><div class="hero-identity"><span class="hero-eyebrow">ЛИЧНАЯ ЛЕТОПИСЬ</span><h3>'+esc(h.name)+'</h3><div class="hero-profession">'+esc(h.profession)+'</div><p>Возраст: '+esc(h.age)+' · День похода: '+s.day+'</p><p class="hero-description">'+esc(h.summary()||'Учусь на месте')+'</p></div></div><div class="hero-columns"><section class="hero-card"><h3>✧ Состояние</h3>'+meter('Здоровье',v.hp,100)+meter('Выносливость',v.stamina,100)+meter('Бодрость',v.wake,100)+'<div class="hero-facts"><span>Сытость: '+Math.round(100-(k.hunger||0))+'%</span><span>Вода: '+Math.round(100-(k.thirst||0))+'%</span><span>Ран: '+t.wound+'</span></div></section><section class="hero-card"><h3>✧ Путь и отряд</h3><div class="hero-facts"><span>Монеты: '+s.gold+'</span><span>Очки хода: '+fmt(left())+'</span><span>Груз: '+mass()+' / '+capacity()+' кг</span><span>Спутник: '+(t.team?esc(companionName()):'нет')+'</span></div><p class="hero-note">Поручения открываются при посещении поселений и разговорах с жителями.</p></section><section class="hero-card"><h3>✧ Земные умения</h3><div class="hero-tags">'+(known.length?known.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>Пока не выбраны</span>')+'</div><h3 class="hero-subtitle">Навыки похода</h3>'+ability+'<p class="hero-note">Свободные очки развития: '+t.points+'</p>'+btn('Развитие и эффекты','heroDevelopment()',true,true)+'</section><section class="hero-card"><h3>✧ Дела и имущество</h3><div class="hero-facts"><span>Мастерская: '+(f?esc(s.places[f.i].name):'не открыта')+'</span><span>Доход мастерской: '+esc(b.paid)+' монет</span><span>Пайки: '+k.food+'</span><span>Питьевая вода: '+k.water+'</span></div><p class="hero-note">Сведения о снаряжении и предметах доступны в рюкзаке.</p></section></div>'+nav+'</div>'
  const tabs='<nav class="hero-tabs" aria-label="Разделы героя">'+['Состояние','Отряд','Умения','Имущество','О герое'].map((name,i)=>
   '<button type="button" aria-pressed="'+(i===0)+'" onclick="selectHeroCard('+i+')">'+name+'</button>').join('')+'</nav>';
  box(h.name+' · карточка героя',html.replace('<div class="hero-columns">',tabs+'<div class="hero-columns">'));
@@ -3421,7 +3441,7 @@ function combatEnemyTurn(playerGuard=0){
  const enemy=combatProfiles[f.enemy];let damage=0;
  if(f.stunned){combatLog(enemy.name+' дёрнулся в силке и пропустил выпад.');f.stunned=false}
  else if(f.intent==='guard'){f.enemyGuard=6;combatLog(enemy.name+' закрылся и ждёт следующего шага.')}
- else{f.enemyGuard=0;damage=f.intent==='charge'?enemy.damage+3:f.intent==='feint'?Math.max(3,enemy.damage-2):enemy.damage;damage=Math.max(0,damage-(f.intent==='feint'?0:playerGuard));if(damage){hurt(s.trek,damage,'Рана в схватке');if(s.trek.wound<3)s.trek.wound++;combatLog(enemy.name+' наносит '+damage+' урона.')}else combatLog('Твоя защита отвела удар.');}
+ else{f.enemyGuard=0;damage=f.intent==='charge'?enemy.damage+3:f.intent==='feint'?Math.max(3,enemy.damage-2):enemy.damage;damage=Math.max(0,damage-(f.intent==='feint'?0:playerGuard)-(s.trek.team&&s.trek.companion?.role==='guard'?1:0));if(damage){hurt(s.trek,damage,'Рана в схватке');if(s.trek.wound<3)s.trek.wound++;combatLog(enemy.name+' наносит '+damage+' урона.')}else combatLog('Твоя защита отвела удар.');}
  combatReply=f.log[0];
  if(condition().hp<=0){f.status='down';combatLog('Ты больше не можешь держать оружие.');note('Поражение в схватке. Враг отступил; сначала потребуется лечение.');render();return}
  f.round++;f.intent=['charge','guard','strike','feint'][(f.round-1)%4];render()
@@ -3751,7 +3771,7 @@ function arrive(j=-1,speech=''){
 
 let visible=new Set()
 function sight(o=s){
- return Math.max(2,4+o.trek.skills[2]+Number(o.hero?.expertise?.includes(11))-[0,0,1,2][phase()])
+ return Math.max(2,4+o.trek.skills[2]+Number(o.hero?.expertise?.includes(11))+(companionRole(o.trek)==='scout'?1:0)-[0,0,1,2][phase()])
 }
 function survey(o=s,scan=false){
  const t=o.trek
@@ -5757,7 +5777,7 @@ function updateFieldGuide(){
 }
 function updatePartySummary(){
  const node=$('ui-shortcuts');if(!node||!s?.hero)return;
- const companion=survival().team?'Носильщик':'Пока нет';
+ const companion=s.trek.team?companionName()+' · '+companionRoles[companionRole()].role:'Пока нет';
  node.innerHTML='<div class="party-fact"><span>Груз</span><strong>'+mass()+' / '+capacity()+' кг</strong></div><div class="party-fact"><span>Спутник</span><strong>'+companion+'</strong></div>';
 }
 function render(){if(combatPresentation&&(combatPresentation.state!==s||combatPresentation.trek!==s.trek))finishCombatPresentation();lastHoverCell=-1;heroVitals();syncMusicTheme();

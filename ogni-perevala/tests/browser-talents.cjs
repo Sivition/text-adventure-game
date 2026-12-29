@@ -271,6 +271,23 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(residents))assert(value,'resident '+key);
   console.log('browser residents OK',JSON.stringify(residents));
+  const companion=await run(`(()=>{
+   fresh(42100);s.hero.ready=true;s.p=s.places[0].p;enter();s.gold=30;
+   s.trek.team=true;delete s.trek.companion;const legacy=capacity()===36&&companionRole()==='porter';s.trek.team=false;
+   const baseSight=sight();hireCompanion('scout');
+   const hired=s.trek.team&&s.trek.companion.role==='scout'&&s.gold===23&&capacity()===26&&sight()===baseSight+1;
+   kit().hunger=90;for(const steps of [8,16,24]){s.trek.steps=steps;companionReact()}
+   const left=!s.trek.team&&s.trek.companion.trust===0&&capacity()===18;
+   hireCompanion('scout');const returned=s.trek.team&&s.trek.companion.trust===3&&s.gold===16;
+   releaseCompanion();hireCompanion('guard');const guard=s.trek.team&&capacity()===30&&s.trek.companion.role==='guard';
+   const saved=JSON.parse(JSON.stringify(s));s=saved;
+   const persistent=s.trek.companion.role==='guard'&&s.trek.team&&capacity()===30;
+   s.local=null;s.trek.encounter={kind:'ambush',p:s.p,fight:{enemy:'wolf',round:1,hp:24,intent:'charge',status:'active',stunned:false,log:[]}};
+   condition().hp=100;combatEnemyTurn();const guardDamage=100-condition().hp;
+   return {legacy,hired,left,returned,guard,persistent,guardDamage:guardDamage===10};
+  })()`);
+  for(const [key,value] of Object.entries(companion))assert(value,'companion '+key);
+  console.log('browser companion OK',JSON.stringify(companion));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
