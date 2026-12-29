@@ -12,6 +12,7 @@
 | Ремесло | survival, studyCraftMaterial, makeCraft | Инициализация, открытия, изготовление |
 | Поселения | settlementsDaily, settlementProduction, villageDay | Оба владельца, выпуск, отношения, события |
 | Экономика | npcStep, npcBuy, npcSell, cityDailyProduction, advanceCaravans | Работа жителей, обмен, выпуск и перевозка до 4 клеток в день |
+| Бой | encounter, combatStart, combatStrike, combatGuard, combatTrap, combatRetreat, validCombatState | Дорожная засада, намерение, действия, последствия и проверка сохранённого столкновения |
 | История | quest, contractWork, arrive | Сюжет, поручения, посещение зданий |
 | Интерфейс | render, draw, box, gameCue, syncMusicTheme | Панели, Canvas, диалоги, звук |
 | Хранение | save, flushSave, recoverSavedGame, validSaveForLoad | Отложенная запись, контроль и восстановление |
