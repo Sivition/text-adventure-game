@@ -433,6 +433,13 @@ main{max-width:none!important;width:100%!important;margin:0!important;padding:8p
 .ogni-feedback.positive{border-left-color:#78c89a}.ogni-feedback.negative{border-left-color:#db8b7c}
 .ogni-feedback.out{opacity:0;transform:translateX(-10px);transition:opacity .3s,transform .3s}
 .ogni-feedback.motion-reduced{animation:none}.ogni-feedback.motion-reduced.out{transform:none;transition:none}
+html[data-motion-reduced] :is(#panel[open],.title-scene,.title-lore,.title-actions,.env-mist,
+ .env-weather-rain,.env-weather-wind,.env-object-visual .env-art,.env-scene-dust,
+ .env-altar-glow,.env-object-item,.env-stage-item,#turn-dock.turn-needed #turn-main){
+ animation:none!important;
+}
+html[data-motion-reduced] :is(button,.env-crate-lid){transition:none!important}
+html[data-motion-reduced] .env-stage-prop:is(:hover,:focus-visible){transform:none}
 @keyframes ogni-feedback-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.ogni-feedback{animation:none}.ogni-feedback.out{transition:none}}
 
@@ -2577,13 +2584,19 @@ const motionStorage='ogni-motion-v1';
 function loadMotionMode(){try{const mode=localStorage.getItem(motionStorage);return ['smooth','reduced','system'].includes(mode)?mode:'system'}catch{return 'system'}}
 let motionMode=loadMotionMode();
 function motionReduced(){return motionMode==='reduced'||motionMode==='system'&&reducedMotion.matches}
+function syncMotionPreference(){
+ document.documentElement.toggleAttribute('data-motion-reduced',motionReduced());
+ if(anim)halt();
+ if(cameraFrameId){stopCameraPan();draw()}
+}
+document.documentElement.toggleAttribute('data-motion-reduced',motionReduced());
 function motionDuration(local){return motionReduced()?92:local?175:235}
-function setMotionMode(mode){if(!['smooth','reduced','system'].includes(mode))return;motionMode=mode;try{localStorage.setItem(motionStorage,mode)}catch{}if(anim)halt();if(cameraFrameId){stopCameraPan();draw()}settings()}
+function setMotionMode(mode){if(!['smooth','reduced','system'].includes(mode))return;motionMode=mode;try{localStorage.setItem(motionStorage,mode)}catch{}syncMotionPreference();settings()}
 function motionSettings(){
  const name=motionMode==='system'?'По настройкам системы':motionMode==='reduced'?'Короткие шаги':'Плавные шаги';
  return '<section><h3>Движение карты</h3><p class="motion-copy">Герой всегда доходит до центра выбранного гекса. Выберите длительность и покачивание шага. Системное уменьшение движения отключает наклон и сокращает переход.</p><p class="motion-choice">Сейчас · <b>'+name+'</b></p>'+btn('Плавные шаги','setMotionMode(\'smooth\')',true,motionMode==='smooth')+btn('Короткие шаги','setMotionMode(\'reduced\')',true,motionMode==='reduced')+btn('Как в системе','setMotionMode(\'system\')',true,motionMode==='system')+'</section>'
 }
-reducedMotion.addEventListener?.('change',()=>{if(motionMode==='system'&&anim)halt()});
+reducedMotion.addEventListener?.('change',()=>{if(motionMode==='system')syncMotionPreference()});
 // Drawn miniatures use the map's own scale and palette.
 function miniShape(points,color){
  ctx.beginPath();
