@@ -197,6 +197,17 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(crafting))assert(value,'craft '+key);
   console.log('browser crafting OK',JSON.stringify(crafting));
+  await call('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:false});
+  const market=await run(`(()=>{
+   fresh(42095);s.hero.ready=true;s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===0).loc;s.cities[0].stock[2]=1;s.gold=50;modal.close();arrive();
+   const card=modal.querySelectorAll('.market-card')[2],button=[...card.querySelectorAll('button')].find(b=>b.getAttribute('onclick')==="expeditionTrade('buy',2)");
+   card.scrollIntoView({block:'center'});button.focus();const before=modal.scrollTop,gold=s.gold,crystals=s.bag[2],buy=price(2);
+   button.click();const after=modal.scrollTop,focused=document.activeElement?.closest('.market-card')===modal.querySelectorAll('.market-card')[2];
+   button.click();const safe=s.bag[2]===crystals+1&&s.cities[0].stock[2]===0&&s.gold===gold-buy;
+   return {cards:modal.querySelectorAll('.market-card').length,before,after,focused,safe};
+  })()`);
+  assert(market.cards===3&&market.before>0&&Math.abs(market.after-market.before)<3&&market.focused&&market.safe,'market '+JSON.stringify(market));
+  console.log('browser market OK',JSON.stringify(market));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
