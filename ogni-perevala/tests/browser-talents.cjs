@@ -88,6 +88,26 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(saves))assert(value,'save flow '+key);
   console.log('browser saves OK',JSON.stringify(saves));
+  await call('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:false});
+  const town=await run(`(async()=>{
+   fresh(42086);s.hero.ready=true;s.p=s.places[0].p;
+   condition().stamina=100;enter();
+   const overview=modal.querySelectorAll('.town-building').length;
+   let passed=0,cost=0;
+   for(const target of rooms(current()).filter(r=>r.id!==15)){
+    condition().stamina=100;const start=s.local,stamina=condition().stamina;
+    visitTownBuilding(target.id);
+    for(let i=0;i<120&&(route.length||anim);i++)await new Promise(r=>setTimeout(r,25));
+    const arrived=s.local===target.loc,opened=modal.open;
+    cost+=stamina-condition().stamina;
+    if(!arrived||!opened)break;
+    passed++;if(modal.open)modal.close();townOverview();
+   }
+   const returned=modal.querySelectorAll('.town-building').length===overview;
+   return {overview,passed,cost,returned,visibleMap:board.parentElement.getBoundingClientRect().top<innerHeight};
+  })()`);
+  assert(town.overview>=3&&town.passed===town.overview-1&&town.cost>0&&town.returned&&town.visibleMap,'town navigation '+JSON.stringify(town));
+  console.log('browser town OK',JSON.stringify(town));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
