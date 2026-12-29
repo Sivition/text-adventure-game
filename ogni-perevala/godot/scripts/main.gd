@@ -356,7 +356,7 @@ func play(info: String):
 	message=words(content,info,16,accent)
 	message.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	var dock:=PanelContainer.new()
-	dock.add_theme_stylebox_override("panel",skin(Color("#181d19")))
+	dock.add_theme_stylebox_override("panel",skin(Color("#101e2c")))
 	content.add_child(dock)
 	var actions:=HFlowContainer.new()
 	dock.add_child(actions)
@@ -369,6 +369,8 @@ func play(info: String):
 	tile_name.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	tile_btn=button(actions,"Осмотреть",interact_tile)
 	field_btn=button(actions,"Действия",show_field_actions)
+	CommandTheme.title_button(field_btn,true)
+	CommandTheme.title_button(tile_btn,false)
 	field_panel=PopupPanel.new()
 	field_panel.add_theme_stylebox_override("panel",skin(Color("#111f2a")))
 	field_btn.add_child(field_panel)
@@ -1046,6 +1048,8 @@ func select_field_tab(index:int):
 	resize_field_panel.call_deferred()
 
 func resize_field_panel():
+	await get_tree().process_frame
+	await get_tree().process_frame
 	if not is_instance_valid(field_panel) or not field_panel.visible: return
 	var bounds:=get_viewport_rect().size
 	var height:=clampf(field_grid.get_combined_minimum_size().y+126,270,440)
@@ -1371,9 +1375,11 @@ func meter(row, tint:Color) -> ProgressBar:
 	bar.custom_minimum_size=Vector2(125,26)
 	bar.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	bar.show_percentage=false
-	bar.add_theme_stylebox_override("background",skin(Color("#102022")))
-	bar.add_theme_stylebox_override("fill",skin(tint.darkened(.48)))
+	bar.add_theme_stylebox_override("background",skin(Color("#101829")))
+	bar.add_theme_stylebox_override("fill",skin(tint.darkened(.37)))
 	var label:=words(bar,"",15)
+	label.add_theme_constant_override("outline_size",3)
+	label.add_theme_color_override("font_outline_color",Color("#111c29"))
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER

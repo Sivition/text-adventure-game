@@ -8,6 +8,12 @@ func _ready():
 func _draw():
 	var w:=size.x
 	var h:=size.y
+	if not village:
+		var corners:=PackedVector2Array([Vector2.ZERO,Vector2(w,0),size,Vector2(0,h)])
+		draw_polygon(corners,PackedColorArray([Color("#20374b"),Color("#0e1929"),Color("#122233"),Color("#1c2936")]))
+		for edge in [5,9]:
+			draw_rect(Rect2(Vector2.ZERO,size).grow(-edge),Color("#cba36866"),false,1)
+		return
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#182e33"))
 	draw_circle(Vector2(w*0.78,h*0.27),h*0.10,Color("#52625a"),true,-1,true)
 	draw_circle(Vector2(w*0.78,h*0.27),h*0.085,Color("#c1ac79"),true,-1,true)

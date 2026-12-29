@@ -198,7 +198,16 @@ func _draw():
 		if visible.has(p):
 			label_cells.append(p)
 	draw_landmark_labels(titles,label_cells,hero)
-	draw_rect(Rect2(Vector2.ZERO,size),Color("#937949"),false,2)
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#b28a50"),false,2)
+	draw_rect(Rect2(Vector2.ZERO,size).grow(-4),Color("#deb26a88"),false,1)
+	for corner in [Vector2.ZERO,Vector2(size.x,0),size,Vector2(0,size.y)]:
+		var x:=Vector2.RIGHT if corner.x==0 else Vector2.LEFT
+		var y:=Vector2.DOWN if corner.y==0 else Vector2.UP
+		var cap:=PackedVector2Array([corner,corner+x*31,corner+x*12+y*9,corner+(x+y)*14,corner+y*12+x*9,corner+y*31])
+		draw_colored_polygon(cap,Color("#b08449"))
+		draw_line(corner+x*22,corner+y*22,Color("#ffdb91"),1.4,true)
+		draw_circle(corner+(x+y)*6,3.8,Color("#472e25"),true,-1,true)
+		draw_circle(corner+(x+y)*5.5,2.1,Color("#f2c77a"),true,-1,true)
 
 func draw_ground_detail(at: Vector2, cell: int, color: Color, town: bool, road: bool):
 	var rim:=outline(at,0.93)

@@ -16,9 +16,9 @@ static func plate(background: Color, raised: bool = false) -> StyleBoxFlat:
 	return style
 
 static func decorate(button: Button):
-	button.add_theme_stylebox_override("normal", plate(Color("#292720"), true))
-	button.add_theme_stylebox_override("hover", plate(Color("#4b3b26"), true))
-	button.add_theme_stylebox_override("pressed", plate(Color("#694820")))
+	button.add_theme_stylebox_override("normal", plate(Color("#203749"), true))
+	button.add_theme_stylebox_override("hover", plate(Color("#38566a"), true))
+	button.add_theme_stylebox_override("pressed", plate(Color("#77381f")))
 	button.add_theme_stylebox_override("disabled", plate(Color("#1b201d")))
 	var focus := StyleBoxFlat.new()
 	focus.draw_center = false
@@ -29,8 +29,8 @@ static func decorate(button: Button):
 	button.add_theme_color_override("font_color", Color("#ffeac4"))
 
 static func popup(menu: PopupMenu):
-	menu.add_theme_stylebox_override("panel", plate(Color("#22231d")))
-	menu.add_theme_stylebox_override("hover", plate(Color("#543d22")))
+	menu.add_theme_stylebox_override("panel", plate(Color("#122235")))
+	menu.add_theme_stylebox_override("hover", plate(Color("#804021")))
 	menu.add_theme_color_override("font_color", Color("#ffeac4"))
 	menu.add_theme_constant_override("v_separation", 13)
 
