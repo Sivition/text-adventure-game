@@ -1002,12 +1002,14 @@ main :is(#field-guide-title,.vital-head,.toolbar-group>strong,#turn-count),
  --market-tile:#fff0d4;
  --market-ink:#412a26;
 }
-#panel:has(:is(.party-book,.expedition-market,.combat-panel)){
+#panel:has(:is(.party-book,.expedition-market,.combat-panel,.bag-layout,.env-panel,.resident-sheet,.inn-dialog,.town-overview)){
  background:var(--panel-night)!important;
  color:var(--panel-ink)!important;
  border-color:var(--panel-edge);
 }
-#panel:has(:is(.party-book,.expedition-market,.combat-panel))>header{background:var(--wood)!important}
+#panel:has(:is(.party-book,.expedition-market,.combat-panel,.bag-layout,.env-panel,.resident-sheet,.inn-dialog,.town-overview))>header{
+ background:var(--wood)!important;
+}
 #panel .party-book,
 #panel .combat-panel{color:var(--panel-ink)}
 #panel .party-book section,
@@ -1024,6 +1026,32 @@ main :is(#field-guide-title,.vital-head,.toolbar-group>strong,#turn-count),
 #panel .combat-commands button:disabled{
  background:#493e4a;color:#e3d5ce;opacity:1;box-shadow:none;
 }
+#panel :is(.bag-main,.bag-detail,.resident-sheet,.inn-dialog section,.env-loot){
+ background:var(--panel-raised);
+ border-color:var(--panel-edge);
+ color:var(--panel-ink);
+}
+#panel :is(.bag-slot,.bag-selected-icon,.env-drawer,.resident-portrait-frame,.town-building){
+ background:var(--panel-inset);
+ border-color:var(--panel-edge);
+ color:var(--panel-amber);
+}
+#panel .bag-slot.chosen{border-color:var(--panel-amber)}
+#panel :is(.bag-title span,.bag-layout .work-caption,.env-scene-hint,.env-loot small,.inn-forecast,.resident-role){
+ color:var(--panel-muted);
+}
+#panel :is(.env-panel,.bag-stores) .work-empty{
+ background:var(--panel-inset);
+ color:var(--panel-muted);
+ border-color:var(--panel-edge);
+}
+#title-screen .title-scene{
+ background:linear-gradient(135deg,var(--panel-raised),var(--panel-night));
+ border-color:var(--panel-edge);
+}
+#title-screen .title-story{background:var(--panel-inset);border-color:var(--panel-edge)}
+#title-screen .title-actions button{background:var(--bronze);color:var(--panel-ink)}
+#title-screen .title-actions button:first-child{background:var(--active-bronze)}
 #title-screen{padding-top:62px}
 #title-screen .title-scene{max-height:calc(100dvh - 78px)}
 #title-screen .title-tools{position:absolute;top:12px;right:14px;display:flex;gap:8px;z-index:2}
