@@ -521,7 +521,7 @@ func craft_inventory_recipe(id: String):
 	else:
 		open_crafting(result)
 
-func open_market(notice: String = ""):
+func open_market(notice: String = "", scroll_position: int = 0):
 	var shop:=game.market()
 	if shop.is_empty():
 		play("Торговля открывается на клетке «Рынок».")
@@ -541,9 +541,18 @@ func open_market(notice: String = ""):
 		words(content,"Цена для своих · −1 монета при покупке",15,accent)
 	elif trust<=Residents.TRUST_SURCHARGE:
 		words(content,"Наценка за обиду · +2 монеты при покупке",15,accent)
+	if not notice.is_empty():
+		var result:=words(content,notice,16,accent)
+		result.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	var scroll:=ScrollContainer.new()
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode=ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus=true
+	content.add_child(scroll)
 	var goods:=VBoxContainer.new()
+	goods.size_flags_horizontal=Control.SIZE_EXPAND_FILL
 	goods.add_theme_constant_override("separation",7)
-	content.add_child(goods)
+	scroll.add_child(goods)
 	for id in Commerce.GOODS:
 		var card:=PanelContainer.new()
 		card.add_theme_stylebox_override("panel",skin(Color("#182720")))
@@ -556,15 +565,18 @@ func open_market(notice: String = ""):
 		price_info.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 		var actions:=HFlowContainer.new()
 		body.add_child(actions)
-		var buy:=button(actions,"Купить",func(): trade_market_item(id,true))
+		var buy:=button(actions,"Купить",func(): trade_market_item(id,true,scroll.scroll_vertical))
 		buy.disabled=not Commerce.trade_error(game,id,true).is_empty()
-		var sell:=button(actions,"Продать",func(): trade_market_item(id,false))
+		var sell:=button(actions,"Продать",func(): trade_market_item(id,false,scroll.scroll_vertical))
 		sell.disabled=not Commerce.trade_error(game,id,false).is_empty()
-	if not notice.is_empty():
-		words(content,notice,16,accent)
+	if scroll_position>0:
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if is_instance_valid(scroll):
+			scroll.scroll_vertical=scroll_position
 
-func trade_market_item(id: String, buying: bool):
-	open_market(game.buy_item(id) if buying else game.sell_item(id))
+func trade_market_item(id: String, buying: bool, scroll_position: int = 0):
+	open_market(game.buy_item(id) if buying else game.sell_item(id),scroll_position)
 
 func open_resident(notice: String = ""):
 	var person:=game.resident()

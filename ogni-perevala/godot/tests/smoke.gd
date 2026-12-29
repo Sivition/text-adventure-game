@@ -1162,6 +1162,18 @@ func exercise():
 	await process_frame
 	await process_frame
 	expect(ui.screen=="market" and game.market().has("stock") and ui.content.size.x<=312,"market screen opens and fits at a settlement on narrow screens · %.1f" % ui.content.size.x)
+	var market_scroll:=ui.content.get_child(-1) as ScrollContainer
+	var market_bar:=market_scroll.get_v_scroll_bar()
+	var market_bottom:=int(market_bar.max_value-market_bar.page)
+	market_scroll.scroll_vertical=market_bottom
+	await process_frame
+	var last_good:=market_scroll.get_child(0).get_child(-1) as Control
+	expect(market_bottom>0 and last_good.get_global_rect().end.y<=market_scroll.get_global_rect().end.y+1,"the last market card can be scrolled into view")
+	ui.trade_market_item("berries",true,market_scroll.scroll_vertical)
+	await process_frame
+	await process_frame
+	var refreshed_market:=ui.content.get_child(-1) as ScrollContainer
+	expect(refreshed_market.scroll_vertical>0,"trading preserves the market scroll position")
 	game.state.local=TownLayout.resident_cell(game)
 	ui.play("Житель")
 	ui.interact_tile()
