@@ -221,6 +221,22 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(camp))assert(value,'camp '+key);
   console.log('browser camp OK',JSON.stringify(camp));
+  const survivalCheck=await run(`(()=>{
+   fresh(42097);s.hero.ready=true;let k=kit();k.hunger=60;k.thirst=60;
+   const food=k.food,water=k.water;eat();drink();
+   const needs=k.hunger===15&&k.thirst===15&&k.food===food-1&&k.water===water-1;
+   s.trek.wound=1;const wraps=k.bandages;bandage();const healed=s.trek.wound===0&&k.bandages===wraps-1;
+   s.time=96;while(weather().temp>=0&&s.day<25)s.day++;
+   const bare=JSON.parse(JSON.stringify(s.trek)),clothed=JSON.parse(JSON.stringify(s.trek));
+   bare.vitals.bodyTemp=36.6;clothed.vitals.bodyTemp=36.6;clothed.camp.gear=[2];
+   stepVitals(bare);stepVitals(clothed);const warm=clothed.vitals.bodyTemp>bare.vitals.bodyTemp;
+   s.p=s.places[0].p;s.local=null;s.time=0;s.trek.tired=20;s.gold=10;
+   const forecastValue=forecast(false,true),expected=Math.max(0,20-forecastValue);
+   sleepNow(false,true);const slept=s.trek.tired===expected&&s.gold===8;
+   return {needs,healed,warm,forecastValue,slept};
+  })()`);
+  for(const [key,value] of Object.entries(survivalCheck))if(key!=='forecastValue')assert(value,'survival '+key);
+  console.log('browser survival OK',JSON.stringify(survivalCheck));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
