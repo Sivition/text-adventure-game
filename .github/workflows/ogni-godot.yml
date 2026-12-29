@@ -1,10 +1,6 @@
 name: Ogni Godot builds
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'ogni-perevala/godot/**'
-      - '.github/workflows/ogni-godot.yml'
 permissions:
   contents: read
 jobs:

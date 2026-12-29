@@ -655,15 +655,36 @@ h3{text-transform:none;letter-spacing:.035em}
 .hearth-card{min-width:0;padding:12px;background:linear-gradient(145deg,#35483a,#15241e);border:1px solid #92805a;box-shadow:inset 0 0 16px #0b140f77;border-radius:6px}
 .hearth .plea{padding:10px;background:#362f21;border-left:3px solid #d2ac61;margin:8px 0}.hearth p{margin:6px 0 10px}.hearth small{display:block}.hearth .red{color:#ffac92}.hearth .tie{border-top:1px solid #75694d;padding:6px 0}.hearth select{color:#f1dfac;background:#13261f;padding:7px;border:1px solid #917952}.hearth details{margin:10px 0}
 .basic-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:6px;margin:7px 0}.basic-picks button{margin:0;min-height:42px}#panel .basic-picks button:disabled{opacity:.8}
+
+/* Painted tabletop edition */
+body { background: radial-gradient(ellipse at 50% 0,#604739,#251b26 68%); color:#ffe5bd }
+main { max-width:1420px }
+main .fantasy-header { background:linear-gradient(115deg,#512c37,#231d37 75%); border:2px solid #bc8e52; border-radius:20px 20px 7px 7px; box-shadow:inset 0 0 0 4px #271928,0 8px 0 #140e17 }
+main .frame { background:#211b37; border:6px solid #b1844d; border-radius:16px; overflow:hidden; outline:2px solid #3b202f; box-shadow:0 6px 0 #211321,inset 0 0 0 2px #f4bc6c }
+main .frame:before { content:none }
+main #map { background:radial-gradient(ellipse,#443d62,#1d1930 80%); image-rendering:auto }
+main button,#panel button,#title-screen button { background:linear-gradient(#694255,#42283e); border:1px solid #ca9862; color:#ffe8b7; border-radius:9px; box-shadow:0 3px 0 #231527; transition:transform .14s,filter .14s; }
+main button:not(:disabled):hover,#panel button:not(:disabled):hover,#title-screen button:hover { filter:brightness(1.23); transform:translateY(-2px) }
+main button:not(:disabled):active,#panel button:not(:disabled):active,#title-screen button:active { transform:translateY(2px) }
+main button.ui-primary,#title-screen .title-actions button:first-child { background:linear-gradient(#a65d37,#74362f) }
+#panel { max-height: min(86vh,860px); overflow:auto; background:radial-gradient(ellipse at top,#f9dfad,#d1a878); color:#301f24; border:4px solid #ae7848; border-radius:20px; box-shadow:0 0 0 3px #4c2938,0 18px 70px #120912cc; scrollbar-color:#a86a49 #583647; }
+#panel > header { position:sticky; top:0; z-index:2; background:linear-gradient(#663e55,#392438); color:#ffe6b5; border-radius:9px; padding:10px 12px; }
+#panel[open] { animation:tabletop-open .19s ease-out }
+@keyframes tabletop-open { from {opacity:0;transform:translateY(9px) scale(.985)} to {opacity:1;transform:none} }
+#panel .action-deck { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:12px; }
+#panel .action-deck button { min-height:83px; margin:0; display:grid; place-content:center; gap:5px; }
+.action-deck b { font-size:25px; color:#ffca81 }
+#title-screen .title-scene { border:2px solid #bb8b55; border-radius:22px; box-shadow:inset 0 0 0 5px #312037,0 18px 80px #170f22; }
+@media(prefers-reduced-motion:reduce){ main button,#panel button,#title-screen button,#panel[open]{animation:none;transition:none;transform:none} }
 </style><main>
 <header class="fantasy-header"><div class="brand"><span class="brand-sigil" aria-hidden="true">✦</span><h1>Огни Перевала</h1><span class="brand-subtitle">Хроники пограничья</span></div><div class="buttons"><button class="guide-top-button" onclick="fieldEncyclopedia()" title="Путеводитель: карта, условные обозначения и правила" aria-label="Путеводитель и справка">?</button><button onclick="dossier()" title="Характеристики и история героя">Герой</button><button onclick="office()" title="Текущие поручения и цели">Задания</button><button onclick="chronicle()" title="Летопись событий">Летопись</button><details class="world-menu"><summary>Мир и справочники ▾</summary><div class="world-menu-items"><button onclick="village()">Округ и его дела</button><button onclick="directory()">Поселения</button><button onclick="citizens()">Жители</button><button onclick="rules()">Игра вдвоём</button></div></details><details class="world-menu"><summary>Меню ▾</summary><div class="world-menu-items"><button onclick="settings()">Сохранения и настройки мира</button><button onclick="help()">Как играть</button><button onclick="rules()">Новый поход на двоих</button></div></details><div id="quick-controls"><button id="quick-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Полный экран" aria-label="Полный экран">⛶</button><button id="quick-music" type="button" onclick="music()" title="Выключить музыку" aria-label="Выключить музыку">♫</button></div></div></header>
 <div class="grid"><article><div class="bar" id="stats"></div><div id="vitals" aria-label="Состояние персонажа"></div><div id="pace" style="padding:5px;color:#ffdb89;font-size:14px"></div><div class="frame"><canvas id="map" tabindex="0" aria-label="Карта. Стрелки или WASD для шага"></canvas></div>
 <div id="game-toast" role="status" aria-live="polite"></div><div id="field-guide" aria-live="polite"><span id="field-guide-title">Местность</span><span id="field-guide-text">Выберите соседнюю клетку или используйте стрелки.</span><button id="field-guide-action" onclick="environment()">Осмотреть</button></div><div id="turn-dock"><div><strong id="turn-count">Очки хода</strong><small id="turn-advice">Шагайте по соседним клеткам</small></div><button id="turn-main" onclick="endTurn()">Завершить ход ↻</button></div><div id="step-pad" aria-label="Пошаговое управление"><div><button onclick="stepDir(-1,-1)" aria-label="Северо-запад">↖</button><button onclick="stepDir(1,-1)" aria-label="Северо-восток">↗</button></div><div><button onclick="stepDir(-1,0)" aria-label="Запад">←</button><button onclick="stepDir(1,0)" aria-label="Восток">→</button></div><div><button onclick="stepDir(-1,1)" aria-label="Юго-запад">↙</button><button onclick="stepDir(1,1)" aria-label="Юго-восток">↘</button></div></div><nav class="travel-toolbar" aria-label="Управление путешествием"><div class="toolbar-group"><button onclick="zoom()" id="zoom" title="Переключить местную и общую карту">Карта мира</button><button onclick="halt()" title="Остановить анимацию движения">Остановить</button></div><div class="toolbar-group audio-group"><button id="music" onclick="music()">♫ Музыка</button><input aria-label="Громкость музыки" type="range" min="0" max="50" value="14" oninput="volume(this.value)"></div><span id="msg"></span></nav>
 <button id="rest" class="sr-only" onclick="camp()" tabindex="-1" aria-hidden="true"></button><div id="hint" class="map-hint"></div><section class="map-legend"><small>Красная шапка — ваш герой. Нажмите на клетку, чтобы идти. Стрелки или WASD — один шаг. Можно ходить по лесу. Горы и вода непроходимы.</small></section>
 </article>
-<aside><section class="sidebar-tools"><h3>Снаряжение и действия</h3><div id="ui-shortcuts" aria-label="Быстрые действия"><button class="ui-primary" onclick="camp()">Привал</button><button onclick="inventory()">Рюкзак</button><button onclick="scavenging()">Добыча</button><button onclick="crafting()">Крафт</button><button onclick="environment()">Окружение</button></div>
+<aside><section class="sidebar-tools"><h3>Снаряжение и действия</h3><div id="ui-shortcuts" aria-label="Быстрые действия"><button class="ui-primary" onclick="camp()">Привал</button><button onclick="inventory()">Рюкзак</button><button onclick="scavenging()">Добыча</button><button onclick="crafting()">Крафт</button><button onclick="fieldDeck()">Действия на клетке</button></div>
 </section><section id="mission"></section><section id="place"></section><section><h3>Вести с дорог</h3><div id="feed"></div></section></aside></div>
-<div id="title-screen" role="dialog" aria-modal="true" aria-label="Главное меню игры" hidden><div class="title-scene"><div class="title-brand"><div class="title-sub title-series">ХРОНИКИ ПОГРАНИЧЬЯ</div><h2>Огни Перевала</h2><div class="title-sub title-tagline">Истории тех, кто не вернулся</div></div><div class="title-story"><div class="title-story-label" id="title-story-label">ПРЕДАНИЕ ПЕРЕВАЛА</div><p class="title-lore" id="title-lore">За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом, а чужие имена остаются на камнях.</p></div><div class="title-actions" id="title-actions"><button onclick="titleContinue()">Продолжить</button><button onclick="titleNewGame()">Новая игра</button><button onclick="titleLoad()">Загрузить сохранение</button></div><div class="title-foot">Одиночный поход · локальное сохранение · без подключения к сети</div></div></div><div id="ogni-feedback-stack" aria-live="polite" aria-atomic="false"></div><dialog id="panel"></dialog><input id="load" type="file" accept=".json" hidden>
+<div id="title-screen" role="dialog" aria-modal="true" aria-label="Главное меню игры" hidden><div class="title-scene"><div class="title-brand"><div class="title-sub title-series">ХРОНИКИ ПОГРАНИЧЬЯ</div><h2>Огни Перевала</h2><div class="title-sub title-tagline">Истории тех, кто не вернулся</div></div><div class="title-story"><div class="title-story-label" id="title-story-label">ПРЕДАНИЕ ПЕРЕВАЛА</div><p class="title-lore" id="title-lore">За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом, а чужие имена остаются на камнях.</p></div><div class="title-actions" id="title-actions"><button onclick="titleContinue()">Продолжить</button><button onclick="titleNewGame()">Новая игра</button><button onclick="saveLibrary()">Сохранения</button></div><div class="title-foot">Одиночный поход · локальное сохранение · без подключения к сети</div></div></div><div id="ogni-feedback-stack" aria-live="polite" aria-atomic="false"></div><dialog id="panel"></dialog><input id="load" type="file" accept=".json" hidden>
 </main><script>
 const $=id=>document.getElementById(id);
 function syncFullscreenButton(){const b=$('fullscreen-toggle');if(b){const active=!!document.fullscreenElement;b.textContent=active?'Выйти из полного экрана':'На весь экран ⛶';b.setAttribute('aria-pressed',String(active))}const q=$('quick-fullscreen');if(q){q.textContent=document.fullscreenElement?'▣':'⛶';q.setAttribute('aria-pressed',String(!!document.fullscreenElement));q.title=document.fullscreenElement?'Выйти из полного экрана':'Полный экран'}}
@@ -739,12 +760,22 @@ function hexShape(x,y,z,scale=1){
 }
 function hexBoard(cols,rows,z){
  board.width=Math.ceil((cols+.5)*z);board.height=Math.ceil(((rows-1)*hexPitch+2/Math.sqrt(3))*z);
- ctx.imageSmoothingEnabled=false;ctx.fillStyle='#101d24';ctx.fillRect(0,0,board.width,board.height);
+ ctx.imageSmoothingEnabled=false;
+ const mist=ctx.createRadialGradient(board.width*.5,board.height*.38,0,board.width*.5,board.height*.38,board.width*.58);
+ mist.addColorStop(0,'#51456d');mist.addColorStop(.58,'#29223e');mist.addColorStop(1,'#151326');
+ ctx.fillStyle=mist;ctx.fillRect(0,0,board.width,board.height);
  ctx.translate(0,z*(1/Math.sqrt(3)-.5));
 }
 function hexBase(k,x,y,z){
  ctx.save();hexShape(x,y,z,1.015);ctx.clip();
- ctx.drawImage(art,k%8*32,Math.floor(k/8)*36+4,32,32,x-1,y-z*.1,z+2,z*1.2);ctx.restore();
+ const palette=[['#a4a25a','#59643e'],['#aac276','#536e46'],['#c8af70','#92704b'],['#7c9a67','#384f40'],['#397d8d','#204251'],['#85997a','#425a57'],['#ba8b5e','#6e5347']];
+ const [light,dark]=palette[k]||palette[0];
+ const paint=ctx.createLinearGradient(x,y,x+z*.55,y+z);
+ paint.addColorStop(0,light);paint.addColorStop(1,dark);
+ ctx.fillStyle=paint;ctx.fillRect(x-2,y-z*.12,z+4,z*1.24);
+ ctx.globalAlpha=.23;
+ ctx.drawImage(art,k%8*32,Math.floor(k/8)*36+4,32,32,x-1,y-z*.1,z+2,z*1.2);
+ ctx.restore();
 }
 function hexEdge(x,y,z,active=false,adj=false){
  hexShape(x,y,z,active?.93:1);ctx.strokeStyle=active?'#ffe492':adj?'#ffe6a7ac':'#13242491';ctx.lineWidth=active?2.3:adj?1.45:.9;ctx.stroke();
@@ -1287,7 +1318,7 @@ function paintTown(){
   if(Math.floor(s.local/13)===Math.floor(r.loc/13)-1)x+=(r.loc%13>6?-1:1)*(w/2+21)
   ctx.fillStyle=s.local===r.loc?'#ecc477':'#141d33';ctx.fillRect(x-w/2,Math.max(0,y-39),w,19);ctx.fillStyle=s.local===r.loc?'#161c34':'#fff2c7';ctx.fillText(r.name,x,Math.max(14,y-25),w-6)
  }
- const [dx,dy]=offset(40);const [hx,hy]=hexXY(s.local,true);hexEdge(hx,hy,40,true);ctx.drawImage(art,224,72,32,36,hx+dx,hy-5+dy,40,45)
+ const [hx,hy]=hexXY(s.local,true);hexEdge(hx,hy,40,true);paintTraveller(hx,hy,40)
 }
 function townPanel(){
  const t=current(),r=rooms(t).find(x=>x.loc===s.local)
@@ -2276,9 +2307,22 @@ function animatePath(){
  }
  start()
 }
-function offset(size){
- const u=anim?.u||0
- return [Math.round((anim?.dx||0)*u*size),Math.round((anim?.dy||0)*u*size-3*Math.sin(Math.PI*u))]
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function paintTraveller(x,y,size){
+ const progress=anim?.u||0,smooth=progress*progress*(3-2*progress);
+ const motion=reducedMotion.matches?0:smooth;
+ const facing=(anim?.dx||0)<0?-1:1;
+ const stride=reducedMotion.matches?0:Math.sin(progress*Math.PI*2);
+ const strideLift=stride*stride*size*.10;
+ const centerX=x+size*.5+(anim?.dx||0)*motion*size;
+ const centerY=y+size*.80+(anim?.dy||0)*motion*size;
+ ctx.save();
+ ctx.fillStyle='#1f132b88';ctx.beginPath();ctx.ellipse(centerX,centerY,size*.31,size*.12,0,0,Math.PI*2);ctx.fill();
+ ctx.translate(centerX,centerY-strideLift);
+ ctx.rotate(stride*.09*facing);
+ ctx.scale(facing,1);
+ ctx.drawImage(art,224,72,32,36,-size*.5,-size*.925,size,size*1.125);
+ ctx.restore();
 }
 function encounter(source){
  const t=s.trek
@@ -3368,7 +3412,7 @@ function draw(){
  veil()
  terrainAtmosphere(false)
  if(!inside()&&Number.isInteger(s.navTarget)&&s.navTarget>=0&&s.navTarget<N){const q=s.navTarget,[x,y]=hexXY(q);if(x>=0&&y>=0&&x<nx*32&&y<ny*32){ctx.strokeStyle='#ffcb55';ctx.lineWidth=2;hexShape(x,y,32,.79);ctx.stroke()}}
- const [dx,dy]=offset(32),[hx,hy]=hexXY(s.p),px=hx+dx,py=hy+dy;hexEdge(px,py,32,true);sprite(23,px,py)
+ const [hx,hy]=hexXY(s.p);hexEdge(hx,hy,32,true);paintTraveller(hx,hy,32)
  $('zoom').textContent=full?'К герою':'Весь мир'
 }
 function halt(){if(frameId)cancelAnimationFrame(frameId);frameId=0;anim=null;route=[];draw()}
@@ -3749,6 +3793,13 @@ function envObjectVisibleItems(x){
  }).join('');
 }
 let activeObject='';
+function fieldDeck(){
+ const cards=[
+  ['◇','Осмотреть','environment()'],['♨','Привал и вода','camp()'],
+  ['✦','Добыча','scavenging()'],['⚒','Стройка и ремесло','crafting()'],['▣','Рюкзак','inventory()']
+ ];
+ box('Действия на клетке · '+cellSummary(),'<div class="action-deck">'+cards.map(([icon,name,action])=>'<button onclick="'+action+'"><b aria-hidden="true">'+icon+'</b>'+name+'</button>').join('')+'</div>');
+}
 function environment(){
  if(!s||!s.hero)return;
  const landscape=envLandscape().replace('env-landscape ','env-landscape env-stage ').replace('<div class="env-scene-caption">',envSceneObjects()+'<div class="env-stage-items">'+envSceneGround()+'</div><div class="env-scene-caption">');
@@ -3959,7 +4010,7 @@ function restoreBackup(){
  render();settings();if(!s.hero.ready)creator();
 }
 function settings(){
- box('Мир №'+s.seed,oddsPanel()+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section>Вероятность ярмарки на рассвете <output id="prob">'+s.chance+'%</output><input type="range" value="'+s.chance+'" oninput="s.chance=+this.value;document.getElementById(\'prob\').textContent=this.value+\'%\';save()"></section><section>Номер нового мира<input id="seed" type="number" value="'+Math.floor(Math.random()*1e8)+'">'+btn('Начать новый поход','restart()')+'</section>')
+ box('Мир №'+s.seed,oddsPanel()+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Контрольная точка','saveLibrary()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section>Вероятность ярмарки на рассвете <output id="prob">'+s.chance+'%</output><input type="range" value="'+s.chance+'" oninput="s.chance=+this.value;document.getElementById(\'prob\').textContent=this.value+\'%\';save()"></section><section>Номер нового мира<input id="seed" type="number" value="'+Math.floor(Math.random()*1e8)+'">'+btn('Начать новый поход','restart()')+'</section>')
 }
 function loadFile(kind){$('load').dataset.kind=kind;$('load').click()}
 $('load').onchange=async function(){
@@ -4007,7 +4058,7 @@ function help(){
 let titleHasSave=false;
 function titleShow(){
  syncMusicTheme();const el=$('title-screen');el.hidden=false;
- $('title-story-label').textContent='ГЛАВНОЕ МЕНЮ';$('title-actions').innerHTML='<button onclick="titleContinue()">'+(s.hero?.ready?'Продолжить поход':'Создать героя')+'</button><button onclick="titleNewGame()">Новая игра</button><button onclick="titleLoad()">Загрузить сохранение</button>';
+ $('title-story-label').textContent='ГЛАВНОЕ МЕНЮ';$('title-actions').innerHTML='<button onclick="titleContinue()">'+(s.hero?.ready?'Продолжить поход':'Создать героя')+'</button><button onclick="titleNewGame()">Новая игра</button><button onclick="saveLibrary()">Сохранения</button>';
  el.querySelector('button')?.focus({preventScroll:true});
 }
 function startTitleMusic(){if(!musicEnabled)music();else syncMusicTheme()}
@@ -4043,6 +4094,25 @@ function storyIdentity(random){
  }
  creator();
  const section=$('panel')?.querySelector('section');if(section){const p=document.createElement('p');p.className='story-voice';p.textContent=random?'«Кто же я?.. Память ускользает, но какие-то навыки остаются».':'«Я... кто же я? Что из прежней жизни осталось со мной?»';section.prepend(p)}
+}
+const checkpointStorage='ogni.tabletop.checkpoint.v1';
+function readCheckpoint(){
+ try{const data=JSON.parse(localStorage.getItem(checkpointStorage)||'null');return validSaveForLoad(data)?data:null}catch{return null}
+}
+function saveLibrary(){
+ const point=readCheckpoint();
+ box('Сохранения','<section>'+btn('Скачать текущий поход',"download('Ogni-'+s.seed+'.json',s)",!!s.hero?.ready)+btn('Открыть файл JSON','titleLoad()')+'</section><section><h3>Контрольная точка</h3><p>'+esc(point?'Мир №'+point.seed+' · день '+point.day:'Нет контрольной точки')+'</p>'+btn('Записать','writeCheckpoint()',!!s.hero?.ready)+btn('Восстановить','loadCheckpoint()',!!point)+'</section>');
+}
+function writeCheckpoint(){
+ if(!s.hero?.ready||!validSaveForLoad(s))return;
+ try{localStorage.setItem(checkpointStorage,JSON.stringify(s));saveLibrary()}catch{alert('Не удалось записать контрольную точку.')}
+}
+function loadCheckpoint(){
+ const point=readCheckpoint();
+ if(!point||!confirm('Заменить текущий поход контрольной точкой?'))return;
+ if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null}
+ s=point;lastSavedJSON=null;lastVerifiedJSON=null;upgrade();settle();equip();cast();flushSave();
+ modal.close();titleHide();render();
 }
 function titleLoad(){titleHide();loadFile('save')}
 function titlePrologue(){
