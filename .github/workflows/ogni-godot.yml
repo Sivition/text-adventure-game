@@ -10,7 +10,7 @@ jobs:
     container: barichello/godot-ci:4.4.1
     defaults:
       run:
-        working-directory: ogni-perevala/godot
+        working-directory: archive/godot
     steps:
       - uses: actions/checkout@v4
       - name: Import and test
@@ -33,10 +33,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Ogni-Windows-x64
-          path: ogni-perevala/godot/build/Ogni.exe
+          path: archive/godot/build/Ogni.exe
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: Ogni-Android-debug
-          path: ogni-perevala/godot/build/Ogni.apk
+          path: archive/godot/build/Ogni.apk
           if-no-files-found: error

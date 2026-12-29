@@ -1,6 +1,6 @@
 # Возвращение к HTML
 
-Godot заморожен на теге archive-godot. Исходники и готовый EXE остаются по прежним путям. Сборка в GitHub Actions запускается вручную.
+Godot заморожен на теге archive-godot. Исходники Godot находятся в ../archive/godot, локальная сборка — в ../archive/godot/build/Ogni.exe. Сборка в GitHub Actions запускается вручную.
 
 | Доработка Godot | HTML |
 | --- | --- |
