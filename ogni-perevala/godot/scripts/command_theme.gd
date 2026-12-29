@@ -33,3 +33,18 @@ static func popup(menu: PopupMenu):
 	menu.add_theme_stylebox_override("hover", plate(Color("#543d22")))
 	menu.add_theme_color_override("font_color", Color("#ffeac4"))
 	menu.add_theme_constant_override("v_separation", 13)
+
+static func title_button(entry: Button, primary: bool):
+	var base:=Color("#873823") if primary else Color("#1b3246")
+	for mode in ["normal","hover","pressed"]:
+		var fill:=base
+		if mode=="hover": fill=base.lightened(0.13)
+		if mode=="pressed": fill=base.darkened(0.20)
+		var frame:=plate(fill,mode!="pressed")
+		frame.border_color=Color("#efbd6c") if primary or mode=="hover" else Color("#927749")
+		frame.corner_radius_top_left=12
+		frame.corner_radius_bottom_right=12
+		frame.shadow_color=Color("#080d1890")
+		frame.shadow_size=3
+		entry.add_theme_stylebox_override(mode,frame)
+	entry.add_theme_font_size_override("font_size",19)

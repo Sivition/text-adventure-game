@@ -41,6 +41,9 @@ const CAMP_PROJECTS := ["site","hearth","shelter","bench","storage","hall","gard
 const FULLSCREEN := "user://fullscreen"
 const SAVE := "user://journey-v1.json"
 var game=Journey.new()
+const Hotseat=preload("res://scripts/services/hotseat.gd")
+var pairing:=false
+var first_player: Dictionary={}
 var save_path:=SAVE
 var pending_load_path:=""
 var content: VBoxContainer
@@ -107,6 +110,16 @@ func _ready():
 	title_art.texture=preload("res://assets/title-goat.jpg")
 	title_art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 	title_art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var shade:=TextureRect.new()
+	var gradient:=GradientTexture2D.new()
+	gradient.gradient=Gradient.new()
+	gradient.gradient.colors=PackedColorArray([Color("#091522e8"),Color("#11142800")])
+	gradient.fill_to=Vector2(0.76,0)
+	shade.texture=gradient
+	shade.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	shade.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	title_art.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	title_art.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	add_child(title_art)
 	title_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -133,8 +146,8 @@ func clear(view: String):
 	var animate:=screen!=view and not reduced_motion
 	screen=view
 	score.sync(view,fx.muted)
-	title_art.visible=view in ["title","hero"]
-	title_art.modulate=Color("#7785a0") if view=="hero" else Color.WHITE
+	title_art.visible=view in ["title","hero","saves"]
+	title_art.modulate=Color("#7785a0") if view in ["hero","saves"] else Color.WHITE
 	fx.set_wind_context(title_art.visible or (not game.state.is_empty() and not game.inside()))
 	sky.village=view=="title"
 	sky.queue_redraw()
@@ -208,24 +221,62 @@ func title_screen():
 		label.add_theme_constant_override("shadow_offset_x",2)
 		label.add_theme_constant_override("shadow_offset_y",2)
 		label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	var row:=HFlowContainer.new()
-	row.alignment=FlowContainer.ALIGNMENT_BEGIN
-	content.add_child(row)
-	button(row,"Новая игра",choose_hero)
-	var saved:=Storage.restore(save_path)
-	var resume:=button(row,"Продолжить",load_journey)
-	resume.disabled=saved.is_empty()
-	if not Storage.restore(checkpoint_path()).is_empty():
-		button(row,"Контрольная точка",func(): load_file(checkpoint_path()))
+	var panel:=PanelContainer.new()
+	panel.size_flags_horizontal=Control.SIZE_SHRINK_BEGIN
+	panel.add_theme_stylebox_override("panel",skin(Color("#101e26e8")))
+	content.add_child(panel)
+	var row:=VBoxContainer.new()
+	panel.add_child(row)
+	row.custom_minimum_size.x=238
+	if not Storage.restore(save_path).is_empty():
+		button(row,"Продолжить одному",load_journey)
+	if not Storage.restore(save_path+".duo").is_empty():
+		button(row,"Продолжить вдвоём",load_file.bind(save_path+".duo"))
+	button(row,"Новый поход",choose_hero)
+	button(row,"Вдвоём по очереди",func(): choose_hero(true))
+	button(row,"Сохранения",save_library)
+	for entry in row.get_children():
+		CommandTheme.title_button(entry,entry==row.get_child(0))
 	spacer(content,1.5)
 
-func choose_hero():
+func save_library():
+	clear("saves")
+	words(content,"Сохранения",32,accent)
+	button(content,"Назад",title_screen)
+	var scroll:=ScrollContainer.new()
+	scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL
+	content.add_child(scroll)
+	var list:=VBoxContainer.new()
+	list.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	for suffix in ["",".duo"]:
+		for slot in ["",".checkpoint"]:
+			var path:String=save_path+suffix+slot
+			var data:=Storage.restore(path)
+			var label: String="Один игрок" if suffix=="" else "Вдвоём"
+			if slot!="": label+=" · Контрольная точка"
+			words(list,label,17,accent)
+			if data.is_empty():
+				words(list,"Пусто",15)
+				continue
+			var names:=str(data.name)
+			if data.has("hotseat"): names+=" и "+str(data.hotseat.other.name)
+			var entry:=button(list,"%s · День %d" % [names,1+floori(data.time/128.0)],load_file.bind(path))
+			entry.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+
+func choose_hero(two: bool=false):
+	pairing=two
+	first_player={}
+	hero_form()
+
+func hero_form():
 	clear("hero")
 	spacer(content)
-	words(content,"НА ПОРОГЕ ПЕРЕВАЛА",15,accent)
+	words(content,("ИГРОК 1" if first_player.is_empty() else "ИГРОК 2") if pairing else "НА ПОРОГЕ ПЕРЕВАЛА",15,accent)
 	words(content,"Кем вы были до перехода?",34)
 	words(content,"На остановке замер дождь. Из темноты слышен голос.",18)
 	hero_name=LineEdit.new()
+	if pairing: hero_name.text="Путник 1" if first_player.is_empty() else "Путник 2"
 	hero_name.placeholder_text="Имя путника"
 	hero_name.max_length=28
 	hero_name.custom_minimum_size.y=44
@@ -238,9 +289,9 @@ func choose_hero():
 	biography=words(content,"",17,accent)
 	origins.item_selected.connect(show_skills)
 	show_skills(0)
-	var row:=HBoxContainer.new()
+	var row:=HFlowContainer.new()
 	content.add_child(row)
-	button(row,"В путь",func(): start(false))
+	button(row,"Второй герой" if pairing and first_player.is_empty() else "В путь",func(): start(false))
 	button(row,"Пусть решит судьба",func(): start(true))
 	button(row,"Назад",title_screen)
 	spacer(content)
@@ -252,7 +303,17 @@ func start(fate: bool):
 	var names:=["Мирон","Яра","Веста","Финн"]
 	var i:=randi_range(0,origins.item_count-1) if fate else origins.selected
 	var name_value:String=names.pick_random() if fate else hero_name.text
-	game.begin(randi_range(0,Journey.WORLDS.data.size()-1),Journey.ORIGINS.data[i].name,name_value)
+	var region:=randi_range(0,Journey.WORLDS.data.size()-1) if first_player.is_empty() else int(first_player.region)
+	game.begin(region,Journey.ORIGINS.data[i].name,name_value)
+	if pairing:
+		if first_player.is_empty():
+			first_player=game.state
+			hero_form()
+			return
+		Hotseat.pair(first_player,game.state)
+		game.state=first_player
+		first_player={}
+		pairing=false
 	play("Начните с ближайшего города. Цели первого похода можно открыть через «Меню» → «Журнал».")
 
 func play(info: String):
@@ -269,6 +330,8 @@ func play(info: String):
 	caption.clip_text=true
 	journey_menu(head)
 	button(head,"Рюкзак",show_pack)
+	if game.state.has("hotseat"):
+		button(head,"Передать ход",pass_turn)
 	var row:=HFlowContainer.new()
 	content.add_child(row)
 	row.add_theme_constant_override("h_separation",10)
@@ -743,10 +806,17 @@ func feedback(info: String):
 	message.text=info
 	refresh()
 
+func pass_turn():
+	if screen!="play" or board.moving or game.combat_active() or not game.state.has("hotseat"):
+		return
+	game.state=Hotseat.swap(game.state)
+	play("Ход игрока %d · %s" % [game.state.hotseat.player,game.state.name])
+
 func refresh():
 	var s: Dictionary=game.state
 	var place: String=Settlements.name_for(game) if TownLayout.owned(game) else (game.city_name() if game.inside() else "Перевал")
 	caption.text="%s · %s" % [s.name,place]
+	if s.has("hotseat"): caption.text="Игрок %d · %s" % [s.hotseat.player,caption.text]
 	status.text="День %d · %s · ОХ %s/8" % [1+floori(s.time/128.0),Journey.PHASES[floori(s.time/32.0)%4],String.num(game.ap()/4.0,2)]
 	if not game.inside():
 		status.text+=" · "+Weather.name_for(s)
@@ -1083,9 +1153,9 @@ func _unhandled_key_input(event):
 
 func _notification(what):
 	if what==NOTIFICATION_APPLICATION_PAUSED and screen in ["play","inventory","crafting","market","resident","combat","hall","journal","householder"]:
-		Storage.write(save_path,game.state)
+		Storage.write(active_path(),game.state)
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and screen in ["play","inventory","crafting","market","resident","combat","hall","journal","householder"]:
-		Storage.write(save_path,game.state)
+		Storage.write(active_path(),game.state)
 
 func journey_menu(row):
 	game_menu=menu_button(row,"Меню")
@@ -1103,19 +1173,19 @@ func journey_menu(row):
 	game_menu.add_child(options)
 	configure_settings(options)
 	menu.about_to_popup.connect(func():
-		menu.set_item_disabled(menu.get_item_index(1),Storage.restore(save_path).is_empty())
+		menu.set_item_disabled(menu.get_item_index(1),Storage.restore(active_path()).is_empty())
 		menu.set_item_disabled(menu.get_item_index(6),Storage.restore(checkpoint_path()).is_empty()))
 	menu.id_pressed.connect(func(id: int):
 		fx.cue("tap")
 		match id:
-			0: show_journey_notice("Поход сохранён." if Storage.write(save_path,game.state) else "Ошибка записи.")
-			1: request_load(save_path)
+			0: show_journey_notice("Поход сохранён." if Storage.write(active_path(),game.state) else "Ошибка записи.")
+			1: request_load(active_path())
 			2: options.popup_centered.call_deferred()
 			4: open_journey_log()
 			5: show_journey_notice("Контрольная точка записана." if Storage.write(checkpoint_path(),game.state) else "Не удалось записать контрольную точку.")
 			6: request_load(checkpoint_path())
 			3:
-				if Storage.write(save_path,game.state):
+				if Storage.write(active_path(),game.state):
 					title_screen()
 				else:
 					show_journey_notice("Не удалось сохранить поход.")
@@ -1184,8 +1254,11 @@ func open_journey_log(notice: String = ""):
 func load_journey():
 	load_file(save_path)
 
+func active_path() -> String:
+	return save_path+".duo" if game.state.has("hotseat") else save_path
+
 func checkpoint_path() -> String:
-	return save_path+".checkpoint"
+	return active_path()+".checkpoint"
 
 func request_load(path: String):
 	pending_load_path=path

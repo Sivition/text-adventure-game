@@ -156,6 +156,14 @@ func _draw():
 		draw_resident(center(resident_cell),resident_cell==game.position())
 	if player_town and visible.has(TownLayout.OWN_HOUSING) and not game.state.get("households",{}).get(str(game.state.p),{}).is_empty():
 		draw_resident(center(TownLayout.OWN_HOUSING)+Vector2(-radius*0.52,0),TownLayout.OWN_HOUSING==game.position())
+	if game.state.has("hotseat"):
+		var other: Dictionary=game.state.hotseat.other
+		var same_map: bool=other.local<0 if not town else other.local>=0 and other.p==game.state.p and not player_town and not other.get("charters",{}).has(str(other.p))
+		var cell:=int(other.local if town else other.p)
+		if same_map and visible.has(cell):
+			var at:=center(cell)
+			if cell==game.position(): at.x-=radius*0.56
+			sprite(23,at,0.82,Color("#88dbff"))
 	var hero:=center(game.position())+hero_walk_delta
 	draw_circle(hero+Vector2(0,radius*0.35),radius*0.43,Color("#10171299"))
 	hero.y-=lift

@@ -946,6 +946,21 @@ func exercise():
 	expect(ui.score.stream_paused,"combat fades the score")
 	ui.score.enabled=score_enabled
 	ui.score.sync("title",ui.fx.muted)
+	ui.choose_hero(true)
+	ui.start(false)
+	ui.start(false)
+	await process_frame
+	ui.game.state.coins=12
+	ui.pass_turn()
+	expect(ui.game.state.name=="Путник 2" and ui.game.state.coins==8,"second player starts independently")
+	var pair_path:String=ui.active_path()
+	expect(pair_path==file_path+".duo" and Storage.write(pair_path,ui.game.state),"pair saves separately")
+	ui.title_screen()
+	ui.save_library()
+	ui.load_file(pair_path)
+	ui.pass_turn()
+	expect(ui.game.state.name=="Путник 1" and ui.game.state.coins==12,"restore both players and turn")
+	DirAccess.remove_absolute(pair_path)
 	ui.choose_hero()
 	ui.hero_name.text="Яра"
 	ui.start(false)

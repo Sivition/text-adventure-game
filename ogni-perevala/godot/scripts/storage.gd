@@ -45,6 +45,13 @@ static func valid_town_memory(value: Variant, world: Dictionary, charters: Dicti
 static func valid(data: Variant) -> bool:
 	if not data is Dictionary or data.get("version")!=1:
 		return false
+	if data.has("hotseat"):
+		var pair: Variant=data.hotseat
+		if not pair is Dictionary or not whole(pair.get("player"),1,2):
+			return false
+		var other: Variant=pair.get("other")
+		if not other is Dictionary or other.has("hotseat") or not valid(other) or other.region!=data.get("region"):
+			return false
 	if not JourneyLog.valid_state(data):
 		return false
 	if data.has("chronicle") and not Chronicle.valid_state(data.chronicle):
@@ -152,81 +159,86 @@ static func read_one(path: String) -> Dictionary:
 		var document:=JSON.new()
 		if document.parse(FileAccess.get_file_as_string(path))!=OK or not valid(document.data):
 			return {}
-		var parsed:Dictionary=document.data
-		for cell in parsed.get("work_reports",{}):
-			var snapshot: Dictionary=parsed.work_reports[cell]
-			snapshot.food=int(snapshot.food)
-			for id in snapshot.output:
-				snapshot.output[id]=int(snapshot.output[id])
-		for entry in parsed.get("chronicle",[]):
-			entry.time=int(entry.time)
-		for cell in parsed.get("traps",{}):
-			parsed.traps[cell]=int(parsed.traps[cell])
-		for cell in parsed.get("charters",{}):
-			parsed.charters[cell]=int(parsed.charters[cell])
-		if parsed.has("caravan"):
-			parsed.caravan.started=int(parsed.caravan.started)
-			for index in parsed.caravan.route.size():
-				parsed.caravan.route[index]=int(parsed.caravan.route[index])
-		if parsed.has("delivery"):
-			for key in ["to","from","issued"]:
-				parsed.delivery[key]=int(parsed.delivery[key])
-		for cell in parsed.get("stall_days",{}):
-			parsed.stall_days[cell]=int(parsed.stall_days[cell])
-		for cell in parsed.get("work_days",{}):
-			parsed.work_days[cell]=int(parsed.work_days[cell])
-		for cell in parsed.get("garden_days",{}):
-			parsed.garden_days[cell]=int(parsed.garden_days[cell])
-		for cell in parsed.get("caches",{}):
-			for id in parsed.caches[cell]:
-				parsed.caches[cell][id]=int(parsed.caches[cell][id])
-		if not parsed.has("town_seen"):
-			parsed.town_seen={}
-		if not parsed.has("camp_sites"):
-			parsed.camp_sites={}
-		for k in parsed.keys():
-			if typeof(parsed[k])==TYPE_FLOAT:
-				parsed[k]=int(parsed[k])
-		for k in parsed.searches.keys():
-			parsed.searches[k]=int(parsed.searches[k])
-		if not parsed.has("items"):
-			parsed.items={}
-		for id in parsed.items.keys():
-			parsed.items[id]=int(parsed.items[id])
-		if not parsed.has("item_harvest"):
-			parsed.item_harvest={}
-		if not parsed.has("event_meter"):
-			parsed.event_meter=0
-		if not parsed.has("event_rng"):
-			parsed.event_rng=1
-		if not parsed.has("event_last"):
-			parsed.event_last=-1
-		if not parsed.has("coins"):
-			parsed.coins=8
-		if not parsed.has("markets"):
-			parsed.markets={}
-		if not parsed.has("people"):
-			parsed.people={}
-		if not parsed.has("combat"):
-			parsed.combat={"active":false,"enemy":0,"hp":0,"max_hp":0,"intent":"attack","turn":0,"rng":1}
-		for key in parsed.item_harvest.keys():
-			parsed.item_harvest[key]=int(parsed.item_harvest[key])
-		for key in parsed.markets.keys():
-			parsed.markets[key].day=int(parsed.markets[key].day)
-			parsed.markets[key].coins=int(parsed.markets[key].coins)
-			for id in parsed.markets[key].stock.keys():
-				parsed.markets[key].stock[id]=int(parsed.markets[key].stock[id])
-		for key in parsed.people.keys():
-			parsed.people[key].last_talk_day=int(parsed.people[key].last_talk_day)
-			if parsed.people[key].has("last_aid"):
-				parsed.people[key].last_aid=int(parsed.people[key].last_aid)
-			if parsed.people[key].has("last_shift"):
-				parsed.people[key].last_shift=int(parsed.people[key].last_shift)
-			parsed.people[key].trust=Residents.trust_for(parsed.people[key])
-		for field in ["enemy","hp","max_hp","turn","rng"]:
-			parsed.combat[field]=int(parsed.combat[field])
-		return parsed
+		return normalize(document.data)
 	return {}
+
+static func normalize(parsed: Dictionary) -> Dictionary:
+	if parsed.has("hotseat"):
+		parsed.hotseat.player=int(parsed.hotseat.player)
+		normalize(parsed.hotseat.other)
+	for cell in parsed.get("work_reports",{}):
+		var snapshot: Dictionary=parsed.work_reports[cell]
+		snapshot.food=int(snapshot.food)
+		for id in snapshot.output:
+			snapshot.output[id]=int(snapshot.output[id])
+	for entry in parsed.get("chronicle",[]):
+		entry.time=int(entry.time)
+	for cell in parsed.get("traps",{}):
+		parsed.traps[cell]=int(parsed.traps[cell])
+	for cell in parsed.get("charters",{}):
+		parsed.charters[cell]=int(parsed.charters[cell])
+	if parsed.has("caravan"):
+		parsed.caravan.started=int(parsed.caravan.started)
+		for index in parsed.caravan.route.size():
+			parsed.caravan.route[index]=int(parsed.caravan.route[index])
+	if parsed.has("delivery"):
+		for key in ["to","from","issued"]:
+			parsed.delivery[key]=int(parsed.delivery[key])
+	for cell in parsed.get("stall_days",{}):
+		parsed.stall_days[cell]=int(parsed.stall_days[cell])
+	for cell in parsed.get("work_days",{}):
+		parsed.work_days[cell]=int(parsed.work_days[cell])
+	for cell in parsed.get("garden_days",{}):
+		parsed.garden_days[cell]=int(parsed.garden_days[cell])
+	for cell in parsed.get("caches",{}):
+		for id in parsed.caches[cell]:
+			parsed.caches[cell][id]=int(parsed.caches[cell][id])
+	if not parsed.has("town_seen"):
+		parsed.town_seen={}
+	if not parsed.has("camp_sites"):
+		parsed.camp_sites={}
+	for k in parsed.keys():
+		if typeof(parsed[k])==TYPE_FLOAT:
+			parsed[k]=int(parsed[k])
+	for k in parsed.searches.keys():
+		parsed.searches[k]=int(parsed.searches[k])
+	if not parsed.has("items"):
+		parsed.items={}
+	for id in parsed.items.keys():
+		parsed.items[id]=int(parsed.items[id])
+	if not parsed.has("item_harvest"):
+		parsed.item_harvest={}
+	if not parsed.has("event_meter"):
+		parsed.event_meter=0
+	if not parsed.has("event_rng"):
+		parsed.event_rng=1
+	if not parsed.has("event_last"):
+		parsed.event_last=-1
+	if not parsed.has("coins"):
+		parsed.coins=8
+	if not parsed.has("markets"):
+		parsed.markets={}
+	if not parsed.has("people"):
+		parsed.people={}
+	if not parsed.has("combat"):
+		parsed.combat={"active":false,"enemy":0,"hp":0,"max_hp":0,"intent":"attack","turn":0,"rng":1}
+	for key in parsed.item_harvest.keys():
+		parsed.item_harvest[key]=int(parsed.item_harvest[key])
+	for key in parsed.markets.keys():
+		parsed.markets[key].day=int(parsed.markets[key].day)
+		parsed.markets[key].coins=int(parsed.markets[key].coins)
+		for id in parsed.markets[key].stock.keys():
+			parsed.markets[key].stock[id]=int(parsed.markets[key].stock[id])
+	for key in parsed.people.keys():
+		parsed.people[key].last_talk_day=int(parsed.people[key].last_talk_day)
+		if parsed.people[key].has("last_aid"):
+			parsed.people[key].last_aid=int(parsed.people[key].last_aid)
+		if parsed.people[key].has("last_shift"):
+			parsed.people[key].last_shift=int(parsed.people[key].last_shift)
+		parsed.people[key].trust=Residents.trust_for(parsed.people[key])
+	for field in ["enemy","hp","max_hp","turn","rng"]:
+		parsed.combat[field]=int(parsed.combat[field])
+	return parsed
 
 static func restore(path: String) -> Dictionary:
 	var primary := read_one(path)
