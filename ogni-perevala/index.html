@@ -990,6 +990,40 @@ main :is(#field-guide-title,.vital-head,.toolbar-group>strong,#turn-count),
 #panel .town-overview-actions{display:flex;flex-wrap:wrap;gap:8px}
 #panel #interior{display:block;width:100%;height:auto;max-height:36dvh;object-fit:contain;background:#221928}
 /* Title navigation and interaction targets. */
+:root{
+ --panel-night:#211a2d;
+ --panel-raised:#34283e;
+ --panel-inset:#261e31;
+ --panel-edge:#a77c51;
+ --panel-ink:#f4eadc;
+ --panel-muted:#decdbd;
+ --panel-amber:#ffd892;
+ --market-sheet:#f2d9ae;
+ --market-tile:#fff0d4;
+ --market-ink:#412a26;
+}
+#panel:has(:is(.party-book,.expedition-market,.combat-panel)){
+ background:var(--panel-night)!important;
+ color:var(--panel-ink)!important;
+ border-color:var(--panel-edge);
+}
+#panel:has(:is(.party-book,.expedition-market,.combat-panel))>header{background:var(--wood)!important}
+#panel .party-book,
+#panel .combat-panel{color:var(--panel-ink)}
+#panel .party-book section,
+#panel .combat-panel{background:var(--panel-raised)!important;border-color:var(--panel-edge)}
+#panel .party-book .party-skill,
+#panel :is(.combat-stage,.combatant,.combat-history){background:var(--panel-inset);border-color:var(--panel-edge)}
+#panel :is(.party-book,.combat-panel) small{color:var(--panel-muted)}
+#panel .combatant h3,
+#panel .combat-history summary{color:var(--panel-amber)!important}
+#panel .expedition-market{background:var(--market-sheet)!important;color:var(--market-ink)}
+#panel .expedition-market h3{color:var(--market-ink)!important}
+#panel .market-card{background:var(--market-tile);border-color:var(--panel-edge)}
+#panel .market-card small{color:var(--market-ink)!important}
+#panel .combat-commands button:disabled{
+ background:#493e4a;color:#e3d5ce;opacity:1;box-shadow:none;
+}
 #title-screen{padding-top:62px}
 #title-screen .title-scene{max-height:calc(100dvh - 78px)}
 #title-screen .title-tools{position:absolute;top:12px;right:14px;display:flex;gap:8px;z-index:2}
