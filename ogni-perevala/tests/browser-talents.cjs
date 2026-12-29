@@ -72,6 +72,22 @@ chrome.stderr.on('data',async function listener(chunk){
    assert(!menu.overflow,width+' horizontal overflow');
    console.log('browser menu OK',width,height,JSON.stringify(menu));
   }
+  const saves=await run(`(async()=>{
+   let alerts=[];window.alert=message=>alerts.push(message);window.confirm=()=>false;
+   const before=JSON.stringify(s);saveLibrary();
+   const hasSlots=modal.querySelectorAll('.save-slot').length===3;
+   writeCheckpoint();const checkpoint=readCheckpoint();
+   const input=$('load');input.dataset.kind='save';
+   const upload=async content=>{const transfer=new DataTransfer();transfer.items.add(new File([content],'journey.json',{type:'application/json'}));input.files=transfer.files;await input.onchange()};
+   await upload('{');const invalidKept=JSON.stringify(s)===before&&alerts.length===1;
+   await upload(JSON.stringify(checkpoint));const cancelled=JSON.stringify(s)===before;
+   window.confirm=()=>true;
+   s.gold+=7;loadCheckpoint();const restored=s.gold===checkpoint.gold;
+   await upload(JSON.stringify(checkpoint));const imported=s.gold===checkpoint.gold;
+   return {hasSlots,invalidKept,cancelled,restored,imported};
+  })()`);
+  for(const [key,value] of Object.entries(saves))assert(value,'save flow '+key);
+  console.log('browser saves OK',JSON.stringify(saves));
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
