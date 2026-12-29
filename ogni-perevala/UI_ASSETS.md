@@ -15,3 +15,7 @@
 Использован один спрайт 16×16 из [Tiny Dungeon, Kenney](https://kenney.nl/assets/tiny-dungeon), лицензия [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Источник — [атлас на GitHub](https://github.com/giobi/sgravoquest-assets/blob/main/tilesets/tiny-dungeon.png), область x=64, y=144. Зелёные акценты перекрашены в бордовый и медный. PNG весит 376 байт и встроен в HTML. Игра продолжает использовать собственные перемещение и покачивание героя.
 
 Для подписей использован принцип заливки и контура, описанный в [PixiJS TextStyle](https://github.com/pixijs/pixijs/blob/dev/src/scene/text/TextStyle.ts). Подписи рисуются средствами Canvas 2D после карты и сетки, код библиотеки не подключён.
+
+## Интерактивные сцены
+
+Фасады постоялого двора, рынка и ворот, а также ель, осыпь и ущелье нарисованы для игры в её существующем формате SVG. Изображения служат активными областями сцены и хранятся в автономном HTML.

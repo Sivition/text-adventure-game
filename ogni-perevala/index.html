@@ -437,6 +437,23 @@ main{max-width:none!important;width:100%!important;margin:0!important;padding:8p
 .resident-portrait-art{display:block;width:52px;height:58px;object-fit:cover;object-position:50% 18%;border-radius:8px}
 .resident-portrait-art.large{width:100%;height:auto;max-height:300px;aspect-ratio:4/5}
 .resident-change{margin:8px 0;color:#d1e9ab;font-weight:700}
+.inn-dialog{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;color:#faecd9}
+#panel:has(.inn-dialog){background:#211b2c;color:#faecd9}
+#panel .inn-dialog section{background:#33243a;color:#faecd9}
+.inn-dialog-art{display:grid;place-items:center;min-height:180px;border:1px solid #9a764f;border-radius:8px;background:radial-gradient(ellipse at 68% 68%,#624542,#1c2033 72%)}
+.inn-art{display:block;width:100%;height:auto;max-height:250px}
+button.inn-building{display:grid;gap:4px;width:100%;color:#fff0d6;background:linear-gradient(#3d2c43,#21192e);border-color:#ad8757}
+.inn-building .inn-art{max-height:110px}
+.inn-actions{display:flex;flex-wrap:wrap;gap:8px}
+.inn-forecast{background:#231b2d;padding:8px;border-left:3px solid #d3a963}
+.env-scene-caption>b{color:#fff0d1}
+.env-stage .env-stage-prop{width:min(26%,190px)}
+.env-stage-prop .inn-art{max-height:160px}
+.env-town-facade{position:absolute;bottom:17%;width:26%;opacity:.5;pointer-events:none}
+.env-town-facade:first-child{left:3%}
+.env-town-facade:nth-child(2){right:3%}
+.env-town-facade .env-art{width:100%;height:auto;max-height:142px}
+@media(max-width:600px){.inn-dialog{grid-template-columns:minmax(0,1fr)}.inn-dialog-art .inn-art{max-height:165px}}
 .resident-request{padding:8px 10px;border-left:2px solid #c09a5e;background:#18251e;color:#e5d5ad;overflow-wrap:anywhere}
 .resident-overview :is(h3,.resident-consequence){overflow-wrap:anywhere}
 #combat-receipt{position:fixed;z-index:1000;inset:auto 12px 12px auto;width:min(410px,calc(100vw - 24px));padding:12px 15px;border:1px solid #9b824b;border-left:4px solid #d6b471;border-radius:8px;background:#182822;color:#fff0bd;box-shadow:0 6px 24px #0009;font:600 14px/1.45 system-ui,sans-serif;pointer-events:none}
@@ -1500,14 +1517,15 @@ function knownTownRoute(start,dest,isKnown){
  }
  return [];
 }
-function walkTown(dest){
+function walkTown(dest,visit=false){
  if(!inside()||s.finished||!Number.isInteger(dest)||dest<0||dest>=143)return;
+ if(dest===s.local){if(visit)openSceneBuilding();return}
  const confirmed=townPreview.at(-1)===dest;
  halt();
- if(hexDist(dest,s.local,13)===1){route=[dest];animatePath();return}
+ if(hexDist(dest,s.local,13)===1){route=[dest];animatePath(visit);return}
  const steps=knownTownRoute(s.local,dest,localKnown);
  if(!steps.length){gameToast('Нет известного пути до этой клетки.','warn');return}
- if(confirmed){route=steps;animatePath();return}
+ if(confirmed){route=steps;animatePath(visit);return}
  townPreview=steps;
  gameToast('Маршрут: '+steps.length+' шагов · '+steps.length+' сил. Нажмите на цель ещё раз.');
  draw();
@@ -1664,6 +1682,7 @@ function handOffLetter(){
  townActions();
 }
 function townPanel(){
+ if(innContext())return innSceneCard();
  if(current()?.own)return ownTownPanel();
  const t=current(),r=rooms(t).find(x=>x.loc===s.local)
  let html='<h2>'+esc(t.name)+'</h2><p>'+esc(cellSummary())+'</p>'+btn('Окружение клетки','environment()')+btn('Выйти из поселения','exitTown()')
@@ -1702,7 +1721,7 @@ function service(){
  for(let p=0;p<N;p++)if(s.tile[p]===11+k){const n=path(s.p,p).length;if(n)ways.push([n,p])}
  if(!ways.length)return alert('Поблизости ничего нет.')
  const p=ways.sort((a,b)=>a[0]-b[0])[0][1];exitTown();march(p);return}
- case 'work':s.used[key]=s.day;s.gold+=5;note('Смена в таверне · +5 монет');waitDay(true);return
+ case 'work':innVisit('work');return
  case 'trade':if(s.bag.some((n,i)=>n<v[i+4]))return alert('Не хватает ресурсов.')
  for(let i=0;i<3;i++)s.bag[i]-=v[4+i]
  s.gold+=v[7];s.rep+=v[8]||0;msg=r.name+' · +'+v[7]+' монет, доверие +'+(v[8]||0);break
@@ -2675,7 +2694,7 @@ function startCameraPan(dx,dy){
  cameraFrameId=requestAnimationFrame(frame)
 }
 function stopCameraPan(){if(cameraFrameId)cancelAnimationFrame(cameraFrameId);cameraFrameId=0;cameraShiftX=0;cameraShiftY=0}
-function animatePath(){
+function animatePath(visit=false){
  const local=inside()
  function start(){
   if(!route.length||s.finished||inside()!==local)return halt()
@@ -2691,7 +2710,7 @@ function animatePath(){
    anim=null
    const ok=local?stride(b,true):move(b)
    if(!ok||!route.length||(!local&&(s.trek.encounter||(s.duo?!left():s.time%32===0))))halt()
-   render();if(local&&!route.length)arrive()
+   render();if(visit&&ok&&!route.length)openSceneBuilding()
    if(route.length)start()
   }
   frameId=requestAnimationFrame(frame)
@@ -3127,6 +3146,7 @@ function arrive(j=-1,speech=''){
  if(!inside()||s.finished)return
  const t=current(),r=rooms(t).find(x=>x.loc===s.local)
  if(!r||r.id===15)return
+ if(r.id===5&&j<0)return innVisit()
  const guests=t.folk.filter(n=>n.at===r.id)
  const n=j>=0?t.folk[j]:phase()===3?null:guests[0]
  const v=venues[r.id]
@@ -4101,7 +4121,7 @@ function forage(){
  if(s.finished||left()<8||k.found===s.day||current())return
  k.found=s.day;k.food+=s.hero.knows(6)?2:1;tick(8);render();camp()
 }
-function sleepNow(fire,bed){
+function sleepNow(fire,bed,untilMorning=false){
  if(s.trek.encounter?.fight){gameToast('Нельзя отдыхать во время схватки.','warn');return}
  if(s.finished||fire&&!s.bag[0]&&!campStructureBuilt('hearth')||bed&&(s.gold<2||(!current()&&s.tile[s.p]!==15)))return
  const t=s.trek,v=forecast(fire,bed)
@@ -4116,7 +4136,9 @@ function sleepNow(fire,bed){
  if(v<0){vit.stamina=Math.max(0,vit.stamina-12);vit.wake=Math.max(0,vit.wake-10)}
  if(v>=15&&t.wound){t.wound--;vit.injuries.shift()}
  note(s.hero.name+' · '+(v>0?'удалось отдохнуть':v<0?'сон на холоде отнял силы':'сон не восстановил силы'))
- modal.close();endTurn()
+ modal.close();
+ if(untilMorning&&!s.duo){advanceWorld(128-s.time);render();return}
+ endTurn()
 }
 
 const board=$('map'),ctx=board.getContext('2d'),art=new Image(),heroMapArt=new Image()
@@ -4138,8 +4160,8 @@ function draw(){
  cameraOriginReady=true
  hexBoard(nx,ny,32)
  ctx.save();ctx.translate(cameraShiftX,cameraShiftY)
- const fieldMarks=new Set([8,9,10,11,12,13,14,16,20,21,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]);
- const sprite=(i,x,y,p=s.p)=>fieldMarks.has(i)?paintMapMark(i,x,y-4,32,visualHash((p+1)^Math.imul(s.seed||17,17837))):ctx.drawImage(art,i%8*32,Math.floor(i/8)*36,32,36,x,y-4,32,36)
+ const fieldMarks=new Set([8,9,10,11,12,13,14,15,16,20,21,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]);
+ const sprite=(i,x,y,p=s.p)=>fieldMarks.has(i)?paintMapMark(i===15?39:i,x,y-4,32,visualHash((p+1)^Math.imul(s.seed||17,17837))):ctx.drawImage(art,i%8*32,Math.floor(i/8)*36,32,36,x,y-4,32,36)
  const target=quest()[0]
  const labels=[];
  for(let layer=0;layer<2;layer++)for(let j=-2;j<ny+2;j++)for(let i=-2;i<nx+2;i++){
@@ -4170,7 +4192,7 @@ function draw(){
  $('zoom').textContent=full?'К герою':'Весь мир'
 }
 function halt(){if(frameId)cancelAnimationFrame(frameId);frameId=0;anim=null;route=[];townPreview=[];draw()}
-function march(p){
+function march(p,visit=false){
  halt();if(s.finished)return;
  if(inside()){exitTown();if(inside())return}
  if(p===s.p){if(current())enter();else if(campSite()?.charter)enterOwnTown();else if(campSite()?.hall)council();return}
@@ -4179,15 +4201,15 @@ function march(p){
   s.navTarget=p;draw();save();return
  }
  if(!free(p)){$('hint').textContent='Клетка непроходима';return}
- route=[p];animatePath()
+ route=[p];animatePath(visit)
 }
 function cell(ev){
  const r=board.getBoundingClientRect(),scale=Math.min(r.width/mapWidth,r.height/mapHeight)
  const x=(ev.clientX-r.left-r.width/2)/scale+mapWidth/2,y=(ev.clientY-r.top-r.height/2)/scale+mapHeight/2
  return hexPick(x,y,inside())
 }
-board.onclick=e=>{if(inside()){const p=cell(e);if(p>=0)walkTown(p);return}
- const t=cell(e);if(t<0||t>=N)return;if(t===s.p&&current())return enter();if(s.tile[t]===21){$('hint').textContent='Мост разрушен. Подойдите к берегу и восстановите его.'}else if(near(s.p).includes(t)){march(t)}else march(t)}
+board.onclick=e=>{if(inside()){const p=cell(e);if(p>=0)walkTown(p,true);return}
+ const t=cell(e);if(t<0||t>=N)return;if(t===s.p&&current())return enter();if(t===s.p&&s.tile[t]===15)return innVisit();if(s.tile[t]===21){$('hint').textContent='Мост разрушен. Подойдите к берегу и восстановите его.'}else march(t,s.tile[t]===15)}
 let lastHoverCell=-1;
 board.onmouseleave=()=>{lastHoverCell=-1};
 board.onmousemove=e=>{if(inside())return;
@@ -4380,8 +4402,8 @@ function transact(cmd,k){
  }else if(cmd==='mill'&&s.tile[s.p]===17&&s.bag[0]>=2&&s.bag[1]&&!s.flags.includes(s.p)){
   s.bag[0]-=2;s.bag[1]--;s.flags.push(s.p);s.orders++
   s.cities.find(o=>o.p+2===s.p).mills++;note('При мельнице открыта лесопилка. Город получает древесину на рассвете.')
- }else if(cmd==='rest'&&s.tile[s.p]===15&&s.gold>=2){sleepNow(false,true);return}
- else if(cmd==='work'&&s.tile[s.p]===15){s.gold+=3;note('Работа во дворе принесла три монеты.');waitDay(true);return}
+ }else if(cmd==='rest'&&innContext()){innVisit('room');return}
+ else if(cmd==='work'&&innContext()){innVisit('work');return}
  else return
  tick();render()
 }
@@ -4415,12 +4437,92 @@ function towerDetails(){
  box('Дозорная башня · действия','<p>Здесь можно подняться для разведки или осмотреть нижний ярус. Действия тратят очки хода. Выберите кнопку в панели справа либо в этом окне.</p>'+btn('Подняться','towerClimb()')+btn('Осмотреть','towerInspect()'));
 }
 function approachTower(p){if(!near(s.p).includes(p)||s.tile[p]!==16)return; march(p)}
+// Inn interactions use the existing time, fatigue and shared turn rules.
+function innContext(){
+ if(!inside())return s.tile[s.p]===15?{name:'Постоялый двор',host:'Трактирщик',pay:3,key:s.p+'_inn'}:null;
+ const town=current();
+ if(!town||town.own||!rooms(town).some(r=>r.id===5&&r.loc===s.local))return null;
+ const keeper=town.folk.find(n=>n.job===5&&n.at===5);
+ return {name:'Таверна · '+town.name,host:keeper?.name||'Дежурный трактирщик',pay:5,key:s.p+'_5'};
+}
+function openSceneBuilding(){
+ if(innContext())return innVisit();
+ if(inside()&&current()){
+  const room=rooms(current()).find(r=>r.loc===s.local);
+  if(room?.id===15)return exitTown();
+  if(room)return current().own?townActions():arrive();
+ }
+}
+function innWorkReason(inn){
+ if(s.used[inn.key]===s.day||s.duo?.worked?.[s.duo.turn]===s.day)return 'Сегодня смена уже отработана';
+ if(inside()&&left()<bill().q)return 'Не хватает сил на смену';
+ return '';
+}
+function innVisit(topic='welcome'){
+ const inn=innContext();
+ if(!inn||s.finished||combatWorldLocked())return;
+ let speech='«Входи, путник. Сапоги оставь у двери: половину перевала я уже вымел. За сухой постелью пришёл или ищешь работу?»';
+ let choices=btn('Спросить о работе',"innVisit('work')")+btn('Узнать о комнате',"innVisit('room')",true,true);
+ if(topic==='work'){
+  const reason=innWorkReason(inn);
+  speech=reason?'«На сегодня хватит. Бочки перенесены, а пол почти виден. Загляни завтра».':'«Переставь бочки и помоги на кухне. Хлеб обещать не стану: вчера с ним не справилась даже печь».';
+  choices='<p>'+(s.duo?'Смена завершает ход этого героя.':'Смена займёт остаток дня, до утра.')+' Оплата '+inn.pay+' мон.</p>'+
+   btn(reason||'Взяться за смену · +'+inn.pay+' мон.','innWork()',!reason,true,reason);
+ }
+ if(topic==='room'){
+  const recovery=forecast(false,true);
+  const until=s.duo?'до передачи хода':['до полудня','до вечера','до утра','до утра'][phase()];
+  speech='«Наверху сухая комната. Одеяло тяжёлое, сквозняка нет. Тебе бы сперва поесть, если желудок пустой: на голодный сон даже перина не поможет».';
+  choices='<p class="inn-forecast"><strong>Тёплая комната и сухая постель</strong><br>Отдых '+until+
+   '<br>Прогноз восстановления: до '+Math.max(0,recovery)+' ед. усталости, '+Math.max(0,recovery)*3+' сил и бодрости.'+
+   (recovery>=15?' Хороший сон помогает восстановить здоровье и облегчить ранения.':' Голод и ранения снижают восстановление.')+'</p>'+
+   btn('Снять комнату · 2 мон.','innRest()',s.gold>=2,true,'Не хватает монет');
+ }
+ box(inn.name,'<div class="inn-dialog"><div class="inn-dialog-art">'+innArtwork()+'</div><section><h3>'+esc(inn.host)+'</h3><p>'+speech+'</p><div class="inn-actions">'+choices+
+  (topic==='welcome'?btn('Осмотреть двор','environment()'):btn('Вернуться к разговору','innVisit()'))+'</div></section></div>');
+}
+function innWork(){
+ const inn=innContext();
+ if(!inn||s.finished||combatWorldLocked()||innWorkReason(inn))return;
+ s.used[inn.key]=s.day;s.gold+=inn.pay;
+ note('Смена у трактирщика · +'+inn.pay+' мон.');
+ if(modal.open)modal.close();
+ waitDay(true);
+}
+function innRest(){
+ if(!innContext()||s.finished||combatWorldLocked()||s.gold<2)return;
+ sleepNow(false,true,phase()>=2);
+}
+function innSceneCard(){
+ const inn=innContext();
+ return inn?'<div class="inn-scene-card"><button type="button" class="inn-building" onclick="innVisit()" aria-label="Войти: '+esc(inn.name)+'">'+
+  innArtwork()+'<strong>'+esc(inn.name)+'</strong></button></div>':'';
+}
+function innArtwork(){
+ return '<svg class="inn-art" viewBox="0 0 280 185" aria-hidden="true">' +
+ '<ellipse cx="145" cy="159" rx="121" ry="17" fill="#141725" opacity=".8"/>'+
+ '<path d="M37 85l102-21 99 22v63l-95 16-106-21z" fill="#bd946b" stroke="#382731" stroke-width="4"/>'+
+ '<path d="m143 84 95 2v63l-95 16z" fill="#876350"/>'+
+ '<path d="m177 49 1-30 20-5 5 35-12 8z" fill="#8a6d69" stroke="#332433" stroke-width="4"/>'+
+ '<path d="M23 90 91 30l105 12 62 46-116 5-49-33-45 33z" fill="#79404b" stroke="#3b2637" stroke-width="5"/>'+
+ '<path d="m91 30 51 60 116-2-62-46z" fill="#a75b5d"/>'+
+ '<path d="m104 44 108 12m-97 0 111 11m-100 0 115 12" fill="none" stroke="#e39578" stroke-opacity=".48" stroke-width="3"/>'+
+ '<path d="m45 94 98-5v73m-98-22 98 22 91-16m-186-5 42-49m41 64-34-65m62 1 32 61m-2-57-32 64m66-63 2 50" fill="none" stroke="#563945" stroke-width="5"/>'+
+ '<path d="M75 151v-37q12-21 29 0v42z" fill="#51303b" stroke="#352330" stroke-width="3"/>'+
+ '<path d="M58 110h12v17H58zm60 1h14v19h-14zm43 2h13v17h-13zm41-6h17v18h-17z" fill="#ffd68a" stroke="#563847" stroke-width="3"/>'+
+ '<path d="M64 110v17m61-16v19m43-17v17m42-23v18" stroke="#906052" stroke-width="2"/>'+
+ '<path d="M111 104h14v7h-14z" fill="#f3b35f"/><path d="M114 99h10" stroke="#332330" stroke-width="3"/>'+
+ '<path d="M107 154l-34-6-15 10 54 11 18-9z" fill="#a98c77"/>'+
+ '<path d="M55 96v28m0-24h-16v18h16" fill="#643943" stroke="#382631" stroke-width="3"/>'+
+ '<path d="M44 104h7l-2 7h-3z" fill="#f2bc71"/></svg>';
+}
 function contextHere(){
  if(inside())return '';
  if(isWatchtower())return towerPanel();
  if(campSite()?.charter)return '<h3>'+esc(campSite().charter.name)+'</h3>'+btn('Войти в свою общину','enterOwnTown()',true,true)+btn('Совет общины','council()');
  if(current())return '<h3>'+esc(current().name)+'</h3><p>Вы на территории поселения. Откройте локальную карту, чтобы исследовать улицы и здания.</p><div class="context-actions">'+btn('Войти в поселение','enter()',true,true)+btn('Осмотреть окружение','environment()')+'</div>';
- if(!s.finished&&[15,17].includes(s.tile[s.p]))return nearby()+btn('Осмотреть','environment()');
+ if(!s.finished&&s.tile[s.p]===15)return innSceneCard();
+ if(!s.finished&&s.tile[s.p]===17)return nearby()+btn('Осмотреть','environment()');
  if(s.sites[s.p])return '<h3>'+esc(s.sites[s.p])+'</h3>'+btn('Осмотреть','environment()');
  const towers=near(s.p).filter(p=>s.tile[p]===16);
  if(towers.length)return '<h3>Рядом: дозорная башня</h3><p>Подойдите к башне на соседней клетке, чтобы подняться или осмотреть её.</p>'+btn('Подойти к башне','approachTower('+towers[0]+')',true,true);
@@ -4439,7 +4541,7 @@ function nearby(nested=false){
    html+=available.map((o,j)=>'<details'+(j===0?' open':'')+'><summary>'+esc(o.title)+' · '+goods[o.item]+' ×'+o.qty+' · '+o.pay+' мон.</summary><p>'+esc(o.intro)+'</p><small>В сумке: '+s.bag[o.item]+' из '+o.qty+'</small>'+btn('Сдать поручение · +'+o.pay+' мон.',"transact('deliver',"+JSON.stringify(o.id).replace(/"/g,'&quot;')+')',s.bag[o.item]>=o.qty)+'</details>').join('')
   }else html+='<p>Все поручения этого города выполнены.</p>'
  }
- if(s.tile[s.p]===15)html+=btn('Работать до утра · +3 монеты',"transact('work')")+btn('Ночлег на фазу · 2 монеты',"transact('rest')",s.gold>=2)
+ if(innContext())html+=innSceneCard()
  if(s.tile[s.p]===17)html+=s.flags.includes(s.p)?'Лесопилка работает.':btn('Построить лесопилку · 2 леса, 1 руда',"transact('mill')",s.bag[0]>=2&&s.bag[1]&&left()>=bill().q,true,'Нужны 2 леса, 1 руда и '+fmt(bill().q)+' ОХ')
  if(nearBridge())html+=btn('Восстановить мост · 2 леса, 1 руда',"transact('repair')",s.bag[0]>=2&&s.bag[1],true)
  const here=s.npcs.filter(n=>n.p===s.p&&!n.arrest)
@@ -4493,8 +4595,18 @@ function heroVitals(){
 const worldObjectNames={stump:'Старый пень',altar:'Заброшенный алтарь',table:'Прилавок торговца',crate:'Забытый ящик',ground:'Земля'};
 function worldContainers(){const k=survival();if(!k.worldContainers||typeof k.worldContainers!=='object')k.worldContainers={};return k.worldContainers}
 function worldHash(p,salt=0){let v=(Math.imul(p+31,2654435761)^Math.imul((s.seed||1)+salt,2246822519))>>>0;v^=v>>>16;v=Math.imul(v,2246822519);return (v^(v>>>13))>>>0}
-function objectAt(p=s.p){const t=current(),cell=inside()?s.local:0,v=worldHash(p,cell+17);if(t){const r=rooms(t).find(x=>x.loc===cell);if(r)return [{id:'table',name:'Прилавок · '+r.name,owner:'merchant',risk:0,cap:15},{id:'crate',name:'Ящик · '+r.name,owner:'town',risk:0,cap:25}];if(cell%13===0||cell%13===12)return [{id:'stump',name:'Старый пень у ограды',owner:'none',risk:0,cap:8}];return v%5===0?[{id:'crate',name:'Брошенная корзина',owner:'none',risk:0,cap:12}]:v%3===0?[{id:'stump',name:'Пень у дороги',owner:'none',risk:0,cap:8}]:[]} return v%11===0?[{id:'altar',name:'Каменный алтарь',owner:'shrine',risk:1,cap:12}]:v%3===0?[{id:'stump',name:'Старый пень',owner:'none',risk:0,cap:8}]:[{id:'crate',name:'Заброшенный ящик',owner:'none',risk:0,cap:12}]}
-function getObject(id){const obj=objectAt().find(x=>x.id===id);if(!obj)return null;const store=worldContainers(),key=s.p+':'+(inside()?'local:'+s.local+':':'')+id;if(!store[key]){const v=worldHash(s.p,id.length*31+(inside()?s.local:0)),items={};if(id==='stump'){if(v%4!==0)items.berries=1+v%3;if(v%5===0)items.herb=1}else if(id==='altar'){items.stone=1;items.scrap=1+v%2}else if(id==='table'){items.herb=2;items.rope=1;items.bandage=2;items.berries=3}else if(id==='crate'){items.fiber=1+v%3;if(v%2===0)items.scrap=1}store[key]={items,hidden:id==='stump'&&v%2===0?{herb:1}:id==='altar'?{stone:1}:id==='crate'&&v%3===0?{scrap:1}:{},inspected:false,trap:id==='altar'&&v%3!==0,disarmed:false,owner:obj.owner,cap:obj.cap}}return {obj,data:store[key]}}
+function baseWorldObjects(p=s.p){const t=current(),cell=inside()?s.local:0,v=worldHash(p,cell+17);if(t){const r=rooms(t).find(x=>x.loc===cell);if(r)return [{id:'table',name:'Прилавок · '+r.name,owner:'merchant',risk:0,cap:15},{id:'crate',name:'Ящик · '+r.name,owner:'town',risk:0,cap:25}];if(cell%13===0||cell%13===12)return [{id:'stump',name:'Старый пень у ограды',owner:'none',risk:0,cap:8}];return v%5===0?[{id:'crate',name:'Брошенная корзина',owner:'none',risk:0,cap:12}]:v%3===0?[{id:'stump',name:'Пень у дороги',owner:'none',risk:0,cap:8}]:[]} return v%11===0?[{id:'altar',name:'Каменный алтарь',owner:'shrine',risk:1,cap:12}]:v%3===0?[{id:'stump',name:'Старый пень',owner:'none',risk:0,cap:8}]:[{id:'crate',name:'Заброшенный ящик',owner:'none',risk:0,cap:12}]}
+function objectAt(p=s.p){
+ const objects=baseWorldObjects(p);
+ if(inside()||current())return objects;
+ const tile=s.tile[p],slopes=near(p).filter(n=>s.tile[n]===10).length;
+ const feature=[8,9,17].includes(tile)?{id:'tree',name:'Старая ель'}:
+  slopes>=2?{id:'ravine',name:'Край ущелья'}:
+  tile===10||slopes?{id:'rock',name:'Каменная осыпь'}:null;
+ if(feature)objects.push({...feature,owner:'none',risk:0,cap:8});
+ return objects;
+}
+function getObject(id){const obj=objectAt().find(x=>x.id===id);if(!obj)return null;const store=worldContainers(),key=s.p+':'+(inside()?'local:'+s.local+':':'')+id;if(!store[key]){const v=worldHash(s.p,id.length*31+(inside()?s.local:0)),items={};if(id==='stump'){if(v%4!==0)items.berries=1+v%3;if(v%5===0)items.herb=1}else if(id==='altar'){items.stone=1;items.scrap=1+v%2}else if(id==='table'){items.herb=2;items.rope=1;items.bandage=2;items.berries=3}else if(id==='crate'){items.fiber=1+v%3;if(v%2===0)items.scrap=1}else if(id==='tree'){items.branch=1+v%2}else if(id==='rock'){items.stone=1+v%2}else if(id==='ravine'){items.stone=1;if(v%2===0)items.scrap=1}store[key]={items,hidden:id==='stump'&&v%2===0?{herb:1}:id==='altar'?{stone:1}:id==='crate'&&v%3===0?{scrap:1}:{},inspected:false,trap:id==='altar'&&v%3!==0,disarmed:false,owner:obj.owner,cap:obj.cap}}return {obj,data:store[key]}}
 function objectWeight(items){return Object.entries(items).reduce((a,[id,n])=>a+(craftWeights[id]||0)*n,0)}
 // Moving an item between a world container and the pack costs one quarter-hour.
 // Inspection and theft use the normal action cost. Pack/ground/stash transfers stay free.
@@ -4507,6 +4619,12 @@ function containerContents(items,cb,allowed){const ids=Object.keys(craftItems).f
 // Illustrated scene is derived only from the current world state; no new save fields.
 function envArtwork(id){
  const art={
+ marketBuilding:'<ellipse cx="100" cy="146" rx="89" ry="12" fill="#222232"/><path d="M37 69h126v73H37z" fill="#a88363" stroke="#382936" stroke-width="4"/><path d="m23 68 20-26h116l20 26-9 13H31z" fill="#a75b5a" stroke="#402e3d" stroke-width="4"/><path d="M56 42h19L69 81H48zm41 0h19l4 39H96zm39 0h18l18 37h-21z" fill="#f3d09a"/><path d="M45 75v62m111-61v61M53 109h96v25H53z" fill="#6c473c" stroke="#442e32" stroke-width="5"/><path d="M61 102h20m10 0h17m13-3h17" stroke="#e0b371" stroke-width="7"/>',
+ gateBuilding:'<ellipse cx="100" cy="145" rx="82" ry="12" fill="#222232"/><path d="M31 143V53h39v33h61V53h39v90h-56v-26q-14-26-28 0v26z" fill="#968f8c" stroke="#443d4a" stroke-width="5"/><path d="m20 58 30-28 31 28H20zm100 0 30-28 31 28z" fill="#78515c" stroke="#4a3544" stroke-width="4"/><path d="M40 77h20m-29 34h35m75-34h20m-27 35h36m-94-12h47" stroke="#c0ac91" stroke-width="4"/><path d="M86 132v-15q14-26 28 0v15" fill="#322633"/>',
+ tree:'<ellipse cx="100" cy="145" rx="72" ry="12" fill="#222c2d"/><path d="M92 150l3-43 12-1 6 44z" fill="#835b46" stroke="#382f31" stroke-width="4"/><path d="M100 8l28 47h-13l29 42h-15l29 35-54 4-61-4 29-34H56l29-43H72z" fill="#335047" stroke="#263539" stroke-width="4"/><path d="m99 15-15 38h15L74 96h22l-24 34 31 1 11-27-13-1 14-22-9-1 9-21z" fill="#5c806c"/><path d="m78 129 16-10m23-38 15 13" fill="none" stroke="#a9ac79" stroke-width="3"/>',
+ rock:'<ellipse cx="99" cy="141" rx="80" ry="14" fill="#282d35"/><path d="M28 140 49 87 76 48l69 8 38 63-28 25-74 6z" fill="#656b78" stroke="#393947" stroke-width="5"/><path d="m49 87 27-39 69 8-27 53-37 41z" fill="#a2a3a4"/><path d="m95 74 40 14-19 20 24 30" fill="none" stroke="#414553" stroke-width="4"/><path d="M47 132l15-14 27 9" fill="none" stroke="#b8aa78" stroke-width="5"/>',
+ ravine:'<path d="M16 139 42 46 92 32 77 93 92 151zM111 153l25-87-21-46 57 21 21 102z" fill="#666173" stroke="#302a39" stroke-width="5"/><path d="m92 32-15 61 15 58 19 2 25-87-21-46z" fill="#252436"/><path d="m95 145 14-21 7-25 11-28" fill="none" stroke="#719a9f" stroke-width="5"/><path d="m24 115 56-17m51-36 47 12m-146 49 45-10m49-20 58 23" stroke="#b4a094" stroke-width="3" opacity=".8"/>',
+ building:'<ellipse cx="102" cy="142" rx="78" ry="14" fill="#1c1d2c"/><path d="M37 78h128v63H37z" fill="#bb9769" stroke="#40303b" stroke-width="5"/><path d="M25 81 66 44l77-8 39 45z" fill="#755063" stroke="#382838" stroke-width="5"/><path d="M44 83v56m112-56v56m-109-4 37-52m27 50 42-49" fill="none" stroke="#63444a" stroke-width="4"/><path d="M84 141v-32q13-19 28 0v32" fill="#503440"/><path d="M55 105h18v20H55zm72 0h18v20h-18z" fill="#f3c878" stroke="#573d40" stroke-width="3"/>',
  stump:'<ellipse cx="100" cy="141" rx="79" ry="19" fill="#15251a" opacity=".7"/><path d="M65 142 L69 66 Q100 47 131 66 L136 142 Q101 158 65 142Z" fill="#75523b" stroke="#352b27" stroke-width="4"/><path d="M69 65 Q101 42 132 65 Q124 85 101 86 Q77 85 69 65" fill="#ad8560" stroke="#4c352b" stroke-width="5"/><ellipse class="env-stump-ring" cx="101" cy="65" rx="19" ry="9" fill="none" stroke="#654630" stroke-width="3"/><path d="M86 96v33m26-31v34" stroke="#4d3529" stroke-width="4"/><path d="M53 137q-20-23-36-5m117 2q28-25 45-5" fill="none" stroke="#607b43" stroke-width="7"/>',
  crate:'<ellipse cx="100" cy="145" rx="79" ry="17" fill="#15251a" opacity=".65"/><path d="M44 60 L154 54 L159 136 L47 143Z" fill="#86613e" stroke="#34291f" stroke-width="6"/><path d="M47 70l110 57m-1-63L49 132" stroke="#d1a46b" stroke-width="10"/><path d="M47 142l112-7" stroke="#3d3025" stroke-width="7"/><g class="env-crate-lid"><path d="M39 59 L156 53 L163 68 L43 74Z" fill="#9c744b" stroke="#352a21" stroke-width="5"/><path d="M42 64l112-8" stroke="#d5a976" stroke-width="5"/></g><path d="M62 61v76m75-78v77" stroke="#503a29" stroke-width="6"/><circle cx="64" cy="77" r="3" fill="#f2d9a1"/><circle cx="135" cy="125" r="3" fill="#f2d9a1"/>',
  altar:'<ellipse cx="100" cy="148" rx="80" ry="15" fill="#15251a" opacity=".7"/><path d="M35 118 L165 118 L176 146 L23 146Z" fill="#555e62" stroke="#252c31" stroke-width="5"/><path d="M49 66 L151 66 L143 123 L57 123Z" fill="#78868a" stroke="#343c42" stroke-width="5"/><path d="M35 63 L165 63 L156 78 L45 78Z" fill="#a3a7a1" stroke="#343c42" stroke-width="4"/><path d="M100 82l12 18-12 17-12-17Z" fill="#c9a66c" stroke="#f3dca0" stroke-width="2"/><circle class="env-altar-glow" cx="100" cy="96" r="32" fill="#f0d48b" opacity=".15"/><path d="M100 35v26m-13-13h26" stroke="#e4d29a" stroke-width="4"/>',
@@ -4555,7 +4673,7 @@ function envSceneWeather(){
 function envLandscape(){
  const terrain=envTerrain(),night=phase()===3,variation=envSceneVariation();
  const scenery={
-  town:'<span class="env-house h1"></span><span class="env-house h2"></span><span class="env-house h3"></span><span class="env-detail env-lantern"></span>',
+  town:'<span class="env-town-facade" aria-hidden="true">'+envArtwork('building')+'</span><span class="env-town-facade" aria-hidden="true">'+envArtwork('gateBuilding')+'</span><span class="env-detail env-lantern"></span>',
   forest:'<span class="env-tree t1"></span><span class="env-tree t2"></span><span class="env-tree t3"></span><span class="env-tree t4"></span><span class="env-detail env-fern"></span>',
   road:'<span class="env-tree t1"></span><span class="env-tree t3"></span><span class="env-detail env-signpost"></span><span class="env-detail env-road"></span>',
   ruins:'<span class="env-detail env-ruin r1"></span><span class="env-detail env-ruin r2"></span><span class="env-detail env-arch"></span>',
@@ -4570,10 +4688,21 @@ function envLoot(items,action,allowed=true){
  return ids.length?'<div class="env-loot-grid">'+ids.map(id=>'<div class="env-loot"><span class="env-loot-icon">'+(craftIcons[id]||'◆')+'</span><div><b>'+esc(craftItems[id])+'</b><small>×'+items[id]+' · '+((craftWeights[id]||0)*items[id]).toFixed(1)+' кг</small></div>'+btn(action==='objectTake'?'Взять':'Подобрать',action+"('"+id+"')",allowed&&roomFor(id))+'</div>').join('')+'</div>':'<div class="env-quiet">Ничего не видно.</div>';
 }
 function envSceneObjects(){
- const os=objectAt(),count=os.length;
- return os.map((o,i)=>{
-  const x=getObject(o.id),num=Object.values(x.data.items).reduce((a,n)=>a+n,0),pos=count===1?41:10+(i*66/(count-1));
-  return '<button class="env-stage-prop" style="--scene-x:'+pos+'%" onclick="openObject(\''+o.id+'\')" title="'+esc(o.name)+'" aria-label="Исследовать '+esc(o.name)+'">'+envArtwork(o.id)+'<span class="env-stage-prop-label">'+esc(o.name)+' · '+(x.data.inspected?num+' шт.':'?')+'</span></button>';
+ const os=objectAt(),inn=innContext();
+ const room=inside()&&current()?rooms(current()).find(r=>r.loc===s.local):null;
+ const props=[];
+ if(inn||room){
+  const art=inn?innArtwork():envArtwork(({0:'marketBuilding',15:'gateBuilding'})[room.id]||'building');
+  props.push({name:inn?.name||room.name,art,action:'openSceneBuilding()'});
+ }
+ for(const o of os){
+  const x=getObject(o.id);
+  props.push({name:o.name,art:envArtwork(o.id),action:"openObject('"+o.id+"')",status:x.data.inspected?'Осмотрено':'Осмотреть'});
+ }
+ return props.map((prop,i)=>{
+  const position=props.length===1?37:8+i*62/(props.length-1);
+  return '<button class="env-stage-prop" style="--scene-x:'+position+'%" onclick="'+prop.action+'" aria-label="'+esc(prop.name)+'">'+
+   prop.art+'<span class="env-stage-prop-label">'+esc(prop.name)+(prop.status?' · '+prop.status:'')+'</span></button>';
  }).join('');
 }
 function envSceneGround(){
@@ -4592,7 +4721,7 @@ function envObjectVisibleItems(x){
  }).join('');
 }
 let activeObject='',activeObjectState=null;
-function objectNeedsInspection(x){return x.obj.id==='crate'&&!x.data.inspected}
+function objectNeedsInspection(x){return x.obj.id!=='table'&&!x.data.inspected}
 function selectObject(x){activeObject=x.obj.id;activeObjectState=x.data}
 function selectedObject(){
  const x=getObject(activeObject);
@@ -4621,7 +4750,7 @@ function openObject(id){
  const x=getObject(id);if(!x||s.finished)return;selectObject(x);
  const d=x.data,o=x.obj,owned=o.owner!=='none',cost=bill().q,visible=envObjectVisibleItems(x),closed=objectNeedsInspection(x);
  const inspect=btn(d.inspected?'Уже осмотрено':'Осмотреть · '+fmt(cost)+' ОХ',"inspectObject('"+id+"')",!d.inspected&&left()>=cost);
- box(o.name,'<div class="env-panel"><div class="env-object-visual '+(d.inspected?'is-open':'')+'"><div class="env-object-stage-label">'+(closed?'Ящик закрыт':d.inspected?(id==='crate'?'Внутри ящика':'Осмотрено · содержимое видно'):'Не исследовано · возможны находки')+'</div><div class="env-scene-dust" aria-hidden="true"></div>'+envArtwork(o.id)+'<div class="env-object-items">'+(visible||'<span class="env-object-closed">'+(closed?'Осмотрите ящик, чтобы открыть его':d.inspected?'Предметов нет':'Пока ничего не видно')+'</span>')+'</div></div><div class="env-card-head"><div><b>'+esc(o.name)+'</b><small>'+(owned?'Чужая собственность':'Свободный доступ')+(closed?'':' · '+objectWeight(d.items).toFixed(1)+' / '+o.cap+' кг')+'</small></div></div>'+(d.trap&&!d.disarmed?'<p class="scavenge-warning">Возможна опасность при взаимодействии.</p>':'')+'<div class="env-object-tools">'+inspect+btn('Положить предмет',"objectDepositMenu('"+id+"')",!closed,false,closed?'Сначала осмотрите ящик':'')+btn('← Окружение','environment()')+'</div>'+(d.inspected?'<small class="env-scene-hint">Осмотр выполнен. Повторно тратить очки хода не нужно.</small>':'<small class="env-scene-hint">Осмотр может обнаружить скрытые предметы или ловушку.</small>')+(owned?'<p class="work-caption">Чужие вещи нельзя свободно забирать. У торговца действует оплата.</p>'+btn('Попытаться украсть · '+fmt(cost)+' ОХ',"objectSteal('"+id+"')",!closed&&left()>=cost,false,closed?'Сначала осмотрите ящик':''):'')+'</div>');
+ box(o.name,'<div class="env-panel"><div class="env-object-visual '+(d.inspected?'is-open':'')+'"><div class="env-object-stage-label">'+(closed?(id==='crate'?'Ящик закрыт':'Ещё не осмотрено'):d.inspected?(id==='crate'?'Внутри ящика':'Осмотрено · содержимое видно'):'Не исследовано · возможны находки')+'</div><div class="env-scene-dust" aria-hidden="true"></div>'+envArtwork(o.id)+'<div class="env-object-items">'+(visible||'<span class="env-object-closed">'+(closed?(id==='crate'?'Осмотрите ящик, чтобы открыть его':'Осмотрите объект, чтобы найти предметы'):d.inspected?'Предметов нет':'Пока ничего не видно')+'</span>')+'</div></div><div class="env-card-head"><div><b>'+esc(o.name)+'</b><small>'+(owned?'Чужая собственность':'Свободный доступ')+(closed?'':' · '+objectWeight(d.items).toFixed(1)+' / '+o.cap+' кг')+'</small></div></div>'+(d.trap&&!d.disarmed?'<p class="scavenge-warning">Возможна опасность при взаимодействии.</p>':'')+'<div class="env-object-tools">'+inspect+btn('Положить предмет',"objectDepositMenu('"+id+"')",!closed,false,closed?'Сначала осмотрите объект':'')+btn('← Окружение','environment()')+'</div>'+(d.inspected?'<small class="env-scene-hint">Осмотр выполнен. Повторно тратить очки хода не нужно.</small>':'<small class="env-scene-hint">Осмотр может обнаружить скрытые предметы или ловушку.</small>')+(owned?'<p class="work-caption">Чужие вещи нельзя свободно забирать. У торговца действует оплата.</p>'+btn('Попытаться украсть · '+fmt(cost)+' ОХ',"objectSteal('"+id+"')",!closed&&left()>=cost,false,closed?'Сначала осмотрите объект':''):'')+'</div>');
 }
 function inspectObject(id){const x=getObject(id);if(!x||s.finished)return;if(x.data.inspected){note('Объект уже осмотрен.');openObject(id);return}if(!afford())return;tick(bill().q);const d=x.data;d.inspected=true;for(const [item,n] of Object.entries(d.hidden)){d.items[item]=(d.items[item]||0)+n;delete d.hidden[item]}if(d.trap&&!d.disarmed)note('Осмотр обнаружил подозрительный механизм на объекте.');else note('Осмотрено: '+x.obj.name);gameToast('✦ Объект исследован','good');render();openObject(id)}
 function objectTake(id){
@@ -4779,7 +4908,9 @@ function updateFieldGuide(){
  if(!title||!s||!s.hero)return;
  const objs=objectAt(),town=current();
  const show=(icon,name,description,label,run,enabled=true,reason='')=>{mark.textContent=icon;title.textContent=name;info.textContent=enabled?description:description+' · '+reason;action.textContent=label;action.onclick=run;action.disabled=!enabled;action.title=enabled?'':reason};
- if(inside()){
+ if(innContext()){
+  show('⌂',innContext().name,'Трактирщик принимает путников, предлагает ночлег и работу.','Войти и поговорить',()=>innVisit());
+ }else if(inside()){
   const room=town&&rooms(town).find(r=>r.loc===s.local);
   const people=cellPeople();
   if(room?.id===15)show('⌂',town.name+' · ворота','Выход из поселения. Переход не расходует ОХ.','Выйти на дорогу',()=>exitTown());
