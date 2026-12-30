@@ -9,6 +9,16 @@ const stages = [...plan.matchAll(/^## (\d+)\. (.+)$/gm)];
 assert.deepEqual(stages.map(stage => Number(stage[1])), Array.from({ length: 28 }, (_, i) => i + 1));
 assert.equal(stages.slice(0, 8).length, 8, 'Expected eight original plan stages');
 assert.equal(stages.slice(8).length, 20, 'Expected twenty additional plan stages');
+assert.deepEqual(stages.slice(0, 8).map(stage => stage[2]), [
+  'Движение и подтверждение действий',
+  'Жители, портреты и диалоги',
+  'Анимация боевого хода',
+  'Сквозная приёмка',
+  'Производительность и закрытие плана',
+  'Стабильность подсказки клетки и чёткость карты',
+  'Палитра и читаемость интерфейса',
+  'Расширение навыков и уровней'
+], 'Original stage titles must remain intact');
 
 const items = [...plan.matchAll(/^- \[([ x])\] (.+)$/gm)];
 assert.equal(items.length, 60, 'Expected the planned task checklist');
