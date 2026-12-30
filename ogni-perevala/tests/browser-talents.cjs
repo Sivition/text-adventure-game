@@ -576,6 +576,22 @@ chrome.stderr.on('data',async function listener(chunk){
   for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
   assert.deepEqual(await run('[s.p,s.local,survival().resources.stone,groundHere().stone||0]'),recoveredItem);
   console.log('browser new expedition and reload OK');
+  await call('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
+  const hexClick=await run(`(()=>{
+   fresh(424242);s.hero.ready=true;titleContinue();draw();
+   const next=near(s.p).find(p=>free(p));
+   if(next===undefined)throw Error('No walkable neighbor for pointer test');
+   board.scrollIntoView({block:'center'});
+   const rect=board.getBoundingClientRect();
+   const [x,y]=hexXY(next),scale=Math.min(rect.width/mapWidth,rect.height/mapHeight);
+   return {next,x:rect.left+(rect.width-mapWidth*scale)/2+(x+16+cameraShiftX)*scale,
+    y:rect.top+(rect.height-mapHeight*scale)/2+(y+32/Math.sqrt(3)+cameraShiftY)*scale};
+  })()`);
+  assert(await run(`document.elementFromPoint(${hexClick.x},${hexClick.y})===board`),'target hex must be visible and clickable');
+  await call('Input.dispatchMouseEvent',{type:'mousePressed',x:hexClick.x,y:hexClick.y,button:'left',clickCount:1});
+  await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:hexClick.x,y:hexClick.y,button:'left',clickCount:1});
+  for(let i=0;i<80;i++){if(await run('s.p')===hexClick.next)break;await new Promise(r=>setTimeout(r,25))}
+  assert.equal(await run('s.p'),hexClick.next,'click on a visible hex moves the hero to that hex');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
   const tap=await run(`(()=>{
