@@ -15,10 +15,19 @@ chrome.stderr.on('data',async function listener(chunk){
  try{
   const [page]=await (await fetch(match[1].replace('ws:','http:')+'/json/list')).json();
   const ws=new WebSocket(page.webSocketDebuggerUrl),pending=new Map();let id=0;
-  ws.onmessage=e=>{const r=JSON.parse(e.data);if(r.id&&pending.has(r.id)){pending.get(r.id)(r);pending.delete(r.id)}};
+  const runtimeErrors=[];
+  ws.onmessage=e=>{
+   const r=JSON.parse(e.data);
+   if(r.method==='Runtime.exceptionThrown'){
+    const error=r.params.exceptionDetails;
+    runtimeErrors.push(error.exception?.description||error.text);
+   }
+   if(r.id&&pending.has(r.id)){pending.get(r.id)(r);pending.delete(r.id)}
+  };
   await new Promise(resolve=>ws.onopen=resolve);
   const call=(method,params={})=>new Promise(resolve=>{pending.set(++id,resolve);ws.send(JSON.stringify({id,method,params}))});
   const run=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(r.result.exceptionDetails.exception?.description||r.result.exceptionDetails.text);return r.result.result.value};
+  await call('Runtime.enable');
   await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
   for(let i=0;i<80;i++){if(await run('typeof fresh')==='function')break;await new Promise(r=>setTimeout(r,50))}
   const result=await run(`(()=>{
@@ -421,6 +430,7 @@ chrome.stderr.on('data',async function listener(chunk){
   for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
   assert.deepEqual(await run('[s.seed,s.p,s.hero.name,s.time,s.trek.steps]'),expedition);
   console.log('browser new expedition and reload OK');
+  assert.deepEqual(runtimeErrors,[],'Uncaught browser errors during the expedition scenarios');
   ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
