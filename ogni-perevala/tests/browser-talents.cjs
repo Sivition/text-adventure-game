@@ -298,6 +298,29 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   for(const [key,value] of Object.entries(residents))assert(value,'resident '+key);
   console.log('browser residents OK',JSON.stringify(residents));
+  const barter=await run(`(()=>{
+   fresh(42099);s.hero.ready=true;s.p=s.places[0].p;enter();
+   const person=current().folk[0];
+   s.local=rooms(current()).find(room=>room.id===person.at).loc;
+   s.gold=30;
+   const id='berries',stock=npcGoods(0),resources=survival().resources;
+   stock.visible[id]=1;
+   const startingCount=resources[id],startingCoins=stock.coins;
+   const buyPrice=npcTradePrice(person,id);
+   const sellPrice=Math.max(1,Math.floor(npcTradePrice(person,id,false)*.6));
+   const button=action=>[...modal.querySelectorAll('button')].find(node=>node.getAttribute('onclick')===action);
+   npcInventory(0);
+   button("npcBuy(0,'berries')").click();
+   const bought=stock.visible[id]===0&&resources[id]===startingCount+1&&s.gold===30-buyPrice&&stock.coins===startingCoins+buyPrice;
+   const gone=!button("npcBuy(0,'berries')");
+   button("npcSell(0,'berries')").click();
+   const sold=stock.visible[id]===1&&resources[id]===startingCount&&s.gold===30-buyPrice+sellPrice&&stock.coins===startingCoins+buyPrice-sellPrice;
+   s=JSON.parse(JSON.stringify(s));
+   const persisted=npcGoods(0).visible[id]===1&&npcGoods(0).coins===startingCoins+buyPrice-sellPrice;
+   return {bought,gone,sold,persisted};
+  })()`);
+  for(const [key,value] of Object.entries(barter))assert(value,'NPC trade '+key);
+  console.log('browser NPC trade OK');
   const companion=await run(`(()=>{
    fresh(42100);s.hero.ready=true;s.p=s.places[0].p;enter();s.gold=30;
    s.trek.team=true;delete s.trek.companion;const legacy=capacity()===36&&companionRole()==='porter';s.trek.team=false;
