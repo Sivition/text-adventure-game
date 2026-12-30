@@ -481,6 +481,10 @@ chrome.stderr.on('data',async function listener(chunk){
   assert(expedition[4]>0);
   const savedTrade=await run(`(async()=>{
    const city=s.cities[0];
+   const inhabitants=()=>s.npcs.map(({p,goal,load,done})=>[p,goal,load,done]);
+   const beforeTurns=inhabitants();
+   for(let i=0;i<4;i++)endTurn();
+   if(JSON.stringify(inhabitants())===JSON.stringify(beforeTurns))throw Error('World turns did not advance any NPC');
    const road=path(s.p,city.p);
    if(s.p!==city.p&&!road.length)throw Error('No route to the first city');
    for(const step of road){
@@ -500,11 +504,11 @@ chrome.stderr.on('data',async function listener(chunk){
    buy.click();
    if(s.gold!==50-cost||s.bag[2]!==previous+1||city.stock[2]!==0)throw Error('Market transaction did not update player and city');
    flushSave();
-   return [s.seed,s.p,s.local,s.hero.name,s.time,s.trek.steps,s.gold,s.bag[2],city.stock[2]];
+   return [s.seed,s.p,s.local,s.hero.name,s.time,s.trek.steps,s.gold,s.bag[2],city.stock[2],inhabitants()];
   })()`);
   await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
   for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
-  assert.deepEqual(await run('[s.seed,s.p,s.local,s.hero.name,s.time,s.trek.steps,s.gold,s.bag[2],s.cities[0].stock[2]]'),savedTrade);
+  assert.deepEqual(await run('[s.seed,s.p,s.local,s.hero.name,s.time,s.trek.steps,s.gold,s.bag[2],s.cities[0].stock[2],s.npcs.map(({p,goal,load,done})=>[p,goal,load,done])]'),savedTrade);
   assert.deepEqual(await run("[level,Number(document.querySelector('input[oninput^=volume]').value),musicEnabled]"),[33,33,false]);
   console.log('browser new expedition and reload OK');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
