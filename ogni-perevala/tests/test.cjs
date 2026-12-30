@@ -1,5 +1,13 @@
+const assert=require('node:assert/strict')
 const h=require('fs').readFileSync(process.argv[2],'utf8').replace(/\r\n/g,'\n')
-for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(m[1])
+const declarations=new Set()
+for(const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)){
+ new Function(m[1])
+ for(const [,name] of m[1].matchAll(/^(?:async )?function ([A-Za-z_$][\w$]*)\(/gm)){
+  assert(!declarations.has(name), 'Duplicate top-level function: '+name)
+  declarations.add(name)
+ }
+}
 const part=(a,b)=>h.slice(h.indexOf(a),h.indexOf(b,h.indexOf(a)))
 let press,local,s={},anim=false,blocked=false
 const addEventListener=(_,f)=>press=code=>f({code,preventDefault(){}}),inside=()=>local,$=()=>({hidden:true,open:blocked}),free=()=>true,march=p=>s.p=p,walkTown=p=>s.local=p,gameToast=()=>{}
