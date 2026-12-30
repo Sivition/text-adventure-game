@@ -30,6 +30,22 @@ chrome.stderr.on('data',async function listener(chunk){
   await call('Runtime.enable');
   await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
   for(let i=0;i<80;i++){if(await run('typeof fresh')==='function')break;await new Promise(r=>setTimeout(r,50))}
+  const worlds=await run(`[1,42,424242,99999999,42].map(seed=>{
+   fresh(seed);
+   return {seed:s.seed,cells:s.land.length,objects:s.tile.length,cities:s.cities.map(city=>city.p),
+    inhabitants:s.npcs.length,map:JSON.stringify([s.land,s.tile,s.sites]),valid:validSaveForLoad(JSON.parse(JSON.stringify(s)))};
+  })`);
+  assert.deepEqual(worlds.at(-1),worlds[1],'the same seed must recreate the same world');
+  assert.equal(new Set(worlds.map(world=>world.map)).size,4,'different seeds must yield different maps');
+  for(const world of worlds){
+   assert.equal(world.cells,875);
+   assert.equal(world.objects,875);
+   assert.equal(world.inhabitants,8);
+   assert.equal(new Set(world.cities).size,4);
+   assert(world.cities.every(p=>Number.isInteger(p)&&p>=0&&p<world.cells));
+   assert(world.valid,'generated world must be valid after JSON serialization');
+  }
+  console.log('browser seed generation OK');
   const result=await run(`(()=>{
    const check=(ok,message)=>{if(!ok)throw Error(message)};
    localStorage.clear();fresh(42084);s.hero.ready=true;
