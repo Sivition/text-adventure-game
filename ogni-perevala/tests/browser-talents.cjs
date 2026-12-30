@@ -412,22 +412,28 @@ chrome.stderr.on('data',async function listener(chunk){
   for(const [width,height] of [[390,844],[844,390],[1920,1080]]){
   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
   const contrast=await run(`(()=>{
-   const rgb=value=>{const m=value.match(/[\\d.]+/g)||[];return m.slice(0,3).map(Number)};
+   const channels=value=>(value.match(/[\\d.]+/g)||[]).map(Number);
+   const rgb=value=>channels(value).slice(0,3);
    const luminance=color=>{const c=rgb(color).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
    const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
    const composite=(fg,bg,alpha)=>{const a=rgb(fg),b=rgb(bg);return 'rgb('+a.map((v,i)=>Math.round(v*alpha+b[i]*(1-alpha))).join(', ')+')'};
    const sample=(name,node)=>{
     const fg=getComputedStyle(node).color;
-    let backgrounds,alpha=1;
+    const layers=[];
+    let alpha=1;
     for(let n=node;n&&n!==document.documentElement;n=n.parentElement){
      const style=getComputedStyle(n);
      alpha*=Number(style.opacity);
-     if(backgrounds)continue;
-     const stops=style.backgroundImage.match(/rgb\\([^)]*\\)/g);
-     if(stops?.length)backgrounds=stops;
-     else if(style.backgroundColor!=='rgba(0, 0, 0, 0)')backgrounds=[style.backgroundColor];
+     const stops=style.backgroundImage.match(/rgba?\\([^)]*\\)/g);
+     if(style.backgroundColor!=='rgba(0, 0, 0, 0)')layers.push([style.backgroundColor]);
+     if(stops?.length)layers.splice(layers.length-(style.backgroundColor!=='rgba(0, 0, 0, 0)'?1:0),0,stops);
     }
-    const values=(backgrounds||['rgb(16, 20, 38)']).map(bg=>({bg,ratio:ratio(composite(fg,bg,alpha),bg)}));
+    let backgrounds=['rgb(16, 20, 38)'];
+    for(const layer of layers.reverse()){
+     const stops=layer.flatMap((color,i)=>i===0?[color]:[composite(color,layer[i-1],.5),color]);
+     backgrounds=[...new Set(backgrounds.flatMap(bg=>stops.map(color=>composite(color,bg,channels(color)[3]??1))))];
+    }
+    const values=backgrounds.map(bg=>({bg,ratio:ratio(composite(fg,bg,alpha*(channels(fg)[3]??1)),bg)}));
     const weakest=values.reduce((a,b)=>a.ratio<b.ratio?a:b);
     return {name,fg,bg:weakest.bg,alpha,ratio:+weakest.ratio.toFixed(2)};
    };
