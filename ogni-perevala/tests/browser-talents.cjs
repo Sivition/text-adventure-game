@@ -363,6 +363,24 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   assert(endings.length===2&&endings.every(x=>x.stage===4&&x.choice&&x.history&&x.persistent),'story endings '+JSON.stringify(endings));
   console.log('browser story endings OK',JSON.stringify(endings));
+  const forest=await run(`(async()=>{
+   fresh(42106);s.hero.ready=true;s.local=null;titleShow();titleContinue();$('title-screen').hidden=true;setMotionMode('smooth');
+   const pos=s.p+1;s.tile[pos]=8;s.trek.memory[pos]=[1,8];s.seen=[pos];visible.add(pos);s.trek.marked.push(pos);full=false;cameraOriginReady=false;draw();
+   let allowed=forestMotionAllowed();full=false;modal.close();$('title-screen').hidden=true;allowed=forestMotionAllowed();draw();
+   const before=ctx.getImageData(0,0,board.width,board.height).data.slice();await new Promise(r=>setTimeout(r,160));
+   const after=ctx.getImageData(0,0,board.width,board.height).data;let changed=0;for(let i=0;i<before.length;i+=4)if(before[i]!==after[i]||before[i+1]!==after[i+1]||before[i+2]!==after[i+2])changed++;
+   setMotionMode('reduced');const reduced=!forestMotionAllowed();
+   return {allowed,reduced,changed};
+  })()`);
+  assert(forest.allowed&&forest.reduced&&forest.changed>0,'forest '+JSON.stringify(forest));
+  console.log('browser forest motion OK',JSON.stringify(forest));
+  for(const [width,height,dpr] of [[844,390,1],[1280,800,1],[1920,1080,1.5]]){
+   await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:dpr,mobile:false});
+   const layout=await run(`(()=>{fresh(42107);s.hero.ready=true;s.local=null;titleShow();titleContinue();$('title-screen').hidden=true;setMotionMode('smooth');s.tile[s.p]=8;s.tile[s.p+1]=10;s.trek.memory[s.p]=[1,8];s.trek.memory[s.p+1]=[2,10];s.seen=[s.p,s.p+1];visible=new Set(s.seen);draw();const r=board.getBoundingClientRect(),ctx=board.getContext('2d'),before=[r.width,r.height,board.width,board.height].map(Math.round);full=true;draw();const fullRect=board.getBoundingClientRect();const fullscreenGeometry=fullRect.width>0&&fullRect.height>0;full=false;draw();s.p=s.p+1;draw();return {before,after:[Math.round(r.width),Math.round(r.height),board.width,board.height],dpr:devicePixelRatio,full:fullscreenGeometry,overflow:document.documentElement.scrollWidth>innerWidth};})()`);
+   assert(layout.before[2]>=Math.round(layout.before[0]*dpr*.9)&&layout.before[3]>=Math.round(layout.before[1]*dpr*.9),`canvas density ${width}: `+JSON.stringify(layout));
+   assert(!layout.overflow,`layout overflow ${width}: `+JSON.stringify(layout));
+   console.log('browser layout OK',width,height,dpr,JSON.stringify(layout));
+  }
   console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
