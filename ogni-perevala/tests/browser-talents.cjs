@@ -408,8 +408,18 @@ chrome.stderr.on('data',async function listener(chunk){
    const results=[];
    for(const fate of ['home','crown']){
     fresh(fate==='home'?42104:42105);s.hero.ready=true;s.local=null;s.stage=0;s.bag[2]=1;
-    for(let i=0;i<3;i++){s.p=quest()[0];investigate()}
-    s.p=quest()[0];s.bag[2]=1;decide(fate==='home');
+    const choose=action=>{
+     const button=[...modal.querySelectorAll('button')].find(node=>node.getAttribute('onclick')===action);
+     if(!button||button.disabled)throw Error('Missing story action '+action);
+     button.click();
+    };
+    for(let i=0;i<3;i++){
+     s.p=quest()[0];openSceneBuilding();
+     if(i===2&&!modal.textContent.includes('Святилище'))throw Error('Sanctuary scene did not open');
+     choose('investigate()');
+     if(s.stage!==i+1)throw Error('Story clue did not advance');
+    }
+    s.p=quest()[0];s.bag[2]=1;openSceneBuilding();choose('resolveStory('+(fate==='home')+')');
     const saved=JSON.parse(JSON.stringify(s));results.push({fate,stage:s.stage,choice:s.end.includes(fate==='home'?'Имя передано страже':'Имя осталось в тайне'),history:s.history.at(-1)===s.end,persistent:validSaveForLoad(saved)&&saved.stage===4});
    }
    return results;
