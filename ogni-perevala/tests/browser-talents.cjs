@@ -476,12 +476,29 @@ chrome.stderr.on('data',async function listener(chunk){
    board.dispatchEvent(new KeyboardEvent('keydown',{code:keys[direction],bubbles:true,cancelable:true}));
    for(let i=0;i<80&&s.p===initial;i++)await new Promise(r=>setTimeout(r,25));
    if(s.p!==next||!s.hero.ready||!s.trek.steps)throw Error('Hero did not move');
-   flushSave();
    return [s.seed,s.p,s.hero.name,s.time,s.trek.steps];
+  })()`);
+  assert(expedition[4]>0);
+  const savedTrade=await run(`(()=>{
+   // Seed the arrival so the test exercises the same market across random starting worlds.
+   const city=s.cities[0];
+   s.p=city.p;
+   enter();
+   s.local=rooms(current()).find(room=>room.id===0).loc;
+   modal.close();
+   s.gold=50;city.stock[2]=1;
+   arrive();
+   const cost=price(2),previous=s.bag[2];
+   const buy=[...modal.querySelectorAll('.market-card button')].find(button=>button.getAttribute('onclick')==="expeditionTrade('buy',2)");
+   if(!buy||buy.disabled)throw Error('Market must offer the available crystal');
+   buy.click();
+   if(s.gold!==50-cost||s.bag[2]!==previous+1||city.stock[2]!==0)throw Error('Market transaction did not update player and city');
+   flushSave();
+   return [s.seed,s.p,s.local,s.hero.name,s.time,s.trek.steps,s.gold,s.bag[2],city.stock[2]];
   })()`);
   await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
   for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
-  assert.deepEqual(await run('[s.seed,s.p,s.hero.name,s.time,s.trek.steps]'),expedition);
+  assert.deepEqual(await run('[s.seed,s.p,s.local,s.hero.name,s.time,s.trek.steps,s.gold,s.bag[2],s.cities[0].stock[2]]'),savedTrade);
   assert.deepEqual(await run("[level,Number(document.querySelector('input[oninput^=volume]').value),musicEnabled]"),[33,33,false]);
   console.log('browser new expedition and reload OK');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
