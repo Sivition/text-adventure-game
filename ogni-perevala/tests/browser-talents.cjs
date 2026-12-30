@@ -498,6 +498,18 @@ chrome.stderr.on('data',async function listener(chunk){
   for(let i=0;i<80;i++){if(await run('s.p')===tap.next)break;await new Promise(r=>setTimeout(r,25))}
   assert.equal(await run('s.p'),tap.next,'mobile touch moves the hero to the selected neighbor');
   console.log('browser mobile movement OK');
+  const fullscreenFallback=await run(`(async()=>{
+   titleShow();
+   const root=document.documentElement;
+   const request=root.requestFullscreen;
+   try {
+    root.requestFullscreen=()=>Promise.reject(new DOMException('Denied by browser','NotAllowedError'));
+    await toggleGameFullscreen();
+    const status=$('title-display-status');
+    return !status.hidden&&status.textContent.includes('F11')&&!document.fullscreenElement;
+   } finally {root.requestFullscreen=request}
+  })()`);
+  assert(fullscreenFallback,'fullscreen denial is reported in the menu');
   assert.deepEqual(runtimeErrors,[],'Uncaught browser errors during the expedition scenarios');
   ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
