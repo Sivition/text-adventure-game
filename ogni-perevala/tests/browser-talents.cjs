@@ -434,9 +434,11 @@ chrome.stderr.on('data',async function listener(chunk){
    $('title-actions').querySelectorAll('button')[1].click();
    $('title-actions').querySelector('button[onclick="titleHide()"]').click();
    const initial=s.p;
-   const next=near(initial).find(p=>free(p));
-   if(next===undefined)throw Error('Starting cell has no route');
-   march(next);
+   const keys=['KeyQ','KeyE','KeyA','KeyD','KeyZ','KeyX'];
+   const direction=hexDirs.findIndex(([dx,dy])=>{const p=hexStep(initial,dx,dy);return p>=0&&free(p)});
+   if(direction<0)throw Error('Starting cell has no route');
+   const next=hexStep(initial,...hexDirs[direction]);
+   board.dispatchEvent(new KeyboardEvent('keydown',{code:keys[direction],bubbles:true,cancelable:true}));
    for(let i=0;i<80&&s.p===initial;i++)await new Promise(r=>setTimeout(r,25));
    if(s.p!==next||!s.hero.ready||!s.trek.steps)throw Error('Hero did not move');
    flushSave();
