@@ -401,6 +401,26 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   console.log('browser contrast sample',JSON.stringify(contrast));
   assert(contrast.every(row=>row.ratio>=4.5),'contrast '+JSON.stringify(contrast));
+  const expedition=await run(`(async()=>{
+   if(modal.open)modal.close();
+   titleShow();
+   startSoloJourney();
+   $('title-actions').querySelector('button').click();
+   $('title-actions').querySelectorAll('button')[1].click();
+   $('title-actions').querySelector('button[onclick="titleHide()"]').click();
+   const initial=s.p;
+   const next=near(initial).find(p=>free(p));
+   if(next===undefined)throw Error('Starting cell has no route');
+   march(next);
+   for(let i=0;i<80&&s.p===initial;i++)await new Promise(r=>setTimeout(r,25));
+   if(s.p!==next||!s.hero.ready||!s.trek.steps)throw Error('Hero did not move');
+   flushSave();
+   return [s.seed,s.p,s.hero.name,s.time,s.trek.steps];
+  })()`);
+  await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
+  for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
+  assert.deepEqual(await run('[s.seed,s.p,s.hero.name,s.time,s.trek.steps]'),expedition);
+  console.log('browser new expedition and reload OK');
   ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
