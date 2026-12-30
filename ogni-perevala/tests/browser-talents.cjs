@@ -383,7 +383,25 @@ chrome.stderr.on('data',async function listener(chunk){
    assert(!layout.overflow,`layout overflow ${width}: `+JSON.stringify(layout));
    console.log('browser layout OK',width,height,dpr,JSON.stringify(layout));
   }
-  console.log('browser talent compatibility OK',JSON.stringify(result));ws.close();
+  console.log('browser talent compatibility OK',JSON.stringify(result));
+  const contrast=await run(`(()=>{
+   const rgb=value=>{const m=value.match(/[\\d.]+/g)||[];return m.slice(0,3).map(Number)};
+   const luminance=color=>{const c=rgb(color).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+   const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+   const composite=(fg,bg,alpha)=>{const a=rgb(fg),b=rgb(bg);return 'rgb('+a.map((v,i)=>Math.round(v*alpha+b[i]*(1-alpha))).join(', ')+')'};
+   const sample=(name,node)=>{let fg=getComputedStyle(node).color,bg=getComputedStyle(node).backgroundColor,alpha=1;for(let n=node;n&&n!==document.documentElement;n=n.parentElement){const c=getComputedStyle(n);alpha*=Number(c.opacity);if(bg==='rgba(0, 0, 0, 0)'&&c.backgroundColor!=='rgba(0, 0, 0, 0)')bg=c.backgroundColor}bg=bg==='rgba(0, 0, 0, 0)'?'rgb(16, 20, 38)':bg;if(alpha<1)fg=composite(fg,bg,alpha);return {name,fg,bg,alpha:+alpha.toFixed(2),ratio:+ratio(fg,bg).toFixed(2)}};
+   fresh(42311);s.hero.ready=true;motionMode='reduced';syncMotionPreference();titleShow();const body=document.body;
+   const rows=[sample('body',body)];
+   titleContinue();s.p=s.places[0].p;enter();townOverview();
+   const room=modal.querySelector('.town-building');
+   rows.push(sample('modal body',modal),sample('modal heading',modal.querySelector('h2')),sample('town card',room),sample('town card title',room.querySelector('strong')));
+   const muted=document.createElement('small');muted.textContent='Secondary status copy';modal.append(muted);rows.push(sample('secondary text',muted));
+   const disabled=document.createElement('button');disabled.disabled=true;disabled.textContent='Unavailable';modal.append(disabled);rows.push(sample('disabled button',disabled));
+   return rows;
+  })()`);
+  console.log('browser contrast sample',JSON.stringify(contrast));
+  assert(contrast.every(row=>row.ratio>=4.5),'contrast '+JSON.stringify(contrast));
+  ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
 });
 setTimeout(()=>{if(!done){console.error('Chrome did not start');process.exitCode=1;chrome.kill()}},15000).unref();
