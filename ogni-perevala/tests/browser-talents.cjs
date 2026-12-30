@@ -514,6 +514,18 @@ chrome.stderr.on('data',async function listener(chunk){
    } finally {root.requestFullscreen=request}
   })()`);
   assert(fullscreenFallback,'fullscreen denial is reported in the menu');
+  await run("titleContinue();inventory();modal.close()");
+  const domNodes=async()=>{
+   await call('HeapProfiler.collectGarbage');
+   const response=await call('Memory.getDOMCounters');
+   assert(Number.isInteger(response.result?.nodes),'Chrome must return DOM counters');
+   return response.result.nodes;
+  };
+  const beforePanels=await domNodes();
+  await run("for(let i=0;i<60;i++){inventory();modal.close()}");
+  const afterPanels=await domNodes();
+  assert(afterPanels<=beforePanels+25,'Repeated inventory openings retain DOM nodes: '+JSON.stringify({beforePanels,afterPanels}));
+  console.log('browser inventory DOM retention',beforePanels,afterPanels);
   assert.deepEqual(runtimeErrors,[],'Uncaught browser errors during the expedition scenarios');
   ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
