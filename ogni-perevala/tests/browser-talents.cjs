@@ -416,7 +416,21 @@ chrome.stderr.on('data',async function listener(chunk){
    const luminance=color=>{const c=rgb(color).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
    const ratio=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
    const composite=(fg,bg,alpha)=>{const a=rgb(fg),b=rgb(bg);return 'rgb('+a.map((v,i)=>Math.round(v*alpha+b[i]*(1-alpha))).join(', ')+')'};
-   const sample=(name,node)=>{let fg=getComputedStyle(node).color,bg=getComputedStyle(node).backgroundColor,alpha=1;for(let n=node;n&&n!==document.documentElement;n=n.parentElement){const c=getComputedStyle(n);alpha*=Number(c.opacity);if(bg==='rgba(0, 0, 0, 0)'&&c.backgroundColor!=='rgba(0, 0, 0, 0)')bg=c.backgroundColor}bg=bg==='rgba(0, 0, 0, 0)'?'rgb(16, 20, 38)':bg;if(alpha<1)fg=composite(fg,bg,alpha);return {name,fg,bg,alpha:+alpha.toFixed(2),ratio:+ratio(fg,bg).toFixed(2)}};
+   const sample=(name,node)=>{
+    const fg=getComputedStyle(node).color;
+    let backgrounds,alpha=1;
+    for(let n=node;n&&n!==document.documentElement;n=n.parentElement){
+     const style=getComputedStyle(n);
+     alpha*=Number(style.opacity);
+     if(backgrounds)continue;
+     const stops=style.backgroundImage.match(/rgb\\([^)]*\\)/g);
+     if(stops?.length)backgrounds=stops;
+     else if(style.backgroundColor!=='rgba(0, 0, 0, 0)')backgrounds=[style.backgroundColor];
+    }
+    const values=(backgrounds||['rgb(16, 20, 38)']).map(bg=>({bg,ratio:ratio(composite(fg,bg,alpha),bg)}));
+    const weakest=values.reduce((a,b)=>a.ratio<b.ratio?a:b);
+    return {name,fg,bg:weakest.bg,alpha,ratio:+weakest.ratio.toFixed(2)};
+   };
    fresh(42311);s.hero.ready=true;motionMode='reduced';syncMotionPreference();titleShow();const body=document.body;
    const rows=[sample('body',body)];
    titleContinue();s.p=s.places[0].p;enter();townOverview();
@@ -426,6 +440,13 @@ chrome.stderr.on('data',async function listener(chunk){
    rows.push(sample('vital label',document.querySelector('.vital-label')));
    const muted=document.createElement('small');muted.textContent='Secondary status copy';modal.append(muted);rows.push(sample('secondary text',muted));
    const disabled=document.createElement('button');disabled.disabled=true;disabled.textContent='Unavailable';modal.append(disabled);rows.push(sample('disabled button',disabled));
+   s.local=rooms(current()).find(r=>r.id===0).loc;modal.close();arrive();
+   const card=modal.querySelector('.market-card');
+   rows.push(sample('market card',card),sample('market action',card.querySelector('button')));
+   survival().resources.berries=1;inventoryGroup='all';inventorySelected='berries';inventory();
+   rows.push(sample('item name',modal.querySelector('.bag-selected-head h3')),sample('item weight and price',modal.querySelector('.bag-selected-head p')));
+   modal.close();s.local=null;s.trek.encounter={kind:'wayfarer',p:s.p};render();
+   rows.push(sample('event text',document.querySelector('#mission section p')),sample('event action',document.querySelector('#mission section button')));
    return rows;
   })()`);
   assert(contrast.every(row=>row.ratio>=4.5),width+' contrast '+JSON.stringify(contrast));
