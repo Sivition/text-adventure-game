@@ -641,6 +641,23 @@ chrome.stderr.on('data',async function listener(chunk){
   const afterPanels=await domNodes();
   assert(afterPanels<=beforePanels+25,'Repeated inventory openings retain DOM nodes: '+JSON.stringify({beforePanels,afterPanels}));
   console.log('browser inventory DOM retention',beforePanels,afterPanels);
+  const month=await run(`(()=>{
+   fresh(424242);s.hero.ready=true;titleContinue();s.roadOdds=0;
+   const initialDay=s.day;
+   for(let i=0;i<120;i++)endTurn();
+   flushSave();
+   const saved=JSON.parse(localStorage.getItem(storage));
+   return {days:s.day-initialDay,day:s.day,seed:s.seed,time:s.time,r:s.r,
+    valid:validSaveForLoad(saved),npcs:s.npcs.map(({p,goal,load,done})=>[p,goal,load,done])};
+  })()`);
+  assert.equal(month.days,30);
+  assert(month.valid,'world remains valid after 30 days');
+  const afterDays=await domNodes();
+  assert(afterDays<=afterPanels+200,'World turns retain unexpected DOM nodes');
+  await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
+  for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
+  assert.deepEqual(await run('[s.day,s.seed,s.time,s.r,s.npcs.map(({p,goal,load,done})=>[p,goal,load,done])]'),[month.day,month.seed,month.time,month.r,month.npcs]);
+  console.log('browser 30-day simulation OK',afterPanels,afterDays);
   assert.deepEqual(runtimeErrors,[],'Uncaught browser errors during the expedition scenarios');
   ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
