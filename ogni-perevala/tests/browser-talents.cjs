@@ -506,10 +506,21 @@ chrome.stderr.on('data',async function listener(chunk){
    flushSave();
    return [s.seed,s.p,s.local,s.hero.name,s.time,s.trek.steps,s.gold,s.bag[2],city.stock[2],inhabitants()];
   })()`);
+  const npcTurn=(preview=false) => run(`(()=>{
+   const snapshot=${preview}?JSON.stringify(s):null;
+   try {
+    endTurn();
+    return [s.day,s.time,s.r,s.npcs.map(({p,goal,load,done})=>[p,goal,load,done])];
+   } finally {
+    if(snapshot){s=JSON.parse(snapshot);render();flushSave()}
+   }
+  })()`);
+  const expectedNextTurn=await npcTurn(true);
   await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
   for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
   assert.deepEqual(await run('[s.seed,s.p,s.local,s.hero.name,s.time,s.trek.steps,s.gold,s.bag[2],s.cities[0].stock[2],s.npcs.map(({p,goal,load,done})=>[p,goal,load,done])]'),savedTrade);
   assert.deepEqual(await run("[level,Number(document.querySelector('input[oninput^=volume]').value),musicEnabled]"),[33,33,false]);
+  assert.deepEqual(await npcTurn(),expectedNextTurn,'reloaded world advances the same NPC turn');
   console.log('browser new expedition and reload OK');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
