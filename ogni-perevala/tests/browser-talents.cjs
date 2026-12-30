@@ -479,15 +479,21 @@ chrome.stderr.on('data',async function listener(chunk){
    return [s.seed,s.p,s.hero.name,s.time,s.trek.steps];
   })()`);
   assert(expedition[4]>0);
-  const savedTrade=await run(`(()=>{
-   // Seed the arrival so the test exercises the same market across random starting worlds.
+  const savedTrade=await run(`(async()=>{
    const city=s.cities[0];
-   s.p=city.p;
+   const road=path(s.p,city.p);
+   if(s.p!==city.p&&!road.length)throw Error('No route to the first city');
+   for(const step of road){
+    if(s.trek.encounter)respond(false);
+    if(!afford('move'))endTurn();
+    march(step);
+    for(let i=0;i<80&&anim;i++)await new Promise(r=>setTimeout(r,25));
+    if(s.p!==step)throw Error('Expedition stopped before reaching the city');
+   }
    enter();
-   s.local=rooms(current()).find(room=>room.id===0).loc;
-   modal.close();
    s.gold=50;city.stock[2]=1;
-   arrive();
+   visitTownBuilding(0);
+   for(let i=0;i<120&&(route.length||anim);i++)await new Promise(r=>setTimeout(r,25));
    const cost=price(2),previous=s.bag[2];
    const buy=[...modal.querySelectorAll('.market-card button')].find(button=>button.getAttribute('onclick')==="expeditionTrade('buy',2)");
    if(!buy||buy.disabled)throw Error('Market must offer the available crystal');
