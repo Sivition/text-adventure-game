@@ -409,6 +409,8 @@ chrome.stderr.on('data',async function listener(chunk){
    console.log('browser layout OK',width,height,dpr,JSON.stringify(layout));
   }
   console.log('browser talent compatibility OK',JSON.stringify(result));
+  for(const [width,height] of [[390,844],[844,390],[1920,1080]]){
+  await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
   const contrast=await run(`(()=>{
    const rgb=value=>{const m=value.match(/[\\d.]+/g)||[];return m.slice(0,3).map(Number)};
    const luminance=color=>{const c=rgb(color).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
@@ -420,12 +422,15 @@ chrome.stderr.on('data',async function listener(chunk){
    titleContinue();s.p=s.places[0].p;enter();townOverview();
    const room=modal.querySelector('.town-building');
    rows.push(sample('modal body',modal),sample('modal heading',modal.querySelector('h2')),sample('town card',room),sample('town card title',room.querySelector('strong')));
+   rows.push(sample('town card detail',room.querySelector('small')));
+   rows.push(sample('vital label',document.querySelector('.vital-label')));
    const muted=document.createElement('small');muted.textContent='Secondary status copy';modal.append(muted);rows.push(sample('secondary text',muted));
    const disabled=document.createElement('button');disabled.disabled=true;disabled.textContent='Unavailable';modal.append(disabled);rows.push(sample('disabled button',disabled));
    return rows;
   })()`);
-  console.log('browser contrast sample',JSON.stringify(contrast));
-  assert(contrast.every(row=>row.ratio>=4.5),'contrast '+JSON.stringify(contrast));
+  assert(contrast.every(row=>row.ratio>=4.5),width+' contrast '+JSON.stringify(contrast));
+  console.log('browser contrast sample',width,height,Math.min(...contrast.map(row=>row.ratio)));
+  }
   const expedition=await run(`(async()=>{
    if(modal.open)modal.close();
    titleShow();
