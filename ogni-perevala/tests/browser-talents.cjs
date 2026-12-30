@@ -521,6 +521,27 @@ chrome.stderr.on('data',async function listener(chunk){
   assert.deepEqual(await run('[s.seed,s.p,s.local,s.hero.name,s.time,s.trek.steps,s.gold,s.bag[2],s.cities[0].stock[2],s.npcs.map(({p,goal,load,done})=>[p,goal,load,done])]'),savedTrade);
   assert.deepEqual(await run("[level,Number(document.querySelector('input[oninput^=volume]').value),musicEnabled]"),[33,33,false]);
   assert.deepEqual(await npcTurn(),expectedNextTurn,'reloaded world advances the same NPC turn');
+  const recoveredItem=await run(`(()=>{
+   titleContinue();
+   const resources=survival().resources;
+   resources.stone=1;
+   const before=groundHere().stone||0;
+   inventoryGroup='all';inventorySelected='stone';inventory();
+   const click=action=>{
+    const button=[...modal.querySelectorAll('button')].find(node=>node.getAttribute('onclick')===action);
+    if(!button||button.disabled)throw Error('Missing inventory action '+action);
+    button.click();
+   };
+   click("dropCraft('stone')");
+   if(resources.stone!==0||groundHere().stone!==before+1)throw Error('Drop must move one stone to the ground');
+   click("takeGround('stone')");
+   if(resources.stone!==1||groundHere().stone!==before)throw Error('Pickup must restore the stone without duplication');
+   flushSave();
+   return [s.p,s.local,resources.stone,before];
+  })()`);
+  await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
+  for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
+  assert.deepEqual(await run('[s.p,s.local,survival().resources.stone,groundHere().stone||0]'),recoveredItem);
   console.log('browser new expedition and reload OK');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
