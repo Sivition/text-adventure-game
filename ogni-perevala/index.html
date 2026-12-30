@@ -4016,7 +4016,6 @@ function roomFor(id,count=1){return totalWeight()+(craftWeights[id]||0)*count<=c
 const craftIcons={pot:'♨',branch:'⌁',fiber:'≋',stone:'◆',herb:'✿',scrap:'⚙',berries:'●',wood:'▥',rope:'∞',torch:'♨',spear:'➶',bandage:'✚',filter:'◈',trap:'◇',ration:'▣',salve:'✦',tonic:'◉',antiseptic:'✳',purifier:'◈',berryDrink:'◉',splint:'╬',restPack:'▤'};
 function workTabs(active){return '<div class="work-tabs">'+[['inventory','Рюкзак'],['crafting','Крафт'],['scavenging','Добыча'],['lifeSkills','Навыки']].map(([fn,n])=>'<button class="'+(active===fn?'active':'')+'" onclick="'+fn+'()">'+n+'</button>').join('')+'</div>'}
 function vitalHpAvailable(){return condition().hp<100}
-function itemTile(id,n,k){const equipped=k.equipped===id;return '<div class="item-tile'+(equipped?' equipped':'')+'"><div class="item-ico">'+craftIcons[id]+'</div><b>'+esc(craftItems[id])+' ×'+n+'</b><small>'+((craftWeights[id]||0)*n).toFixed(1)+' кг'+(craftToolNames[id]?' · '+Math.round(k.durability[id]??100)+'%':'')+'</small><div class="item-actions">'+(craftToolNames[id]?btn(equipped?'Снять':'Надеть',"equipCraft('"+id+"')"):'')+(['berries','bandage','filter','ration','salve','tonic','antiseptic','purifier','berryDrink','splint','restPack'].includes(id)?btn('Применить',"useCraft('"+id+"')",id==='berries'&&k.hunger>0||id==='bandage'&&s.trek.wound>0&&left()>=4||id==='filter'&&k.dirtyWater>0||id==='ration'&&k.hunger>0||id==='salve'&&vitalHpAvailable()||id==='tonic'&&condition().stamina<100||id==='antiseptic'&&condition().illness>0||id==='purifier'&&k.dirtyWater>0||id==='berryDrink'&&k.thirst>0||id==='splint'&&s.trek.wound>0&&left()>=4||id==='restPack'&&(s.trek.tired>0||k.hunger>0)):'')+btn('В тайник',"stashPut('"+id+"')",stashWeight()+(craftWeights[id]||0)<=stashCapacity)+(stashWeight()+(craftWeights[id]||0)>stashLimit()+.001?'<small class="work-caption">Тайник заполнен: нужно '+(craftWeights[id]||0).toFixed(1)+' кг свободного места.</small>':'')+btn('Выбросить',"dropCraft('"+id+"')")+'</div></div>'}
 // Inventory selection is UI-only; it is deliberately not part of the save schema.
 const inventoryGroups={
  all:['Все'],
@@ -5432,7 +5431,6 @@ function objectWeight(items){return Object.entries(items).reduce((a,[id,n])=>a+(
 // Inspection and theft use the normal action cost. Pack/ground/stash transfers stay free.
 const objectTransferCost=1;
 function canTransferObject(){if(s.finished)return false;if(left()>=objectTransferCost)return true;gameToast('Для переноса предмета нужно 0,25 ОХ. Завершите ход.','warn');return false}
-function itemTable(items,action,allowed=true){const ids=Object.keys(craftItems).filter(id=>items[id]>0);return '<div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Предмет</th><th>Шт.</th><th>Вес</th><th>Действие</th></tr></thead><tbody>'+(ids.length?ids.map(id=>'<tr><td><span class="inv-symbol">'+craftIcons[id]+'</span> '+esc(craftItems[id])+'</td><td>'+items[id]+'</td><td>'+((craftWeights[id]||0)*items[id]).toFixed(1)+' кг</td><td>'+btn(action==='objectTake'?'Взять':'Подобрать',action+"('"+id+"')",allowed&&roomFor(id))+'</td></tr>').join(''):'<tr><td colspan="4">Нет видимых предметов</td></tr>')+'</tbody></table></div>'}
 function cellPeople(){const t=current();if(!t||!inside())return [];const room=rooms(t).find(x=>x.loc===s.local);return t.folk.map((n,j)=>({n,j})).filter(({n})=>room&&n.at===room.id)}
 const coordinatesKey='ogni.map.cell-coordinates';
 let showCellCoordinates=true;
@@ -5448,7 +5446,6 @@ function cellSummary(){
  const r=rooms(t).find(x=>x.loc===s.local);
  return (r?r.name:'Улица')+(showCellCoordinates?' · клетка '+(s.local%13+1)+','+(Math.floor(s.local/13)+1):'');
 }
-function containerContents(items,cb,allowed){const ids=Object.keys(craftItems).filter(id=>items[id]>0);return ids.length?'<div class="item-grid">'+ids.map(id=>'<div class="item-tile"><div class="item-ico">'+craftIcons[id]+'</div><b>'+esc(craftItems[id])+' ×'+items[id]+'</b>'+btn('Взять',cb+"('"+id+"')",allowed&&roomFor(id))+'</div>').join('')+'</div>':'<p class="work-empty">Видимых предметов нет.</p>'}
 // Illustrated scene is derived only from the current world state; no new save fields.
 function envArtwork(id){
  const art={
