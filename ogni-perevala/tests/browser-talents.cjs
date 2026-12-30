@@ -577,7 +577,7 @@ chrome.stderr.on('data',async function listener(chunk){
   assert.deepEqual(await run('[s.p,s.local,survival().resources.stone,groundHere().stone||0]'),recoveredItem);
   console.log('browser new expedition and reload OK');
   await call('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
-  const hexClick=await run(`(()=>{
+  const hexTarget=()=>run(`(()=>{
    fresh(424242);s.hero.ready=true;titleContinue();draw();
    const next=near(s.p).find(p=>free(p));
    if(next===undefined)throw Error('No walkable neighbor for pointer test');
@@ -587,6 +587,7 @@ chrome.stderr.on('data',async function listener(chunk){
    return {next,x:rect.left+(rect.width-mapWidth*scale)/2+(x+16+cameraShiftX)*scale,
     y:rect.top+(rect.height-mapHeight*scale)/2+(y+32/Math.sqrt(3)+cameraShiftY)*scale};
   })()`);
+  const hexClick=await hexTarget();
   assert(await run(`document.elementFromPoint(${hexClick.x},${hexClick.y})===board`),'target hex must be visible and clickable');
   await call('Input.dispatchMouseEvent',{type:'mousePressed',x:hexClick.x,y:hexClick.y,button:'left',clickCount:1});
   await call('Input.dispatchMouseEvent',{type:'mouseReleased',x:hexClick.x,y:hexClick.y,button:'left',clickCount:1});
@@ -609,6 +610,12 @@ chrome.stderr.on('data',async function listener(chunk){
   await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   for(let i=0;i<80;i++){if(await run('s.p')===tap.next)break;await new Promise(r=>setTimeout(r,25))}
   assert.equal(await run('s.p'),tap.next,'mobile touch moves the hero to the selected neighbor');
+  const hexTap=await hexTarget();
+  assert(await run(`document.elementFromPoint(${hexTap.x},${hexTap.y})===board`),'target hex must be reachable by touch');
+  await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:hexTap.x,y:hexTap.y}]});
+  await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  for(let i=0;i<80;i++){if(await run('s.p')===hexTap.next)break;await new Promise(r=>setTimeout(r,25))}
+  assert.equal(await run('s.p'),hexTap.next,'touch on a visible hex moves the hero to that hex');
   console.log('browser mobile movement OK');
   const fullscreenFallback=await run(`(async()=>{
    titleShow();
