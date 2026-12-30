@@ -448,6 +448,24 @@ chrome.stderr.on('data',async function listener(chunk){
   for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
   assert.deepEqual(await run('[s.seed,s.p,s.hero.name,s.time,s.trek.steps]'),expedition);
   console.log('browser new expedition and reload OK');
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  const tap=await run(`(()=>{
+   fresh(424242);s.hero.ready=true;titleContinue();
+   const initial=s.p;
+   const direction=hexDirs.findIndex(([dx,dy])=>{const p=hexStep(initial,dx,dy);return p>=0&&free(p)});
+   if(direction<0)throw Error('No walkable neighbor for touch test');
+   const button=$('step-pad').querySelectorAll('button')[direction];
+   button.scrollIntoView({block:'center'});
+   const bounds=button.getBoundingClientRect();
+   return {x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2,next:hexStep(initial,...hexDirs[direction])};
+  })()`);
+  assert(await run(`document.elementFromPoint(${tap.x},${tap.y})?.closest('#step-pad button')!==null`));
+  await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tap.x,y:tap.y}]});
+  await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  for(let i=0;i<80;i++){if(await run('s.p')===tap.next)break;await new Promise(r=>setTimeout(r,25))}
+  assert.equal(await run('s.p'),tap.next,'mobile touch moves the hero to the selected neighbor');
+  console.log('browser mobile movement OK');
   assert.deepEqual(runtimeErrors,[],'Uncaught browser errors during the expedition scenarios');
   ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}
