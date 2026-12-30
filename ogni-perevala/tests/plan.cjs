@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const bytes = fs.readFileSync(path.join(__dirname, '../../TASKS.md'));
+const bytes = fs.readFileSync(path.join(__dirname, '../../archive/alpha/TASKS.md'));
 const plan = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 assert(!plan.includes('\uFFFD'), 'TASKS.md contains a replacement character');
 const stages = [...plan.matchAll(/^## (\d+)\. (.+)$/gm)];
