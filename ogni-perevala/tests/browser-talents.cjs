@@ -479,6 +479,7 @@ chrome.stderr.on('data',async function listener(chunk){
   await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
   for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
   assert.deepEqual(await run('[s.seed,s.p,s.hero.name,s.time,s.trek.steps]'),expedition);
+  assert.deepEqual(await run("[level,Number(document.querySelector('input[oninput^=volume]').value),musicEnabled]"),[33,33,false]);
   console.log('browser new expedition and reload OK');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});

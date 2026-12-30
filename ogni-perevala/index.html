@@ -3614,6 +3614,11 @@ function oddsPanel(){
 
 // Four original procedural themes. Music follows the current scene without affecting world RNG.
 let sound,master,loop=null,bar=0,level=14,trackBus=null,trackName='',musicEnabled=false
+const musicVolumeKey='ogni-music-volume-v1';
+try{
+ const savedVolume=localStorage.getItem(musicVolumeKey);
+ if(savedVolume!==null&&Number.isFinite(Number(savedVolume)))level=Math.max(0,Math.min(50,Number(savedVolume)));
+}catch{}
 const musicThemes={
  menu:{tempo:5.6,chords:[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]],wave:'sine',lead:'triangle',density:.75},
  local:{tempo:4.3,chords:[[50,57,62,65],[55,62,67,71],[48,55,60,64],[53,60,65,69]],wave:'triangle',lead:'sine',density:.8},
@@ -3656,10 +3661,16 @@ function syncMusicTheme(){
  trackName=wanted;bar=0;musicPhrase();
 }
 function volume(v){
- level=+v;
+ if(!Number.isFinite(Number(v)))return;
+ level=Math.max(0,Math.min(50,Number(v)));
+ try{localStorage.setItem(musicVolumeKey,String(level))}catch{}
+ const slider=document.querySelector('input[oninput="volume(this.value)"]');
+ if(slider)slider.value=level;
  if(master&&sound)master.gain.setTargetAtTime(level/100,sound.currentTime,.18);
 }
 function syncMusicButtons(){
+ const slider=document.querySelector('input[oninput="volume(this.value)"]');
+ if(slider)slider.value=level;
  const b=$('music');if(b)b.textContent=musicEnabled?'♫ Выключить музыку':'♫ Включить музыку';
  for(const q of [$('quick-music'),$('title-music')])if(q){q.textContent=musicEnabled?'♫':'♫̸';q.title=musicEnabled?'Выключить музыку':'Включить музыку';q.setAttribute('aria-label',q.title);q.setAttribute('aria-pressed',String(musicEnabled))}
 }
