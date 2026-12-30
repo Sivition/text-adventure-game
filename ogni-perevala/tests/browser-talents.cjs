@@ -372,11 +372,14 @@ chrome.stderr.on('data',async function listener(chunk){
    const started=musicEnabled&&trackName==='menu'&&gestures===1;
    titleShow();syncMusicTheme();const menu=trackName==='menu';titleContinue();s.hero.ready=true;s.local=null;syncMusicTheme();const road=trackName==='local';
    s.local=10;syncMusicTheme();const town=trackName==='town';s.time=96;syncMusicTheme();const night=trackName==='night';
+   s.local=null;s.trek.encounter={kind:'ambush',fight:{}};
+   syncMusicTheme();const combat=trackName==='combat';
+   delete s.trek.encounter;syncMusicTheme();const afterCombat=trackName==='night';
    volume(33);const loud=level===33;const cue=typeof gameCue==='function';
    await music();const muted=!musicEnabled&&loop===null;await music();const resumed=musicEnabled&&trackName===desiredMusicTheme();
-   return {started,menu,road,town,night,loud,cue,muted,resumed};
+   return {started,menu,road,town,night,combat,afterCombat,loud,cue,muted,resumed};
   })()`);
-  for(const key of ['started','menu','road','town','night','loud','cue','muted','resumed'])assert(audio[key],'audio '+key+' '+JSON.stringify(audio));
+  for(const [key,value] of Object.entries(audio))assert(value,'audio '+key+' '+JSON.stringify(audio));
   console.log('browser audio OK',JSON.stringify(audio));
   const endings=await run(`(()=>{
    const results=[];

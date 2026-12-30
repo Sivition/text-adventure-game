@@ -3612,7 +3612,7 @@ function oddsPanel(){
  return '<section>Встреча за шаг · базовый шанс <output id="odds">'+n/10+'%</output><input type="range" min="0" max="50" value="'+n+'" oninput="s.roadOdds=+this.value;document.getElementById(\'odds\').textContent=this.value/10+\'%\';save()"><small>После каждых 5 шагов прибавляется 0,1%, максимум +3%. Разведка ×3. Одна встреча на героя в день. При уходе без боя встреча заканчивается.</small></section>'
 }
 
-// Four original procedural themes. Music follows the current scene without affecting world RNG.
+// Original procedural themes follow the scene without affecting world RNG.
 let sound,master,loop=null,bar=0,level=14,trackBus=null,trackName='',musicEnabled=false
 const musicVolumeKey='ogni-music-volume-v1';
 try{
@@ -3620,6 +3620,7 @@ try{
  if(savedVolume!==null&&Number.isFinite(Number(savedVolume)))level=Math.max(0,Math.min(50,Number(savedVolume)));
 }catch{}
 const musicThemes={
+ combat:{tempo:2.4,chords:[[38,45,50,53],[41,48,53,56],[36,43,48,51],[43,50,55,58]],wave:'triangle',lead:'sine',density:.65},
  menu:{tempo:5.6,chords:[[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]],wave:'sine',lead:'triangle',density:.75},
  local:{tempo:4.3,chords:[[50,57,62,65],[55,62,67,71],[48,55,60,64],[53,60,65,69]],wave:'triangle',lead:'sine',density:.8},
  town:{tempo:3.7,chords:[[53,60,65,69],[55,62,67,71],[57,64,69,72],[48,55,60,64]],wave:'triangle',lead:'triangle',density:.95},
@@ -3627,6 +3628,7 @@ const musicThemes={
 }
 function desiredMusicTheme(){
  if(!$('title-screen')?.hidden)return 'menu';
+ if(combatRecord())return 'combat';
  if(phase()===3)return 'night';
  if(inside())return 'town';
  return 'local';
