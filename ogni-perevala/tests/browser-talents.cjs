@@ -118,8 +118,8 @@ chrome.stderr.on('data',async function listener(chunk){
    fresh(42086);s.hero.ready=true;s.p=s.places[0].p;
    condition().stamina=100;enter();
    const overview=modal.querySelectorAll('.town-building').length;
-   const faces=[0,1,2,3,4,5,15].map(id=>townBuildingArtwork(current(),rooms(current()).find(r=>r.id===id)));
-   const distinctFaces=new Set(faces).size===7;
+   const faces=venues.map((_,id)=>townBuildingArtwork(current(),{id}));
+   const distinctFaces=faces.length===16&&new Set(faces).size===faces.length&&faces.every(x=>x.startsWith('<svg'));
    const landmarks=['mill','marketBuilding','hallBuilding','forgeBuilding','archiveBuilding','healerBuilding','gateBuilding'].map(name=>envArtwork(name));
    const uniqueLandmarks=new Set(landmarks).size===landmarks.length;
    let passed=0,cost=0;
@@ -238,13 +238,20 @@ chrome.stderr.on('data',async function listener(chunk){
   const camp=await run(`(()=>{
    fresh(42096);s.hero.ready=true;s.local=null;const k=survival();
    Object.assign(k.resources,{branch:11,stone:4,fiber:4,rope:1,wood:1,pot:1});k.dirtyWater=1;
+   const seed=s.r,first=envSceneVariation().markup;
+   const stable=first.includes('<svg')&&envSceneVariation().markup===first&&s.r===seed;
+   environment();
+   const campButton=modal.querySelector('button[onclick="sceneBuilding()"]');
+   campButton?.click();
+   const menu=!!modal.querySelector('.camp-panel');
+   modal.close();
    const home=s.p;foundCampSite();buildCampStructure('hearth');buildCampStructure('shelter');
    const built=campStructureBuilt('hearth')&&campStructureBuilt('shelter');
    lightFieldFire();const lit=fieldFireLit()&&k.resources.wood===0;
    boilFieldWater();const boiled=k.dirtyWater===0&&k.water===3;
    const saved=JSON.parse(JSON.stringify(s));s.p=near(home).find(p=>free(p))??home;s.p=home;
    const returned=campStructureBuilt('shelter')&&fieldFireLit();s=saved;
-   return {built,lit,boiled,returned,persistent:campStructureBuilt('hearth')&&campStructureBuilt('shelter')};
+   return {stable,menu,built,lit,boiled,returned,persistent:campStructureBuilt('hearth')&&campStructureBuilt('shelter')};
   })()`);
   for(const [key,value] of Object.entries(camp))assert(value,'camp '+key);
   console.log('browser camp OK',JSON.stringify(camp));
