@@ -585,7 +585,7 @@ chrome.stderr.on('data',async function listener(chunk){
    const rect=board.getBoundingClientRect();
    const [x,y]=hexXY(next),scale=Math.min(rect.width/mapWidth,rect.height/mapHeight);
    return {next,x:rect.left+(rect.width-mapWidth*scale)/2+(x+16+cameraShiftX)*scale,
-    y:rect.top+(rect.height-mapHeight*scale)/2+(y+32/Math.sqrt(3)+cameraShiftY)*scale};
+    y:rect.top+(rect.height-mapHeight*scale)/2+(y+16+cameraShiftY)*scale};
   })()`);
   const hexClick=await hexTarget();
   assert(await run(`document.elementFromPoint(${hexClick.x},${hexClick.y})===board`),'target hex must be visible and clickable');
