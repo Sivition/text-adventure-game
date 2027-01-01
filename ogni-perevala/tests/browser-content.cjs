@@ -66,6 +66,16 @@ module.exports=async({call,run,dir})=>{
    greeted=modal.innerText.includes(line.greeting);
    chat(j,true);replied=modal.innerText.includes(line.road)&&modal.innerText.includes(line.flirt)&&modal.innerText.includes(line.reply);
   }
+  const topic=extraCatalog.topics[0],favorRow=extraCatalog.quests[0];
+  s.trek.socialTalents={insight:1};talk(j,topic.id);
+  const expanded=modal.innerText.includes(topic.title)&&modal.innerText.includes(topic.choices[1].say);
+  sayTo(j,topic.id,topic.choices[1].id);
+  const unlock=modal.innerText.includes(favorRow.title);
+  favor(j,favorRow.id,'accept');
+  survival().resources.berries=1;
+  const sum=s.gold;
+  favor(j,favorRow.id,'paid');favor(j,favorRow.id,'paid');
+  const branch=modal.innerText.includes(favorRow.paid)&&s.gold===sum+favorRow.pay&&survival().resources.berries===0&&validSaveForLoad(s);
   const question=extraCatalog.lessons[0];
   const lessonSeed=Array.from({length:64},(_,i)=>i+1).find(i=>{s.seed=i;return lessonFor('spark').id===question.id});
   if(!lessonSeed)throw Error('Missing lesson fixture');
@@ -74,7 +84,7 @@ module.exports=async({call,run,dir})=>{
   answerLesson('spark',1-question.right);const hint=modal.innerText.includes(question.hint)&&!s.trek.magic;
   answerLesson('spark',question.right);
   const learned=modal.innerText.includes(question.reply)&&s.trek.magic?.known?.spark===0;
-  return {legacy,made,shown,used,quest,custom,archive,text,effect,sold,tale,memory,greeted,replied,asked,hint,learned,
+  return {legacy,made,shown,used,quest,custom,archive,text,effect,sold,tale,memory,greeted,replied,expanded,unlock,branch,asked,hint,learned,
    save:validSaveForLoad(saved)&&saved.trek.tales[n.uid].id===story.id&&saved.trek.camp.resources.trap===1&&saved.trek.camp.recipes.includes('make_willow_cord')};
  })()`);
  for(const [name,ok] of Object.entries(result))assert(ok,name+' '+JSON.stringify(result));

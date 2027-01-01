@@ -25,6 +25,8 @@ module.exports=async({call,run})=>{
   await frame();
  };
  const check=async (label,fn)=>{const result=await run('('+fn.toString()+')()');for(const [k,v] of Object.entries(result))assert.equal(v,true,label+' '+k+' '+JSON.stringify(result));console.log(label,'OK',Object.keys(result).length)};
+ const start="modal.close();fresh(42086);s.hero.ready=true;s.hero.name='Мирон';titleShow();titleContinue();modal.close();full=false;render();window.scrollTo(0,0)";
+ if(process.argv.includes('--conversations'))return require('./conversations.cjs')({call,run,click,check,view,shot,start,frame});
  // A fresh file:// profile, no injected game state, travel helpers or manual save.
  const waitFor=async expression=>{
   for(let i=0;i<120;i++){
@@ -72,7 +74,6 @@ module.exports=async({call,run})=>{
  await click('#title-actions [onclick="titleContinue()"]');
  assert(await run("atArchive()&&s.hero.name==='Лада'&&s.trek.magic.known.spark===0&&!modal.open"));
  console.log('First lesson from the title, on foot, answer retry, autosave and reload OK');
- const start="modal.close();fresh(42086);s.hero.ready=true;s.hero.name='Мирон';titleShow();titleContinue();modal.close();full=false;render();window.scrollTo(0,0)";
  await view(320,568);
  await run("motionMode='reduced';syncMotionPreference();"+start+";titleShow();0");
  await click('#title-actions [onclick="settings()"]');
@@ -316,4 +317,5 @@ module.exports=async({call,run})=>{
  await require('./decisions.cjs')({call,run,click,check,view,shot,start,frame});
  await require('./portraits.cjs')({call,run,click,check,view,shot,start,frame});
  await require('./romance.cjs')({call,run,click,check,view,shot,start,frame});
+ await require('./conversations.cjs')({call,run,click,check,view,shot,start,frame});
 };

@@ -2,7 +2,8 @@
 // Packages are data. Never load a model response with require(), eval() or a shell.
 const {ensure,read,parse,load,object,own,shape,number,words,unique,code}=require('./fields.cjs');
 const {readLibrary,validateLibrary,fillLibrary,conversationChecks}=require('./library.cjs');
-const types=['materials','recipes','orders','archives','encounters','tales','dialogues','lessons'];
+const {topicChecks}=require('./branches.cjs');
+const types=['materials','recipes','orders','archives','encounters','tales','dialogues','lessons','topics','quests'];
 const icons='≋⌁◆●✿✦⚙▥∞◈◇✚♨';
 const stations=['bench','settlement','forge','fire'];
 const tag='/* CONTENT:JSON */';
@@ -38,11 +39,11 @@ function compile(html,packs,library=readLibrary()){
  for(const n of Object.values(stock.items))unique(itemNames,n,'craftItems');
  for(const r of stock.recipes){unique(recipeIds,r.id,'craftRecipes');unique(recipeNames,r.name,'craftRecipes')}
  validateLibrary(library,stock.jobs);
- const {scenes,...source}=library;
- const validate=conversationChecks(stock.jobs,texts);
+ const source=Object.fromEntries(types.filter(k=>own(library,k)).map(k=>[k,library[k]]));
  for(const [text] of Object.values(stock.events))unique(texts,text,'encounters');
  const taleIds=new Set();
  const weights={...stock.weights},names={...stock.items};
+ const validate={...conversationChecks(stock.jobs,texts),...topicChecks(stock.jobs,texts,names,weights,stock.tools)};
  for(const [file,pack] of [['base',source],...packs]){
   shape(pack,file,[],types);
   ensure(Object.keys(pack).length,file,'пустой пакет');

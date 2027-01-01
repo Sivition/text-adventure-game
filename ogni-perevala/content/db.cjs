@@ -15,7 +15,7 @@ const help=[
  'node content/db.cjs apply [ФАЙЛ]         принять пакет и запустить тесты',
  'node content/db.cjs verify               проверить пакеты и соответствие HTML',
  'node content/db.cjs build                собрать базу и пакеты внутри HTML',
- 'Для dialogues и tales укажите номер профессии от 0 до 14, для lessons — знак. Цель можно опустить.',
+ 'Для dialogues, tales, topics и quests укажите номер профессии от 0 до 14, для lessons — знак. Цель можно опустить.',
  'Типы: '+types.join(', ')
 ].join('\n');
 
@@ -31,7 +31,7 @@ function current(){
 function stats(c){
  const counts=types.map(k=>k+' '+c.data[k].length).join(', ');
  const bytes=Buffer.byteLength(c.output);
- const base=['dialogues','tales','orders','lessons'].map(k=>k+' '+c.stock[k].length).join(', ');
+ const base=['dialogues','tales','orders','lessons','topics','quests'].map(k=>k+' '+c.stock[k].length).join(', ');
  return 'База — '+base+'. Дополнения — '+counts+'. HTML '+bytes+' байт. Запас '+(limit-bytes)+'.';
 }
 function verify(c){
@@ -46,6 +46,7 @@ function catalog(c,type){
   case 'encounters':return Object.entries(stock.events).map(([kind,[,effect]])=>kind+'='+effect);
   case 'dialogues':return [...stock.dialogues,...data.dialogues].map(r=>r.job+' '+stock.jobs[r.job]+' · '+r.id+'='+r.greeting);
   case 'lessons':return [...stock.lessons,...data.lessons].map(r=>r.rune+' · '+r.id+'='+r.ask);
+  case 'topics':case 'quests':return [...stock[type],...data[type]].map(x=>x.job+' '+x.id+'='+x.title);
   case 'tales':return [...stock.tales,...data.tales].map(t=>t.job+' '+t.id+'='+t.title);
   case 'archives':return stock.archives.map((a,i)=>i+'='+[...a,...data.archives.filter(x=>x.region===i)].map(r=>r.title).join(', '));
  }
@@ -57,16 +58,20 @@ function prompt(c,type,count,target){
  // A one-type recipe task must not reference the example's unpublished material.
  if(type==='recipes')Object.assign(row,{id:'bark_twist',name:'Плетение с корой',desc:'Сплести верёвку из коры и волокна.',need:{branch:1,fiber:2},out:{rope:1},skill:'Ремесло'});
  const jobs=c.stock.jobs,school={lantern:'свет и обзор',spark:'удар искрой',stitch:'лечение',dew:'сбор воды',hush:'остановка противника',wind:'восстановление сил'};
- const jobType=['dialogues','tales'].includes(type);
+ const jobType=['dialogues','tales','topics','quests'].includes(type);
+ if(type==='quests'){delete row.after;delete row.pick}
  if(target!==undefined){
-  if(jobType&&/^(?:[0-9]|1[0-4])$/.test(target))row=c.stock[type].find(x=>x.job===Number(target));
+  if(jobType&&/^(?:[0-9]|1[0-4])$/.test(target))row=['dialogues','tales'].includes(type)?c.stock[type].find(x=>x.job===Number(target)):{...row,job:Number(target)};
   else if(type==='lessons'&&spells.includes(target))row=c.stock.lessons.find(x=>x.rune===target);
   else throw Error(help);
  }
  const trades=target===undefined?'номер профессии, '+jobs.map((name,i)=>i+'='+name).join(', '):'только '+row.job+' ('+jobs[row.job]+')';
  const items=catalog(c,'materials').join(', ');
  const regions='0 — зимняя переправа, 1 — шахты, 2 — речные маяки, 3 — горный дозор. Названия городов случайны.';
+ const resources=Object.keys(c.names).filter(k=>!Object.hasOwn(c.stock.tools,k)).map(k=>k+'='+c.names[k]).join(', ');
  const guide={
+  topics:'Тема для разговора. job — '+trades+'. title до 54 знаков, opening — реплика жителя до 220 знаков. Два разных ответа в choices. У каждого свой id, say — слова героя до 100 знаков, reply — ответ жителя и again — его воспоминание при следующем визите до 220 знаков каждое. Для второго ответа можно добавить need из trust, charisma, insight, scout. Первый доступен всегда. Не добавляй after. Наград нет.',
+  quests:'Просьба жителя. job — '+trades+'. title до 54 знаков. offer — просьба принести предмет, paid — слова в случае оплаты, gift — слова благодарности при отказе от платы. До 220 знаков на реплику. Два разных финала. Награда pay от 1 до 20 монет или слава начисляются автоматически. qty от 1 до 3. Не добавляй after или pick. item — один из материалов рюкзака, '+resources+'.',
   materials:'Материал рюкзака. name до 40 знаков. weight в кг 0.01–18, price 1–20 монет. icon — один символ из '+icons+'. В need укажи сырьё. Рецепт создаётся автоматически. Без новых эффектов и экипировки.',
   recipes:'Альтернативный рецепт. name до 60, desc до 220 знаков. need и out непустые, общие предметы запрещены. skill из '+c.stock.skills.join(', ')+'. level 0–5. Необязательные поля tool из '+Object.keys(c.stock.tools).join(', ')+' и station из '+stations.join(', ')+'. При отсутствии условия пропусти поле. Не используй инструмент как ингредиент или результат.',
   orders:'Поручение. city — '+regions+' item — 0 лес, 1 руда, 2 кристаллы. qty соответственно 1–6, 1–3 или 1–18. pay 1–200, ориентир 3–10 монет за единицу. title до 70, intro и result до 350 знаков. Текст должен соответствовать товару. Платит игра.',
@@ -82,7 +87,7 @@ function prompt(c,type,count,target){
   'По-русски, коротко, конкретно. Мир фэнтези, горное пограничье. Уместен добрый юмор. Не обещай эффектов, которых нет в игре.',
   guide[type]
  ];
- if(['materials','recipes','orders','tales','dialogues','lessons'].includes(type))lines.push('Новый уникальный id из 2–35 знаков a-z, 0-9 и _, первый знак — буква. Не повторяй названия.');
+ if(['materials','recipes','orders','tales','dialogues','lessons','topics','quests'].includes(type))lines.push('Новый уникальный id из 2–35 знаков a-z, 0-9 и _, первый знак — буква. Не повторяй названия.');
  if(['materials','recipes'].includes(type))lines.push('Словари количеств содержат только ID и целые от 1 до 20, максимум 18 кг на сторону. Существующие предметы — '+items+'.');
  if(type!=='encounters'&&type!=='materials'){
   const seen=catalog(c,type).filter(r=>target===undefined||r.startsWith(target+' '));

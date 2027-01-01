@@ -2,7 +2,7 @@
 // Editable sources. Only whitelisted data may cross a marker into the offline HTML.
 const path=require('node:path');
 const {shape,own,number,words,ensure,load,unique,code}=require('./fields.cjs');
-const files=['orders','tales','archives','dialogues','lessons','scenes'];
+const files=['orders','tales','archives','dialogues','lessons','topics','quests','scenes'];
 const spells=['lantern','spark','stitch','dew','hush','wind'];
 const originalOrders='healer wagon boats bell winter_store mine_ledger river_signal watch_repair ferry_register mine_lamps river_pilings watch_beacon'.split(' ');
 const originalTales='scales bell shoe map bitter chair bench helmet grain tree stone knock bees letter well'.split(' ');

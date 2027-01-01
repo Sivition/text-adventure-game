@@ -2230,6 +2230,11 @@ body #panel:has(.lore-book){width:min(840px,calc(100vw - 24px))!important}
 #panel .rendezvous .teacher p{font-size:18px!important;color:#fff0df!important}
 #panel .rendezvous .tale-answers button{min-height:54px;align-content:center}
 @media(max-width:500px){#panel .rendezvous .teacher p{font-size:16px!important}}
+#panel .topic-grid{grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr))}
+#panel .topic-grid button{min-height:64px;gap:4px;padding:8px 11px}
+#panel .topic-grid [data-favor]{background:linear-gradient(140deg,#194b4f,#153342);border-color:#67b9ab}
+#panel .assignment-book .chronicle-entry{display:grid;gap:5px}
+#panel .assignment-book .chronicle-entry p{margin:0}
 </style>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -3063,7 +3068,7 @@ function townOverview(){
  if(!inside()||!t||s.finished)return;
  const cards=rooms(t).map(room=>{
   const distance=hexDist(s.local,room.loc,13);
-  const label=(t.folk.some(n=>n.at===room.id&&taleReady(n))?'Новая беседа · ':'')+(room.id===3?'Уроки магии · ':'')+(distance?distance+' шаг. · '+distance+' сил':room.id===15?'Выйти за ворота':'Вы здесь');
+  const label=(t.folk.some(n=>n.at===room.id&&(taleReady(n)||Object.values(s.trek.favors||{}).some(m=>m.uid===n.uid&&!m.end)))?'Новая беседа · ':'')+(room.id===3?'Уроки магии · ':'')+(distance?distance+' шаг. · '+distance+' сил':room.id===15?'Выйти за ворота':'Вы здесь');
   const unavailable=condition().stamina<distance;
   return '<button class="town-building" '+(!distance?'aria-current="true" ':'')+(unavailable?'disabled ':'')+
    'onclick="visitTownBuilding('+room.id+')">'+townBuildingArtwork(t,room)+
@@ -3564,7 +3569,7 @@ function townPanel(){
   if(r.id===0)html=nearby(true)+html;
   html+='<h3>'+esc(r.name)+'</h3>'+esc(v[2]);
   if(r.id===3)html+=btn('Зеркало · уроки магии','lanternSchool()',true,true)
-  t.folk.forEach((n,j)=>{if(n.at===r.id)html+=btn(n.name+(phase()===3?' · спит':spokeToday(n)?' · до завтра':' · поговорить'),'chat('+j+')',!conversationUnavailable(n))+taleLink(j)+btn('Вещи: '+n.name,'npcInventory('+j+')')})
+  t.folk.forEach((n,j)=>{if(n.at===r.id)html+=btn(n.name+(phase()===3?' · спит':spokeToday(n)?' · до завтра':' · поговорить'),'chat('+j+')',!conversationUnavailable(n))+taleLink(j)+talkLink(j)+btn('Вещи: '+n.name,'npcInventory('+j+')')})
   html+=btn('Осмотреть рядом','environment()');
   if(r.id===4&&s.trek.wound)html+=healerButton()
   html+=serviceButton(t,r);
@@ -3796,7 +3801,8 @@ function heroProgress(o=s){
   ['Поселения',new Set(o.discovered||[]).size,5],['Заказы',new Set(o.completed||[]).size,8],
   ['Знакомства',Object.values(t.residentContacts||{}).filter(x=>x===true).length,3],
   ['Изготовлено вещей',count(t.camp?.crafted),2],['Помощь в пути',count(t.roadDeeds),4],['Победы',count(t.victories),10],
-  ['Личные истории',Object.values(t.tales||{}).filter(m=>m?.ending).length,5]
+  ['Личные истории',Object.values(t.tales||{}).filter(m=>m?.ending).length,5],
+  ['Просьбы жителей',Object.values(t.favors||{}).filter(m=>m?.end).length,5]
  ];
  const xp=deeds.reduce((sum,[,n,x])=>sum+n*x,0);
  const level=levelXP.filter(threshold=>xp>=threshold).length,start=levelXP[level-1],next=levelXP[level];
@@ -3913,6 +3919,9 @@ function validTales(o,day){
  if(t.rendezvous!==undefined&&(!table(t.rendezvous)||!Object.values(t.rendezvous).every(m=>m&&date(m.day)&&
   (m.route==='friends'?Object.keys(m).length===2:['dance','walk','fire'].includes(m.route)&&Number.isSafeInteger(m.count)&&
   m.count>=(m.route==='fire'?2:1)&&m.count<=m.day&&(['kiss','hold','pause'].includes(m.touch)||m.touch==='stay'&&m.route==='fire')))))return false;
+ const entries=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length<=256&&Object.keys(x).every(k=>/^[a-z][a-z0-9_]{1,39}$/.test(k)&&!(k in Object.prototype));
+ if(t.replies!==undefined&&(!table(t.replies)||!Object.values(t.replies).every(log=>entries(log)&&Object.values(log).every(m=>m&&date(m.day)&&typeof m.pick==='string'&&/^[a-z][a-z0-9_]{1,39}$/.test(m.pick)))))return false;
+ if(t.favors!==undefined&&(!entries(t.favors)||!Object.values(t.favors).every(m=>m&&date(m.day)&&typeof m.uid==='string'&&/^\d{1,3}-\d{1,2}$/.test(m.uid)&&(!('end'in m)||['paid','gift'].includes(m.end)))))return false;
  if(t.tales===undefined)return true;
  return table(t.tales)&&Object.values(t.tales).every(m=>m&&typeof m.id==='string'&&/^[a-z][a-z0-9_]{0,39}$/.test(m.id)&&date(m.day)&&
   ['listen','insight','charm','scout'].includes(m.pick)&&(!('ending'in m)||['keep','share'].includes(m.ending)));
@@ -4067,6 +4076,103 @@ function romanceJournal(){
  return rows.length?'<section><h3>Между нами · '+esc(s.hero.name)+'</h3><ol>'+rows.join('')+'</ol></section>':'';
 }
 // FIRESIDE END
+// HEARTH BEGIN · replies and jobs belong to the active hero. No script from a data file.
+const talkTopics=/* DATA:topics */[{"id":"home","job":-1,"title":"Что здесь считают домом?","opening":"В первую ночь на перевале подушкой мне служил камень. Теперь у меня три пуховых. А тебе что нужно для счастья, {герой}?","choices":[{"id":"warmth","say":"Чтобы в окне оставляли огонь.","reply":"Я оставлю. Если увидишь свет перед рассветом, постучи два раза.","again":"Сегодня перед сном я всё-таки зажгу ту лампу. Пусть у тебя будет маяк."},{"id":"joke","say":"Адрес лавки, где продают мягкие камни.","reply":"Адрес дам. Только смотри, пуховые валуны опять подорожали.","again":"Вчера продали последнюю каменную подушку. Говорят, покупатель теперь спит как убитый."},{"id":"read","need":"insight","say":"Ты всё косишься на дверь. Кого ждёшь?","reply":"Сестру. Мы в ссоре, но для неё за столом всегда стоит тарелка.","again":"Вчера сестра вернулась. Сперва мы доели суп, потом уже стали выяснять, кто прав."}]},{"id":"whistle","job":-1,"title":"Кто свистит под окнами?","opening":"Слышишь? Три коротких, один длинный. Весь {город} гадает, что это за сигнал.","choices":[{"id":"bird","say":"Свистни в ответ. Вдруг это дрозд?","reply":"Ответили! Теперь у нас с тобой есть общий знакомый. Жаль, ни слова на нашем языке.","again":"Наш приятель опять прилетал. Выяснилось, что поёт он за крошки."},{"id":"trail","need":"scout","say":"Я знаю этот свист. Так созывают ночной дозор.","reply":"Вот отчего у ворот сегодня было тихо. Кто-то подал отбой раньше времени.","again":"Свисток нашёлся у козы на ошейнике. Капитан велел записать её в караул."}]},{"id":"seat","job":-1,"after":"home","title":"Есть место за твоим столом?","opening":"На двоих у меня один пирог и две ложки. Выбирай, как делить.","choices":[{"id":"split","say":"Ты режешь, я выбираю.","reply":"Ой. Я так ловко рассуждаю о справедливости, пока дело не доходит до пирога.","again":"В пекарне теперь продают пироги по половинке. Удобно с тобой дружить."},{"id":"company","need":"charisma","say":"Позовём пекаря. Пускай приходит со своим.","reply":"Две ложки на троих? Позови уж и ложечника!","again":"Ужин удался. Теперь пекарь хочет жениться на ложечнице."}]},{"id":"oak","job":0,"title":"Почему закрыт старый прилавок?","opening":"Под ним мышь поселилась. С тех пор как у неё появились дети, поднимать доски рука не идёт.","choices":[{"id":"roof","say":"Сколотим ей дом получше.","reply":"Вон там есть место у печки. Устроим переселение до прихода ревизора.","again":"Самое странное, что ревизор первым вызвался помочь."},{"id":"rent","need":"trust","say":"А если брать с неё за постой?","reply":"Она и так расплачивается. Каждое утро у весов лежит горошина.","again":"Мышь перевела все сбережения в чечевицу. Похоже, знает что-то о новом урожае."}]},{"id":"last_cup","job":5,"title":"Зачем на стойке пустая чашка?","opening":"По здешнему обычаю это чашка для тех, кого ещё нет. Странно, правда?","choices":[{"id":"visitor","say":"Теперь я здесь. Можно налить чаю.","reply":"Вот и ответ. Люди приходят туда, где их ждут.","again":"Чашку берегу для тебя. Даже ручку починили."},{"id":"custom","say":"И кто успел напиться из неё первым?","reply":"Кот. А что? Мы ждали и его.","again":"Кот снова заходил. По обычаю пришлось налить сливок."}]}]/* DATA:topics */;
+const favors=/* DATA:quests */[{"id":"mouse_house","job":0,"after":"oak","pick":"roof","title":"Дом под прилавком","offer":"На стены пойдут старые ящики. Принесёшь пару веток на стропила?","item":"branch","qty":2,"pay":5,"paid":"Вот и крыша! Бери плату, мастер. Дальше дело за крыльцом.","gift":"Тогда назовём улицу под прилавком в твою честь. Первое жильё уже занято."},{"id":"kindle","job":-1,"after":"home","pick":"warmth","title":"Лампа в окне","offer":"Чтобы наш огонёк не погас, нужен новый фитиль. Выручишь волокном?","item":"fiber","qty":1,"pay":3,"paid":"Забери деньги за фитиль. Смотри, как ровно горит.","gift":"Пусть теперь его видят все, кому не спится. На раме вырежу твоё имя."},{"id":"loose_bell","job":2,"title":"Вместо языка","offer":"У дверного колокольчика отвалился язычок. Нужен звонкий кусок металла.","item":"scrap","qty":1,"pay":6,"paid":"А ну открой дверь. Слышишь? Денежки на столе.","gift":"Завтра весь рынок узнает, кто вернул моей двери голос."},{"id":"medicine","job":4,"title":"Руки канатчика","offer":"Канатчик ободрал ладони. Принеси мне чистую повязку, пока не взялся за работу снова.","item":"bandage","qty":1,"pay":7,"paid":"Хорошая работа. Спрячу у него в корзине запасную.","gift":"Передам, кому он обязан двумя целыми руками. Он такое помнит."},{"id":"pie","job":5,"title":"Кислая начинка","offer":"Повар пересластил начинку. Найдётся горсть лесных ягод покислее?","item":"berries","qty":2,"pay":5,"paid":"Первый пирог съели до ужина. Вот твоя доля выручки.","gift":"Тогда пирог назовём в твою честь. За рецептом уже выстроилась очередь."},{"id":"kite","job":13,"title":"Срочное письмо","offer":"Воздушный змей с письмом застрял на крыше. Свяжем лестницу? Нужна верёвка.","item":"rope","qty":1,"pay":6,"paid":"Письмо у меня. Внутри просьба вернуть змея за вознаграждение. Всё честно.","gift":"Плату отправителю верну. Скажу, что ты сегодня работаешь за ветер."}]/* DATA:quests */;
+function talkPartner(j){
+ if(!s.hero?.ready||s.finished||phase()===3||combatRecord()||modal.open&&$('take-turn')||!npcPresent(j))return;
+ const n=current().folk[j];
+ if(s.trek.residentContacts?.[n.uid])return n;
+}
+function talkLink(j){
+ return talkPartner(j)?'<button data-talk="'+j+'" onclick="talk('+j+')">Темы и просьбы</button>':'';
+}
+function talkText(line){
+ return esc(line.replace(/\{(герой|город)\}/g,(_,k)=>k==='герой'?s.hero.name:current().name));
+}
+function topicNeed(n,key){
+ return ({insight:!socialRank('insight')&&'Проницательность 1',charisma:!socialRank('charisma')&&'Харизма 1',trust:n.trust<2&&'Доверие 2',scout:!districtScouted(current())&&'Разведайте округ'})[key]||'';
+}
+function offered(n,x){
+ if(x.job!==-1&&x.job!==n.job)return false;
+ const prev=s.trek.replies?.[n.uid]?.[x.after];
+ return !x.after||prev&&(!x.pick||prev.pick===x.pick);
+}
+function hasFavor(n,q){
+ const m=s.trek.favors?.[q.id];
+ return m?m.uid===n.uid:offered(n,q);
+}
+function favorLabel(q){
+ const count=survival().resources[q.item];
+ return craftItems[q.item]+' · '+Math.min(q.qty,count)+'/'+q.qty;
+}
+function talk(j,id=''){
+ const n=talkPartner(j);if(!n)return;
+ const t=current(),log=s.trek.replies?.[n.uid]||{},topics=talkTopics.filter(x=>offered(n,x));
+ const topic=topics.find(x=>x.id===id);if(id&&!topic)return;
+ const m=log[id],chosen=topic?.choices.find(c=>c.id===m?.pick);
+ const quote=chosen?(m.day===s.day?chosen.reply:chosen.again):topic?.opening||dialogueFor(n,t).greeting;
+ const option=(tag,key,cmd,name,info,ok=true)=>'<button data-'+tag+'="'+key+'" onclick="'+cmd+'" '+(ok?'':'disabled')+'><strong>'+esc(name)+'</strong><small>'+esc(info)+'</small></button>';
+ const topicsUI=topics.filter(row=>!id||chosen&&row.after===id).map(row=>{
+  const past=log[row.id];
+  return option('topic',row.id,"talk("+j+",'"+row.id+"')",row.title,!past?'Поговорить':past.day===s.day?'Вы ответили сегодня':'Вспомнить разговор');
+ }).join('');
+ const replies=topic&&(!chosen||m.day<s.day)?topic.choices.filter(c=>c!==chosen).map(c=>{
+  const gate=topicNeed(n,c.need);
+  return option('say',c.id,"sayTo("+j+",'"+id+"','"+c.id+"')",c.say,gate||(chosen?'Ответить иначе':'Сказать'),!gate);
+ }).join(''):'';
+ const cards=favors.filter(q=>hasFavor(n,q)&&(!id||chosen&&q.after===id)).map(q=>{
+  const a=s.trek.favors?.[q.id];
+  return option('favor',q.id,"favor("+j+",'"+q.id+"')",q.title,a?.end?'Выполнено':(a?'Обещано · ':'Просьба · ')+favorLabel(q));
+ }).join('');
+ box(topic?.title||'Разговор · '+n.name,'<div class="lore-book"><div class="teacher">'+residentPortrait(n,true)+'<div><h3>'+esc(n.name)+' · '+esc(venues[n.at][0])+'</h3><p>«'+talkText(quote)+'»</p></div></div>'+
+  '<p class="lore-ledger">'+(chosen?'Ваш ответ · '+esc(chosen.say)+(m.day===s.day?' · Изменить можно завтра.':''):'Беседа не тратит ОХ. Житель запомнит ваш ответ.')+'</p>'+
+  '<div class="tale-answers topic-grid">'+replies+topicsUI+cards+'</div><div class="lore-links">'+(id?btn('Все темы','talk('+j+')',true,true):taleLink(j))+btn('К прилавку','npcInventory('+j+')')+'</div>'+(id?'':flirtInline(j))+'</div>');
+}
+function sayTo(j,id,pick){
+ const n=talkPartner(j),x=talkTopics.find(row=>row.id===id),c=x?.choices.find(r=>r.id===pick);
+ if(!n||!c||!offered(n,x)||topicNeed(n,c.need))return;
+ const log=(s.trek.replies??={})[n.uid]??={};
+ if(log[id]?.day===s.day||log[id]?.pick===pick)return;
+ log[id]={pick,day:s.day};save();talk(j,id);
+}
+function favor(j,id,action=''){
+ const n=talkPartner(j),q=favors.find(x=>x.id===id);
+ if(!n||!q||!hasFavor(n,q))return;
+ let m=s.trek.favors?.[id];
+ const items=survival().resources;
+ const need=items[q.item]<q.qty?'Нужно ещё · '+(q.qty-items[q.item]):left()<4?'Нужен 1 ОХ':'';
+ if(action==='accept'){
+  if(m)return;
+  m=(s.trek.favors??={})[id]={uid:n.uid,day:s.day};save();
+ }else if(action){
+  if(!['paid','gift'].includes(action)||!m||m.end||need)return;
+  m.end=action;items[q.item]-=q.qty;
+  if(action==='paid')s.gold+=q.pay;else s.rep++;
+  tick(4);render();
+ }
+ const command=kind=>"favor("+j+",'"+id+"','"+kind+"')";
+ const cost=' · 1 ОХ';
+ const panel=m?.end?'<p class="lore-ledger">Выполнено · '+(m.end==='paid'?'+'+q.pay+' мон.':'+1 слава')+' · +5 опыта</p>':
+  '<p class="lore-ledger">'+(m?'Обещано · ':'')+esc(favorLabel(q))+' · '+esc(craftItemGuide[q.item][0])+(m?(need?' · '+need:''):' · За сдачу '+q.pay+' мон. или 1 слава · 1 ОХ')+'</p>'+
+  '<div class="tale-answers">'+(m?btn('Передать за '+q.pay+' мон.'+cost,command('paid'),!need,true,need)+btn('Подарить · +1 слава'+cost,command('gift'),!need,false,need):
+  btn('Обещаю принести',command('accept'),true,true)+btn('Не сейчас','talk('+j+')'))+'</div>';
+ box(q.title,'<div class="lore-book"><div class="teacher">'+residentPortrait(n,true)+'<div><h3>'+esc(n.name)+'</h3><p>«'+talkText(q[m?.end||'offer'])+'»</p></div></div>'+panel+
+  '<div class="lore-links">'+(talkPartner(j)?btn('Темы и просьбы','talk('+j+')'):'')+btn('Задания','office()')+'</div></div>');
+}
+function favorLog(past=false){
+ const rows=[];
+ for(const q of favors){
+  const m=s.trek.favors?.[q.id];if(!m||!!m.end!==past)continue;
+  const place=s.places.find(t=>t.folk.some(n=>n.uid===m.uid));if(!place)continue;
+  const j=place.folk.findIndex(n=>n.uid===m.uid),n=place.folk[j],local=inside()&&current()===place;
+  const go=local?npcPresent(j)?btn('К собеседнику',"favor("+j+",'"+q.id+"')",!!talkPartner(j),true,'Приходите днём'):btn('Идти · '+venues[n.at][0],'visitTownBuilding('+n.at+')'):
+   inside()?'':btn('Отметить на карте','markPlace('+s.places.indexOf(place)+')');
+  rows.push('<li class="chronicle-entry"><b>'+esc(q.title+' · '+n.name)+'</b>'+esc(place.name+' · '+venues[n.at][0])+'<p>'+(past?esc(q[m.end]):esc(favorLabel(q)+' · '+craftItemGuide[q.item][0]+' · '+q.pay+' мон. или 1 слава'))+'</p>'+(past?'':go)+'</li>');
+ }
+ return rows.length?'<section><h3>'+(past?'Помощь жителям':'Мои обещания')+' · '+esc(s.hero.name)+'</h3><ol>'+rows.join('')+'</ol></section>':'';
+}
+// HEARTH END
 function conversationUnavailable(n){
  if(s.finished)return 'Поход завершён';
  if(phase()===3)return 'Житель отдыхает ночью';
@@ -4822,7 +4928,7 @@ function office(){
   const rows=b.book.filter(a=>a[0]===s.day-d),sum=sign=>rows.reduce((v,a)=>v+Math.max(0,sign*a[1]),0)
   return '<p>День '+(s.day-d)+' · доход '+sum(1)+' · расход '+sum(-1)+' · итог '+(sum(1)-sum(-1))+'</p>'
  }).join('')+'<small>По последним 250 операциям</small></section>'
- box('Дела и деньги','<div class="assignment-book">'+html+'</div>')
+ box('Задания и дела','<div class="assignment-book">'+favorLog()+html+'</div>')
 }
 function contractWork(){
  if(s.finished||!inside()||!s.hero.ready||left()<8||s.business.shift===s.day)return
@@ -6031,7 +6137,7 @@ function arrive(j=-1,speech=''){
  html+='<p>'+esc(v[2])+'</p>'
  if(r.id!==0)html+='<div class="room-choices">';
  if(r.id===3)html+=btn('Зеркало · уроки магии','lanternSchool()',true,true);
- if(phase()!==3)for(const g of guests)html+=btn(g.name+(spokeToday(g)?' · до завтра':' · говорить, '+fmt(bill().q)+' ОХ'),'chat('+t.folk.indexOf(g)+')',!conversationUnavailable(g))+taleLink(t.folk.indexOf(g))
+ if(phase()!==3)for(const g of guests)html+=btn(g.name+(spokeToday(g)?' · до завтра':' · говорить, '+fmt(bill().q)+' ОХ'),'chat('+t.folk.indexOf(g)+')',!conversationUnavailable(g))+talkLink(t.folk.indexOf(g))+taleLink(t.folk.indexOf(g))
  if(r.id===0)html+=nearby(true)
  else html+=serviceButton(t,r);
  html+=btn('Осмотреть окружение','environment()');
@@ -7616,6 +7722,7 @@ function innVisit(topic='welcome'){
    (recovery>=15?' Хороший сон помогает восстановить здоровье и облегчить ранения.':' Голод и ранения снижают восстановление.')+'</p>'+
    btn('Снять комнату · 2 мон.','innRest()',s.gold>=2,true,'Не хватает монет');
  }
+ if(topic==='welcome'&&inside())for(const {n,j} of cellPeople())choices+=talkLink(j)||btn('Заговорить · '+n.name,'npcInventory('+j+')');
  box(inn.name,'<div class="inn-dialog"><div class="inn-dialog-art">'+innArtwork()+'</div><section><h3>'+esc(inn.host)+'</h3><p>«'+esc(speech)+'»</p><div class="inn-actions">'+choices+
   (topic==='welcome'?btn('Осмотреть двор','environment()'):btn('Вернуться к разговору','innVisit()'))+'</div></section></div>');
 }
@@ -8105,7 +8212,7 @@ function environment(){
  if(combatWorldLocked()||!s||!s.hero)return;
  const local=inside();
  const landscape=local?'':envLandscape().replace('env-landscape ','env-landscape env-stage ').replace('<div class="env-scene-caption">',envSceneObjects()+'<div class="env-stage-items">'+envSceneGround()+'</div><div class="env-scene-caption">');
- const residents=cellPeople().map(({n,j})=>'<button class="env-person" onclick="npcInventory('+j+')">'+residentPortrait(n)+'<span><b>'+esc(n.name)+'</b><small>'+esc(n.job??'Житель')+'</small></span></button>').join('');
+ const residents=cellPeople().map(({n,j})=>'<button class="env-person" onclick="npcInventory('+j+')">'+residentPortrait(n)+'<span><b>'+esc(n.name)+'</b><small>'+esc(jobs[n.job]||'Житель')+'</small></span></button>').join('');
  const travellers=inside()?'':s.npcs.map((n,j)=>n.p===s.p&&!n.arrest?'<button class="env-person" onclick="roadPerson('+j+')"><span class="env-person-portrait" aria-hidden="true">♙</span><span><b>'+esc(n.name)+'</b><small>Поговорить</small></span></button>':'').join('');
  const people=residents+travellers;
  const objects=local?objectAt().map(o=>btn(o.name,"openObject('"+o.id+"')")).join(''):'';
@@ -8281,7 +8388,7 @@ function residentConversation(t,n,j,receipt){
   '<div class="resident-trust"><b>'+trustLabel+'</b><span>'+(trust<0?'Недоверие':'Доверие')+' '+Math.abs(trust)+' / 10</span><i aria-hidden="true"><em class="'+(trust<0?'distant':'close')+'" style="width:'+Math.abs(trust)*10+'%"></em></i></div>'+
   residentInsight(n)+change+'<p class="resident-line">'+(phase()===3&&!receipt?'Разговор можно продолжить утром.':'«'+esc(receipt?.speech||(s.trek.residentContacts?.[n.uid]?npcVoice(n,t):dialogueFor(n,t).greeting))+'»')+'</p>'+
   request+'<p class="resident-consequence">'+esc(s.hero?.name||'Путник')+' · '+status+'</p>'+
-  '<div class="resident-answers">'+btn('Расспросить о дороге · '+fmt(bill().q)+' ОХ','chat('+j+',true)',!reason,false,reason)+taleLink(j)+'</div>'+flirtInline(j)+'</div></section>';
+  '<div class="resident-answers">'+btn('Расспросить о дороге · '+fmt(bill().q)+' ОХ','chat('+j+',true)',!reason,false,reason)+talkLink(j)+taleLink(j)+'</div>'+flirtInline(j)+'</div></section>';
 }
 function npcInventory(j,scroll=null,receipt=null){
  if(!npcPresent(j))return;
@@ -8403,7 +8510,7 @@ function chronicle(){
   const [,day,body]=String(entry).match(/^(День \d+) · (.*)$/s)||[];
   return '<li class="chronicle-entry">'+(day?'<b>'+esc(day)+'</b>':'')+esc(body??entry)+'</li>';
  }).join('')+'</ol></section>':'';
- box('Летопись','<div class="chronicle-book">'+(romanceJournal()+taleJournal()+entries('Вехи похода',s.history)+entries('Последние события',s.news)||'<p>Записей пока нет.</p>')+'</div>');
+ box('Летопись','<div class="chronicle-book">'+(romanceJournal()+taleJournal()+favorLog(true)+entries('Вехи похода',s.history)+entries('Последние события',s.news)||'<p>Записей пока нет.</p>')+'</div>');
 }
 function finish(){
  if(s.duo)return box('Судьба перевала','<section>'+esc(s.end||'Поход продолжается')+standings()+btn('Правила','rules()')+'</section>')
@@ -8639,7 +8746,7 @@ function titlePrologue(){
  el.querySelector('#title-actions button')?.focus({preventScroll:true});
 }
 // Additional catalog entries. The game still runs directly from one HTML file.
-const extraCatalog=/* CONTENT:JSON */{"materials":[],"recipes":[],"orders":[],"archives":[],"encounters":[],"tales":[],"dialogues":[],"lessons":[]}/* CONTENT:JSON */;
+const extraCatalog=/* CONTENT:JSON */{"materials":[],"recipes":[],"orders":[],"archives":[],"encounters":[],"tales":[],"dialogues":[],"lessons":[],"topics":[],"quests":[]}/* CONTENT:JSON */;
 for(const m of extraCatalog.materials){
  craftItems[m.id]=m.name;craftWeights[m.id]=m.weight;craftIcons[m.id]=m.icon;craftItemPrices[m.id]=m.price;
  craftItemGuide[m.id]=['Изучение материалов и ремесло','Обмен с жителями и ремесло'];
@@ -8648,6 +8755,8 @@ for(const m of extraCatalog.materials){
 fireside.push(...extraCatalog.tales);
 residentLines.push(...extraCatalog.dialogues);
 lessonTexts.push(...extraCatalog.lessons);
+talkTopics.push(...extraCatalog.topics);
+favors.push(...extraCatalog.quests);
 craftRecipes.push(...extraCatalog.recipes);
 for(const a of extraCatalog.archives)districtArchives[a.region].push(a);
 function encounterText(e,original){

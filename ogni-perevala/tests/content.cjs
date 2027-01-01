@@ -40,6 +40,21 @@ for(const [type,change,reason] of [
  ['tales',{ending:''},/ending/],
  ['tales',{opening:c.stock.tales[0].opening},/повтор/],
  ['tales',{award:42},/лишнее поле/],
+ ['topics',{after:'thread'},/after/],
+ ['topics',{after:'last_cup'},/after/],
+ ['topics',{choices:[]},/choices/],
+ ['topics',{opening:'Тут {неизвестно}.'},/подстановку/],
+ ['topics',{choices:sample.topics[0].choices.map(x=>({...x,need:'trust'}))},/условия/],
+ ['topics',{choices:sample.topics[0].choices.map(x=>({...x,id:'same'}))},/повтор/],
+ ['quests',{pick:'unknown'},/pick/],
+ ['quests',{item:'spear'},/item/],
+ ['quests',{item:'pawn'},/item/],
+ ['quests',{item:'stone',qty:10},/qty/],
+ ['quests',{pay:400},/pay/],
+ ['quests',{job:2},/after/],
+ ['quests',{id:'mouse_house'},/повтор/],
+ ['quests',{after:'unavailable'},/after/],
+ ['quests',{gift:sample.quests[0].paid},/gift/],
  ['dialogues',{id:'town_0'},/повтор/],
  ['dialogues',{job:99},/job/],
  ['dialogues',{greeting:'<script>Текст'},/разметка/],
@@ -87,6 +102,11 @@ for(const [edit,expected] of [
  const lib=readLibrary();edit(lib);assert.throws(()=>compile(c.html,[],lib),expected);
 }
 assert.throws(()=>compile(c.html.replace('/* DATA:tales */',''),[]),/меток/);
+assert.throws(()=>fixture({quests:sample.quests}),/after/);
+fixture({materials:sample.materials,topics:sample.topics,quests:[{...sample.quests[0],item:'willow_cord'}]});
+for(const k of ['topics','quests']){
+ const row=parse(prompt(c,k,2,'4').trimEnd().split('\n').at(-1));assert.equal(row[k][0].job,4);fixture(row);
+}
 const item=sample.materials[0];
 assert.throws(()=>fixture({materials:[
  {...item,need:{bark:1}},{...item,id:'bark',name:'Кора',need:{willow_cord:1}}
