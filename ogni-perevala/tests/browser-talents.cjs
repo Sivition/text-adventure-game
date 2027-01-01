@@ -16,7 +16,8 @@ chrome.stderr.on('data',async function listener(chunk){
   const [page]=await (await fetch(match[1].replace('ws:','http:')+'/json/list')).json();
   const ws=new WebSocket(page.webSocketDebuggerUrl),pending=new Map();let id=0;
   const runtimeErrors=[],externalRequests=[];
-  const relief=process.argv.includes('--relief');
+  const ux=process.argv.includes('--ux');
+  const relief=ux||process.argv.includes('--relief');
   ws.onmessage=e=>{
    const r=JSON.parse(e.data);
    if(r.method==='Network.requestWillBeSent'&&/^https?:/.test(r.params.request.url))externalRequests.push(r.params.request.url);
@@ -36,6 +37,13 @@ chrome.stderr.on('data',async function listener(chunk){
   }
   await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
   for(let i=0;i<80;i++){if(await run('typeof fresh')==='function')break;await new Promise(r=>setTimeout(r,50))}
+  if(ux){
+   await require('./ux.cjs')({call,run});
+   assert.deepEqual(runtimeErrors,[]);
+   assert.deepEqual(externalRequests,[]);
+   ws.close();
+   return;
+  }
   const worlds=await run(`[1,42,424242,99999999,42].map(seed=>{
    fresh(seed);
    return {seed:s.seed,cells:s.land.length,objects:s.tile.length,cities:s.cities.map(city=>city.p),

@@ -1321,12 +1321,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </symbol>
 </defs>
 </svg>
-<header class="fantasy-header"><div class="brand"><span class="brand-sigil" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></span><h1>Огни Перевала</h1><span class="brand-subtitle">Хроники пограничья</span></div><div class="buttons"><button class="guide-top-button" onclick="fieldEncyclopedia()" title="Путеводитель: карта, условные обозначения и правила" aria-label="Путеводитель и справка">?</button><button onclick="dossier()" title="Характеристики и история героя">Герой</button><button onclick="office()" title="Текущие поручения и цели">Задания</button><button onclick="chronicle()" title="Летопись событий">Летопись</button><details class="world-menu"><summary>Мир и справочники ▾</summary><div class="world-menu-items"><button onclick="village()">Округ и его дела</button><button onclick="directory()">Поселения</button><button onclick="citizens()">Жители</button></div></details><details class="world-menu"><summary>Меню ▾</summary><div class="world-menu-items"><button onclick="settings()">Сохранения и настройки мира</button><button onclick="help()">Как играть</button><button onclick="newJourneyMenu()">Начать сначала</button></div></details><div id="quick-controls"><button id="quick-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Полный экран" aria-label="Полный экран">⛶</button><button id="quick-music" type="button" onclick="music()" title="Выключить музыку" aria-label="Выключить музыку">♫</button></div></div></header>
+<header class="fantasy-header"><div class="brand"><span class="brand-sigil" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></span><h1>Огни Перевала</h1><span class="brand-subtitle">Хроники пограничья</span></div><div class="buttons"><button class="guide-top-button" onclick="fieldEncyclopedia()" title="Путеводитель: карта, условные обозначения и правила" aria-label="Путеводитель и справка">?</button><button onclick="dossier()" title="Характеристики и история героя">Герой</button><button onclick="inventory()" title="Предметы и снаряжение">Рюкзак</button><button class="wide-nav" onclick="office()" title="Текущие поручения и цели">Задания</button><button class="wide-nav" onclick="chronicle()" title="Летопись событий">Летопись</button><details class="world-menu"><summary>Мир<span class="wide-nav"> и справочники</span> ▾</summary><div class="world-menu-items"><button class="small-nav" onclick="office()">Задания</button><button class="small-nav" onclick="chronicle()">Летопись</button><button onclick="village()">Округ и его дела</button><button onclick="directory()">Поселения</button><button onclick="citizens()">Жители</button></div></details><details class="world-menu"><summary>Меню ▾</summary><div class="world-menu-items"><button class="small-nav" onclick="fieldEncyclopedia()">Путеводитель</button><button class="tiny-nav" onclick="toggleGameFullscreen()">Полный экран</button><button class="tiny-nav" onclick="music()">Переключить музыку</button><button onclick="settings()">Сохранения и настройки мира</button><button onclick="help()">Как играть</button><button onclick="newJourneyMenu()">Начать сначала</button></div></details><div id="quick-controls"><button id="quick-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Полный экран" aria-label="Полный экран">⛶</button><button id="quick-music" type="button" onclick="music()" title="Выключить музыку" aria-label="Выключить музыку">♫</button></div></div></header>
 <div class="grid"><article><div class="bar" id="stats"></div><div id="vitals" aria-label="Состояние персонажа"></div><div id="pace" style="padding:5px;color:#ffdb89;font-size:14px"></div><div class="frame"><canvas id="map" tabindex="0" aria-label="Карта. Стрелки или WASD для шага"></canvas></div>
 <div id="game-toast" role="status" aria-live="polite"></div><div class="expedition-dock"><div id="field-guide" aria-live="polite"><span id="field-guide-icon" aria-hidden="true">⌖</span><div id="field-guide-copy"><span id="field-guide-title">Местность</span><span id="field-guide-text">Выберите соседнюю клетку или используйте стрелки.</span></div><button id="field-guide-action" onclick="environment()">Осмотреть</button></div><button class="deck-open" onclick="fieldDeck()">Команды</button></div><div id="turn-dock"><div><strong id="turn-count">Очки хода</strong><small id="turn-advice">Шагайте по соседним клеткам</small></div><button id="turn-main" onclick="endTurn()">Завершить ход ↻</button></div><div id="step-pad" aria-label="Пошаговое управление"><div><button onclick="stepDir(-1,-1)" aria-label="Северо-запад">↖</button><button onclick="stepDir(1,-1)" aria-label="Северо-восток">↗</button></div><div><button onclick="stepDir(-1,0)" aria-label="Запад">←</button><button onclick="stepDir(1,0)" aria-label="Восток">→</button></div><div><button onclick="stepDir(-1,1)" aria-label="Юго-запад">↙</button><button onclick="stepDir(1,1)" aria-label="Юго-восток">↘</button></div></div><nav class="travel-toolbar" aria-label="Управление путешествием"><div class="toolbar-group"><button onclick="zoom()" id="zoom" title="Переключить местную и общую карту">Карта мира</button><button onclick="halt()" title="Остановить анимацию движения">Остановить</button></div><div class="toolbar-group audio-group"><button id="music" onclick="music()">♫ Музыка</button><input aria-label="Громкость музыки" type="range" min="0" max="50" value="14" oninput="volume(this.value)"></div><span id="msg"></span></nav>
 <button id="rest" class="sr-only" onclick="camp()" tabindex="-1" aria-hidden="true"></button><div id="hint" class="map-hint"></div><section class="map-legend"><small>Красная шапка — ваш герой. Нажмите на клетку, чтобы идти. Стрелки или WASD — один шаг. Можно ходить по лесу. Горы и вода непроходимы.</small></section>
 </article>
-<aside><section class="sidebar-tools"><h3>Снаряжение и отряд</h3><div id="ui-shortcuts" class="party-summary" aria-label="Сведения об отряде"><div class="party-fact"><span>Груз</span><strong>—</strong></div><div class="party-fact"><span>Спутник</span><strong>—</strong></div></div>
+<aside><section class="sidebar-tools"><h3>Снаряжение и отряд</h3><div class="field-tools"><button onclick="crafting()">Ремесло</button><button onclick="camp()">Привал</button></div><div id="ui-shortcuts" class="party-summary" aria-label="Сведения об отряде"><div class="party-fact"><span>Груз</span><strong>—</strong></div><div class="party-fact"><span>Спутник</span><strong>—</strong></div></div>
 </section><section id="mission"></section><section id="place"></section><section><h3>Вести с дорог</h3><div id="feed"></div></section></aside></div>
 <div id="title-screen" role="dialog" aria-modal="true" aria-label="Главное меню игры" hidden><div class="title-tools"><button id="title-fullscreen" onclick="toggleGameFullscreen()">⛶</button><button id="title-music" onclick="music()">♫</button></div><div class="title-scene"><p id="title-display-status" role="status" hidden></p><div class="title-brand"><div class="title-crest"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></div><div class="title-sub title-series">ХРОНИКИ ПОГРАНИЧЬЯ</div><h2>Огни Перевала</h2><div class="title-sub title-tagline">Истории тех, кто не вернулся</div></div><div class="title-story"><div class="title-story-label" id="title-story-label">ПРЕДАНИЕ ПЕРЕВАЛА</div><p class="title-lore" id="title-lore">За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом, а чужие имена остаются на камнях.</p></div><div class="title-actions" id="title-actions"><button onclick="titleContinue()">Продолжить</button><button onclick="titleNewGame()">Новая игра</button><button onclick="saveLibrary()">Сохранения</button></div><div class="title-foot">Одиночный поход и игра вдвоём · локальные сохранения</div></div></div><div id="ogni-feedback-stack" aria-live="polite" aria-atomic="false"></div><dialog id="panel"></dialog><input id="load" type="file" accept=".json" hidden>
 <style>
@@ -1598,6 +1598,206 @@ main #mission .combat-panel{background:none!important;border:none!important;box-
  #title-screen .title-foot{margin:0;padding:0}
  #title-screen .title-lore{font-size:15px!important}
 }
+/* One set of field controls across desktop, tablet and pocket layouts. */
+:root{--tap:42px}
+body :is(button,summary,input,select,#map):focus-visible{outline:3px solid #ffdc80!important;outline-offset:1px}
+body :is(button,summary){touch-action:manipulation}
+body .world-menu-items.menu-portal{overflow-y:auto!important;overscroll-behavior:contain}
+body .world-menu-items.menu-portal button{min-height:var(--tap);margin:0}
+body :is(.small-nav,.tiny-nav){display:none!important}
+main .grid #pace{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+main .grid #pace button{margin:0}
+main .grid #stats{align-items:center;gap:4px 12px}
+main .grid #stats button{min-height:30px!important;padding:3px 11px!important;font-size:14px!important;margin:0 0 0 auto}
+main .grid #field-guide-title{line-height:1.2;overflow-wrap:anywhere}
+main .grid .field-tools,.travel-report>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:6px 0}
+main .grid .field-tools button{margin:0;min-height:42px}
+.travel-report>div>span{padding:7px;border-radius:5px;background:var(--panel-inset)}
+main #vitals .vital-label{font-variant-numeric:tabular-nums}
+main #vitals .vital-max{color:#c3d5e0;font-weight:400}
+@media(min-width:1051px){
+ main .grid #stats{padding:3px 7px!important}
+ main .grid #stats .day-money{font-size:14px}
+ main .grid #turn-count{font-size:17px!important;color:#ffe0a2}
+ main .grid>article>#turn-dock{gap:7px}
+ main .grid .map-hint{overflow:auto}
+ main .grid>aside{overscroll-behavior:contain}
+ main .fantasy-header :is(button,summary){min-height:38px}
+}
+@media(max-width:1210px){
+ main .fantasy-header .buttons>button,main .world-menu>summary{padding:5px 7px!important;font-size:14px!important}
+ main .fantasy-header .brand-subtitle{display:none!important}
+ main .grid .vital-max{display:none}
+}
+@media(max-width:1050px){
+ main .fantasy-header{display:flex!important;flex-wrap:nowrap!important;padding:3px 5px!important;gap:4px!important;align-items:center!important;margin-bottom:6px!important}
+ main .fantasy-header .buttons{flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;width:auto!important;overflow:visible!important;margin:0!important;padding:0!important;gap:3px!important}
+ main .fantasy-header .brand{width:max-content!important;flex:none!important;padding:0!important;margin:0 auto 0 0!important;gap:6px}
+ main .fantasy-header .brand-sigil{width:33px;height:33px}
+ main .fantasy-header .buttons>button,main .world-menu>summary{min-height:var(--tap)!important;margin:0;display:grid;align-content:center}
+ main .fantasy-header #quick-controls{position:static!important;padding:0!important;border:none;gap:4px;margin:0!important}
+ main .fantasy-header #quick-controls button{min-height:var(--tap)!important;width:var(--tap);min-width:var(--tap)!important}
+ main .fantasy-header :is(.wide-nav,.guide-top-button){display:none!important}
+ body .world-menu-items button.small-nav{display:block!important}
+ main .grid #stats{font-size:13px!important;gap:3px 9px;padding:2px 6px!important}
+ main .grid #stats button{min-height:36px!important}
+ main .grid>article>#vitals{padding:4px!important}
+ main .grid>article>#vitals .vital-status:has(.good){display:none}
+ main .grid>article>#vitals .vital-status{margin:0;gap:3px}
+ main .grid #vitals .vital-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important}
+ main .grid #vitals .vital-label{line-height:1.05;gap:0;flex-wrap:nowrap}
+ main .grid #vitals .vital-label b{white-space:nowrap}
+ main .grid #vitals .vital-track{height:7px}
+ main .grid #pace button,main .grid #turn-main,main .grid .expedition-dock button{min-height:var(--tap)!important;margin:0;padding:5px 7px!important}
+ main .grid #turn-dock{position:static!important;padding:5px 7px!important;gap:4px!important}
+ main .grid #turn-dock small{font-size:13px}
+ main .grid .expedition-dock{padding:6px!important;gap:6px;margin:0!important}
+ main .grid .map-legend{display:none}
+ main .grid>aside>section{min-width:0}
+}
+@media(max-width:850px){
+ main .fantasy-header .brand h1{font-size:16px!important}
+ main .grid #stats .stores,main .grid #pace .pace-detail{display:none}
+ main .grid #vitals .vital-label{display:grid;justify-content:stretch;gap:1px}
+}
+@media(max-width:680px){
+ main .fantasy-header .brand h1{display:none}
+ main .fantasy-header .buttons{justify-content:space-evenly!important;flex:1}
+ main .grid #vitals .vital-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ main .grid #vitals .vital{padding:1px 3px!important}
+ main .grid #vitals .vital-label,main .grid #vitals .vital-label b{font-size:12px!important}
+ main .grid #vitals .vital-label{display:flex;justify-content:space-between}
+ main .grid #vitals .vital-head{display:none}
+ main .grid #pace{flex-wrap:nowrap;padding:0!important}
+ main .grid #pace button{font-size:13px!important}
+ main .grid #pace button{flex:1 1 auto;min-width:0}
+ main .grid .expedition-dock{display:grid!important;grid-template-columns:1fr 1fr}
+ main .grid .expedition-dock #field-guide{display:contents!important}
+ main .grid .expedition-dock #field-guide-copy{grid-column:1/-1}
+ main .grid :is(#field-guide-text,#field-guide-icon){display:none!important}
+ main .grid .expedition-dock button{width:100%;margin:0!important}
+ main .grid .travel-toolbar button{min-height:42px}
+}
+@media(max-width:480px){
+ main .fantasy-header #quick-controls{display:none!important}
+ body .world-menu-items button.tiny-nav{display:block!important}
+ main .grid #stats{font-size:12px!important;gap:3px 6px}
+ main .grid #stats button{padding-inline:7px!important}
+ main .grid #vitals .vital-label{display:grid;justify-content:start}
+ main .grid #vitals .vital-track{height:6px}
+ main .grid #turn-dock #turn-count{font-size:14px!important}
+ main .grid #turn-dock #turn-main,main .grid .expedition-dock button{font-size:14px!important}
+ main .grid #stats .day-money{white-space:nowrap}
+ .travel-report>div{grid-template-columns:1fr}
+}
+@media(min-width:681px) and (max-width:1050px),(min-width:520px) and (max-width:680px) and (orientation:landscape){
+ main .grid:not(:has(.combat-panel))>article{
+  display:grid!important;grid-template-columns:minmax(0,1fr) clamp(176px,26vw,228px)!important;
+  grid-template-rows:repeat(5,max-content) minmax(0,1fr) max-content max-content;gap:6px 9px;align-items:start!important
+ }
+ main .grid:not(:has(.combat-panel))>article>.frame{grid-row:4/7;align-self:start!important}
+ main .grid .expedition-dock{display:grid!important;grid-column:2;grid-row:4;grid-template-columns:1fr}
+ main .grid .expedition-dock #field-guide{display:contents!important}
+ main .grid #field-guide-icon{display:none!important}
+ main .grid .expedition-dock button{width:100%}
+ main .grid #turn-dock{grid-column:2;grid-row:5;display:grid!important;grid-template-columns:1fr}
+ main .grid #turn-main{width:100%}
+ main .grid:not(:has(.combat-panel))>article>#step-pad{grid-column:2;grid-row:6;align-self:start}
+ main .grid>article>nav.travel-toolbar{grid-column:1/-1;grid-row:8;display:grid!important;grid-template-columns:1fr 1fr}
+ main .grid>article>#hint{grid-column:1/-1;grid-row:7;height:48px}
+ main .grid .travel-toolbar .audio-group{display:grid;grid-template-columns:auto minmax(55px,1fr)}
+}
+@media(min-width:520px) and (max-width:1050px) and (max-height:600px){
+ main{padding:4px 6px!important}
+ main .fantasy-header{padding-block:0!important;margin-bottom:4px!important}
+ main .grid:not(:has(.combat-panel))>article{gap:4px 7px;grid-template-rows:repeat(4,max-content) minmax(0,1fr) repeat(4,max-content)}
+ main .grid:not(:has(.combat-panel))>article>.frame{grid-row:3/6}
+ main .grid #stats .stores,main .grid #vitals .vital-head,main .grid #field-guide-text{display:none!important}
+ main .grid #stats{padding:0 4px!important}
+ main .grid>article>#vitals .vital-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ main .grid #vitals .vital-label{display:grid;justify-content:start}
+ main .grid #vitals .vital-track{height:5px}
+ main .grid #vitals .vital:nth-child(2) .meter-name{font-size:0}
+ main .grid #vitals .vital:nth-child(2) .meter-name:after{content:'Силы';font-size:12px}
+ main .grid #vitals .vital-status:not(:has(.good)){max-height:23px;margin-top:1px!important}
+ main .grid #vitals .vital-status .condition{padding-block:0}
+ main .grid #vitals .vital{padding:0 2px!important}
+ main .grid #vitals .vital-label,main .grid #vitals .vital-label b{font-size:12px!important}
+ main .grid .expedition-dock{grid-row:3;gap:4px;padding:4px!important}
+ main .grid #field-guide-title{font-size:14px!important}
+ main .grid #turn-dock{grid-row:4}
+ main .grid #turn-dock>div{display:none}
+ main .grid:not(:has(.combat-panel))>article>#pace{grid-column:1;grid-row:6}
+ main .grid:not(:has(.combat-panel))>article>#step-pad{grid-column:2;grid-row:6/8}
+ main .grid>article>#hint{grid-column:1;grid-row:7}
+ main .grid .travel-toolbar{align-self:start}
+}
+@media(max-height:360px) and (min-width:520px){:root{--tap:40px}}
+@media(max-width:1050px){
+ main .grid #hint:empty:before{content:'Коснитесь соседней клетки для шага. Дальняя клетка ставит метку.'}
+ main .grid #step-pad{background:var(--slate)!important;border-color:#53637a!important;gap:4px}
+ main .grid #step-pad button{min-height:42px!important}
+ main .grid #step-pad>div:nth-child(2){gap:38px}
+ main .grid #step-pad>div{gap:7px}
+}
+@media(min-width:681px) and (max-width:760px){main .fantasy-header .brand h1{display:none}}
+@media(max-width:680px){
+ main .grid #turn-dock>div{min-width:0}
+ main .grid #turn-dock small{line-height:1.15}
+ main .grid #vitals .vital-track{margin-top:2px!important}
+ main .grid #vitals .vital-label{line-height:1.04!important}
+ main .grid>article>.expedition-dock{padding:5px 8px!important}
+ main .grid #field-guide-copy{padding:0 6px}
+}
+@media(max-width:480px){
+ main .grid #vitals .vital-grid{gap:1px 5px!important}
+ main .grid #vitals .vital{padding-block:0!important}
+ main .grid #vitals .vital-track{margin-block:2px!important}
+ main .grid #vitals .vital-status{max-height:24px}
+ main .grid #turn-dock small{display:none}
+}
+@media(max-width:480px) and (max-height:675px){
+ main .grid:not(:has(.combat-panel))>article>#pace{order:1}
+ main .grid>article>:is(#step-pad,.travel-toolbar,#hint){order:2}
+}
+@media(min-width:520px) and (max-height:360px){
+ main .fantasy-header{min-height:0!important;height:44px!important;margin-bottom:3px!important}
+ main .grid #stats button{min-height:32px!important}
+ main .grid>article>#vitals{padding:2px!important}
+ main .grid #vitals .vital-track{margin-top:1px!important}
+ main .grid>article>.expedition-dock{padding:3px 6px!important}
+ main .grid #turn-dock{padding:3px 5px!important}
+}
+#panel{scroll-padding-top:82px;overscroll-behavior:contain}
+#panel .hero-tabs button,#panel .hero-links button{min-height:40px}
+@media(max-width:700px),(max-height:600px){
+ body #panel[open]{max-height:calc(100dvh - 18px)!important;padding:8px!important;scroll-padding-top:60px}
+ body #panel[open]>header{top:-8px;margin-bottom:6px!important;padding:3px 7px!important;gap:7px;min-height:44px}
+ body #panel[open]>header h2{line-height:1.1!important;font-size:17px!important;overflow-wrap:anywhere}
+ body #panel[open]>header button{min-height:38px!important;padding:4px 8px!important;font-size:14px!important;max-width:42%;white-space:normal}
+ #panel .town-buildings{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:5px}
+ #panel .town-building{grid-template-rows:55px auto auto;gap:2px;padding:4px;overflow-wrap:anywhere}
+ #panel .town-building svg{height:55px}
+ #panel .hero-sheet .hero-tabs button{margin:0!important;flex:1 0 auto}
+ #panel .hero-sheet .hero-links button{font-size:14px!important;margin:0!important}
+ #panel .bag-slot.empty{display:none}
+ #panel .bag-grid{margin:8px 0;grid-template-columns:repeat(auto-fill,minmax(43px,1fr))}
+ #panel .bag-grid .bag-slot{min-height:44px}
+ #panel .bag-title{font-size:14px}
+ #panel .work-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
+ #panel .work-tabs button{font-size:13px!important;flex:auto;min-height:38px;margin:0!important;padding:4px 7px!important}
+}
+@media(min-width:520px) and (max-height:540px){
+ #panel .bag-layout{grid-template-columns:1fr 1fr;gap:6px}
+ #panel .env-stage:not(:has(.env-stage-prop:nth-child(4 of .env-stage-prop))){height:clamp(145px,49dvh,230px);min-height:0}
+ #panel .expedition-window .deck-location{margin:4px 0}
+ #panel .expedition-window .action-deck{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #panel .expedition-window .action-deck .action-tile{min-height:84px;gap:3px;grid-template-columns:1fr;grid-template-rows:auto auto;padding:5px}
+ #panel .expedition-window .action-deck .action-tile b,#panel .expedition-window .action-deck .action-tile:after{display:none}
+ #panel .expedition-window .action-deck .action-tile small{font-size:12px}
+ #panel .hero-sheet .hero-links{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #panel .hero-sheet .hero-links button{padding:2px!important}
+}
 </style>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -1637,7 +1837,9 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
     const below=window.innerHeight-r.bottom;
     content.style.width=width+'px';
     content.style.left=left+'px';
-    content.style.top=(below>=180?r.bottom+6:Math.max(8,r.top-Math.min(content.scrollHeight,window.innerHeight*.7)-6))+'px';
+    const down=below>=r.top||below>=content.scrollHeight+14;
+    content.style.maxHeight=Math.max(80,(down?below:r.top)-14)+'px';
+    content.style.top=(down?r.bottom+6:Math.max(8,r.top-content.offsetHeight-6))+'px';
   }
   menus.forEach(menu=>{
     menu._popup=menu.querySelector('.world-menu-items');
@@ -1650,14 +1852,36 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
         content.classList.add('menu-portal');
         menu.querySelector('summary').setAttribute('aria-expanded','true');
         position(menu);
+        if(menu.focusIndex!=null)choices().at(menu.focusIndex)?.focus();
+        menu.focusIndex=null;
       }else closeMenu(menu);
     });
-    menu._popup.addEventListener('click',e=>{if(e.target.closest('button'))closeMenu(menu)});
+    const trigger=menu.querySelector('summary');
+    function choices(){return [...menu._popup.querySelectorAll('button:enabled')].filter(b=>b.offsetHeight)}
+    trigger.addEventListener('keydown',e=>{
+      if(!['ArrowDown','ArrowUp','Enter',' '].includes(e.key))return;
+      e.preventDefault();
+      if(menu.open&&['Enter',' '].includes(e.key)){closeMenu(menu);return}
+      const i=e.key==='ArrowUp'?-1:0;
+      if(menu._popup.parentNode===document.body)choices().at(i)?.focus();
+      else{menu.focusIndex=i;menu.open=true}
+    });
+    menu._popup.addEventListener('keydown',e=>{
+      const list=choices(),i=list.indexOf(e.target);
+      if(e.key==='Tab'){closeMenu(menu);trigger.focus();return}
+      if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+      e.preventDefault();
+      list[e.key==='Home'?0:e.key==='End'?list.length-1:(i+(e.key==='ArrowDown'?1:-1)+list.length)%list.length]?.focus();
+    });
+    menu._popup.addEventListener('click',e=>{if(e.target.closest('button')){
+      closeMenu(menu);
+      if(modal.open)modalReturnFocus=trigger;else trigger.focus({preventScroll:true});
+    }});
   });
   document.addEventListener('pointerdown',e=>{
     menus.forEach(menu=>{if(menu.open&&!menu.contains(e.target)&&!menu._popup.contains(e.target))closeMenu(menu)})
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')menus.forEach(closeMenu)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const menu of menus)if(menu.open){closeMenu(menu);menu.querySelector('summary').focus()}});
   window.addEventListener('resize',()=>menus.forEach(position));
   window.addEventListener('scroll',()=>menus.forEach(position),true);
 })();
@@ -1721,9 +1945,12 @@ function fitMapFrame(){
  const layoutWidth=parseFloat(getComputedStyle(frame).width);
  const displayScale=layoutWidth>0&&bounds.width>0?bounds.width/layoutWidth:1;
  const viewport=document.documentElement.clientHeight;
- const available=viewport-top-12;
+ // Reserve actual button height below a portrait board, including wrapped translations.
+ const stacked=getComputedStyle(frame.parentElement).display==='flex'&&!document.querySelector('.combat-panel');
+ const reserve=stacked?document.querySelector('.expedition-dock').offsetHeight+$('turn-dock').offsetHeight+14:0;
+ const available=viewport-top-12-reserve;
  // When the toolbar itself fills a short screen, retain a usable board.
- const height=Math.max(Math.min(240,viewport*.65),available);
+ const height=Math.max(Math.min(stacked?140:115,viewport*.45),available);
  const fittedHeight=compactMap?height*.8:height;
  const border=frame.offsetWidth-frame.clientWidth;
  const width=Math.floor(fittedHeight*mapWidth/mapHeight/displayScale)+border;
@@ -3315,7 +3542,7 @@ function risk(){return inside()?0:Math.max(0,(phase()===3?6:0)+(s.trek.tired>=20
 function travelBar(){
  const t=s.trek
  $('pace').innerHTML=btn('Отряд и навыки'+(t.points?' · '+t.points+' очк.' :''),'party()',true,true)+btn('Разведать · '+fmt(bill('scan').q)+' ОХ','scan()',!inside()&&!s.finished)+
- ' Шаг '+(inside()?'1 сила':fmt(bill('walk').q)+' ОХ')+' · Дело '+fmt(bill().q)+' ОХ · '+mass()+'/'+capacity()+' кг · Усталость '+t.tired+' · Раны '+t.wound
+ '<span class="pace-detail">Шаг '+(inside()?'1 сила':fmt(bill('walk').q)+' ОХ')+' · Дело '+fmt(bill().q)+' ОХ · '+mass()+'/'+capacity()+' кг · Усталость '+t.tired+' · Раны '+t.wound+'</span>'
 }
 function party(){
  if(combatWorldLocked())return
@@ -4970,7 +5197,16 @@ function inventoryFilters(){
   `<button aria-pressed="${key===inventoryGroup}" class="${key===inventoryGroup?'active':''}" onclick="setInventoryGroup('${key}')">${name}</button>`
  ).join('')+'</div>';
 }
-function inventorySelect(id){inventorySelected=id;inventory()}
+function inventorySelect(id){
+ inventorySelected=id;inventory();
+ const detail=modal.querySelector('.bag-detail');
+ if(!detail)return;
+ detail.tabIndex=-1;
+ detail.focus({preventScroll:true});
+ if(detail.getBoundingClientRect().top>modal.getBoundingClientRect().bottom-120){
+  modal.scrollTop+=detail.getBoundingClientRect().top-modal.getBoundingClientRect().top-modal.querySelector('header').offsetHeight-14;
+ }
+}
 function inventoryUse(id){useCraft(id);inventory()}
 function inventory(){
  if(combatWorldLocked())return
@@ -5869,7 +6105,11 @@ function draw(){
  if(!s?.trek)return
  board.className=inside()?'local':''
  if(inside()){stopCameraPan();cameraOriginReady=false;$('zoom').textContent='Выйти';return paintTown()}
- nx=full?W:innerWidth<700?9:15;ny=full?H:innerWidth<700?9:12
+ // Keep steps large enough to tap on short landscape screens.
+ const closeView=innerHeight<550||innerWidth<=950;
+ const shortWide=innerHeight<500&&innerWidth>=520;
+ const pocket=innerWidth<360&&innerHeight<620;
+ nx=full?W:shortWide?13:pocket?7:closeView?9:15;ny=full?H:shortWide||pocket?7:closeView?9:12
  const nextOx=Math.max(0,Math.min(W-nx,X(s.p)-Math.floor(nx/2))),nextOy=Math.max(0,Math.min(H-ny,Y(s.p)-Math.floor(ny/2)));
  const resized=cameraViewCols!==nx||cameraViewRows!==ny,deltaX=nextOx-ox,deltaY=nextOy-oy;
  if(resized){stopCameraPan();cameraOriginReady=false}
@@ -5967,7 +6207,7 @@ board.onmousemove=e=>{if(inside())return;
  $('hint').textContent=[s.sites[t]||goods[s.tile[t]-11]||({8:'Ельник',9:'Роща',10:'Горы'})[s.tile[t]]||(free(t)?'Дорога':'Река'),...s.npcs.filter(n=>n.p===t&&!n.arrest).map(n=>n.name),...caravans().filter(c=>c.p===t).map(c=>'Караван · '+goods[c.kind]+' ×'+c.qty),dist?'Расстояние ~'+dist+' клеток · шаг '+fmt(bill('walk').q)+' ОХ':free(t)?'Вы здесь':'Путь закрыт'].join(' · ')
 }
 addEventListener('keydown',e=>{
- if($('panel').open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||s.finished||e.target?.closest?.('input,textarea,select,[contenteditable]')||!$('title-screen').hidden)return
+ if($('panel').open||e.altKey||e.defaultPrevented||globalThis.document?.querySelector('.world-menu[open]')||e.ctrlKey||e.metaKey||e.shiftKey||s.finished||e.target?.closest?.('input,textarea,select,[contenteditable]')||!$('title-screen').hidden)return
  const key={KeyQ:0,KeyE:1,KeyA:2,KeyD:3,KeyZ:4,KeyX:5,KeyC:5,ArrowLeft:2,ArrowRight:3}[e.code];
  if(key!=null||['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code)){
   e.preventDefault();const row=inside()?Math.floor(s.local/13):Y(s.p);
@@ -5995,7 +6235,14 @@ function box(title,body){
  modal.oncancel=s.duo?.setup?e=>e.preventDefault():null
  modal.innerHTML='<header><h2>'+esc(title)+'</h2>'+(s.duo?.setup?btn('Отменить игру вдвоём','cancelPair()'):btn('Закрыть',"$('panel').close()"))+'</header>'+body
  if(!modal.open)modal.showModal()
- const first=modal.querySelector('input:not([type="hidden"]),select,textarea')||modal.querySelector('.action-deck button')||[...modal.querySelectorAll('button:not(:disabled)')].find(node=>!node.closest('header'))
+ modal.scrollTop=0
+ const top=modal.querySelector('header'),floor=top.getBoundingClientRect().bottom,limit=modal.getBoundingClientRect().bottom;
+ const visibleChoice=node=>{
+  const r=node.getBoundingClientRect();
+  return r.width&&r.height&&r.top>=floor-1&&r.bottom<=limit+1;
+ };
+ const first=[...modal.querySelectorAll('input:not([type=hidden]):enabled,select:enabled,textarea:enabled')].find(visibleChoice)
+  ||[...modal.querySelectorAll('button:enabled')].find(visibleChoice)||top.querySelector('button');
  first?.focus({preventScroll:true})
 }
 // Save writes are coalesced; the last confirmed snapshot is retained as a fallback.
@@ -6328,15 +6575,20 @@ function market(){
  // Legacy menu: only discovered settlements, no remote quests, stocks or automatic travel.
  directory()
 }
+function travelReport(){
+ const data=[...$('stats').querySelectorAll('span')].map(n=>n.textContent);
+ const facts=[...document.querySelectorAll('#vitals .vital')].map(n=>n.title);
+ box('Сводка похода','<section class="travel-report"><h3>'+esc(s.hero.name)+'</h3><p>'+esc(data.join(' · '))+'</p><p>'+esc($('vitals').querySelector('.vital-head span').textContent)+'</p><div>'+facts.map(v=>'<span>'+esc(v)+'</span>').join('')+'</div><p>'+esc([...document.querySelectorAll('.vital-status .condition')].map(n=>n.textContent).join(' · '))+'</p><p>'+esc($('pace').lastElementChild.textContent)+'</p>'+btn('Герой','dossier()')+btn('Отряд и навыки','party()')+btn('Рюкзак','inventory()')+'</section>');
+}
 function heroVitals(){
  const t=s.trek,k=kit(),w=weather(),fat=Math.min(100,Math.round(t.tired/30*100));
  const vit=condition(),hp=vit.hp,stamina=vit.stamina,wake=vit.wake;
- const bars=[['Здоровье',hp,100,'#d96965'],['Выносливость',stamina,100,'#62b88b'],['Очки хода',Math.max(0,left()/4),8,'#69a9d8'],['Бодрость',wake,100,'#a990d6'],['Сытость',100-k.hunger,100,'#d5a856'],['Жажда',100-k.thirst,100,'#55b6cf']];
+ const bars=[['Здоровье',hp,100,'#d96965'],['Выносливость',stamina,100,'#62b88b'],['Очки хода',Math.max(0,left()/4),8,'#69a9d8'],['Бодрость',wake,100,'#a990d6'],['Сытость',100-k.hunger,100,'#d5a856'],['Вода',100-k.thirst,100,'#55b6cf']];
  const statuses=[];
  if(vit.bodyTemp<35.5)statuses.push('Переохлаждение');
  if(vit.bodyTemp>38)statuses.push('Перегрев');
  if(t.wound)statuses.push('Раны: '+t.wound);for(const injury of vit.injuries)statuses.push(injury.name+' ('+Math.ceil(injury.days*4)/4+' дн.)');if(k.hunger>=65)statuses.push('Голод');if(k.thirst>=60)statuses.push('Обезвоживание');if(t.tired>=18)statuses.push('Истощение');if(k.thirst>=90)statuses.push('Сильное обезвоживание');if(k.hunger>=90)statuses.push('Истощение от голода');if(vit.stamina<=20)statuses.push('Нет сил');if(vit.wake<=20)statuses.push('Недосып');if(vit.hp<=25)statuses.push('Критическое здоровье');if(vit.illness>=25)statuses.push('Болезнь '+Math.round(vit.illness)+'/100');if(w.temp<0)statuses.push('Мороз');if(w.temp>30)statuses.push('Жара');
- const bar=([name,value,max,color])=>'<div class="vital"><div class="vital-label"><span>'+name+'</span><b>'+Math.round(value)+' / '+max+'</b></div><div class="vital-track"><div style="width:'+Math.min(100,Math.max(0,value/max*100))+'%;background:'+color+'"></div></div></div>';
+ const bar=([name,value,max,color])=>'<div class="vital" title="'+name+' · '+(max===8?fmt(Math.round(value*4)):Math.round(value))+' из '+max+'"><div class="vital-label"><span class="meter-name">'+name+'</span><b>'+(max===8?fmt(Math.round(value*4)):Math.round(value))+'<span class="vital-max"> / '+max+'</span></b></div><div class="vital-track"><div style="width:'+Math.min(100,Math.max(0,value/max*100))+'%;background:'+color+'"></div></div></div>';
  $('vitals').innerHTML='<div class="vital-head"><b>Состояние героя</b><span>Воздух '+w.temp+'°C · Тело '+vit.bodyTemp.toFixed(1)+'°C</span></div><div class="vital-grid">'+bars.map(bar).join('')+'</div><div class="vital-status">'+(statuses.length?statuses.map(x=>'<span class="condition">'+x+'</span>').join(''):'<span class="condition good">Без негативных состояний</span>')+'</div>';
 }
 
@@ -6945,8 +7197,8 @@ function updatePartySummary(){
 function render(){if(combatPresentation&&(combatPresentation.state!==s||combatPresentation.trek!==s.trek))finishCombatPresentation();lastHoverCell=-1;heroVitals();syncMusicTheme();
  $('turn-main').textContent=s.duo?'Передать ход ↻':'Завершить ход ↻';$('turn-count').textContent='Очки хода: '+fmt(left())+'/8';$('turn-advice').textContent=inside()?'Шаг по улице · 1 сила':left()<bill('walk').q?'Не хватает очков — завершите ход':'Шаг: '+fmt(bill('walk').q)+' ОХ';$('turn-dock').classList.toggle('turn-needed',!inside()&&left()<bill('walk').q);
  $('rest').textContent='Привал · '+weather().temp+'° · голод '+kit().hunger+'%'
- const vision=observe();travelBar();if(!inside())$('pace').innerHTML+=' · Обзор '+vision;if(left()>=Math.max(bill().q,bill('walk').q))$('msg').textContent=''
- $('stats').innerHTML=[...(s.duo?['Игрок '+(s.duo.turn+1)+' · '+esc(s.hero.name)]:[]),'День '+s.day+' · '+phases[phase()]+' · ОХ '+fmt(left())+'/8','Монеты '+s.gold,'Лес '+s.bag[0],'Руда '+s.bag[1],'Кристаллы '+s.bag[2],'★ '+(s.duo?pairRows()[s.duo.turn].total:score())].map(x=>'<span>'+x+'</span>').join('')
+ const vision=observe();travelBar();if(!inside())$('pace').lastElementChild.textContent+=' · Обзор '+vision;if(left()>=Math.max(bill().q,bill('walk').q))$('msg').textContent=''
+ $('stats').innerHTML=[...(s.duo?['Игрок '+(s.duo.turn+1)+' · '+esc(s.hero.name)]:[]),'День '+s.day+' · '+phases[phase()]+' · ОХ '+fmt(left())+'/8','Монеты '+s.gold,'Лес '+s.bag[0],'Руда '+s.bag[1],'Кристаллы '+s.bag[2],'★ '+(s.duo?pairRows()[s.duo.turn].total:score())].map((x,i)=>'<span class="'+(s.duo&&!i?'turn-owner':i-Number(!!s.duo)<2?'day-money':'stores')+'">'+x+'</span>').join('')+btn('Сводка','travelReport()')
  $('mission').innerHTML=eventPanel()+'<details><summary>Журнал истории и заданий</summary>'+(s.mail?'<h3>Почта</h3>'+btn('Отметить цель · '+s.sites[s.mail.dest],'march('+s.mail.dest+')'):'')+(inside()?'В поселении · выберите здание':job())+'</details>';$('place').innerHTML=contextHere()||nearby()
  $('feed').innerHTML=logList(s.news.slice(0,5))||'Здесь появятся результаты ваших действий.';$('hint').textContent=s.finished?'Поход окончен':''
   updateFieldGuide();updatePartySummary();syncDuel();draw();save()
