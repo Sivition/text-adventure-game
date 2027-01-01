@@ -904,3 +904,29 @@ body #panel:has(.lore-book){width:min(840px,calc(100vw - 24px))!important}
  #panel .quest-pages[data-page=camp] p{font-size:15px;line-height:1.26;margin:6px 0}
  #panel .quest-pages[data-page=camp] .camp-road:has(.camp-supply) small{line-height:1.23}
 }
+/* Private scenes share the same portrait index with the portrait in the shop. */
+#panel .rendezvous:not(.mood-calm) .series-dawn{--faces:url(@asset:gala.webp)}
+#panel .rendezvous{--lamp:#954137;--night:#241b2f}
+#panel .rendezvous.mood-moon{--lamp:#4e6898;--night:#141d35}
+#panel .rendezvous.mood-ember{--lamp:#bc551e;--night:#331e24}
+#panel .rendezvous .teacher{position:relative;overflow:hidden;padding:18px;gap:24px;border:1px solid #d5a060;border-radius:20px 4px;box-shadow:inset 0 0 40px #120d1a88;background:radial-gradient(ellipse at 18% 83%,var(--lamp),transparent 65%),radial-gradient(ellipse at 78% -30%,#783048,transparent 70%),var(--night);grid-template-columns:min(38%,215px) 1fr}
+#panel .rendezvous .teacher h3{color:#ffe2a0;margin:6px 0}
+#panel .rendezvous .teacher :is(.painted-face.large,img.large){outline:1px solid #ffdc8c;outline-offset:3px;box-shadow:0 6px 21px #1a0b13ba;border-radius:50% 50% 9px 9px}
+#panel .rendezvous .teacher::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,#ffd78917,transparent 40%);border-radius:inherit}
+#panel .rendezvous .tale-answers button{font:500 17px/1.26 var(--game-text);background:linear-gradient(#70364d,#422339);border-color:#b78162;color:#fff4ea}
+#panel .rendezvous .tale-answers button:hover{border-color:#ffda8b;box-shadow:inset 0 0 12px #ec92452e}
+#panel p.bond-hint{margin:8px 0;color:#ffddaa!important;font:italic 15px/1.3 var(--game-text);padding-left:10px;border-left:2px solid #cb894f}
+@media(min-width:851px){#panel .pair-creator .create-fields{grid-template-columns:1.35fr .7fr 1fr 1.15fr 1fr}}
+@media(max-height:500px) and (orientation:landscape){#panel .pair-creator .create-fields{grid-template-columns:1fr 62px 1fr 1.3fr 1fr}}
+@media(max-width:550px){
+ #panel .rendezvous .teacher{display:flow-root;padding:12px}
+ #panel .rendezvous .teacher :is(.painted-face.large,img.large){width:39%;max-width:145px;float:left;margin:6px 16px 9px 5px}
+ #panel .rendezvous .tale-answers button{font-size:16px;min-height:44px}
+}
+@media(min-width:730px){#panel .rendezvous .teacher{grid-template-columns:166px minmax(0,1fr)}}
+@media(max-width:370px){
+ #panel .rendezvous .tale-answers{gap:5px}
+ #panel .rendezvous .tale-answers button{font-size:15px;line-height:1.15;padding:6px 9px;margin:0}
+ #panel .rendezvous .teacher p{font-size:15px!important;line-height:1.24!important}
+ #panel .rendezvous :is(.lore-ledger,p){margin:4px 0}
+}

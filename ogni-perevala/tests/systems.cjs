@@ -29,6 +29,7 @@ module.exports=async({call,run})=>{
  if(process.argv.includes('--conversations'))return require('./conversations.cjs')({call,run,click,check,view,shot,start,frame});
  if(process.argv.includes('--campaign'))return require('./campaign.cjs')({call,run,click,check,view,shot,start,frame});
  if(process.argv.includes('--waystation'))return require('./waystation.cjs')({call,run,click,check,view,shot,start,frame});
+ if(process.argv.includes('--relationship'))return require('./romance.cjs')({call,run,click,check,view,shot,start,frame});
  // A fresh file:// profile, no injected game state, travel helpers or manual save.
  const waitFor=async expression=>{
   for(let i=0;i<120;i++){

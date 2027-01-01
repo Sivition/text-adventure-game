@@ -95,6 +95,12 @@ for(const [type,target,field] of [['dialogues','5','job'],['tales','14','job'],[
 }
 for(const [edit,expected] of [
  [x=>x.dialogues.pop(),/dialogues/],
+ [x=>x.topics.find(q=>q.id==='cup').pick='missing',/pick/],
+ [x=>x.topics.find(q=>q.id==='cup').after='cup',/after/],
+ [x=>x.quests.find(q=>q.id==='lantern_call').afterQuest='lantern_call',/afterQuest/],
+ [x=>x.quests.find(q=>q.id==='lantern_call').outcome='unknown',/outcome/],
+ [x=>x.quests.find(q=>q.id==='lantern_call').goal='unreachable',/goal/],
+ [x=>x.campaign.solo[1].hint='???',/hint/],
  [x=>x.tales[0].id='changed',/scales/],
  [x=>x.orders[0].city=3,/healer/],
  [x=>x.lessons.shift(),/lantern/],

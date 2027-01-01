@@ -20,7 +20,7 @@ function topicChecks(jobs,texts,names,weights,tools){
  }
  return {
   topics(row,w){
-   common(row,w,['opening','choices'],['after']);
+   common(row,w,['opening','choices'],['after','pick']);
    ensure(!topics.has(row.id),w+'.id','повтор темы');
    line(row.opening,w+'.opening',220,true);unique(texts,row.opening,w+'.opening');
    ensure(Array.isArray(row.choices)&&row.choices.length>=2&&row.choices.length<=3,w+'.choices','нужно 2 или 3 ответа');

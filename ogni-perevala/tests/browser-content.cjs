@@ -64,7 +64,13 @@ module.exports=async({call,run,dir})=>{
    if(dialogueFor(n,town).id!==line.id)continue;
    s.trek.spoken={};s.trek.residentContacts={};n.met=0;npcInventory(j);
    greeted=modal.innerText.includes(line.greeting);
-   chat(j,true);replied=modal.innerText.includes(line.road)&&modal.innerText.includes(line.flirt)&&modal.innerText.includes(line.reply);
+   chat(j,true);
+   const cold=modal.innerText.includes(line.road)&&!modal.querySelector('[data-flirt]');
+   const was=s.day,name=n.name,trust=n.trust;
+   s.day+=2;n.name='Соль Цветок';s.hero.gender='male';n.trust=4;s.trek.meetings[n.uid]=3;s.trek.spoken[n.uid]=s.day;
+   s.trek.tales[n.uid].ending='keep';s.trek.replies={[n.uid]:{home:{pick:'warmth',day:was}}};npcInventory(j);
+   replied=cold&&modal.innerText.includes(line.flirt)&&modal.innerText.includes(line.reply);
+   s.day=was;n.name=name;n.trust=trust;s.trek.meetings[n.uid]=1;s.trek.spoken[n.uid]=was;
   }
   const topic=extraCatalog.topics[0],favorRow=extraCatalog.quests[0];
   s.trek.socialTalents={insight:1};talk(j,topic.id);
