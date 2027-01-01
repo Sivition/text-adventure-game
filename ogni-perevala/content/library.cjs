@@ -9,14 +9,28 @@ const originalTales='scales bell shoe map bitter chair bench helmet grain tree s
 function readLibrary(){
  return Object.fromEntries(files.map(k=>[k,load(path.join(__dirname,'base',k+'.json'))]));
 }
-function replaceData(html,name,value){
- const tag='/* DATA:'+name+' */',parts=html.split(tag);
- ensure(parts.length===3,name,'не найдена пара меток в HTML');
- return parts[0]+tag+JSON.stringify(value).replace(/</g,'\\u003c')+tag+parts[2];
+// Editing and test tools never execute the HTML to recover a book.
+const {pack,unpackStyle}=require('./styles.cjs');
+const bookTag='/* DATA:book */';
+function readBook(html){
+ const parts=html.split(bookTag);
+ ensure(parts.length===3,'index.html','нужна пара меток DATA:book');
+ const row=parts[1].match(/^JSON\.parse\(unpackStyle\('([A-Za-z0-9+/=]+)',(\d{1,8})\)\)$/);
+ ensure(row&&+row[2]<=8*1024*1024,'index.html','неверный блок игровых текстов');
+ return JSON.parse(unpackStyle(row[1],+row[2]));
 }
-function fillLibrary(html,library){
- for(const k of files)html=replaceData(html,k,library[k]);
- return html;
+function replaceData(html,name,tag,expr){
+ const parts=html.split(tag);
+ ensure(parts.length===3,name,'не найдена пара меток в HTML');
+ return parts[0]+tag+expr+tag+parts[2];
+}
+function fillLibrary(html,library,extra){
+ const text=JSON.stringify({...library,extra}),raw=Buffer.from(text);
+ const zipped=pack(raw).toString('base64');
+ html=replaceData(html,'base',bookTag,"JSON.parse(unpackStyle('"+zipped+"',"+raw.length+"))");
+ ensure(JSON.stringify(readBook(html))===text,'base','ошибка при распаковке игровых текстов');
+ for(const k of files)html=replaceData(html,k,'/* DATA:'+k+' */','roadBook.'+k);
+ return replaceData(html,'catalog','/* CONTENT:JSON */','roadBook.extra');
 }
 function validateLibrary(lib,jobs){
  shape(lib,'base',files);
@@ -97,4 +111,4 @@ function conversationChecks(jobs,texts){
   }
  };
 }
-module.exports={readLibrary,validateLibrary,fillLibrary,conversationChecks,spells,files};
+module.exports={readLibrary,readBook,validateLibrary,fillLibrary,conversationChecks,spells,files};

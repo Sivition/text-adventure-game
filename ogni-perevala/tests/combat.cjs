@@ -1,5 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const h=fs.readFileSync(process.argv[2],'utf8')
+const roadBook=require('../content/library.cjs').readBook(h)
 const source=h.slice(h.indexOf('function encounter(source){'),h.indexOf('// COMBAT SERVICE END'))
 assert(source.includes('function combatStrike('),'combat service block is missing')
 let s,vit,kit,clock=0,roll=0,notes=[],renders=0,toolWear=[]

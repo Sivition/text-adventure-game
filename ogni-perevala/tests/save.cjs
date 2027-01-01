@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict'),h=require('fs').readFileSync(process.argv[2],'utf8')
+const roadBook=require('../content/library.cjs').readBook(h)
 const N=875,storage='primary',backupStorage='backup',db=new Map(),gameToast=()=>{}
 const encounters={ambush:['','']},villageNeeds=[]
 const localStorage={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}

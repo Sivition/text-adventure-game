@@ -6,7 +6,6 @@ const {topicChecks}=require('./branches.cjs');
 const types=['materials','recipes','orders','archives','encounters','tales','dialogues','lessons','topics','quests'];
 const icons='≋⌁◆●✿✦⚙▥∞◈◇✚♨';
 const stations=['bench','settlement','forge','fire'];
-const tag='/* CONTENT:JSON */';
 const limit=Math.floor(1016790*1.10); // same budget as tests/relief.cjs
 // Only the existing literal tables, before any additions. A code expression fails closed.
 function base(html){
@@ -147,10 +146,7 @@ function compile(html,packs,library=readLibrary()){
    stock.archives=[0,1,2,3].map(i=>stock.archives.filter(a=>a.region===i));
   }
  }
- const parts=fillLibrary(html,library).split(tag);
- ensure(parts.length===3,'index.html','нужна ровно одна пара меток CONTENT:JSON');
- const json=JSON.stringify(data).replace(/</g,'\\u003c');
- const output=parts[0]+tag+json+tag+parts[2];
+ const output=fillLibrary(html,library,data);
  ensure(Buffer.byteLength(output)<=limit,'index.html','превышен бюджет '+limit+' байт. Уменьшите пакет.');
  return {output,data,names,stock};
 }

@@ -241,6 +241,8 @@ module.exports=async({call,run})=>{
  assert(await run("!s.duo&&!$('title-screen').hidden"));
  await run('storyIdentity(false);0');
  await reveal('#pair-next');
+ await shot('tiny-prologue');
+ assert(await run("(()=>{const b=document.querySelector('#title-actions button').getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&b.height>=44&&$('title-lore').textContent.includes(s.cities[0].name)})()"),'prologue fits without scrolling');
  await press('#title-actions [onclick="titleHide()"]');
  assert(await run("s.hero.ready&&!s.duo&&$('title-screen').hidden"));
  await viewport(1280,720);

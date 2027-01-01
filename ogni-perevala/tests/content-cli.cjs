@@ -40,7 +40,7 @@ try{
  const rows=JSON.parse(fs.readFileSync(base,'utf8'));
  rows[0].greeting='А вот и покупатель. Кому продать немного ветра?';
  fs.writeFileSync(base,JSON.stringify(rows));run(false,'verify');
- run(true,'build');run(true,'verify');assert(get().includes(rows[0].greeting));
+ run(true,'build');run(true,'verify');assert.equal(require('../content/library.cjs').readBook(get()).dialogues[0].greeting,rows[0].greeting);
  const result=get();
  rows[0].greeting='<b>Продать ветер</b>';fs.writeFileSync(base,JSON.stringify(rows));
  assert.match(run(false,'build'),/greeting/);
