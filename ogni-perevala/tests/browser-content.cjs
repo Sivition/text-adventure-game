@@ -40,10 +40,25 @@ module.exports=async({call,run,dir})=>{
   s.p=near(s.p).find(p=>free(p));s.trek.encounter={kind:'cart',p:s.p};
   let text=false;for(let i=1;i<30;i++){s.day=i;if(eventPanel().includes('в канаве')){text=true;break}}
   const coins=s.gold;respond(true);
+  const effect=s.gold===coins+4;
+  makeCraft('make_willow_cord');modal.close();
+  // Choose a real merchant whose stable variation is the sample.
+  const town=s.places.find(t=>t.list.includes(0)&&worldHash(t.p,839)%2===1);
+  if(!town)throw Error('Missing fixture merchant');
+  s.p=town.p;enter();
+  const j=town.folk.findIndex(n=>n.job===0),n=town.folk[j],stock=npcGoods(j),purse=s.gold;
+  s.local=rooms(town).find(r=>r.id===n.at).loc;
+  npcSell(j,'willow_cord');
+  const sold=r.willow_cord===0&&stock.visible.willow_cord===1&&s.gold===purse+1;
+  chat(j,true);residentTale(j);
+  const story=extraCatalog.tales[0];
+  const tale=modal.innerText.includes(story.title)&&modal.innerText.includes(story.offer)&&modal.innerText.includes(story.opening);
+  answerTale(j,'listen');
+  const memory=s.trek.tales[n.uid].id===story.id;
   flushSave();
   const saved=JSON.parse(localStorage.getItem(storage));
-  return {legacy,made,shown,used,quest,custom,archive,text,effect:s.gold===coins+4,
-   save:validSaveForLoad(saved)&&saved.trek.camp.resources.trap===1&&saved.trek.camp.recipes.includes('make_willow_cord')};
+  return {legacy,made,shown,used,quest,custom,archive,text,effect,sold,tale,memory,
+   save:validSaveForLoad(saved)&&saved.trek.tales[n.uid].id===story.id&&saved.trek.camp.resources.trap===1&&saved.trek.camp.recipes.includes('make_willow_cord')};
  })()`);
  for(const [name,ok] of Object.entries(result))assert(ok,name+' '+JSON.stringify(result));
  console.log('Offline sample pack OK',result);

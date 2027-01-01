@@ -10,6 +10,7 @@ module.exports=async({call,run})=>{
  };
  const shot=async(name)=>{
   await frame();
+  await run("Promise.all((modal.open?modal:document.body).getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{}))).then(()=>true)");
   const metrics=await run(`(()=>{const e=modal.open?modal:document.documentElement;return [e.scrollWidth-e.clientWidth,document.documentElement.scrollWidth-innerWidth,modal.open?modal.contains(document.activeElement):true]})()`);
   assert(metrics[0]<=2&&metrics[1]<=2&&metrics[2],name+' layout '+metrics);
   const img=await call('Page.captureScreenshot',{format:'png'});
@@ -24,6 +25,53 @@ module.exports=async({call,run})=>{
   await frame();
  };
  const check=async (label,fn)=>{const result=await run('('+fn.toString()+')()');for(const [k,v] of Object.entries(result))assert.equal(v,true,label+' '+k+' '+JSON.stringify(result));console.log(label,'OK',Object.keys(result).length)};
+ // A fresh file:// profile, no injected game state, travel helpers or manual save.
+ const waitFor=async expression=>{
+  for(let i=0;i<120;i++){
+   try{if(await run(expression))return}catch{}
+   await new Promise(resolve=>setTimeout(resolve,35));
+  }
+  throw Error('Timed out: '+expression+' · '+await run("JSON.stringify([s.p,s.local,s.time,modal.open,modal.querySelector('h2')?.textContent,$('field-guide-action')?.textContent])"));
+ };
+ await view(390,844);
+ assert(await run("!s.hero.ready&&!s.duo&&!$('title-screen').hidden&&!localStorage.getItem(storage)"));
+ for(const action of ['titleContinue()','storyVoice()','storyIdentity(false)'])await click('#title-actions [onclick="'+action+'"]');
+ await click('#who');await call('Input.insertText',{text:'Лада'});
+ await click('#pair-next');
+ assert(await run("s.hero.ready&&s.hero.name==='Лада'&&document.activeElement.matches('#title-actions button')"));
+ await click('#title-actions [onclick="titleHide()"]');
+ await click('.world-menu:last-of-type summary');
+ await click('.menu-portal [onclick="help()"]');
+ assert(await run("modal.textContent.includes('Первый город')"));
+ await click('.trail-guide details:nth-of-type(3) summary');
+ await shot('first-help');
+ await click('.guide-links [onclick="grimoire()"]');
+ await click('.lore-links [onclick="archiveTrail()"]');
+ assert(await run("!modal.open&&s.navTarget===s.cities[0].p&&s.p!==s.navTarget"));
+ const dest=await run("(()=>{const [x,y]=hexXY(s.navTarget),r=board.getBoundingClientRect(),k=Math.min(r.width/mapWidth,r.height/mapHeight);return {x:r.left+r.width/2+(x+16-mapWidth/2+cameraShiftX)*k,y:r.top+r.height/2+(y+16-mapHeight/2+cameraShiftY)*k}})()");
+ for(const type of ['mousePressed','mouseReleased'])await call('Input.dispatchMouseEvent',{type,button:'left',clickCount:1,...dest});
+ await waitFor("!anim&&s.p===s.cities[0].p&&s.trek.steps===1");
+ await click('#field-guide-action');
+ const stamina=await run("condition().stamina"), distance=await run("hexDist(s.local,rooms(current()).find(r=>r.id===3).loc,13)");
+ await click('.town-building[onclick="visitTownBuilding(3)"]');
+ await waitFor("!anim&&!route.length&&atArchive()&&modal.open");
+ assert.equal(await run("condition().stamina"),stamina-distance);
+ await shot('first-archive');
+ await click('#panel [onclick$="lanternSchool()"]');await click('[data-lesson=spark]');
+ const before=await run('[s.gold,s.time]');
+ await click('.lesson-body button:first-of-type');
+ assert.deepEqual(await run('[s.gold,s.time]'),before);
+ await click('.lesson-body button:nth-of-type(2)');
+ assert.deepEqual(await run('[s.gold,s.time]'),[before[0],before[1]+4]);
+ await click('.lore-links [onclick="grimoire()"]');
+ assert(await run("modal.querySelector('[data-weave=spark]').disabled&&s.trek.magic.known.spark===0"));
+ await shot('first-grimoire');
+ await waitFor("JSON.parse(localStorage.getItem(storage))?.trek.magic?.known?.spark===0");
+ await run('window.previousTrip=true');await call('Page.reload',{ignoreCache:true});
+ await waitFor("typeof titleContinue==='function'&&!window.previousTrip&&s.hero.ready");
+ await click('#title-actions [onclick="titleContinue()"]');
+ assert(await run("atArchive()&&s.hero.name==='Лада'&&s.trek.magic.known.spark===0&&!modal.open"));
+ console.log('First lesson from the title, on foot, answer retry, autosave and reload OK');
  const start="modal.close();fresh(42086);s.hero.ready=true;s.hero.name='Мирон';titleShow();titleContinue();modal.close();full=false;render();window.scrollTo(0,0)";
  await view(320,568);
  await run("motionMode='reduced';syncMotionPreference();"+start+";titleShow();0");

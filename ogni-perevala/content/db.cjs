@@ -41,6 +41,7 @@ function catalog(c,type){
   case 'recipes':return [...stock.recipes,...data.recipes].map(r=>r.id+'='+r.name);
   case 'orders':return [...stock.orders,...data.orders].map(q=>q.id+'='+q.title);
   case 'encounters':return Object.entries(stock.events).map(([kind,[,effect]])=>kind+'='+effect);
+  case 'tales':return [...stock.tales,...data.tales].map(t=>t.job+' '+t.id+'='+t.title);
   case 'archives':return stock.archives.map((a,i)=>i+'='+[...a,...data.archives.filter(x=>x.region===i)].map(r=>r.title).join(', '));
  }
 }
@@ -57,6 +58,7 @@ function prompt(c,type,count){
   recipes:'Альтернативный рецепт. name до 60, desc до 220 знаков. need и out непустые, общие предметы запрещены. skill из '+c.stock.skills.join(', ')+'. level 0–5. Необязательные поля tool из '+Object.keys(c.stock.tools).join(', ')+' и station из '+stations.join(', ')+'. При отсутствии условия пропусти поле. Не используй инструмент как ингредиент или результат.',
   orders:'Поручение. city — '+regions+' item — 0 лес, 1 руда, 2 кристаллы. qty соответственно 1–6, 1–3 или 1–18. pay 1–200, ориентир 3–10 монет за единицу. title до 70, intro и result до 350 знаков. Текст должен соответствовать товару. Платит игра.',
   archives:'Архив округа. region — '+regions+' title до 70, text до 350 знаков. Расскажи о конкретном случае из жизни округа. Без заданий и наград.',
+  tales:'История на два дня. job — номер профессии, '+c.stock.jobs.map((name,i)=>i+'='+name).join(', ')+'. title до 55 знаков. opening — житель рассказывает о проблеме. offer — одна реплика героя с советом на «ты», до 100 знаков. secret — признание жителя на вопрос «Что ты от меня скрываешь?». ending — развязка завтра словами жителя, понятная даже без тайны и совета. opening, secret, ending до 220 знаков каждое. Без имён, кавычек вокруг реплик и новых эффектов.',
   encounters:'Вариант встречи. text до 250 знаков, обращение на «вы». Только завязка перед выбором, без указания цены и развязки. kind и действие игры — '+catalog(c,type).join(' / ')+'.'
  };
  const lines=[
@@ -65,7 +67,7 @@ function prompt(c,type,count){
   'По-русски, коротко, конкретно. Мир фэнтези, горное пограничье. Уместен добрый юмор. Не обещай эффектов, которых нет в игре.',
   guide[type]
  ];
- if(['materials','recipes','orders'].includes(type))lines.push('Новый уникальный id из 2–35 знаков a-z, 0-9 и _, первый знак — буква. Не повторяй названия.');
+ if(['materials','recipes','orders','tales'].includes(type))lines.push('Новый уникальный id из 2–35 знаков a-z, 0-9 и _, первый знак — буква. Не повторяй названия.');
  if(['materials','recipes'].includes(type))lines.push('Словари количеств содержат только ID и целые от 1 до 20, максимум 18 кг на сторону. Существующие предметы — '+items+'.');
  if(type!=='encounters'&&type!=='materials')lines.push('Уже есть — '+catalog(c,type).join(' / ').slice(-1500));
  lines.push('Пример формата',JSON.stringify({[type]:[row]}));

@@ -1,7 +1,7 @@
 'use strict';
 // Packages are data. Never load a model response with require(), eval() or a shell.
 const fs=require('node:fs');
-const types=['materials','recipes','orders','archives','encounters'];
+const types=['materials','recipes','orders','archives','encounters','tales'];
 const icons='≋⌁◆●✿✦⚙▥∞◈◇✚♨';
 const stations=['bench','settlement','forge','fire'];
 const tag='/* CONTENT:JSON */';
@@ -71,7 +71,8 @@ function base(html){
  }
  return {items:table('craftItems'),weights:table('craftWeights'),prices:table('craftItemPrices'),
   tools:table('craftToolNames'),skills:table('survivalSkillNames'),recipes:table('craftRecipes'),
-  orders:table('starter'),archives:table('districtArchives'),events:table('encounters')};
+  orders:table('starter'),archives:table('districtArchives'),events:table('encounters'),
+  jobs:table('jobs'),tales:table('fireside')};
 }
 function signature(r){
  const pairs=m=>Object.entries(m).sort(([a],[b])=>a.localeCompare(b));
@@ -87,6 +88,10 @@ function compile(html,packs){
  for(const q of stock.orders){unique(questIds,q.id,'starter');unique(titles,q.title,'starter')}
  for(const a of stock.archives.flat()){unique(titles,a.title,'districtArchives');unique(texts,a.text,'districtArchives')}
  for(const [text] of Object.values(stock.events))unique(texts,text,'encounters');
+ const taleIds=new Set();
+ for(const story of stock.tales){
+  unique(taleIds,story.id,'fireside');unique(titles,story.title,'fireside');unique(texts,story.opening,'fireside');
+ }
  const weights={...stock.weights},names={...stock.items};
  for(const [file,pack] of packs){
   shape(pack,file,[],types);
@@ -165,6 +170,15 @@ function compile(html,packs){
    shape(a,w,['region','title','text']);number(a.region,w+'.region',0,3);
    words(a.title,w+'.title',70);unique(titles,a.title,w+'.title');
    words(a.text,w+'.text',350);unique(texts,a.text,w+'.text');data.archives.push(a);
+  }
+  for(const [i,t] of (pack.tales||[]).entries()){
+   const w=file+'.tales['+i+']';
+   shape(t,w,['id','job','title','opening','offer','secret','ending']);
+   code(t.id,w+'.id');unique(taleIds,t.id,w+'.id');number(t.job,w+'.job',0,stock.jobs.length-1);
+   words(t.title,w+'.title',55);unique(titles,t.title,w+'.title');
+   for(const k of ['opening','secret','ending'])words(t[k],w+'.'+k,220);
+   words(t.offer,w+'.offer',100);unique(texts,t.opening,w+'.opening');
+   data.tales.push(t);
   }
   for(const [i,e] of (pack.encounters||[]).entries()){
    const w=file+'.encounters['+i+']';
