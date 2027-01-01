@@ -30,6 +30,9 @@ module.exports=async({call,run})=>{
    if(!el.contains(document.elementFromPoint(x,y)))throw Error(el.outerHTML.slice(0,120)+' is obstructed at '+[x,y]);
    return {x,y};
   })()`);
+  await pointer(x,y);
+ };
+ const pointer=async(x,y)=>{
   if(touch){
    await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
    await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -93,4 +96,146 @@ module.exports=async({call,run})=>{
  await press('.deck-open');await key('Escape');
  assert(await run("document.activeElement.matches('.deck-open')"));
  console.log('Touch and keyboard focus OK');
+ // Start both modes through the title screen, use the actual tap and click targets.
+ const reveal=async(selector)=>{
+  await run("document.querySelector("+JSON.stringify(selector)+")?.scrollIntoView({block:'center',behavior:'instant'});0");
+  await frame();
+  await press(selector);
+ };
+ const step=async()=>{
+  const move=await run(`(()=>{
+   s.roadOdds=0;
+   const dest=near(s.p).find(p=>free(p)&&!s.places.some(t=>t.p===p))??near(s.p).find(p=>free(p));
+   const [x,y]=hexXY(dest),r=board.getBoundingClientRect();
+   const k=Math.min(r.width/mapWidth,r.height/mapHeight);
+   return {dest,x:r.left+r.width/2+(x+16-mapWidth/2+cameraShiftX)*k,
+    y:r.top+r.height/2+(y+16-mapHeight/2+cameraShiftY)*k};
+  })()`);
+  await pointer(move.x,move.y);
+  for(let i=0;i<80;i++){
+   if(await run('s.p')===move.dest)break;
+   await new Promise(resolve=>setTimeout(resolve,25));
+  }
+  assert.equal(await run('s.p'),move.dest);
+  assert(await run("left()<32&&$('turn-count').textContent.includes(fmt(left()))"));
+  return move.dest;
+ };
+ const reload=async()=>{
+  await run("window.uxOldDocument=true");
+  await call('Page.reload',{ignoreCache:true});
+  for(let i=0;i<100;i++){
+   try{if(await run("typeof titleContinue==='function'&&!window.uxOldDocument"))return}catch{}
+   await new Promise(resolve=>setTimeout(resolve,30));
+  }
+  throw Error('Reload timed out');
+ };
+ const covered=async(turn,name)=>{
+  const hand=await run(`(()=>{
+   const tag=$('receive-name'),cta=$('take-turn'),bg=getComputedStyle(modal,'::backdrop');
+   return [s.duo.turn,s.hero.name,tag?.textContent,$('title-screen').hidden,modal.open,modal.querySelectorAll('button').length,
+    !!cta&&cta.getBoundingClientRect().bottom<=innerHeight&&cta.getBoundingClientRect().top>=0,
+    bg.backgroundImage.includes('gradient'),!modal.textContent.includes('монет'),modal.scrollWidth<=modal.clientWidth+1];
+  })()`);
+  assert.deepEqual(hand,[turn,name,name,true,true,1,true,true,true,true],width+' handoff '+hand);
+ };
+ for(const [mode,w,h] of [['coop',390,844],['race',1280,720]]){
+  await viewport(w,h);
+  await run("modal.close();fresh(42086);s.hero.ready=true;s.hero.name='До игры';render();flushSave();titleShow();0");
+  await frame();
+  await shot(mode+'-title');
+  await press('#title-actions [onclick="pairMenu()"]');
+  await shot(mode+'-modes');
+  await press('[data-mode="'+mode+'"]');
+  await press('#panel [onclick^="startPairDraft"]');
+  await shot(mode+'-create');
+  assert(await run("s.duo.setup&&s.duo.turn===0&&modal.scrollWidth<=modal.clientWidth+1"));
+  const names=['Мирон','Веста'];
+  for(const name of names){
+   await run("$('who').focus()");
+   await call('Input.insertText',{text:name});
+   if(name===names[1]){
+    await reveal('[onclick="previousCard()"]');
+    assert(await run("s.duo.turn===0&&$('who').value==='Мирон'"));
+    await reveal('#pair-next');
+    assert(await run("s.duo.turn===1&&$('who').value==='Веста'"));
+   }
+   await reveal('#pair-next');
+  }
+  await covered(0,names[0]);
+  await press('#take-turn');
+  await shot(mode+'-first');
+  assert(await run("!modal.open&&s.duo.mode==='"+mode+"'&&document.activeElement===board"));
+  await checkBoard();
+  await press('.turn-owner');
+  await shot(mode+'-team');
+  if(mode==='coop'){
+   const gold=await run("[s.gold,s.duo.other.gold]");
+   await press('.pair-exchange [onclick="giveAndShow(-1)"]');
+   assert.deepEqual(await run("[s.gold,s.duo.other.gold]"),[gold[0]-1,gold[1]+1]);
+  }else assert(await run("!modal.querySelector('[onclick^=giveAndShow]')"));
+  await press('#panel header button');
+  const firstStep=await step();
+  const before=await run("s.navTarget=s.p+1;s.duo.other.gold=22;[s.time,s.p,s.duo.other.p]");
+  await press('#turn-main');
+  await covered(1,names[1]);
+  await shot(mode+'-handoff');
+  await key('Escape');await key('Enter');await key('ArrowDown');
+  await run("pass();0");
+  await covered(1,names[1]);
+  assert.deepEqual(await run("[s.time,s.p,s.duo.other.p]"),[before[0],before[2],before[1]]);
+  assert(await run("JSON.parse(localStorage.getItem(storage)).duo.turn===1&&!$('ogni-feedback-stack').childElementCount"));
+  if(mode==='race')assert(await run("s.navTarget==null"));
+  await reload();await frame();
+  await press('#title-actions [onclick="titleContinue()"]');
+  await covered(1,names[1]);
+  await press('#take-turn');
+  assert(await run("s.gold===22&&document.querySelector('.turn-owner span').textContent==='Веста'"));
+  for(const [a,b] of [[320,568],[568,320],[844,390],[768,1024],[1366,768]]){
+   await viewport(a,b);
+   await shot(mode+'-second-'+a);
+   await checkBoard();
+  }
+  await viewport(w,h);
+  const secondStep=await step();
+  assert.equal(await run('s.duo.other.p'),firstStep);
+  await press('#turn-main');
+  await covered(0,names[0]);
+  assert.deepEqual(await run('[s.time,s.p,s.duo.other.p]'),[before[0]+32,firstStep,secondStep]);
+  await press('#take-turn');
+  assert(await run('left()===32&&!modal.open'));
+  await run("s.duo.spent=5;render();writeCheckpoint();window.confirm=()=>true;loadCheckpoint();0");
+  await covered(0,names[0]);
+  assert(await run("left()===27&&modal.textContent.includes(fmt(27))"));
+  await press('#take-turn');
+  await run("sleepNow(false,false);0");
+  await covered(1,names[1]);
+  await press('#take-turn');
+  await run("waitDay(true);0");
+  await covered(0,names[0]);
+  await press('#take-turn');
+  console.log(mode,'creation, exchange rules, transfer, reload, checkpoint and rest OK');
+ }
+ await viewport(320,568);
+ await run("modal.close();fresh(42086);titleShow();0");
+ await shot('tiny-title');
+ await press('#title-actions [onclick="pairMenu()"]');
+ await reveal('[data-mode="coop"]');
+ await frame();
+ await shot('tiny-creator');
+ assert(await run("s.duo.setup&&modal.scrollWidth<=modal.clientWidth+1"));
+ await reveal('#panel header button');
+ assert(await run("!s.duo&&!$('title-screen').hidden"));
+ await run('storyIdentity(false);0');
+ await reveal('#pair-next');
+ await press('#title-actions [onclick="titleHide()"]');
+ assert(await run("s.hero.ready&&!s.duo&&$('title-screen').hidden"));
+ await viewport(1280,720);
+ await run(start+';0');
+ await press('.world-menu:last-of-type summary');
+ await press('.menu-portal [onclick="returnToTitle()"]');
+ assert(await run("!$('title-screen').hidden&&document.activeElement===document.querySelector('#title-actions button')"));
+ await press('#title-actions [onclick="titleContinue()"]');
+ await press('#turn-main');
+ assert(await run('!s.duo&&!modal.open&&s.time===32'));
+ console.log('Solo turn OK');
 };

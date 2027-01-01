@@ -96,7 +96,7 @@ chrome.stderr.on('data',async function listener(chunk){
    await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
    const menu=await run(`(()=>{
     titleShow();const actions=[...document.querySelectorAll('#title-actions button')].map(b=>b.textContent.trim());
-    titleContinue();const continued=$('title-screen').hidden;
+    titleContinue();const continued=$('title-screen').hidden;takeTurn();
     titleShow();newJourneyMenu();const offered=modal.textContent.includes('Один герой');
     titleNewGame();const warned=modal.textContent.includes('Начать без сохранения текущего');
     newJourneyMenu();const cancelled=s.hero.name==='Первый'&&s.duo.turn===0;
@@ -425,13 +425,14 @@ chrome.stderr.on('data',async function listener(chunk){
    localStorage.clear();fresh(42103);startPairDraft('coop');
    $('who').value='Ада';begin();const first=s.duo?.setup&&s.duo.turn===1;
    $('who').value='Бор';begin();const created=first&&!s.duo.setup&&s.duo.turn===0&&s.hero.name==='Ада'&&s.duo.other.hero.name==='Бор';
-   s.bag[0]=2;s.gold=5;s.trek.points=1;manage(0,true);
+   if(!modal.open||!$('take-turn')||!$('title-screen').hidden)throw Error('Missing first player screen');
+   takeTurn();s.bag[0]=2;s.gold=5;s.trek.points=1;manage(0,true);
    const beforeGift={bag:s.bag[0],otherBag:s.duo.other.bag[0],gold:s.gold,otherGold:s.duo.other.gold,p:s.p,otherP:s.duo.other.p};
    gift(0);gift(-1);const afterGift={bag:s.bag[0],otherBag:s.duo.other.bag[0],gold:s.gold,otherGold:s.duo.other.gold};
    const transfer=s.bag[0]===beforeGift.bag-1&&s.duo.other.bag[0]===beforeGift.otherBag+1&&s.gold===4&&s.duo.other.gold===beforeGift.otherGold+1;
-   pass();const second=s.duo.turn===1&&s.hero.name==='Бор'&&s.bag[0]===beforeGift.otherBag+1&&s.trek.skills[0]===0;
-   s.trek.points=1;manage(1,true);pass();const returned=s.duo.turn===0&&s.hero.name==='Ада'&&s.trek.skills[0]===1&&s.duo.other.trek.skills[1]===1;
-   const time=s.time;pass();pass();const world=s.time===time+32&&s.duo.turn===0;
+   pass();takeTurn();const second=s.duo.turn===1&&s.hero.name==='Бор'&&s.bag[0]===beforeGift.otherBag+1&&s.trek.skills[0]===0;
+   s.trek.points=1;manage(1,true);pass();takeTurn();const returned=s.duo.turn===0&&s.hero.name==='Ада'&&s.trek.skills[0]===1&&s.duo.other.trek.skills[1]===1;
+   const time=s.time;pass();takeTurn();pass();takeTurn();const world=s.time===time+32&&s.duo.turn===0;
    flushSave();const saved=JSON.parse(localStorage.getItem(storage));const valid=validSaveForLoad(saved)&&saved.duo.turn===0;
    return {created,transfer,second,returned,world,valid,firstName:s.hero.name,secondName:s.duo.other.hero.name,beforeGift,afterGift,time,timeAfter:s.time};
   })()`);
@@ -445,7 +446,7 @@ chrome.stderr.on('data',async function listener(chunk){
    let gestures=0;const Native=window.AudioContext;window.AudioContext=class extends Native{constructor(){super();gestures++;this.resume=async()=>{}}};
    level=27;musicEnabled=false;trackName='';await music();
    const started=musicEnabled&&trackName==='menu'&&gestures===1;
-   titleShow();syncMusicTheme();const menu=trackName==='menu';titleContinue();s.hero.ready=true;s.local=null;syncMusicTheme();const road=trackName==='local';
+   titleShow();syncMusicTheme();const menu=trackName==='menu';titleContinue();takeTurn();s.hero.ready=true;s.local=null;syncMusicTheme();const road=trackName==='local';
    s.local=10;syncMusicTheme();const town=trackName==='town';s.time=96;syncMusicTheme();const night=trackName==='night';
    s.local=null;s.trek.encounter={kind:'ambush',fight:{}};
    syncMusicTheme();const combat=trackName==='combat';
