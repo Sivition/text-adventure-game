@@ -314,4 +314,5 @@ module.exports=async({call,run})=>{
  assert(await run('new Set(fireside.map(x=>x.job)).size===jobs.length&&new Set(fireside.map(x=>x.id)).size===fireside.length'));
  console.log('Resident branches, memory and journal OK');
  await require('./decisions.cjs')({call,run,click,check,view,shot,start,frame});
+ await require('./portraits.cjs')({call,run,click,check,view,shot,start,frame});
 };
