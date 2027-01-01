@@ -1,59 +1,12 @@
 'use strict';
 // Packages are data. Never load a model response with require(), eval() or a shell.
-const fs=require('node:fs');
-const types=['materials','recipes','orders','archives','encounters','tales'];
+const {ensure,read,parse,load,object,own,shape,number,words,unique,code}=require('./fields.cjs');
+const {readLibrary,validateLibrary,fillLibrary,conversationChecks}=require('./library.cjs');
+const types=['materials','recipes','orders','archives','encounters','tales','dialogues','lessons'];
 const icons='≋⌁◆●✿✦⚙▥∞◈◇✚♨';
 const stations=['bench','settlement','forge','fire'];
 const tag='/* CONTENT:JSON */';
 const limit=Math.floor(1016790*1.10); // same budget as tests/relief.cjs
-function ensure(ok,where,why){
- if(!ok)throw Error(where+' — '+why);
-}
-function read(file){
- return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(fs.readFileSync(file));
-}
-function parse(text){
- // JSON.parse otherwise silently drops an earlier field with the same name.
- text=text.replace(/^\uFEFF/,'');
- let obj;
- try{obj=JSON.parse(text)}catch(e){throw Error('Нужен чистый JSON без Markdown. '+e.message)}
- const keys=[];
- for(const m of text.matchAll(/"(?:\\.|[^"\\])*"|[{}]/g)){
-  if(m[0]==='{')keys.push(new Set());
-  else if(m[0]==='}')keys.pop();
-  else if(/^\s*:/.test(text.slice(m.index+m[0].length))){
-   const key=JSON.parse(m[0]);
-   ensure(!keys.at(-1).has(key),key,'повтор поля JSON');
-   keys.at(-1).add(key);
-  }
- }
- return obj;
-}
-function load(file){
- try{return parse(read(file))}catch(e){throw Error(file+' — '+e.message)}
-}
-const object=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
-const own=(o,k)=>Object.hasOwn(o,k);
-function shape(value,where,required=[],optional=[]){
- ensure(object(value),where,'нужен объект');
- for(const k of required)ensure(own(value,k),where+'.'+k,'нет обязательного поля');
- for(const k of Object.keys(value))ensure(required.includes(k)||optional.includes(k),where+'.'+k,'лишнее поле');
-}
-function number(v,where,min,max){
- ensure(Number.isSafeInteger(v)&&v>=min&&v<=max,where,'нужно целое число от '+min+' до '+max);
-}
-function words(v,where,max){
- ensure(typeof v==='string'&&v===v.trim()&&/[а-яё]/i.test(v)&&v.length<=max,where,'нужен русский текст до '+max+' знаков без пробелов по краям');
- ensure(!v.includes(tag)&&!/[<>\p{Cc}\p{Cf}\p{Cs}\u2028\u2029\uFFFD]|\?{3}|(?:[РС][\u0400-\u04ff]){4}/u.test(v),where,'разметка, управляющие знаки или повреждённый текст');
-}
-function unique(set,v,where){
- const key=v.toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');
- ensure(!set.has(key),where,'повтор «'+v+'»');
- set.add(key);
-}
-function code(v,where){
- ensure(typeof v==='string'&&/^[a-z][a-z0-9_]{1,39}$/.test(v)&&!(v in Object.prototype)&&!['prototype','food','water','__proto__'].includes(v),where,'нужен свободный ID из 2–40 знаков a-z, 0-9 и _, первый знак — буква');
-}
 // Only the existing literal tables, before any additions. A code expression fails closed.
 function base(html){
  function table(name){
@@ -71,29 +24,26 @@ function base(html){
  }
  return {items:table('craftItems'),weights:table('craftWeights'),prices:table('craftItemPrices'),
   tools:table('craftToolNames'),skills:table('survivalSkillNames'),recipes:table('craftRecipes'),
-  orders:table('starter'),archives:table('districtArchives'),events:table('encounters'),
-  jobs:table('jobs'),tales:table('fireside')};
+  events:table('encounters'),jobs:table('jobs')};
 }
 function signature(r){
  const pairs=m=>Object.entries(m).sort(([a],[b])=>a.localeCompare(b));
  return JSON.stringify([pairs(r.need),pairs(r.out),r.tool,r.station]);
 }
-function compile(html,packs){
+function compile(html,packs,library=readLibrary()){
  const stock=base(html),ids=new Set(Object.keys(stock.items)),reachable=new Set(ids);
  const itemNames=new Set(),recipeNames=new Set(),recipeIds=new Set(),questIds=new Set(),titles=new Set(),texts=new Set();
  const signatures=new Set(stock.recipes.map(signature));
  const data=Object.fromEntries(types.map(k=>[k,[]]));
  for(const n of Object.values(stock.items))unique(itemNames,n,'craftItems');
  for(const r of stock.recipes){unique(recipeIds,r.id,'craftRecipes');unique(recipeNames,r.name,'craftRecipes')}
- for(const q of stock.orders){unique(questIds,q.id,'starter');unique(titles,q.title,'starter')}
- for(const a of stock.archives.flat()){unique(titles,a.title,'districtArchives');unique(texts,a.text,'districtArchives')}
+ validateLibrary(library,stock.jobs);
+ const {scenes,...source}=library;
+ const validate=conversationChecks(stock.jobs,texts);
  for(const [text] of Object.values(stock.events))unique(texts,text,'encounters');
  const taleIds=new Set();
- for(const story of stock.tales){
-  unique(taleIds,story.id,'fireside');unique(titles,story.title,'fireside');unique(texts,story.opening,'fireside');
- }
  const weights={...stock.weights},names={...stock.items};
- for(const [file,pack] of packs){
+ for(const [file,pack] of [['base',source],...packs]){
   shape(pack,file,[],types);
   ensure(Object.keys(pack).length,file,'пустой пакет');
   for(const key of types)if(own(pack,key)){
@@ -180,14 +130,23 @@ function compile(html,packs){
    words(t.offer,w+'.offer',100);unique(texts,t.opening,w+'.opening');
    data.tales.push(t);
   }
+  for(const [key,check] of Object.entries(validate))for(const [i,v] of (pack[key]||[]).entries()){
+   check(v,file+'.'+key+'['+i+']');data[key].push(v);
+  }
   for(const [i,e] of (pack.encounters||[]).entries()){
    const w=file+'.encounters['+i+']';
    shape(e,w,['kind','text']);
    ensure(typeof e.kind==='string'&&own(stock.events,e.kind),w+'.kind','неизвестная встреча');
    words(e.text,w+'.text',250);unique(texts,e.text,w+'.text');data.encounters.push(e);
   }
+  if(pack===source){
+   for(const key of Object.keys(source)){
+    stock[key]=data[key];data[key]=[];
+   }
+   stock.archives=[0,1,2,3].map(i=>stock.archives.filter(a=>a.region===i));
+  }
  }
- const parts=html.split(tag);
+ const parts=fillLibrary(html,library).split(tag);
  ensure(parts.length===3,'index.html','нужна ровно одна пара меток CONTENT:JSON');
  const json=JSON.stringify(data).replace(/</g,'\\u003c');
  const output=parts[0]+tag+json+tag+parts[2];

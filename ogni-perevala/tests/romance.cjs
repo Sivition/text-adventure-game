@@ -7,8 +7,8 @@ module.exports=async({run,click,check,view,shot,start})=>{
  await run(start+";"+meet+"0");
  await click('.resident-answers [onclick^="chat("]');
  await check('Direct replies for each trade',()=>{
-  const texts=new Set(sparksByTrade.flat()),n=current().folk[0];
-  return {all:texts.size===jobs.length*3,quip:modal.innerText.includes(sparksByTrade[n.job][1]),respond:!!modal.querySelector('[data-flirt=tease]'),stillTrade:!!$('npc-trade')};
+  const texts=new Set(residentLines.flatMap(x=>[x.greeting,x.flirt,x.reply].filter(Boolean))),n=current().folk[0];
+  return {all:texts.size>=jobs.length*3,quip:modal.innerText.includes(dialogueFor(n).flirt),respond:!!modal.querySelector('[data-flirt=tease]'),stillTrade:!!$('npc-trade')};
  });
  await shot('flirt');
  await click('[data-flirt=tease]');

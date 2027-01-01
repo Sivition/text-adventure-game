@@ -57,7 +57,24 @@ module.exports=async({call,run,dir})=>{
   const memory=s.trek.tales[n.uid].id===story.id;
   flushSave();
   const saved=JSON.parse(localStorage.getItem(storage));
-  return {legacy,made,shown,used,quest,custom,archive,text,effect,sold,tale,memory,
+  const line=extraCatalog.dialogues[0];s.hero.age=24;modal.close();s.time=0;
+  let greeted=false,replied=false;
+  for(let day=1;day<=2;day++){
+   s.day=day;
+   if(dialogueFor(n,town).id!==line.id)continue;
+   s.trek.spoken={};s.trek.residentContacts={};n.met=0;npcInventory(j);
+   greeted=modal.innerText.includes(line.greeting);
+   chat(j,true);replied=modal.innerText.includes(line.road)&&modal.innerText.includes(line.flirt)&&modal.innerText.includes(line.reply);
+  }
+  const question=extraCatalog.lessons[0];
+  const lessonSeed=Array.from({length:64},(_,i)=>i+1).find(i=>{s.seed=i;return lessonFor('spark').id===question.id});
+  if(!lessonSeed)throw Error('Missing lesson fixture');
+  modal.close();fresh(lessonSeed);s.hero.ready=true;s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===3).loc;
+  runeLesson('spark');const asked=modal.innerText.includes(question.ask);
+  answerLesson('spark',1-question.right);const hint=modal.innerText.includes(question.hint)&&!s.trek.magic;
+  answerLesson('spark',question.right);
+  const learned=modal.innerText.includes(question.reply)&&s.trek.magic?.known?.spark===0;
+  return {legacy,made,shown,used,quest,custom,archive,text,effect,sold,tale,memory,greeted,replied,asked,hint,learned,
    save:validSaveForLoad(saved)&&saved.trek.tales[n.uid].id===story.id&&saved.trek.camp.resources.trap===1&&saved.trek.camp.recipes.includes('make_willow_cord')};
  })()`);
  for(const [name,ok] of Object.entries(result))assert(ok,name+' '+JSON.stringify(result));

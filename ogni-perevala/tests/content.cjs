@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {current,verify,prompt}=require('../content/db.cjs');
 const {compile,load,parse,types}=require('../content/catalog.cjs');
+const {readLibrary}=require('../content/library.cjs');
 const c=current();
 verify(c);
 const sample=load(path.join(__dirname,'../content/example.json'));
@@ -39,6 +40,14 @@ for(const [type,change,reason] of [
  ['tales',{ending:''},/ending/],
  ['tales',{opening:c.stock.tales[0].opening},/повтор/],
  ['tales',{award:42},/лишнее поле/],
+ ['dialogues',{id:'town_0'},/повтор/],
+ ['dialogues',{job:99},/job/],
+ ['dialogues',{greeting:'<script>Текст'},/разметка/],
+ ['dialogues',{flirt:'Нам по пути? /* DATA:tales */'},/разметка/],
+ ['lessons',{ask:c.stock.lessons[0].ask},/повтор/],
+ ['lessons',{choices:['Да','да']},/повтор/],
+ ['lessons',{rune:'ice'},/rune/],
+ ['lessons',{right:2},/right/],
  ['encounters',{kind:'boss'},/kind/],
  ['encounters',{text:'А/* CONTENT:JSON */'},/разметка/],
  ['materials',{id:'constructor'},/ID/],
@@ -58,6 +67,26 @@ for(const [type,change,reason] of [
  Object.assign(pack[type][0],change);
  assert.throws(()=>fixture(pack),reason);
 }
+const plain=structuredClone(sample.dialogues[0]);
+delete plain.flirt;assert.throws(()=>fixture({dialogues:[plain]}),/вместе/);
+delete plain.reply;fixture({dialogues:[plain]});
+for(const [type,target,field] of [['dialogues','5','job'],['tales','14','job'],['lessons','wind','rune']]){
+ const draft=parse(prompt(c,type,1,target).trimEnd().split('\n').at(-1));
+ assert.equal(String(draft[type][0][field]),target);
+ assert(c.stock[type].some(x=>x.id===draft[type][0].id));
+}
+for(const [edit,expected] of [
+ [x=>x.dialogues.pop(),/dialogues/],
+ [x=>x.tales[0].id='changed',/scales/],
+ [x=>x.orders[0].city=3,/healer/],
+ [x=>x.lessons.shift(),/lantern/],
+ [x=>x.scenes.dates.walk.beats=[],/dates.walk/],
+ [x=>x.scenes.inn.work='<script>Текст',/разметка/],
+ [x=>x.archives.splice(0,3),/archives/]
+]){
+ const lib=readLibrary();edit(lib);assert.throws(()=>compile(c.html,[],lib),expected);
+}
+assert.throws(()=>compile(c.html.replace('/* DATA:tales */',''),[]),/меток/);
 const item=sample.materials[0];
 assert.throws(()=>fixture({materials:[
  {...item,need:{bark:1}},{...item,id:'bark',name:'Кора',need:{willow_cord:1}}

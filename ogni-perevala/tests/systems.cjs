@@ -217,9 +217,9 @@ module.exports=async({call,run})=>{
   const cost=s.time;answerLesson('spark',1);answerLesson('wind',1);
   const gates=s.time===cost&&!Object.hasOwn(s.trek.magic.known,'wind');
   s.gold=30;s.trek.steps=30;s.trek.socialTalents={charisma:1};
-  const fee=lessonPrice('lantern');answerLesson('lantern',runes.lantern.right);
+  const fee=lessonPrice('lantern');answerLesson('lantern',lessonFor('lantern').right);
   const discount=fee===1&&s.gold===29;
-  for(const id of ['stitch','dew','hush','wind'])answerLesson(id,runes[id].right);
+  for(const id of ['stitch','dew','hush','wind'])answerLesson(id,lessonFor(id).right);
   const m=s.trek.magic,learned=Object.keys(m.known).length===6&&validSaveForLoad(JSON.parse(JSON.stringify(s)));
   const before=s.time;weave('stitch');weave('spark');weave('wind');weave('lantern');const noSpend=before===s.time;
   modal.close();s.local=null;s.p=near(s.p).find(p=>free(p)&&!s.sites[p]);s.time=0;render();
