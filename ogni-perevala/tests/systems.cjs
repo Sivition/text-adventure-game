@@ -91,4 +91,64 @@ module.exports=async({call,run})=>{
  }
  await run(start+";challengePanel();changeRules('reset');modal.close();0");
  console.log('Offline rules and events OK');
+ await view(1200,820);
+ await run(start+";s.trek.steps=6;render();0");
+ await click('.deck-open');await click('.action-tile[onclick="perkBook()"]');
+ await shot('perks');
+ await click('[data-perk=pack]');
+ await click('#panel [onclick^="learnPerk"]');
+ await check('Level purchase, reload and validation',()=>{
+  const t=s.trek,a=heroProgress();
+  const paid=t.perks[0]==='pack'&&capacity()===22&&a.level===2&&a.xp===12&&a.free===0;
+  learnPerk('pack');learnPerk('quick');learnPerk('owl');learnPerk('__proto__');perkBook();render();
+  const blocked=t.perks.length===1&&heroProgress().free===0&&heroProgress().xp===12;
+  flushSave();let copy=JSON.parse(localStorage.getItem(storage));
+  const saved=validSaveForLoad(copy)&&copy.trek.perks[0]==='pack';
+  const corrupt=[['pack','pack'],['pack','quick'],['heavy'],[0],'pack',['__proto__']].every(perks=>!validSaveForLoad({...copy,trek:{...copy.trek,perks}}));
+  delete copy.trek.perks;const migrated=validSaveForLoad(copy)&&heroProgress(copy).free===1&&heroProgress(copy).level===2;
+  t.steps=225;const max=heroProgress().level===12&&heroProgress().free===10;
+  return {paid,blocked,saved,corrupt,migrated,max};
+ });
+ await view(320,568);
+ await run('perkBook(2);0');await shot('perks-small');
+ await view(568,320);await shot('perks-short');
+ await view(1100,760);
+ await run(start+';0');
+ await check('Trail, food and craft perks',()=>{
+  const t=s.trek,k=survival();s.time=96;t.steps=100;t.perks=[];
+  const base={risk:risk(),sight:sight(),sleep:forecast(false,false),radius:radius(true),yield:gatherPlan('branch').qty};
+  const recipe=craftRecipes.find(x=>x.id==='rope');const research=craftResearchChance(recipe,k);
+  t.perks=['balance','owl','pace','ration','shelter','flask','study','glean','trail'];
+  const trail=base.risk-risk()===3&&sight()-base.sight===1&&radius(true)-base.radius===2;
+  const camp=forecast(false,false)-base.sleep===3&&mealValue()===60;
+  const effort=journeyRules().effort===3&&journeyRules().thirst===11;
+  const craft=gatherPlan('branch').qty-base.yield===1&&craftResearchChance(recipe,k)-research===8;
+  const v=condition();v.hp=60;t.perks=['heal'];s.tile[s.p]=15;s.gold=20;k.hunger=0;
+  sleepNow(false,true);const heal=v.hp===70;
+  return {trail,camp,effort,craft,heal};
+ });
+ await run(start+';0');
+ await check('Battle perks',()=>{
+  s.trek.steps=130;const plain=combatRetreatChance();
+  s.trek.perks=['quick','heavy','block','evade','prize'];
+  const damage=combatStrikeDamage(false,'')===10&&combatStrikeDamage(true,'')===17;
+  const defense=guardBlock()===13&&combatRetreatChance()===plain+12;
+  s.trek.encounter={p:s.p,kind:'ambush'};combatStart();
+  const gold=s.gold,reward=combatProfiles[combatRecord().enemy].reward,before=heroProgress().xp;
+  combatRecord().hp=1;combatStrike();combatVictory();
+  return {damage,defense,prize:s.gold===gold+reward+2&&heroProgress().xp===before+10&&s.trek.victories===1};
+ });
+ for(const mode of ['coop','race']){
+  await run(start+";startPairDraft('"+mode+"');0");
+  await check('Level swap '+mode,()=>{
+   for(let i=0;i<2;i++){s.hero.ready=true;readyPair()}
+   s.trek.steps=6;learnPerk('pack');modal.close();swap();
+   const clean=heroProgress().level===1&&capacity()===18&&!hasPerk('pack');
+   s.trek.steps=7;learnPerk('quick');modal.close();swap();
+   const copy=JSON.parse(JSON.stringify(s)),valid=validSaveForLoad(copy);
+   copy.duo.other.trek.perks.push('quick');
+   return {clean,valid,reject:!validSaveForLoad(copy),restored:capacity()===22&&!hasPerk('quick')&&heroProgress().xp===12};
+  });
+ }
+ console.log('All 16 perk effects OK');
 };

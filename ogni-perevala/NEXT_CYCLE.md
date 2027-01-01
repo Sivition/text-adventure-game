@@ -1,6 +1,6 @@
 # Следующая итерация
 
-И2 принят. Далее И3 из TASKS.md — сделать личные уровни и выбор перков, шкалы опыта, проверить бонусы и старые сохранения. Правила в [PROGRESSION.md](PROGRESSION.md). Запускать `node run.cjs` и `node tests/browser-talents.cjs --systems`.
+И3 принят. Следом И4 из TASKS.md — наставник, заклинания, беседы с памятью и выход из тупика при нехватке ОХ в бою. Развитие и предельные значения в [PROGRESSION.md](PROGRESSION.md). После изменений запускать `node run.cjs` и `node tests/browser-talents.cjs --systems`.
 
 Отчёт по графике и замерам находится в [VISUAL_RELIEF.md](VISUAL_RELIEF.md). Формат сохранений прежний. Итоговый аудит Alpha и границы покрытия описаны в ALPHA_ACCEPTANCE.md.
 

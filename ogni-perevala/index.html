@@ -2031,6 +2031,63 @@ body #panel>section.rule-book{display:block!important;margin:0;padding:13px;font
  #panel .rule-book .fair-setting{align-self:end}
  #panel .rule-book .rule-footer{margin:12px 0 0}
 }
+/* One personal level meter for the party, the field and the perk book. */
+.rank-badge,.level-progress{font:15px/1.3 var(--game-text);color:#fff3dc}
+body main .grid #ui-shortcuts button.rank-badge,#panel .party-book button.rank-badge{
+ grid-column:1/-1;display:grid;gap:6px;min-width:0;width:100%;margin:0;padding:9px 11px;text-align:left;background:linear-gradient(125deg,#2c3d63,#2b2345);border:1px solid #9a7d51;border-radius:10px 4px
+}
+.rank-badge>span:last-child{color:#ffe0a2;text-align:center}
+.rank-line{display:flex;justify-content:space-between;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
+.rank-line b{color:#ffdc91;font-weight:bold}
+.rank-line span{font-size:14px;color:#e4ecfc}
+.rank-fill{display:block;width:100%;height:9px;border-radius:6px;border:1px solid #716482;overflow:hidden;background:#0c1327}
+.rank-fill i{display:block;height:100%;background:linear-gradient(90deg,#8065d6,#daa4ff 85%,#ffdfa8);box-shadow:inset 0 1px #ffebff9c}
+body #panel:has(.growth){width:min(816px,calc(100vw - 20px))!important}
+#panel .growth{display:grid;gap:10px}
+#panel .growth .level-progress{background:linear-gradient(110deg,#223657,#352745)!important;display:grid;gap:5px;border:1px solid #90756c;padding:10px 14px;margin:0;border-radius:8px}
+#panel .level-progress p,#panel .growth details p{color:#e2e8fa!important;font:15px/1.32 var(--game-text)!important;margin:0}
+#panel .level-progress .rank-line b{font-size:20px}
+#panel .level-progress p b{color:var(--signal)!important}
+#panel .growth :is(.growth-tabs,.growth-links,.perk-grid,.xp-list){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#panel .growth .growth-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel .growth :is(.perk-grid,.xp-list){grid-template-columns:1fr 1fr}
+#panel .growth button{min-height:44px;padding:7px;margin:0;line-height:1.2;border-radius:9px 4px;overflow-wrap:anywhere}
+#panel .growth-tabs button[aria-pressed=true]{border-color:#ffdc92;background:var(--active-bronze)!important;box-shadow:inset 0 -3px var(--signal)}
+#panel .growth .perk-grid .perk{display:grid;grid-template-columns:40px 1fr;grid-template-rows:auto 1fr auto;gap:5px 10px;padding:13px;text-align:left;align-items:start;min-width:0;min-height:116px;font:15px/1.3 var(--game-text)!important}
+#panel .perk .perk-level{grid-row:span 3;display:grid;place-items:center;height:40px;border-radius:50%;border:1px solid #b6a387;color:#ffe7ad;box-shadow:inset 0 1px 5px #000b,0 1px 0 #fef1d63d;background:#141e30;font-size:19px;font-weight:bold}
+#panel .perk-grid strong{font:700 18px/1.1 var(--game-text);color:#fff2d6}
+#panel .perk-grid small{font:700 14px/1.2 var(--game-text);color:var(--signal)}
+#panel .perk-grid .perk:disabled:not(.learned) :is(small,strong){color:#d2dfef}
+#panel .perk-grid button.perk.learned:disabled{background:var(--choice)!important;border:1px solid #70bbb2!important;color:#effffa!important;cursor:default}
+#panel .perk-grid .learned :is(.perk-level,small){color:var(--ice)}
+#panel .growth details{padding:0 12px;border-radius:6px}
+#panel .growth summary{min-height:42px;padding:10px 0;color:#ffdd9b}
+#panel .growth .xp-list{margin:11px 0;gap:6px 20px}
+#panel .xp-list div{display:flex;justify-content:space-between;gap:5px;color:#d4e5f4}
+#panel .xp-list b{color:var(--ice);white-space:nowrap}
+#panel .perk-offer p{color:#ebf1ff!important;font-size:17px}
+@media(max-width:600px){
+ #panel .growth{gap:7px}
+ #panel .growth .growth-tabs{grid-template-columns:1fr 1fr;gap:5px}
+ #panel .growth :is(.perk-grid,.xp-list){grid-template-columns:1fr}
+ #panel .growth .perk-grid .perk{min-height:0;padding:9px;gap:3px 7px;grid-template-columns:30px 1fr}
+ #panel .perk .perk-level{height:30px;font-size:16px}
+ #panel .growth button{font-size:14px!important;padding:5px!important}
+ #panel .growth .growth-links{grid-template-columns:1.6fr 1fr 1fr}
+}
+@media(max-height:500px) and (min-width:520px){
+ #panel .growth .growth-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #panel .growth-tabs .seal{display:none}
+}
+#panel .growth :is(.growth-tabs,.growth-links){background:#111e33;border:1px solid #495f78;margin:0;padding:6px;border-radius:8px}
+@media(min-width:520px) and (max-height:500px){
+ #panel .growth{gap:6px}
+ #panel .growth .level-progress{padding:5px 9px;gap:2px}
+ #panel .growth .level-progress p{font-size:14px!important}
+ #panel .growth .perk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #panel .growth .perk-grid .perk{min-height:0;padding:8px;gap:3px 6px;grid-template-columns:27px 1fr}
+ #panel .growth .perk .perk-level{height:27px;font-size:15px}
+}
 </style>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -3581,7 +3638,7 @@ const regionalWitnesses=[
 ];
 const socialTalents={insight:'Проницательность',charisma:'Харизма'};
 function socialRank(id){return Math.max(0,Math.min(2,Number(s.trek.socialTalents?.[id])||0))}
-const travelPointLimit=6;
+const travelPointLimit=16;
 const fieldTalents={
  builder:{name:'Лагерный мастер',effect:'−1 сила за ранг при основании лагеря и строительстве в нём.'},
  toolcare:{name:'Бережный мастер',effect:'−1 п. п. износа инструмента за ранг при изготовлении по рецепту.'},
@@ -3591,6 +3648,49 @@ function fieldTalentRank(id){
  const rank=s.trek.fieldTalents?.[id];
  return Number.isInteger(rank)?Math.max(0,Math.min(2,rank)):0;
 }
+// DEVELOPMENT BEGIN. The level is calculated from personal achievements, never awarded by opening a panel.
+const levelXP=[0,12,30,56,86,120,160,206,258,316,380,450];
+const perkPaths=[['road','Дорога'],['fire','Привал'],['blade','Схватка'],['craft','Промысел']];
+const heroPerks={
+ pack:[0,2,'Крепкие ремни','Грузоподъёмность +4 кг, в том числе со спутником.'],
+ balance:[0,3,'Верный шаг','Риск оступиться на 3 п. п. ниже, минимум 0%.'],
+ owl:[0,5,'Совьи глаза','Ночью видно на одну клетку дальше.'],
+ pace:[0,8,'Второе дыхание','На шаг вне поселения уходит на 1 силу меньше.'],
+ ration:[1,2,'Походная кухня','Паёк утоляет ещё 15 голода.'],
+ shelter:[1,3,'Сухая подстилка','На привале без постели результат сна лучше на 3 единицы усталости.'],
+ flask:[1,5,'Экономный глоток','За каждую часть дня жажда растёт на 2 медленнее.'],
+ heal:[1,8,'Тёплый сон','Если отдых даёт хотя бы 15, к лечению добавляется 6 здоровья.'],
+ quick:[2,2,'Выпад','Быстрый удар наносит на 2 урона больше.'],
+ block:[2,3,'Глухая защита','Защита останавливает ещё 3 урона. Финт всё ещё её обходит.'],
+ evade:[2,5,'Боковая тропа','Шанс отступления +12 п. п., максимум 88%.'],
+ heavy:[2,8,'Сокрушение','Сильный удар наносит ещё 4 урона до защиты.'],
+ study:[3,2,'Пробы и ошибки','Шанс изучить рецепт по материалам или экспериментом +8 п. п., до 95%.'],
+ glean:[3,3,'Щедрая горсть','Ручной сбор веток, камней и волокна даёт на 1 больше.'],
+ prize:[3,5,'Защитник дорог','За победу в схватке дают ещё 2 монеты.'],
+ trail:[3,8,'Следопыт','Разведка обнаруживает тайники на 2 клетки дальше.']
+};
+function hasPerk(id,t=s.trek){return !!t?.perks?.includes(id)}
+function heroProgress(o=s){
+ const t=o.trek||{},count=n=>Number.isSafeInteger(n)&&n>0?n:0;
+ const deeds=[
+  ['Шаги за городом',count(t.steps),2],['Тайники',count(t.finds),6],
+  ['Поселения',new Set(o.discovered||[]).size,5],['Заказы',new Set(o.completed||[]).size,8],
+  ['Знакомства',Object.values(t.residentContacts||{}).filter(x=>x===true).length,3],
+  ['Изготовлено вещей',count(t.camp?.crafted),2],['Помощь в пути',count(t.roadDeeds),4],['Победы',count(t.victories),10]
+ ];
+ const xp=deeds.reduce((sum,[,n,x])=>sum+n*x,0);
+ const level=levelXP.filter(threshold=>xp>=threshold).length,start=levelXP[level-1],next=levelXP[level];
+ return {deeds,xp,level,start,next,free:level-1-(t.perks?.length||0)};
+}
+function validDevelopment(o){
+ const t=o?.trek;if(!t)return true;
+ if(['roadDeeds','victories'].some(k=>k in t&&(!Number.isSafeInteger(t[k])||t[k]<0)))return false;
+ if(!('perks'in t))return true;
+ if(!Array.isArray(t.perks)||t.perks.length>=levelXP.length||new Set(t.perks).size!==t.perks.length)return false;
+ const a=heroProgress(o);
+ return a.free>=0&&t.perks.every(id=>typeof id==='string'&&Object.hasOwn(heroPerks,id)&&heroPerks[id][1]<=a.level);
+}
+// DEVELOPMENT END
 function studyFieldTalent(id,fromHero=false){
  if(s.finished||combatRecord()||!Object.hasOwn(fieldTalents,id)||s.trek.points<1||fieldTalentRank(id)>=2)return;
  (s.trek.fieldTalents??={})[id]=fieldTalentRank(id)+1;
@@ -3691,7 +3791,7 @@ function chat(j,returnToCard=false){
  arrive(j,receipt.speech);
 }
 
-const lifeSkillNames=['Марафонец','Разведка','Зоркость'],left=()=>32-(s.duo?s.duo.spent:s.time%32),fmt=q=>String(q/4).replace('.',','),mass=()=>s.bag[0]*3+s.bag[1]*5+s.bag[2]+burden()+craftWeight(),capacity=()=>18+companionCarryBonus()
+const lifeSkillNames=['Марафонец','Разведка','Зоркость'],left=()=>32-(s.duo?s.duo.spent:s.time%32),fmt=q=>String(q/4).replace('.',','),mass=()=>s.bag[0]*3+s.bag[1]*5+s.bag[2]+burden()+craftWeight(),capacity=()=>18+companionCarryBonus()+(hasPerk('pack')?4:0)
 function equip(){
  if(s.trek)return
  s.time*=4
@@ -3728,7 +3828,7 @@ function tick(q=bill().q){
 }
 function radius(active){
  const t=s.trek
- return Math.max(0,(active?4+t.skills[1]*2:0)+t.skills[2]+Number(!!s.hero?.knows(active?5:11))-(phase()===3?2:0))
+ return Math.max(0,(active?4+t.skills[1]*2+(hasPerk('trail')?2:0):0)+t.skills[2]+Number(!!s.hero?.knows(active?5:11))-(phase()===3?2:0))
 }
 // One membership index per reveal instead of repeatedly scanning the marked list.
 // Keep marked as an array for backward-compatible save files and deterministic ordering.
@@ -3774,10 +3874,10 @@ function stride(p,local){
   if(risk()&&rand(100)<risk()&&t.wound<3){t.wound++;hurt(t,12,'Ушиб при падении');note('Вы оступились. Рана · +0,25 ОХ к действиям. Лечение доступно в меню отряда.')}
  }
  t.steps++;t.tired=Math.min(30,t.tired+1);stepVitals(t);companionReact(t)
- if(t.steps%40===0&&earnedTravelPoints()<travelPointLimit){t.points++;note('Получено очко навыка. Откройте «Отряд».')}
+ if(t.steps%24===0&&earnedTravelPoints()<travelPointLimit){t.points++;note('Получено очко навыка. Откройте «Отряд».')}
  encounter('step');tick(q);return true
 }
-function risk(){return inside()?0:Math.max(0,(phase()===3?6:0)+(s.trek.tired>=20?4:0)-s.trek.skills[1]*2)}
+function risk(){return inside()?0:Math.max(0,(phase()===3?6:0)+(s.trek.tired>=20?4:0)-s.trek.skills[1]*2-(hasPerk('balance')?3:0))}
 function travelBar(){
  const t=s.trek
  $('pace').innerHTML=btn('Отряд и навыки'+(t.points?' · '+t.points+' очк.' :''),'party()',true,true)+btn('Разведать · '+fmt(bill('scan').q)+' ОХ','scan()',!inside()&&!s.finished)+
@@ -3787,9 +3887,9 @@ function party(){
  if(combatWorldLocked())return
  const t=s.trek
  const progress=earnedTravelPoints()<travelPointLimit
-  ?'Следующее очко через '+(40-t.steps%40)+' шаг.'
+  ?'До очка навыка осталось шагов · '+(24-t.steps%24)+'.'
   :'Все очки за шаги получены.';
- box('Отряд · '+fmt(left())+' ОХ', '<div class="party-book"><section><h3>'+(t.team?'Вы и '+companionName():'Вы идёте один')+'</h3>Лес 3 кг · руда 5 кг · кристалл 1 кг. Груз '+mass()+' из '+capacity()+' кг. Каждые лишние 5 кг или их часть добавляют 0,25 ОХ к шагу, максимум 1,5. В отряде все идут обычным общим темпом.<p>'+btn(t.team?'Отпустить спутника':'Нанять носильщика · 6 монет, +18 кг','manage(3)',inside()&&(t.team||s.gold>=6)&&!s.finished)+' В поселении</p>'+btn('Спутники и роли','companionPanel()',inside()&&!s.finished)+
+ box('Отряд · '+fmt(left())+' ОХ', '<div class="party-book"><section>'+levelBadge()+'<h3>'+(t.team?'Вы и '+companionName():'Вы идёте один')+'</h3>Лес 3 кг · руда 5 кг · кристалл 1 кг. Груз '+mass()+' из '+capacity()+' кг. Каждые лишние 5 кг или их часть добавляют 0,25 ОХ к шагу, максимум 1,5. В отряде все идут обычным общим темпом.<p>'+btn(t.team?'Отпустить спутника':'Нанять носильщика · 6 монет, +18 кг','manage(3)',inside()&&(t.team||s.gold>=6)&&!s.finished)+' В поселении</p>'+btn('Спутники и роли','companionPanel()',inside()&&!s.finished)+
  ['walk','act','scan'].map((k,i)=>'<p>'+['Шаг','Обычное действие','Разведка'][i]+' · '+fmt(bill(k).q)+' ОХ<small>'+bill(k).text+'</small></p>').join('')+
  'Усталость '+t.tired+'/30 · каждые 10 дают +0,25 ОХ. Шаг +1, разведка +2. Ран '+t.wound+'/3 · риск на шаг '+risk()+'%. Ночью и при сильной усталости опаснее.<p>'+btn('Привал и еда','manage(4)',!s.finished)+btn('Перевязка · 3 монеты и '+fmt(bill().q)+' ОХ','manage(5)',t.wound&&s.gold>=3&&!s.finished)+'</p>Сон зависит от погоды и снаряжения.</section><section><h3>Навыки · свободно '+t.points+'</h3>'+progress+
  lifeSkillNames.map((n,i)=>'<article class="party-skill">'+skillRank(n,t.skills[i],2)+
@@ -3822,7 +3922,7 @@ function hireCompanion(id){const role=companionRoles[id];if(!role||!inside()||s.
 function releaseCompanion(){if(!inside()||!s.trek.team)return;const name=companionName();s.trek.team=false;note(name+' покидает отряд.');render();companionPanel()}
 function companionReact(t=s.trek){if(!t.team||!t.steps||t.steps%8)return;const k=kit(t),name=companionName(t);if(k.hunger<80&&k.thirst<80)return;const c=t.companion??={role:'porter',trust:3};c.trust=Math.max(0,c.trust-1);note(name+' недоволен нехваткой припасов · доверие '+c.trust+'.');if(!c.trust){t.team=false;note(name+' уходит. В поселении можно нанять снова.')}}
 function manage(i,fromHero=false){
- if(s.finished)return
+ if(s.finished||combatRecord()||!Number.isInteger(i)||i<0)return
  const t=s.trek
  if(i<3&&t.points&&t.skills[i]<2){t.skills[i]++;t.points--}
  else if(i===3&&inside()&&(t.team||s.gold>=6)){if(t.team)releaseCompanion();else hireCompanion('porter');return}
@@ -4318,6 +4418,55 @@ function begin(){
  if(s.duo?.setup)draftCards[s.duo.turn]=readCard();
  modal.close();if(readyPair())return;render();save();titlePrologue();$('hint').textContent='Герой создан. Исследуйте соседние клетки карты; поселения и поручения откроются по мере знакомства с миром.'
 }
+const displayedLevels=new WeakMap();
+function levelStrip(a){
+ const percent=a.next?100*(a.xp-a.start)/(a.next-a.start):100;
+ return '<span class="rank-line"><b>Уровень '+a.level+'</b><span>'+a.xp+(a.next?' / '+a.next:'')+' опыта</span></span>'+
+  '<span class="rank-fill"><i style="width:'+percent+'%"></i></span>';
+}
+function levelBadge(){
+ const a=heroProgress(),old=displayedLevels.get(s.trek);
+ if(old&&old<a.level&&s.hero.ready&&!s.duo?.setup)gameToast('Уровень '+a.level+'! Откройте «Команды → Развитие» и выберите перк.');
+ displayedLevels.set(s.trek,a.level);
+ return '<button class="rank-badge" onclick="perkBook()" title="Рост героя и выбор перков">'+levelStrip(a)+
+  '<span>'+seal('star')+(a.free?'Выбрать перк · '+a.free:'Развитие героя')+'</span></button>';
+}
+function perkReason(id,a=heroProgress()){
+ if(!Object.hasOwn(heroPerks,id))return 'Такого перка нет';
+ if(hasPerk(id))return 'Уже изучено';
+ if(s.finished||!s.hero.ready)return 'Поход не активен';
+ if(combatRecord())return 'Завершите бой';
+ if(a.level<heroPerks[id][1])return 'С уровня '+heroPerks[id][1];
+ return a.free?'':a.next?'Нужен новый уровень':'Все очки потрачены';
+}
+function perkBook(path=0,focus=false){
+ if(!Number.isInteger(path)||!perkPaths[path]||!s.hero.ready)return;
+ const a=heroProgress(),taken=s.trek.perks||[];
+ const tabs=perkPaths.map(([icon,name],i)=>'<button data-path="'+i+'" aria-pressed="'+(i===path)+'" onclick="perkBook('+i+',true)">'+seal(icon)+name+'</button>').join('');
+ const cards=Object.entries(heroPerks).filter(([,data])=>data[0]===path).map(([id,[,level,name,desc]])=>{
+  const reason=perkReason(id,a),learned=hasPerk(id);
+  return '<button data-perk="'+id+'" class="perk'+(learned?' learned':'')+'" onclick="perkOffer(\''+id+'\')" '+(reason?'disabled':'')+'><span class="perk-level">'+(learned?'✓':level)+'</span><strong>'+esc(name)+'</strong><span>'+esc(desc)+'</span><small>'+(reason||'Выбрать · 1 очко перка')+'</small></button>';
+ }).join('');
+ const tally=a.deeds.map(([name,count,cost])=>'<div>'+esc(name)+'<b>'+count+' × '+cost+'</b></div>').join('');
+ box('Развитие · '+s.hero.name,'<div class="growth"><section class="level-progress">'+levelStrip(a)+
+  '<p>'+(a.next?'До следующего уровня '+(a.next-a.xp)+' опыта':'Высший уровень')+' · Очки перков <b>'+a.free+'</b></p></section>'+
+  '<nav class="growth-tabs" aria-label="Пути развития">'+tabs+'</nav><div class="perk-grid">'+cards+'</div>'+
+  '<details><summary>За что дают опыт · изучено '+taken.length+'</summary><p>За каждый уровень после первого даётся одно очко перка. Изученные перки действуют вместе. Очки походных навыков начисляются отдельно, каждые 24 шага до 16 очков.</p><div class="xp-list">'+tally+'</div>'+
+  (taken.length?'<p>'+taken.map(id=>esc(heroPerks[id][2])).join(' · ')+'</p>':'')+'</details>'+
+  '<nav class="growth-links">'+btn('Навыки · '+s.trek.points+' очк.','heroDevelopment()')+btn('Отряд','party()')+btn('Герой','dossier()')+'</nav></div>');
+ if(focus)modal.querySelector('[data-path="'+path+'"]').focus({preventScroll:true});
+}
+function perkOffer(id){
+ if(perkReason(id))return;
+ const [path,,name,effect]=heroPerks[id];
+ box('Изучить перк?','<section class="perk-offer"><h3>'+seal(perkPaths[path][0])+esc(name)+'</h3><p>'+esc(effect)+'</p><p>'+esc(s.hero.name)+' потратит одно очко перка. Этот выбор сохраняется до конца похода.</p>'+
+  btn('Назад','perkBook('+path+')')+btn('Изучить',"learnPerk('"+id+"')",true,true)+'</section>');
+}
+function learnPerk(id){
+ if(perkReason(id))return;
+ (s.trek.perks??=[]).push(id);
+ note('Изучен перк «'+heroPerks[id][2]+'».');render();perkBook(heroPerks[id][0],true);
+}
 function heroDevelopment(){
  if(combatWorldLocked())return;
  const t=s.trek;
@@ -4330,7 +4479,7 @@ function heroDevelopment(){
   ];
   return talentCard(name,rank,effects[i],'manage('+i+',true)');
  }).join('');
- box('Развитие · '+s.hero.name,'<div class="party-book"><div>'+btn('К карточке героя','dossier(2)')+'</div>'+
+ box('Развитие · '+s.hero.name,'<div class="party-book"><div>'+btn('К карточке героя','dossier(2)')+btn('Перки · уровень '+heroProgress().level,'perkBook()')+'</div>'+
   '<section><h3>Походные таланты · свободно '+t.points+'</h3>'+travel+'</section>'+
   '<section><h3>Общение</h3>'+socialTalentCards(true)+'</section>'+
   '<section><h3>Лагерь, ремесло и бой</h3>'+fieldTalentCards(true)+'</section>'+
@@ -4342,7 +4491,7 @@ function dossier(activeCard=0){
  const meter=(name,val,max)=>'<div class="hero-stat"><div><span>'+esc(name)+'</span><b>'+Math.round(val)+' / '+max+'</b></div><div class="hero-meter"><i style="width:'+Math.max(0,Math.min(100,val/max*100))+'%"></i></div></div>'
  const ability=lifeSkillNames.map((name,i)=>'<div class="hero-ability"><span>'+esc(name)+'</span><b>'+((t.skills||[])[i]||0)+' / 2</b></div>').join('')
  const nav='<nav class="hero-links">'+btn('Дела и деньги','office()',true,true)+btn('Известные места','directory()')+btn('Отряд и навыки','party()')+btn('Рюкзак','inventory()')+'</nav>'
- const html='<div class="hero-sheet"><div class="hero-profile"><div class="hero-portrait"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pass-hero"/></svg></div><div class="hero-identity"><span class="hero-eyebrow">ЛИЧНАЯ ЛЕТОПИСЬ</span><h3>'+esc(h.name)+'</h3><div class="hero-profession">'+esc(h.profession)+'</div><p>Возраст: '+esc(h.age)+' · День похода: '+s.day+'</p><p class="hero-description">'+esc(h.summary()||'Учусь на месте')+'</p></div></div><div class="hero-columns"><section class="hero-card"><h3>✧ Состояние</h3>'+meter('Здоровье',v.hp,100)+meter('Выносливость',v.stamina,100)+meter('Бодрость',v.wake,100)+'<div class="hero-facts"><span>Сытость: '+Math.round(100-(k.hunger||0))+'%</span><span>Вода: '+Math.round(100-(k.thirst||0))+'%</span><span>Ран: '+t.wound+'</span></div></section><section class="hero-card"><h3>✧ Путь и отряд</h3><div class="hero-facts"><span>Монеты: '+s.gold+'</span><span>Очки хода: '+fmt(left())+'</span><span>Груз: '+mass()+' / '+capacity()+' кг</span><span>Спутник: '+(t.team?esc(companionName()):'нет')+'</span></div><p class="hero-note">Поручения открываются при посещении поселений и разговорах с жителями.</p></section><section class="hero-card"><h3>✧ Земные умения</h3><div class="hero-tags">'+(known.length?known.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>Пока не выбраны</span>')+'</div><h3 class="hero-subtitle">Навыки похода</h3>'+ability+'<p class="hero-note">Свободные очки развития: '+t.points+'</p>'+btn('Развитие и эффекты','heroDevelopment()',true,true)+'</section><section class="hero-card"><h3>✧ Дела и имущество</h3><div class="hero-facts"><span>Мастерская: '+(f?esc(s.places[f.i].name):'не открыта')+'</span><span>Доход мастерской: '+esc(b.paid)+' монет</span><span>Пайки: '+k.food+'</span><span>Питьевая вода: '+k.water+'</span></div><p class="hero-note">Сведения о снаряжении и предметах доступны в рюкзаке.</p></section></div>'+nav+'</div>'
+ const html='<div class="hero-sheet"><div class="hero-profile"><div class="hero-portrait"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pass-hero"/></svg></div><div class="hero-identity"><span class="hero-eyebrow">УРОВЕНЬ '+heroProgress().level+' · '+heroProgress().xp+' ОПЫТА</span><h3>'+esc(h.name)+'</h3><div class="hero-profession">'+esc(h.profession)+'</div><p>Возраст: '+esc(h.age)+' · День похода: '+s.day+'</p><p class="hero-description">'+esc(h.summary()||'Учусь на месте')+'</p></div></div><div class="hero-columns"><section class="hero-card"><h3>✧ Состояние</h3>'+meter('Здоровье',v.hp,100)+meter('Выносливость',v.stamina,100)+meter('Бодрость',v.wake,100)+'<div class="hero-facts"><span>Сытость: '+Math.round(100-(k.hunger||0))+'%</span><span>Вода: '+Math.round(100-(k.thirst||0))+'%</span><span>Ран: '+t.wound+'</span></div></section><section class="hero-card"><h3>✧ Путь и отряд</h3><div class="hero-facts"><span>Монеты: '+s.gold+'</span><span>Очки хода: '+fmt(left())+'</span><span>Груз: '+mass()+' / '+capacity()+' кг</span><span>Спутник: '+(t.team?esc(companionName()):'нет')+'</span></div><p class="hero-note">Поручения открываются при посещении поселений и разговорах с жителями.</p></section><section class="hero-card"><h3>✧ Земные умения</h3><div class="hero-tags">'+(known.length?known.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>Пока не выбраны</span>')+'</div><h3 class="hero-subtitle">Навыки похода</h3>'+ability+'<p class="hero-note">Свободные очки развития: '+t.points+'</p>'+btn('Перки и навыки','perkBook()',true,true)+'</section><section class="hero-card"><h3>✧ Дела и имущество</h3><div class="hero-facts"><span>Мастерская: '+(f?esc(s.places[f.i].name):'не открыта')+'</span><span>Доход мастерской: '+esc(b.paid)+' монет</span><span>Пайки: '+k.food+'</span><span>Питьевая вода: '+k.water+'</span></div><p class="hero-note">Сведения о снаряжении и предметах доступны в рюкзаке.</p></section></div>'+nav+'</div>'
  const tabs='<nav class="hero-tabs" aria-label="Разделы героя">'+['Состояние','Отряд','Умения','Имущество','О герое'].map((name,i)=>
   '<button type="button" aria-pressed="'+(i===0)+'" onclick="selectHeroCard('+i+')">'+name+'</button>').join('')+'</nav>';
  box(h.name+' · карточка героя',html.replace('<div class="hero-columns">',tabs+'<div class="hero-columns">'));
@@ -4699,7 +4848,10 @@ const journeyProfiles={
  journey:{name:'Поход',hint:'Обычные правила',effort:4,hunger:8,thirst:13,damage:0,retreat:0},
  trial:{name:'Испытание',hint:'Опасная дорога',effort:5,hunger:11,thirst:18,damage:2,retreat:-10}
 };
-function journeyRules(){return journeyProfiles[s.difficulty]||journeyProfiles.journey}
+function journeyRules(t=s.trek){
+ const p=journeyProfiles[s.difficulty]||journeyProfiles.journey;
+ return {...p,effort:p.effort-Number(hasPerk('pace',t)),thirst:p.thirst-(hasPerk('flask',t)?2:0)};
+}
 // Probabilities are in tenths of a percent. Forecast and roll use the same formula.
 // A stride has already incremented steps when it calls encounter.
 function roadForecast(source,next=false){
@@ -4741,12 +4893,13 @@ function combatEnemyTurn(playerGuard=0){
  if(condition().hp<=0){f.status='down';combatLog('Ты больше не можешь держать оружие.');note('Поражение в схватке. Враг отступил; сначала потребуется лечение.');render();return}
  f.round++;f.intent=['charge','guard','strike','feint'][(f.round-1)%4];render()
 }
-function combatVictory(){const e=s.trek.encounter,f=e?.fight;if(!f)return;const enemy=combatProfiles[f.enemy];s.gold+=enemy.reward;const gotBerry=roomFor('berries');if(gotBerry)survival().resources.berries++;s.trek.tired=Math.min(30,s.trek.tired+2);note('Победа над '+enemy.name+' · +'+enemy.reward+' монет'+(gotBerry?' и ягода.':'.'));delete s.trek.encounter;render()}
+function combatVictory(){const e=s.trek.encounter,f=e?.fight;if(!f)return;const enemy=combatProfiles[f.enemy],reward=enemy.reward+(hasPerk('prize')?2:0);s.gold+=reward;s.trek.victories=(s.trek.victories||0)+1;const gotBerry=roomFor('berries');if(gotBerry)survival().resources.berries++;s.trek.tired=Math.min(30,s.trek.tired+2);note('Победа над '+enemy.name+' · +'+reward+' монет'+(gotBerry?' и ягода.':'.'));delete s.trek.encounter;render()}
 function combatStrike(heavy=false){const f=combatRecord(),cost=heavy?12:5,reason=combatCanAct(cost);if(reason)return;const q=bill().q,weapon=survival().equipped;const damage=combatStrikeDamage(heavy,weapon,f.enemyGuard);f.enemyGuard=0;condition().stamina-=cost;if(['spear','torch'].includes(weapon))useTool(weapon,heavy?7:4);f.hp=Math.max(0,f.hp-damage);combatLog((heavy?'Тяжёлый':'Быстрый')+' удар наносит '+damage+' урона'+(weapon?' · '+craftToolNames[weapon]:'')+'.');tick(q);if(f.hp<=0){combatVictory();return}combatEnemyTurn()}
 function guardStaminaCost(){return 3-fieldTalentRank('guard')}
-function combatGuard(){const cost=guardStaminaCost(),reason=combatCanAct(cost);if(reason)return;condition().stamina-=cost;combatLog('Ты закрываешься и следишь за плечом противника.');tick(bill().q);combatEnemyTurn(10)}
+function guardBlock(){return hasPerk('block')?13:10}
+function combatGuard(){const cost=guardStaminaCost(),reason=combatCanAct(cost);if(reason)return;condition().stamina-=cost;combatLog('Ты закрываешься и следишь за плечом противника.');tick(bill().q);combatEnemyTurn(guardBlock())}
 function combatTrap(){const f=combatRecord(),k=survival(),reason=combatCanAct(2);if(reason)return;if(!k.resources.trap){gameToast('В рюкзаке нет силка.','warn');return}k.resources.trap--;if(k.equipped==='trap')k.equipped='';f.stunned=true;condition().stamina-=2;combatLog('Силок цепляет ногу противника: следующий выпад сорван.');tick(bill().q);combatEnemyTurn()}
-function combatRetreatChance(){return Math.min(88,48+journeyRules().retreat+(survival().lifeSkills['Выживание']||0)*5+(s.tile[s.p]===16?12:0)-Math.floor(s.trek.tired/5))}
+function combatRetreatChance(){return Math.min(88,48+journeyRules().retreat+(hasPerk('evade')?12:0)+(survival().lifeSkills['Выживание']||0)*5+(s.tile[s.p]===16?12:0)-Math.floor(s.trek.tired/5))}
 function combatRetreat(){const reason=combatCanAct();if(reason)return;const f=combatRecord(),q=bill().q,chance=combatRetreatChance();tick(q);if(worldHash(s.p,s.day*61+f.round*997)%100<chance){note('Удалось уйти от '+combatProfiles[f.enemy].name+'. Схватка окончена.');delete s.trek.encounter;render();return}combatLog('Отступление сорвалось: путь назад перекрыт.');combatEnemyTurn()}
 function combatUse(id){const f=combatRecord(),reason=combatCanAct();if(reason)return;const k=survival();if(!['salve','bandage','tonic'].includes(id)||combatItemReason(id))return;const before=k.resources[id],clock=combatClock(),q=bill().q;combatUsingItem=true;try{useCraft(id)}finally{combatUsingItem=false}if(k.resources[id]>=before)return;if(modal.open)modal.close();if(combatClock()===clock)tick(q);if(condition().hp>0)f.status='active';combatEnemyTurn()}
 function combatSurrender(){const f=combatRecord();if(!f||f.status!=='down')return;s.gold=Math.max(0,s.gold-2);note('Ты отполз к дороге и потерял 2 монеты. Лечение вернёт тебя в строй.');delete s.trek.encounter;render()}
@@ -4760,7 +4913,7 @@ function combatItemReason(id){
  return '';
 }
 function combatStrikeDamage(heavy,weapon,guard=0){
- return Math.max(2,(heavy?13:8)+(weapon==='spear'?5:weapon==='torch'?2:0)-guard);
+ return Math.max(2,(heavy?13:8)+(hasPerk(heavy?'heavy':'quick')?(heavy?4:2):0)+(weapon==='spear'?5:weapon==='torch'?2:0)-guard);
 }
 function combatCommands(){
  const f=combatRecord(),k=survival(),weapon=k.equipped,reason=combatCanAct();
@@ -4770,7 +4923,7 @@ function combatCommands(){
  return [
   strike('quick','Быстрый удар',false,5),
   strike('heavy','Сильный удар',true,12),
-  {id:'guard',label:'Защититься',detail:'Силы · '+guardStaminaCost(),reason:combatCanAct(guardStaminaCost()),run:combatGuard},
+  {id:'guard',label:'Защититься',detail:'Блок '+guardBlock()+' · сил '+guardStaminaCost(),reason:combatCanAct(guardStaminaCost()),run:combatGuard},
   {id:'trap',label:'Поставить силок',detail:'2 силы',reason:combatCanAct(2)||(!k.resources.trap?'Нет силка':''),run:combatTrap},
   ...items,
   {id:'retreat',label:'Отступить',detail:combatRetreatChance()+'% шанс',reason,run:combatRetreat}
@@ -5153,6 +5306,7 @@ function respond(yes){
    if(e.kind==='trail')s.bag[2]++
    t.tired=Math.min(30,t.tired+(e.kind==='forest'?4:3))
   }
+  t.roadDeeds=(t.roadDeeds||0)+1;
   note(encounters[e.kind][1])
  }
  delete t.encounter;render()
@@ -5406,7 +5560,7 @@ function arrive(j=-1,speech=''){
 
 let visible=new Set()
 function sight(o=s){
- return Math.max(2,4+o.trek.skills[2]+Number(o.hero?.expertise?.includes(11))+(companionRole(o.trek)==='scout'?1:0)-[0,0,1,2][phase()])
+ return Math.max(2,4+o.trek.skills[2]+Number(o.hero?.expertise?.includes(11))+(companionRole(o.trek)==='scout'?1:0)-[0,0,1,2][phase()]+Number(phase()===3&&hasPerk('owl',o.trek)))
 }
 function survey(o=s,scan=false){
  const t=o.trek
@@ -5534,7 +5688,7 @@ function condition(t=s.trek){
 function hurt(t,amount,reason){const v=condition(t);v.hp=Math.max(0,v.hp-amount);if(reason){v.injuries.push({name:reason,severity:1,days:2});v.injuries=v.injuries.slice(-5)}if(v.hp===0)note('Критическое состояние: необходимо лечение и отдых.')}
 function stepVitals(t){
  const v=condition(t),k=kit(t),w=weather(),clothes=k.gear.includes(2)?5:0;
- const effort=journeyRules().effort+(k.thirst>=80?4:0)+(t.wound?2:0)+(v.bodyTemp<35.5||v.bodyTemp>38?3:0);
+ const effort=journeyRules(t).effort+(k.thirst>=80?4:0)+(t.wound?2:0)+(v.bodyTemp<35.5||v.bodyTemp>38?3:0);
  v.stamina=Math.max(0,v.stamina-effort);
  v.wake=Math.max(0,v.wake-1);
  k.thirst=Math.min(100,k.thirst+(w.temp>=27?2:1));
@@ -5551,7 +5705,7 @@ function weather(){
 }
 function need(o){
  const k=kit(o.trek)
- const limits=journeyRules();
+ const limits=journeyRules(o.trek);
  k.hunger=Math.min(100,k.hunger+limits.hunger);k.thirst=Math.min(100,k.thirst+limits.thirst)
  const vit=condition(o.trek);
  if(vit.injuries.length){for(const i of vit.injuries)i.days=Math.max(0,i.days-.25);vit.injuries=vit.injuries.filter(i=>i.days>0||i.severity>1)}
@@ -5562,7 +5716,7 @@ function forecast(fire=false,bed=false){
  const w=weather(),k=kit(),g=k.gear,trait=s.hero.sleep||'Обычный сон'
  const warm=w.temp+cfg.gear.reduce((v,a,i)=>v+(g.includes(i)?a[3]:0),0)+(fire?9:0)-(g.includes(0)?0:Number(w.rain)*8+Number(w.wind)*5)
  const rest=(bed?24:Math.min(20,warm+campFireBonus()-3)+campRestBonus())+(trait==='Крепкий сон'?3:trait==='Чуткий сон'?-3:0)-(k.hunger>=85?15:k.hunger>=60?8:0)-s.trek.wound
- return Math.max(-6,rest)
+ return Math.max(-6,rest)+(!bed&&hasPerk('shelter')?3:0)
 }
 // Scavenging and crafting: additive save-safe state, no external assets.
 const craftItems={pot:'Походный котелок',branch:'Ветки',fiber:'Волокно',stone:'Камни',herb:'Травы',scrap:'Металлолом',berries:'Ягоды',wood:'Дрова',rope:'Верёвка',torch:'Факел',spear:'Копьё',bandage:'Повязка',filter:'Фильтр',trap:'Силок',ration:'Походный паёк',salve:'Заживляющая мазь',tonic:'Травяной настой',antiseptic:'Антисептический отвар',purifier:'Очищающая смесь',berryDrink:'Ягодный напиток',splint:'Походная шина',restPack:'Сухой дорожный набор'};
@@ -5686,7 +5840,7 @@ function hasCraftTool(rec,k){return !rec.tool||k.resources[rec.tool]>0&&((k.dura
 function hasCraftStation(rec){if(!rec.station)return true;if(rec.station==='settlement')return inside()||!!current()||!!campSite()?.hall;if(rec.station==='forge')return inside()&&rooms(current()).some(r=>r.id===2&&r.loc===s.local);if(rec.station==='bench')return hasFieldBench()||inside()||!!current();if(rec.station==='fire'){const k=survival();return inside()||!!current()||campStructureBuilt('hearth')||(k.resources.torch>0&&(k.durability.torch??100)>0)}return false}
 function craftStationName(rec){return rec.station==='settlement'?'Мастерская поселения':rec.station==='forge'?'Кузница поселения':rec.station==='fire'?'Кострище лагеря или исправный факел':rec.station==='bench'?'Походный верстак или мастерская':'Полевое изготовление'}
 function exploreRecipe(id){const rec=craftRecipes.find(x=>x.id===id);if(!rec||s.finished)return;const k=survival(),v=condition(),r=k.resources;if(k.recipes.includes(id)||left()<4||v.stamina<4||!hasCraftTool(rec,k))return;if(!Object.entries(rec.need).every(([i,n])=>r[i]>=n))return;
- tick(4);v.stamina-=4;const skill=k.lifeSkills[rec.skill],success=rand(100)<Math.min(95,40+skill*14+Math.max(0,2-rec.level)*8);
+ tick(4);v.stamina-=4;const skill=k.lifeSkills[rec.skill],success=rand(100)<Math.min(95,40+skill*14+Math.max(0,2-rec.level)*8+(hasPerk('study')?8:0));
  if(success){k.recipes.push(id);note('Эксперимент удался! Открыт рецепт: '+rec.name+'.')}else{const ids=Object.keys(rec.need);const lost=ids[rand(ids.length)];r[lost]--;note('Эксперимент не удался: потерян материал «'+craftItems[lost]+'».')}
  render();crafting()
 }
@@ -5705,7 +5859,7 @@ const gatherKinds={branch:2,stone:2,fiber:3};
 function gatherPlan(id){
  const k=survival(),t=s.tile[s.p];
  const rich=id==='branch'?[8,9].includes(t):id==='stone'?near(s.p).some(p=>s.tile[p]===10):near(s.p).some(p=>s.land[p]===4);
- const qty=gatherKinds[id]+Number(rich),key=s.p+'-'+id;
+ const qty=gatherKinds[id]+Number(rich)+Number(hasPerk('glean')),key=s.p+'-'+id;
  const reason=inside()||current()?'Только за пределами поселений':k.gatherDay===s.day&&k.gathered?.[key]?'Снова завтра':left()<8?'Нужно 2 ОХ':condition().stamina<6?'Нужно 6 сил':!roomFor(id,qty)?'Освободите место':'';
  return {qty,key,reason};
 }
@@ -5828,7 +5982,7 @@ function craftResearchChance(rec,k){
  const progress=craftKnowledge(k)[rec.id]||0;
  const skill=k.lifeSkills[rec.skill]||0;
  const experience=Math.min(12,Math.floor(k.researchExperience/5));
- return Math.min(95,Math.max(10,25+skill*10+craftResearchBonus(rec)+experience+Math.min(35,progress*7)-rec.level*8));
+ return Math.min(95,Math.max(10,25+skill*10+(hasPerk('study')?8:0)+craftResearchBonus(rec)+experience+Math.min(35,progress*7)-rec.level*8));
 }
 function studyCraftMaterial(id){
  const k=survival(),r=k.resources,v=condition();
@@ -6434,7 +6588,7 @@ function camp(){
   return action(icon,name,'1 фаза · усталость '+(delta>0?'+':'')+delta+(v>=15&&s.trek.wound?' · рана −1':''),'sleepNow('+fire+','+bed+')',(!fire||s.bag[0]>0||fieldFireLit())&&(!bed||s.gold>=2));
  };
  const heading=(name,desc)=>'<div class="camp-group-head"><h3>'+name+'</h3><small>'+desc+'</small></div>';
- const food=action('♨','Поесть','Паёк ×1 · голод −'+cfg.meal,'eat()',k.food>0&&k.hunger>0);
+ const food=action('♨','Поесть','Паёк ×1 · голод −'+mealValue(),'eat()',k.food>0&&k.hunger>0);
  const drinkWater=action('◈','Попить','Вода ×1 · жажда −45','drink()',k.water>0&&k.thirst>0);
  const water=fieldSceneAllowed()?action('≋','Найти источник','Обследуйте местность или объект','environment()'):'';
  const purify=fieldSceneAllowed()?action('✧','К костру','Огонь, котелок и кипячение','fieldFirePanel()'):
@@ -6466,10 +6620,11 @@ function supply(i){
  s.gold-=cost;if(i===-1)k.food++;else if(i===-2)k.water++;else if(i===-3)k.bandages++;else k.gear.push(i)
  render();camp()
 }
+function mealValue(){return cfg.meal+(hasPerk('ration')?15:0)}
 function eat(){
  const k=kit()
  if(s.finished||!k.food||!k.hunger)return
- k.food--;k.hunger=Math.max(0,k.hunger-cfg.meal);render();camp()
+ k.food--;k.hunger=Math.max(0,k.hunger-mealValue());render();camp()
 }
 function drink(){
  const k=kit();if(s.finished||k.water<=0||k.thirst<=0)return;
@@ -6517,7 +6672,7 @@ function sleepNow(fire,bed,untilMorning=false){
  const vit=condition(t);
  vit.stamina=Math.min(100,vit.stamina+Math.max(0,v)*3);
  vit.wake=Math.min(100,vit.wake+Math.max(0,v)*3);
- if(v>=15){vit.hp=Math.min(100,vit.hp+4);vit.illness=Math.max(0,vit.illness-8)}
+ if(v>=15){vit.hp=Math.min(100,vit.hp+4+(hasPerk('heal')?6:0));vit.illness=Math.max(0,vit.illness-8)}
  if(v>=8){vit.bodyTemp+=(36.6-vit.bodyTemp)*.6;for(const injury of vit.injuries)injury.days=Math.max(0,injury.days-.5);vit.injuries=vit.injuries.filter(i=>i.days>0||i.severity>1)}
  if(v<0){vit.stamina=Math.max(0,vit.stamina-12);vit.wake=Math.max(0,vit.wake-10)}
  if(v>=15&&t.wound){t.wound--;vit.injuries.shift()}
@@ -6719,7 +6874,11 @@ function validSaveDetails(v){
     (v.local!=null&&(!integer(v.local)||v.local<0||v.local>=143||(!v.places.some(t=>t.p===v.p)&&!v.trek?.camp?.campSites?.[v.p]?.charter)))||
     (v.mail&&(!integer(v.mail.dest)||!v.places.some(t=>t.p===v.mail.dest)||(v.mail.issued!=null&&(!integer(v.mail.issued)||v.mail.issued<0||v.mail.issued>v.day)))))return false;
  }
- for(const t of [v.trek,v.duo?.other?.trek]){
+ for(const o of [v,v.duo?.other]){
+  if(!o)continue;
+  if((o.discovered!=null&&!Array.isArray(o.discovered))||(o.completed!=null&&!Array.isArray(o.completed)))return false;
+  if(o.trek&&typeof o.trek!=='object'||!validDevelopment(o))return false;
+  const t=o.trek;
   if(t&&(typeof t!=='object'||['lastEvent','roadDayCount','lastRoadStep','quietRolls'].some(k=>k in t&&!nonnegative(t[k]))||
     t.lastEvent>v.day||t.roadDayCount>4||t.lastRoadStep>t.steps||t.quietRolls>15))return false;
   for(const site of Object.values(t?.camp?.campSites||{})){
@@ -7411,7 +7570,7 @@ function fieldDeck(){
   {icon:'leaf',name:'Добыча',detail:lockedSearch||'Поиск · 2 ОХ и 6 сил',action:'scavenging()',locked:!!lockedSearch},
   {icon:'craft',name:'Ремесло',detail:'Рецепты и стройка',action:'crafting()'},
   {icon:'bag',name:'Рюкзак',detail:'Предметы и вес',action:'inventory()'},
-  {icon:'star',name:'Развитие',detail:'Отряд и навыки',action:'party()'}
+  {icon:'star',name:'Развитие',detail:'Ур. '+heroProgress().level+' · перки и навыки',action:'perkBook()'}
  ];
  box('Команды путешественника','<div class="expedition-window"><p class="deck-location">'+esc(cellSummary())+'</p><div class="action-deck" aria-label="Команды клетки">'+cards.map(card=>
   `<button class="action-tile${card.primary?' is-primary':''}${card.locked?' is-locked':''}" aria-label="${card.name}. ${card.detail}" onclick="${card.action}"${card.locked?' disabled':''}><b aria-hidden="true">${seal(card.icon)}</b><span>${card.name}</span><small>${card.detail}</small></button>`
@@ -7650,7 +7809,7 @@ function updateFieldGuide(){
 function updatePartySummary(){
  const node=$('ui-shortcuts');if(!node||!s?.hero)return;
  const companion=s.trek.team?companionName()+' · '+companionRoles[companionRole()].role:'Пока нет';
- node.innerHTML='<div class="party-fact"><span>Груз</span><strong>'+mass()+' / '+capacity()+' кг</strong></div><div class="party-fact"><span>Спутник</span><strong>'+companion+'</strong></div>';
+ node.innerHTML=levelBadge()+'<div class="party-fact"><span>Груз</span><strong>'+mass()+' / '+capacity()+' кг</strong></div><div class="party-fact"><span>Спутник</span><strong>'+companion+'</strong></div>';
 }
 function render(){if(combatPresentation&&(combatPresentation.state!==s||combatPresentation.trek!==s.trek))finishCombatPresentation();lastHoverCell=-1;heroVitals();syncMusicTheme();
  $('turn-main').textContent=s.duo?'Передать ход → '+(2-s.duo.turn):'Завершить ход ↻';$('turn-count').textContent='Очки хода: '+fmt(left())+'/8';$('turn-advice').textContent=inside()?'Шаг по улице · 1 сила':left()<bill('walk').q?'Не хватает очков — завершите ход':'Шаг: '+fmt(bill('walk').q)+' ОХ';$('turn-dock').classList.toggle('turn-needed',!inside()&&left()<bill('walk').q);
