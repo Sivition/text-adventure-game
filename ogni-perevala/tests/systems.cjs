@@ -315,4 +315,5 @@ module.exports=async({call,run})=>{
  console.log('Resident branches, memory and journal OK');
  await require('./decisions.cjs')({call,run,click,check,view,shot,start,frame});
  await require('./portraits.cjs')({call,run,click,check,view,shot,start,frame});
+ await require('./romance.cjs')({call,run,click,check,view,shot,start,frame});
 };

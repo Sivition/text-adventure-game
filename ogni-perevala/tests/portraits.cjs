@@ -8,6 +8,7 @@ module.exports=async({run,view,shot,start})=>{
   for(const seed of [424242,42086,2,70,615,18896,33,117]){
    fresh(seed);s.hero.ready=true;
    const before=s.r;
+   let circlets=0;
    for(const t of s.places){
     const unique=new Set();
     for(const n of t.folk){
@@ -18,7 +19,7 @@ module.exports=async({run,view,shot,start})=>{
       unique.add(n.uid);
      }else{
       if(!(tile>=0&&tile<24&&markup.includes('data-face="'+tile+'"')))throw Error('Unassigned portrait '+n.uid);
-      unique.add(tile);keys.add(tile);
+      unique.add(tile);keys.add(tile);if(tile===3)circlets++;
       if(!samples.has(tile))samples.set(tile,markup);
      }
      residents++;
@@ -26,6 +27,7 @@ module.exports=async({run,view,shot,start})=>{
     if(unique.size!==t.folk.length)throw Error('Duplicate faces in '+t.name+' #'+seed);
     towns++;
    }
+   if(circlets!==1)throw Error('Pearl portrait count '+circlets+' #'+seed);
    if(s.r!==before)throw Error('Portrait selection consumes RNG');
    const old=s.places.map(t=>t.folk.map(n=>residentPortrait(n,true)).join('')).join('');
    s=JSON.parse(JSON.stringify(s));cast();
