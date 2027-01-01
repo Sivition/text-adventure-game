@@ -11,6 +11,7 @@ try{
  fs.mkdirSync(packs,{recursive:true});
  for(const name of fs.readdirSync(path.join(root,'content')).filter(x=>x.endsWith('.cjs')||x==='example.json'||x==='base'))
   fs.cpSync(path.join(root,'content',name),path.join(content,name),{recursive:true});
+ fs.cpSync(path.join(root,'ui'),path.join(work,'ui'),{recursive:true});
  const run=(ok,...args)=>{
   const r=spawnSync(process.execPath,['content/db.cjs',...args],{cwd:work,encoding:'utf8'});
   assert.equal(r.status,ok?0:1,[args,r.stdout,r.stderr].join('\n'));

@@ -107,6 +107,9 @@ fixture({materials:sample.materials,topics:sample.topics,quests:[{...sample.ques
 for(const k of ['topics','quests']){
  const row=parse(prompt(c,k,2,'4').trimEnd().split('\n').at(-1));assert.equal(row[k][0].job,4);fixture(row);
 }
+// Several packs can feed the same conversation index, without adding scripts.
+const batch=Array.from({length:60},(_,i)=>({id:'extra_'+i,job:i%15,greeting:'Добрый вечер, гость '+i+'.',road:'В трактире у ворот осталось мест — '+i+'.'}));
+assert.equal(fixture({dialogues:batch}).data.dialogues.length,batch.length);
 const item=sample.materials[0];
 assert.throws(()=>fixture({materials:[
  {...item,need:{bark:1}},{...item,id:'bark',name:'Кора',need:{willow_cord:1}}

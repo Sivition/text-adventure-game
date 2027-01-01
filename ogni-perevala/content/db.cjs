@@ -5,6 +5,7 @@ const path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const {compile,load,read,icons,stations,types,limit}=require('./catalog.cjs');
 const {spells}=require('./library.cjs');
+const {buildStyles}=require('./styles.cjs');
 const dir=__dirname,game=path.dirname(dir),index=path.join(game,'index.html');
 const packs=path.join(dir,'packs'),draft=path.join(dir,'draft.json');
 const request=path.join(dir,'REQUEST.txt');
@@ -14,7 +15,7 @@ const help=[
  'node content/db.cjs check [ФАЙЛ]         проверить content/draft.json или указанный JSON',
  'node content/db.cjs apply [ФАЙЛ]         принять пакет и запустить тесты',
  'node content/db.cjs verify               проверить пакеты и соответствие HTML',
- 'node content/db.cjs build                собрать базу и пакеты внутри HTML',
+ 'node content/db.cjs build                собрать стили, базу и пакеты внутри HTML',
  'Для dialogues, tales, topics и quests укажите номер профессии от 0 до 14, для lessons — знак. Цель можно опустить.',
  'Типы: '+types.join(', ')
 ].join('\n');
@@ -26,7 +27,7 @@ function current(){
   return [f,load(path.join(packs,f))];
  });
  const html=read(index);
- return {html,batches,...compile(html,batches)};
+ return {html,batches,...compile(buildStyles(html),batches)};
 }
 function stats(c){
  const counts=types.map(k=>k+' '+c.data[k].length).join(', ');
@@ -35,7 +36,7 @@ function stats(c){
  return 'База — '+base+'. Дополнения — '+counts+'. HTML '+bytes+' байт. Запас '+(limit-bytes)+'.';
 }
 function verify(c){
- if(c.html!==c.output)throw Error('База или пакеты расходятся с HTML. Сверьте git diff и только после проверки выполните build.');
+ if(c.html!==c.output)throw Error('Оформление, база или пакеты расходятся с HTML. Сверьте git diff и только после проверки выполните build.');
 }
 function catalog(c,type){
  const {data,names,stock}=c;
