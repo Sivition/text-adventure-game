@@ -1340,7 +1340,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <symbol id="seal-magic" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path fill="currentColor" fill-opacity=".16" d="M12 1q2 10 11 11-9 1-11 11Q10 13 1 12 10 11 12 1Z"/><path fill="none" d="M5 2v5M3 4h4m12 13v5m-2-2h4"/></g></symbol>
 </defs>
 </svg>
-<header class="fantasy-header"><div class="brand"><span class="brand-sigil" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></span><h1>Огни Перевала</h1><span class="brand-subtitle">Хроники пограничья</span></div><div class="buttons"><button class="guide-top-button" onclick="fieldEncyclopedia()" title="Путеводитель: карта, условные обозначения и правила" aria-label="Путеводитель и справка">?</button><button onclick="dossier()" title="Характеристики и история героя"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-hero"/></svg>Герой</button><button onclick="inventory()" title="Предметы и снаряжение"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-bag"/></svg>Рюкзак</button><button class="wide-nav" onclick="office()" title="Текущие поручения и цели"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-quest"/></svg>Задания</button><button class="wide-nav" onclick="chronicle()" title="Летопись событий"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-book"/></svg>Летопись</button><details class="world-menu"><summary>Мир<span class="wide-nav"> и справочники</span> ▾</summary><div class="world-menu-items"><button class="small-nav" onclick="office()">Задания</button><button class="small-nav" onclick="chronicle()">Летопись</button><button onclick="village()">Округ и его дела</button><button onclick="directory()">Поселения</button><button onclick="citizens()">Жители</button></div></details><details class="world-menu"><summary>Меню ▾</summary><div class="world-menu-items"><button class="small-nav" onclick="fieldEncyclopedia()">Путеводитель</button><button class="tiny-nav" onclick="toggleGameFullscreen()">Полный экран</button><button class="tiny-nav" onclick="music()">Переключить музыку</button><button onclick="saveLibrary()">Сохранения</button><button onclick="challengePanel()">Сложность и встречи</button><button onclick="settings()">Настройки мира</button><button onclick="help()">Как играть</button><button onclick="returnToTitle()">Главное меню</button><button onclick="newJourneyMenu()">Начать сначала</button></div></details><div id="quick-controls"><button id="quick-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Полный экран" aria-label="Полный экран">⛶</button><button id="quick-music" type="button" onclick="music()" title="Выключить музыку" aria-label="Выключить музыку">♫</button></div></div></header>
+<header class="fantasy-header"><div class="brand"><span class="brand-sigil" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></span><h1>Огни Перевала</h1><span class="brand-subtitle">Хроники пограничья</span></div><div class="buttons"><button class="guide-top-button" onclick="fieldEncyclopedia()" title="Путеводитель: карта, условные обозначения и правила" aria-label="Путеводитель и справка">?</button><button onclick="dossier()" title="Характеристики и история героя"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-hero"/></svg>Герой</button><button onclick="inventory()" title="Предметы и снаряжение"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-bag"/></svg>Рюкзак</button><button class="wide-nav" onclick="office()" title="Текущие поручения и цели"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-quest"/></svg>Задания</button><button class="wide-nav" onclick="chronicle()" title="Летопись событий"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-book"/></svg>Летопись</button><details class="world-menu"><summary>Мир<span class="wide-nav"> и справочники</span> ▾</summary><div class="world-menu-items"><button class="small-nav" onclick="office()">Задания</button><button class="small-nav" onclick="chronicle()">Летопись</button><button onclick="village()">Округ и его дела</button><button onclick="directory()">Поселения</button><button onclick="citizens()">Жители</button></div></details><details class="world-menu"><summary>Меню ▾</summary><div class="world-menu-items"><button class="small-nav" onclick="fieldEncyclopedia()">Путеводитель</button><button class="tiny-nav" onclick="toggleGameFullscreen()">Полный экран</button><button class="tiny-nav" onclick="music()">Переключить музыку</button><button onclick="saveLibrary()">Сохранения</button><button onclick="grimoire()">Гримуар</button><button onclick="challengePanel()">Сложность и встречи</button><button onclick="settings()">Настройки мира</button><button onclick="help()">Как играть</button><button onclick="returnToTitle()">Главное меню</button><button onclick="newJourneyMenu()">Начать сначала</button></div></details><div id="quick-controls"><button id="quick-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Полный экран" aria-label="Полный экран">⛶</button><button id="quick-music" type="button" onclick="music()" title="Выключить музыку" aria-label="Выключить музыку">♫</button></div></div></header>
 <div class="grid"><article><div class="bar" id="stats"></div><div id="vitals" aria-label="Состояние персонажа"></div><div id="pace" style="padding:5px;color:#ffdb89;font-size:14px"></div><div class="frame"><canvas id="map" tabindex="0" aria-label="Карта. Стрелки или WASD для шага"></canvas></div>
 <div id="game-toast" role="status" aria-live="polite"></div><div class="expedition-dock"><div id="field-guide" aria-live="polite"><span id="field-guide-icon" aria-hidden="true">⌖</span><div id="field-guide-copy"><span id="field-guide-title">Местность</span><span id="field-guide-text">Выберите соседнюю клетку или используйте стрелки.</span></div><button id="field-guide-action" onclick="environment()">Осмотреть</button></div><button class="deck-open" onclick="fieldDeck()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-deck"/></svg>Команды</button></div><div id="turn-dock"><div><strong id="turn-count">Очки хода</strong><small id="turn-advice">Шагайте по соседним клеткам</small></div><button id="turn-main" onclick="endTurn()">Завершить ход ↻</button></div><div id="step-pad" aria-label="Пошаговое управление"><div><button onclick="stepDir(-1,-1)" aria-label="Северо-запад">↖</button><button onclick="stepDir(1,-1)" aria-label="Северо-восток">↗</button></div><div><button onclick="stepDir(-1,0)" aria-label="Запад">←</button><button onclick="stepDir(1,0)" aria-label="Восток">→</button></div><div><button onclick="stepDir(-1,1)" aria-label="Юго-запад">↙</button><button onclick="stepDir(1,1)" aria-label="Юго-восток">↘</button></div></div><nav class="travel-toolbar" aria-label="Управление путешествием"><div class="toolbar-group"><button onclick="zoom()" id="zoom" title="Переключить местную и общую карту">Карта мира</button><button onclick="halt()" title="Остановить анимацию движения">Остановить</button></div><div class="toolbar-group audio-group"><button id="music" onclick="music()">♫ Музыка</button><input aria-label="Громкость музыки" type="range" min="0" max="50" value="14" oninput="volume(this.value)"></div><span id="msg"></span></nav>
 <button id="rest" class="sr-only" onclick="camp()" tabindex="-1" aria-hidden="true"></button><div id="hint" class="map-hint"></div><section class="map-legend"><small>Светлая рамка отмечает героя. Нажмите на клетку, чтобы идти. Стрелки или WASD — один шаг. Можно ходить по лесу. Горы и вода непроходимы.</small></section>
@@ -2088,6 +2088,55 @@ body #panel:has(.growth){width:min(816px,calc(100vw - 20px))!important}
  #panel .growth .perk-grid .perk{min-height:0;padding:8px;gap:3px 6px;grid-template-columns:27px 1fr}
  #panel .growth .perk .perk-level{height:27px;font-size:15px}
 }
+/* The archive mirror, field grimoire and resident tales share a reading surface. */
+body #panel:has(.lore-book){width:min(840px,calc(100vw - 24px))!important}
+#panel .lore-book{display:grid;gap:12px;min-width:0;font:17px/1.4 var(--game-text)}
+#panel .lore-book p{margin:0;color:#e3eefa!important;font:16px/1.37 var(--game-text)!important}
+#panel .lore-book .teacher{display:grid;align-items:center;gap:17px;grid-template-columns:144px minmax(0,1fr);background:radial-gradient(ellipse at 32% 5%,#44395f,#1c2943 78%);border:1px solid #aa8461;border-radius:20px 6px;padding:8px 18px 8px 8px;box-shadow:inset 0 1px 9px #08071872}
+#panel .teacher :is(.mentor-art,.portrait,.resident-portrait-art,svg){display:block;width:100%;height:auto;max-height:160px;border-radius:44% 44% 12px 12px;border:1px solid #fbd18d;overflow:hidden}
+#panel .teacher h3{margin:0 0 7px!important;font:700 21px/1.2 var(--game-text)!important;color:var(--signal)!important}
+#panel .teacher p{font-size:18px!important;color:#fff4e3!important}
+#panel .lore-book .lore-ledger{padding:9px 13px;color:var(--ice)!important;border-left:3px solid #75c4c6;background:#10293b!important;border-radius:3px}
+#panel .lore-book .level-progress{padding:9px 13px;background:#272648;border:1px solid #676386;border-radius:8px}
+#panel .lore-book .rank-fill{margin-top:5px}
+#panel .lore-book :is(.rune-grid,.lesson-body,.lore-links){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#panel .lore-book .rune-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel .lore-book button,body main #ui-shortcuts .open-tome{min-height:44px;margin:0;padding:10px;font:700 16px/1.2 var(--game-text)!important;border-radius:10px 4px;overflow-wrap:anywhere;white-space:normal}
+#panel .lore-book .rune-grid button{display:grid;gap:7px;grid-template-rows:auto 1fr auto;text-align:left;align-items:start;background:linear-gradient(145deg,#42406c,#20233f);border-color:#bca2d4}
+#panel .rune-grid strong{font:700 17px/1.1 var(--game-text);color:#fff1c8}
+#panel .rune-grid button span{font:15px/1.25 var(--game-text)}
+#panel .rune-grid button small{color:var(--ice);font:700 15px/1.2 var(--game-text)}
+#panel .rune-grid button:disabled small{color:#d7deee}
+#panel .lesson-body p,#panel .lesson-body button:last-child,#panel .lore-links button:only-child,#panel .open-tome,body main #ui-shortcuts .open-tome{grid-column:1/-1}
+#panel .lesson-body button:last-child{justify-self:center;max-width:320px;width:100%}
+#panel .growth .open-tome,body main #ui-shortcuts .open-tome{background:linear-gradient(160deg,#514572,#292344);border:1px solid #bca3d8;box-shadow:var(--raised);border-radius:8px 4px}
+#panel .open-tome .seal,body main #ui-shortcuts .open-tome .seal,#mission .combat-card[data-combat-command^=rune-] strong{color:#f2caff}
+#mission .combat-card[data-combat-command^=rune-]:enabled{background:linear-gradient(145deg,#48376d,#2a264d);border-color:#c49adb}
+@media(min-width:660px){
+ #panel .growth .level-progress{grid-template-columns:1fr minmax(200px,35%);column-gap:18px;align-items:center}
+ #panel .growth .level-progress .open-tome{grid-area:1/2/4/3;min-height:54px}
+}
+@media(max-width:720px){
+ #panel .lore-book .rune-grid{grid-template-columns:1fr 1fr}
+ #panel .lore-book .teacher{grid-template-columns:100px 1fr;gap:10px;padding:8px}
+ #panel .teacher p{font-size:16px!important}
+ #panel .teacher h3{font-size:18px!important}
+}
+@media(max-width:460px){
+ #panel .lore-book{gap:9px}
+ #panel .lore-book .teacher{display:block}
+ #panel .teacher :is(.mentor-art,.resident-portrait-art,svg){width:76px;float:left;margin:0 9px 4px 0}
+ #panel .lore-book :is(.lesson-body,.rune-grid){grid-template-columns:1fr}
+ #panel .lore-book .rune-grid button{gap:4px;padding:8px}
+}
+#panel .tale-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#panel .tale-answers:empty{display:none}
+#panel .tale-answers button{display:grid;gap:7px;align-content:space-between;text-align:left;min-height:84px}
+#panel .tale-answers button small{color:#adeee5;font:15px/1.2 var(--game-text)}
+#panel .tale-answers button:disabled small{color:#f0d7b4}
+#panel .resident-answers{flex-wrap:wrap}
+#panel .chronicle-entry p{margin:4px 0;color:#ddeaf9!important}
+@media(max-width:520px){#panel .tale-answers{grid-template-columns:1fr}#panel .tale-answers button{min-height:60px}}
 </style>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -2932,7 +2981,7 @@ function townOverview(){
  if(!inside()||!t||s.finished)return;
  const cards=rooms(t).map(room=>{
   const distance=hexDist(s.local,room.loc,13);
-  const label=distance?distance+' шаг. · '+distance+' сил':room.id===15?'Выйти за ворота':'Вы здесь';
+  const label=(t.folk.some(n=>n.at===room.id&&taleReady(n))?'Новая беседа · ':'')+(room.id===3?'Уроки магии · ':'')+(distance?distance+' шаг. · '+distance+' сил':room.id===15?'Выйти за ворота':'Вы здесь');
   const unavailable=condition().stamina<distance;
   return '<button class="town-building" '+(!distance?'aria-current="true" ':'')+(unavailable?'disabled ':'')+
    'onclick="visitTownBuilding('+room.id+')">'+townBuildingArtwork(t,room)+
@@ -3431,8 +3480,9 @@ function townPanel(){
  if(r){
   const v=venues[r.id]
   if(r.id===0)html=nearby(true)+html;
-  html+='<h3>'+esc(r.name)+'</h3>'+esc(v[2])
-  t.folk.forEach((n,j)=>{if(n.at===r.id)html+=btn(n.name+(phase()===3?' · спит':n.met===s.day?' · до завтра':' · поговорить'),'chat('+j+')',phase()!==3&&n.met!==s.day)+btn('Вещи: '+n.name,'npcInventory('+j+')')})
+  html+='<h3>'+esc(r.name)+'</h3>'+esc(v[2]);
+  if(r.id===3)html+=btn('Зеркало · уроки магии','lanternSchool()',true,true)
+  t.folk.forEach((n,j)=>{if(n.at===r.id)html+=btn(n.name+(phase()===3?' · спит':spokeToday(n)?' · до завтра':' · поговорить'),'chat('+j+')',!conversationUnavailable(n))+taleLink(j)+btn('Вещи: '+n.name,'npcInventory('+j+')')})
   html+=btn('Осмотреть рядом','environment()');
   if(r.id===4&&s.trek.wound)html+=btn("Вылечить все раны · 2 монеты","heal()",s.gold>=2)
   if(r.id!==0&&r.id!==15){
@@ -3555,7 +3605,10 @@ let toastTimer;function gameToast(message,kind='info'){const e=$('game-toast');i
 function endTurn(){
  gameCue('turn');
  halt();if(s.finished)return
- if(s.trek.encounter?.fight&&!s.duo){gameToast('Нельзя пропустить бой.','warn');return}
+ if(combatRecord()&&!s.duo){
+  if(!combatPresentation&&canRegroup())return regroup();
+  gameToast('Сначала сделайте приём в бою.','warn');return;
+ }
  if(s.duo)return pass()
  tick(left())
  render()
@@ -3676,7 +3729,8 @@ function heroProgress(o=s){
   ['Шаги за городом',count(t.steps),2],['Тайники',count(t.finds),6],
   ['Поселения',new Set(o.discovered||[]).size,5],['Заказы',new Set(o.completed||[]).size,8],
   ['Знакомства',Object.values(t.residentContacts||{}).filter(x=>x===true).length,3],
-  ['Изготовлено вещей',count(t.camp?.crafted),2],['Помощь в пути',count(t.roadDeeds),4],['Победы',count(t.victories),10]
+  ['Изготовлено вещей',count(t.camp?.crafted),2],['Помощь в пути',count(t.roadDeeds),4],['Победы',count(t.victories),10],
+  ['Личные истории',Object.values(t.tales||{}).filter(m=>m?.ending).length,5]
  ];
  const xp=deeds.reduce((sum,[,n,x])=>sum+n*x,0);
  const level=levelXP.filter(threshold=>xp>=threshold).length,start=levelXP[level-1],next=levelXP[level];
@@ -3768,10 +3822,124 @@ function rate(c,k){
  const stock=c.stock[k],base=[2,3,6][k];
  return Math.max(1,base+(stock===0?3:stock<3?2:stock<6?1:stock>12?-2:stock>8?-1:0)+(c.need===k?1:0));
 }
+// FIRESIDE BEGIN · one episode per resident and traveller. A move of the resident never changes the key.
+const fireside=[
+ {"job":0,"id":"scales","title":"Честная гиря","opening":"С утра на весах фунт муки тянет на два. Булочник велит оставить как есть. Покупатели почему-то против.","offer":"Проверь весы кружкой воды.","secret":"Под чашей сидит мышонок. Первый день на службе, а уже берёт долю.","ending":"Мышонка переселили в сарай. Булочник теперь взвешивает и муку, и собственную совесть."},
+ {"job":1,"id":"bell","title":"Третий звон","opening":"В полдень колокол пробил тринадцать. Совет заседает уже час. Никто не решается первым пойти обедать.","offer":"Объяви лишний удар началом обеда.","secret":"Это мой сын тянул за верёвку. Ужин у нас вчера тоже начался раньше срока.","ending":"Совет утвердил обед по запаху супа. Колокол оставили для пожаров."},
+ {"job":2,"id":"shoe","title":"Подкова в два пальца","opening":"Кому понадобилась подкова размером с орех? Деньги оставили честно, а мерка на воске похожа на кляксу.","offer":"Подкуй деревянного конька с вывески.","secret":"В заказе записка от дочери. Её конёк хромает, а она стесняется попросить.","ending":"Конь стоит на подоконнике. Первый мой заказчик, который не дёрнул ногой."},
+ {"job":3,"id":"map","title":"Город в полях","opening":"На полях старой карты кто-то нарисовал город. В нём одна улица и шестьдесят пекарен. Узнаёшь?","offer":"Поищи крошки в переплёте.","secret":"Это почерк моего учителя. Он рисовал по пекарне за каждый день осады.","ending":"Под последним домом нашли приписку «Хлеб привезли». Теперь я знаю, когда сняли осаду."},
+ {"job":4,"id":"bitter","title":"Горечь полыни","opening":"Больные отказываются от отвара. Козёл выпил за троих и выглядит здоровее меня.","offer":"Дай запить глотком яблочного сока.","secret":"Вчера я перепутал кружки. Козёл выпил мой чай, а мне досталась полынь.","ending":"На кружках теперь разные ручки. Чай по-прежнему приходится охранять."},
+ {"job":5,"id":"chair","title":"Свободный стул","opening":"Постоялец платит за два места, хотя всегда приходит один. Я уже начал здороваться со стулом.","offer":"Оставь на втором месте чистую тарелку.","secret":"Он ждёт сестру с дальней заставы. У неё привычка приходить без письма.","ending":"Вернулась! За ужином они смеялись так громко, что пришлось брать плату за троих."},
+ {"job":6,"id":"bench","title":"Последний ученик","opening":"Мой ученик целый день исправляет одну зарубку на верстаке. Такими темпами останется табурет.","offer":"Пусть сделает рядом свою метку.","secret":"Там подпись его матери. Она училась здесь раньше меня.","ending":"Добавили вторую подпись. Верстак решили передавать вместе с мастерской."},
+ {"job":7,"id":"helmet","title":"Гулкий шлем","opening":"Страж жалуется, что шлем поёт. Я послушал. И правда поёт. При этом мимо нот.","offer":"Проверь, откуда задувает ветер.","secret":"Под гребнем спрятана крохотная свистулька. Не признаюсь страже, у кого она куплена.","ending":"Шлем молчит. Зато теперь дежурный умеет насвистывать смену караула."},
+ {"job":8,"id":"grain","title":"Лишний мешок","opening":"В книге сто мешков, в амбаре сто один. Первый раз в жизни боюсь показывать начальству излишки.","offer":"Осмотри мешки с обеих сторон.","secret":"У стены в конце ряда стоит шкаф, закрытый от пыли мешковиной. Вчера её сняли, чтобы сшить заплату.","ending":"Убрали зеркало со старого шкафа. Склад снова сошёлся, хотя одного кладовщика мы потеряли."},
+ {"job":9,"id":"tree","title":"Старые засечки","opening":"На одной сосне каждый год появляется зарубка чуть выше прошлой. В этом году её нет.","offer":"Оставь у сосны записку.","secret":"Здесь отец мерил рост сына. Весной сына забрали в дозор.","ending":"У сосны нашли письмо с заставы. Новую зарубку решили сделать на высоте копья."},
+ {"job":10,"id":"stone","title":"Две половины","opening":"Один кристалл раскололся точно пополам. Заказчик хотел одно кольцо к свадьбе.","offer":"Предложи пару одинаковых колец.","secret":"Я сберёг обе половины. На свету в каждой видна одна и та же звезда.","ending":"Невеста выбрала сразу два кольца. Звезда загорается, когда они берутся за руки."},
+ {"job":11,"id":"knock","title":"Стук под землёй","opening":"Три удара из пустого штрека. Я стучу в ответ — снова три. Спускаться туда одному не хочется.","offer":"Постучи четыре раза и послушай.","secret":"По ту сторону стены идёт старая водяная труба. Она тянется до постоялого двора.","ending":"Нашли причину. Повар отбивал котлеты. Теперь перед сменой нам передают меню."},
+ {"job":12,"id":"bees","title":"Мёд с характером","opening":"Пчёлы липнут к почтарю, а меня обходят. Придётся переводить пасеку на доставку писем.","offer":"Посмотри, чем он запечатывает письма.","secret":"На сумке свежий воск. Мой пропавший воск, если быть точным.","ending":"Вернули воск в ульи. Почтарь вздохнул свободно, но на всякий случай сменил дорогу."},
+ {"job":13,"id":"letter","title":"Письмо без адреса","opening":"На конверте одно слово — «Дому». По инструкции полагается вернуть отправителю. Ему же и некуда возвращаться.","offer":"Сверь почерк со старыми книгами.","secret":"Я знаю эту руку. Брат ушёл искать наш дом за перевалом.","ending":"Письмо оказалось планом дома. Начну с крыльца, чтобы брату было где меня ждать."},
+ {"job":14,"id":"well","title":"Отражение","opening":"В колодце среди дня видно две луны. За вторую мне уже предлагают брать отдельную плату.","offer":"Загляни туда с фонарём.","secret":"На дне блестит серебряная крышка. Её обронила девочка, которая носит воду бабушке.","ending":"Крышку достали. Девочка сказала, что вторая луна теперь живёт на их чайнике."}
+]
+function spokeToday(n){
+ const log=s.trek.spoken;
+ return log?.[n.uid]===s.day||(!s.duo&&!log?.[n.uid]&&n.met===s.day);
+}
+function firesideStory(n){
+ const memory=s.trek.tales?.[n.uid];
+ const variants=fireside.filter(x=>x.job===n.job);
+ return variants.find(x=>x.id===memory?.id)||variants[worldHash(current().p,839+n.job)%variants.length];
+}
+function taleReady(n){
+ const memory=s.trek.tales?.[n.uid];
+ return !!(memory&&!memory.ending&&s.day>memory.day);
+}
+function validTales(o,day){
+ const t=o?.trek;
+ if(!t)return true;
+ const table=x=>!!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length<=256&&Object.keys(x).every(k=>/^\d{1,3}-\d{1,2}$/.test(k));
+ const date=n=>Number.isSafeInteger(n)&&n>=1&&n<=day;
+ if(t.spoken!==undefined&&(!table(t.spoken)||!Object.values(t.spoken).every(date)))return false;
+ if(t.tales===undefined)return true;
+ return table(t.tales)&&Object.values(t.tales).every(m=>m&&typeof m.id==='string'&&/^[a-z][a-z0-9_]{0,39}$/.test(m.id)&&date(m.day)&&
+  ['listen','insight','charm','scout'].includes(m.pick)&&(!('ending'in m)||['keep','share'].includes(m.ending)));
+}
+function taleLink(j){
+ const n=current()?.folk?.[j];if(!n||!s.trek.residentContacts?.[n.uid])return '';
+ const m=s.trek.tales?.[n.uid],story=firesideStory(n);
+ return btn((m?.ending?'Вспомнить':taleReady(n)?'Продолжить':'История')+' · '+story.title,'residentTale('+j+')',true,!m||taleReady(n));
+}
+function taleChoices(n,story){
+ const m=s.trek.tales?.[n.uid],returning=taleReady(n);
+ if(m&&!returning)return [];
+ const reason=phase()===3?'Житель спит':left()<4?'Нужен 1 ОХ':s.finished?'Поход завершён':'';
+ const rows=returning?[
+  ['keep','Оставим это между нами.','−3 усталости · +5 опыта'],
+  ['share','Расскажем об этом на площади.','+1 слава · +5 опыта']
+ ]:[
+  ['listen',story.offer,'Выслушать · −2 усталости'],
+  ['insight','Что ты от меня скрываешь?','Узнать тайну · −5 усталости',socialRank('insight')?'':'Проницательность 1'],
+  ['charm','Замолвлю за тебя слово. Расходы возьмёшь на себя?','Договориться · +2 монеты',socialRank('charisma')?'':'Харизма 1'],
+  ['scout','Я знаю здешние тропы. Могу позвать соседей.','Передать весть · +1 слава',districtScouted(current())?'':'Нужна разведка округа']
+ ];
+ return rows.map(([id,text,effect,gate])=>({id,text,effect,blocked:reason||gate||''}));
+}
+function replyToTale(n,m,x){
+ const answers={
+  listen:'Попробую. Приятно, когда у человека есть время на чужие хлопоты.',
+  insight:x.secret,
+  charm:'Договорились. Держи две монеты. Только не нанимай глашатая, у него и шёпот на три улицы.',
+  scout:'Соседям я верю. На перевале иногда хватает того, что кто-то знает дорогу к твоей двери.'
+ };
+ return answers[m.pick]+(m.ending||taleReady(n)?' '+x.ending:' Загляни завтра, расскажу, чем дело кончилось.');
+}
+function residentTale(j,after=false){
+ const t=current(),n=t?.folk?.[j];
+ if(!inside()||s.finished||!n||!s.trek.residentContacts?.[n.uid]||!after&&!npcPresent(j))return;
+ const x=firesideStory(n),m=s.trek.tales?.[n.uid],present=npcPresent(j);
+ const quote=m?replyToTale(n,m,x):x.opening;
+ const choices=present?taleChoices(n,x):[];
+ const options=choices.map(c=>'<button data-answer="'+c.id+'" onclick="answerTale('+j+',\''+c.id+'\')" '+(c.blocked?'disabled':'')+'><strong>'+esc(c.text)+'</strong><small>'+esc(c.blocked||c.effect+' · 1 ОХ')+'</small></button>').join('');
+ const status=!present?'Собеседник уже ушёл. Загляните в летопись.':m?.ending==='keep'?'Тайна осталась между вами.':m?.ending==='share'?'Об этой истории теперь знает весь округ.':
+  taleReady(n)?'Вы помните прошлый разговор. Как закончить историю?':m?'Следующая беседа будет доступна завтра.':'Выберите ответ. Завтра у этой истории будет продолжение.';
+ box(x.title,'<div class="lore-book"><div class="teacher">'+residentPortrait(n,true)+'<div><h3>'+esc(n.name)+' · '+esc(jobs[n.job])+'</h3><p>«'+esc(quote)+'»</p></div></div>'+
+  '<p class="lore-ledger">'+esc(s.hero.name)+' · '+fmt(left())+' ОХ · '+esc(status)+'</p><div class="tale-answers">'+options+'</div>'+
+  '<div class="lore-links">'+(present?btn('К собеседнику','npcInventory('+j+')'):'')+btn('Летопись','chronicle()')+'</div></div>');
+}
+function answerTale(j,pick){
+ if(!npcPresent(j)||s.finished||combatRecord())return;
+ const t=current(),n=t.folk[j],hero=s.trek,x=firesideStory(n);
+ if(!hero.residentContacts?.[n.uid]||!taleChoices(n,x).some(c=>c.id===pick&&!c.blocked))return;
+ const mem=hero.tales??={},old=mem[n.uid];
+ let result='';
+ if(old){
+  old.ending=pick;
+  if(pick==='share'){s.rep++;eventOf(t,'По рассказу '+s.hero.name+' · '+x.ending);result='+1 слава'}
+  else{hero.tired=Math.max(0,hero.tired-3);result='история осталась между вами'}
+  result+=' · +5 опыта';
+ }else{
+  mem[n.uid]={id:x.id,pick,day:s.day};
+  if(pick==='charm'){s.gold+=2;result='+2 монеты'}
+  else if(pick==='scout'){s.rep++;result='+1 слава'}
+  else{const rest=Math.min(hero.tired,pick==='insight'?5:2);hero.tired-=rest;result=pick==='insight'?'тайна раскрыта':'совет принят';if(rest)result+=' · −'+rest+' усталости'}
+ }
+ note(n.name+' · '+x.title+' · '+result+'.');tick(4);render();residentTale(j,true);
+}
+function taleJournal(){
+ const rows=[];
+ for(const t of s.places)for(const n of t.folk){
+  const m=s.trek.tales?.[n.uid];if(!m)continue;
+  const x=fireside.find(row=>row.id===m.id&&row.job===n.job)||fireside.find(row=>row.job===n.job);
+  const state=m.ending?(m.ending==='keep'?'осталось между вами':'известно округу'):taleReady(n)?'можно продолжить':'вернитесь завтра';
+  const location=m.ending?'':(' · '+t.name+' · '+venues[n.at][0]);
+  rows.push('<li class="chronicle-entry"><b>'+esc(x.title+' · '+n.name)+'</b>'+esc(state+location)+(m.ending?'<p>'+esc(x.ending)+'</p>':'')+'</li>');
+ }
+ return rows.length?'<section><h3>Личные истории · '+esc(s.hero.name)+'</h3><ol>'+rows.join('')+'</ol></section>':'';
+}
+// FIRESIDE END
 function conversationUnavailable(n){
  if(s.finished)return 'Поход завершён';
  if(phase()===3)return 'Житель отдыхает ночью';
- if(n.met===s.day)return 'Сегодня вы уже поговорили';
+ if(spokeToday(n))return 'Сегодня вы уже поговорили';
  if(left()<bill().q)return 'Не хватает очков хода';
  return '';
 }
@@ -3780,7 +3948,9 @@ function chat(j,returnToCard=false){
  if(!n||conversationUnavailable(n)||!inside()||!rooms(t).some(r=>r.loc===s.local&&r.id===n.at))return;
  if(!afford())return
  const before=n.trust;
- n.met=s.day;n.trust++
+ (s.trek.spoken??={})[n.uid]=s.day;
+ if(!s.duo)n.met=s.day;
+ n.trust=Math.min(10,n.trust+1);
  (s.trek.residentContacts??={})[n.uid]=true;
  if(n.trust===3){s.rep++;s.gold+=4}
  const msg=n.name+' · '+npcVoice(n,t)+(n.trust===3?' Подарок · 4 монеты и 1 славы.':'')
@@ -3832,8 +4002,8 @@ function radius(active){
 }
 // One membership index per reveal instead of repeatedly scanning the marked list.
 // Keep marked as an array for backward-compatible save files and deterministic ordering.
-function reveal(active){
- const t=s.trek,r=radius(active),before=t.marked.length
+function reveal(active,bonus=0){
+ const t=s.trek,r=radius(active)+bonus,before=t.marked.length
  const seen=new Set(t.marked),px=X(s.p),py=Y(s.p)
  for(const p of t.hidden){
   if(seen.has(p))continue
@@ -4449,7 +4619,7 @@ function perkBook(path=0,focus=false){
  }).join('');
  const tally=a.deeds.map(([name,count,cost])=>'<div>'+esc(name)+'<b>'+count+' × '+cost+'</b></div>').join('');
  box('Развитие · '+s.hero.name,'<div class="growth"><section class="level-progress">'+levelStrip(a)+
-  '<p>'+(a.next?'До следующего уровня '+(a.next-a.xp)+' опыта':'Высший уровень')+' · Очки перков <b>'+a.free+'</b></p></section>'+
+  '<p>'+(a.next?'До следующего уровня '+(a.next-a.xp)+' опыта':'Высший уровень')+' · Очки перков <b>'+a.free+'</b></p><button class="open-tome" onclick="grimoire()">'+seal('magic')+'Гримуар · '+(s.trek.magic?'мана '+s.trek.magic.mana+'/'+manaLimit():'где учиться магии')+'</button></section>'+
   '<nav class="growth-tabs" aria-label="Пути развития">'+tabs+'</nav><div class="perk-grid">'+cards+'</div>'+
   '<details><summary>За что дают опыт · изучено '+taken.length+'</summary><p>За каждый уровень после первого даётся одно очко перка. Изученные перки действуют вместе. Очки походных навыков начисляются отдельно, каждые 24 шага до 16 очков.</p><div class="xp-list">'+tally+'</div>'+
   (taken.length?'<p>'+taken.map(id=>esc(heroPerks[id][2])).join(' · ')+'</p>':'')+'</details>'+
@@ -4827,6 +4997,194 @@ function paintPlayerNumber(x,y,size,turn){
  ctx.font='bold '+radius*1.6+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.fillStyle='#102039';ctx.fillText(String(turn+1),0,.5);ctx.restore();
 }
+// GRIMOIRE BEGIN · personal magic, optional since version 1. One ruleset for preview and action.
+const runes={
+ lantern:{name:'Свет троп',icon:'compass',level:1,fee:2,cost:2,field:true,values:[3,5],effect:'Обзор вне города и радиус поиска тайников +',unit:' кл.',
+  ask:'Старый дозорный повесил фонарь у самых глаз. Видит только собственный нос. Что посоветуешь?',
+  choices:['Поднять свет над тропой','Добавить фитиль'],right:0,
+  hint:'Ещё один фитиль — и нос будет виден соседнему дозору. Нам нужна дорога.',
+  reply:'Именно. Свет должен падать на то, что ищешь. Твоя тень и без нас дорогу найдёт.'},
+ spark:{name:'Искра',icon:'fire',level:1,fee:2,cost:2,battle:true,values:[12,17],effect:'Сквозь блок противника · ',unit:' урона',
+  ask:'Два кремня просят огня. Одним ты ударишь, второй оставишь в руке. Где родится искра?',
+  choices:['В более крепком камне','Между ними'],right:1,
+  hint:'Крепкий камень я могу положить на стол. Долго придётся ждать огня.',
+  reply:'Да. Даже у камней для хорошей ссоры должно быть двое. Бей в просвет между щитом и клинком.'},
+ stitch:{name:'Живая нить',icon:'leaf',level:1,fee:2,cost:3,battle:true,field:true,values:[16,24],effect:'Лечение в пути и бою · +',unit:' здоровья',
+  ask:'Нить стянет порез, но только до тех пор, пока в ней держится тепло. Где возьмёшь его?',
+  choices:['Согрею нить дыханием','Опалю над свечой'],right:0,
+  hint:'Пеплом хорошо писать на снегу. Шить им ещё никому не удавалось.',
+  reply:'Верно. И помни, нить возвращает силы телу. Глубокие раны всё равно перевяжи.'},
+ dew:{name:'Сбор росы',icon:'camp',level:2,fee:3,cost:3,field:true,values:[1,2],effect:'Чистая вода во фляге · +',unit:' порц.',
+  ask:'Утро над лугом. Трава мокрая, дорога сухая. К чему потянешь нить?',
+  choices:['К полуденному камню','К прохладным листьям'],right:1,
+  hint:'Горячий камень отдаёт воду воздуху. Поищи место холоднее.',
+  reply:'Вот и первая капля. Не спрашивай, сколько придётся ходить за полной ванной.'},
+ hush:{name:'Тихий снег',icon:'magic',level:3,fee:4,cost:4,battle:true,values:[5,9],effect:'Противник пропускает ответ · ',unit:' урона',
+  ask:'В засаде скрипнула ветка. Как удержать недруга на месте?',
+  choices:['Сковать снегом его тень','Приказать ветке замолчать'],right:0,
+  hint:'Ветка и так замолчит. А вот кто наступил на неё, уже поднимает клинок.',
+  reply:'Тени первыми ложатся на снег. Выиграешь один выпад. Не трать его на поклон.'},
+ wind:{name:'Горный ветер',icon:'road',level:4,fee:5,cost:3,field:true,values:[18,28],effect:'Возвращает выносливость · +',unit:' сил',
+  ask:'Ветер на перевале дует тебе в лицо. Сумеешь взять его силу?',
+  choices:['Задержу дыхание до вершины','Выдохну и подстрою шаг'],right:1,
+  hint:'До вершины ещё три дня. Я бы начала с вдоха.',
+  reply:'Вот теперь перевал шагает вместе с тобой. И никаких обещаний не дышать до весны.'}
+};
+function manaLimit(o=s){return 6+Math.floor(heroProgress(o).level/2)}
+function validMagic(o){
+ const m=o?.trek?.magic;
+ if(m===undefined)return true;
+ if(!m||typeof m!=='object'||Array.isArray(m)||!Number.isSafeInteger(m.mana)||m.mana<0||m.mana>manaLimit(o))return false;
+ if(!m.known||typeof m.known!=='object'||Array.isArray(m.known)||!Object.keys(m.known).length)return false;
+ return Object.entries(m.known).every(([id,n])=>Object.hasOwn(runes,id)&&runes[id].level<=heroProgress(o).level&&Number.isSafeInteger(n)&&n>=0&&n<=3);
+}
+function regainMana(o,n){
+ const m=o.trek?.magic;if(!m)return;
+ m.mana=Math.min(manaLimit(o),m.mana+n);
+}
+function atArchive(){
+ const t=current();
+ return !!(inside()&&t&&!t.own&&rooms(t).some(r=>r.id===3&&r.loc===s.local));
+}
+function lessonPrice(id){
+ if(!s.trek.magic)return 0;
+ return Math.max(1,runes[id].fee-socialRank('charisma'));
+}
+function lessonBlock(id){
+ if(!Object.hasOwn(runes,id)||!s.hero.ready||s.finished)return 'Урок недоступен';
+ if(!atArchive()||combatRecord())return 'Нужен архив в городе';
+ if(s.trek.magic&&Object.hasOwn(s.trek.magic.known,id))return 'Уже изучено';
+ if(heroProgress().level<runes[id].level)return 'С уровня '+runes[id].level;
+ if(s.gold<lessonPrice(id))return 'Не хватает монет';
+ if(left()<4)return 'Нужен 1 ОХ';
+ return '';
+}
+function runeValue(id){return runes[id].values[Number(s.trek.magic?.known[id]===3)]}
+function runeEffect(id){const x=runes[id];return x.effect+runeValue(id)+x.unit}
+function runeCost(id){return runes[id].cost+' маны'}
+function spellBlock(id,battle=false){
+ const m=s.trek.magic,r=runes[id];
+ if(s.finished||!s.hero.ready||!m||!Object.hasOwn(m.known,id)||!Object.hasOwn(runes,id))return 'Не изучено';
+ if(!!combatRecord()!==battle)return 'Смена обстановки';
+ if(battle){
+  if(!r.battle)return 'Только в пути';
+  const reason=combatCanAct();if(reason)return reason;
+ }else{
+  if(!r.field)return 'Только в бою';
+  if(left()<4)return 'Нужен 1 ОХ';
+ }
+ if(m.mana<r.cost)return 'Не хватает маны';
+ if(id==='lantern'&&(inside()||current()))return 'Только за пределами поселения';
+ if(id==='lantern'&&s.trek.look?.p===s.p&&s.trek.look.lit)return 'Тропа уже освещена';
+ if(id==='dew'&&kit().water>=6)return 'Фляга полна';
+ if(id==='stitch'&&condition().hp>=100)return 'Здоровье полное';
+ if(id==='wind'&&condition().stamina>=100)return 'Силы полные';
+ return '';
+}
+function weave(id,battle=false){
+ if(spellBlock(id,battle))return;
+ const m=s.trek.magic,r=runes[id],value=runeValue(id),v=condition(),f=combatRecord(),q=battle?bill().q:4;
+ m.mana-=r.cost;
+ let result='';
+ if(id==='lantern'){
+  const t=s.trek,found=reveal(true,value);
+  t.look={p:s.p,turn:s.day*4+phase(),r:Math.max(sight()+2,3+radius(true))+value,lit:true};
+  result='обзор '+t.look.r+', новых тайников '+found;
+ }else if(id==='spark'||id==='hush'){
+  const hit=Math.min(value,f.hp);f.hp-=hit;f.enemyGuard=0;
+  if(id==='hush')f.stunned=true;
+  result='урон '+hit;
+ }else if(id==='stitch'){
+  const heal=Math.min(value,100-v.hp);v.hp+=heal;result='здоровье +'+heal;
+ }else if(id==='wind'){
+  const energy=Math.min(value,100-v.stamina);v.stamina+=energy;result='силы +'+energy;
+ }else if(id==='dew'){
+  const water=Math.min(value,6-kit().water);kit().water+=water;result='чистая вода +'+water;
+ }
+ const mark=m.known[id];m.known[id]=Math.min(3,mark+1);
+ const msg=r.name+' · '+result+' · −'+r.cost+' маны, −'+fmt(q)+' ОХ.';
+ if(battle)combatLog(msg);else note(msg);
+ if(mark===2)note('Освоено заклинание «'+r.name+'». Следующее применение сильнее.');
+ tick(q);
+ if(battle){if(f.hp<=0)combatVictory();else combatEnemyTurn();return}
+ render();
+ if(id==='lantern'){modal.close();gameToast(msg)}else grimoire(msg);
+}
+function combatSpells(){
+ const m=s.trek.magic;if(!m)return [];
+ return Object.keys(m.known).filter(id=>runes[id].battle).map(id=>({
+  id:'rune-'+id,label:runes[id].name,detail:runeCost(id)+' · '+runeEffect(id),reason:spellBlock(id,true),run:()=>weave(id,true)
+ }));
+}
+// GRIMOIRE END
+const mentorArt='<svg class="mentor-art" viewBox="0 0 180 190" role="img" aria-label="Вея в капюшоне с лунной застёжкой"><defs><linearGradient id="veil" x2=".8" y2="1"><stop stop-color="#8571c6"/><stop offset=".5" stop-color="#483773"/><stop offset="1" stop-color="#201a37"/></linearGradient><linearGradient id="ember" x2=".8" y2=".5"><stop stop-color="#ffe4a3"/><stop offset=".6" stop-color="#f8ae79"/><stop offset="1" stop-color="#ad5652"/></linearGradient></defs><path fill="#142544" d="M0 0H180V190H0Z"/><circle fill="#26446a" cx="90" cy="94" r="80"/><g stroke="#c2985c" fill="none" stroke-width="2"><circle cx="90" cy="96" r="74"/><path d="M5 98H175M90 0V175M22 30 157 165M23 167 158 31"/></g><path fill="#7466ad" d="m0 155 26-40 29 30 99-26 26 44v27H0Z"/><g stroke="#211834" stroke-width="3" stroke-linejoin="round"><path fill="url(#veil)" d="M5 190q-3-30 27-43l30-13-37-29Q29 36 83 11l31 12 38 41 8 44-31 34 37 26 8 22Z"/><path fill="#261b35" d="M35 97Q51 40 95 36q39 4 54 62l-29 44-54-2Z"/><path fill="url(#ember)" d="m70 116 6 25-18 17 34 18 27-13-11-34-14-12Z"/><path fill="url(#ember)" d="M57 71q23-33 62-4l-3 39q-4 16-29 25l-19-7-11-21-10-10 5-9Z"/><path fill="#dae4ed" d="M62 105Q29 67 86 43l18 13Q85 81 58 79l-6 7Zm28-50q28-16 42 21l3 34q2 15 11 22l-19-5-7 11 4-28-8-7q13-20-26-48Z"/><path fill="#88a5bc" d="M122 69q11 17 2 37l4-3q3 10 1 17l-13 22-4-18 5-22Z"/><g stroke-width="2"><path fill="#fff3cd" d="M57 90q13-7 18 1-3 9-14 3ZM88 91q6-8 21-4-6 11-16 8Z"/><circle cx="66" cy="91" r="3" fill="#489190"/><circle cx="98" cy="91" r="3.6" fill="#489190"/><path fill="none" stroke-linecap="round" d="m57 85 12-3 6 3m14-1 13-5 7 3M80 91l-4 12 6 1m-8 8q9 5 17-2"/><path stroke="#b36150" fill="none" d="m95 99 6 2 4-3m-43 1 6 3m10 17 5 1"/></g><path fill="url(#veil)" d="M13 185q23-37 52-41l28 24 31-26q35 4 48 43l-51-17-31 20-40-21Z"/><path fill="#9475bf" d="M26 114Q9 55 84 9q67 23 73 91l-21-36Q105 30 80 37 50 42 26 114Z"/><path fill="none" stroke="#f3bd75" d="M30 90Q62 4 116 45l23 18M30 162l31-13 30 25 36-26 28 14"/><path fill="#62d9d4" stroke="#ffdb8d" d="m77 32 7-13 8 11-7 12Zm7 141 9-10 9 10-10 11Z"/></g><path fill="#ffe1a0" d="M26 12q2 12 10 13-9 2-10 13-1-11-10-13 9-1 10-13Zm121 13q1 7 8 9-7 1-8 8-2-7-8-8 7-2 8-9Zm-6 73 4 8-4 10-3-10Z"/></svg>';
+function mentorLine(line){
+ return '<div class="teacher">'+mentorArt+'<div><h3>Вея · хранительница огней</h3><p>«'+esc(line)+'»</p></div></div>';
+}
+function lessonTag(id){
+ const price=lessonPrice(id);
+ return '1 ОХ · '+(price?price+' мон.':'без монет');
+}
+function lanternSchool(line=''){
+ if(!atArchive()||!s.hero.ready||s.finished||combatWorldLocked())return;
+ const m=s.trek.magic;
+ const intro=m?'Вижу знакомый след на стекле. Чем чаще творишь чары, тем лучше они тебя помнят. Какой знак разберём?':'Тише. В архиве даже пыль помнит слова. Меня зовут Вея. Через это стекло я вижу четыре города и одного очень любопытного путника. Выбери первый урок — за него я денег не беру.';
+ const cards=Object.entries(runes).map(([id,r])=>{
+  const reason=lessonBlock(id),known=m&&Object.hasOwn(m.known,id);
+  return '<button data-lesson="'+id+'" onclick="runeLesson(\''+id+'\')" '+(reason?'disabled':'')+'><strong>'+seal(r.icon)+r.name+'</strong><span>'+esc(runeEffect(id))+' · '+runeCost(id)+'</span><small>'+(known?'✓ В гримуаре':(reason?reason+' · ':'')+lessonTag(id))+'</small></button>';
+ }).join('');
+ box('Зеркало архива','<div class="lore-book">'+mentorLine(line||intro)+'<p class="lore-ledger">'+esc(s.hero.name)+' · Уровень '+heroProgress().level+' · '+fmt(left())+' ОХ · Монеты '+s.gold+(socialRank('charisma')?' · Скидка за харизму до '+socialRank('charisma'):'')+'</p>'+
+ '<div class="rune-grid">'+cards+'</div><div class="lore-links">'+btn('В архив','arrive()')+btn('Гримуар','grimoire()',true,true)+'</div></div>');
+}
+function runeLesson(id,missed=false){
+ if(lessonBlock(id))return;
+ const r=runes[id];
+ box('Урок · '+r.name,'<div class="lore-book">'+mentorLine(missed?r.hint:r.ask)+
+  '<div class="lesson-body"><p>'+esc(runeEffect(id))+' · '+runeCost(id)+'. Урок занимает '+lessonTag(id)+'. За ошибку плата не берётся.</p>'+
+  (missed?'<p>'+esc(r.ask)+'</p>':'')+r.choices.map((phrase,i)=>btn(phrase,"answerLesson('"+id+"',"+i+")")).join('')+
+  btn('Другой урок','lanternSchool()')+'</div></div>');
+}
+function answerLesson(id,i){
+ if(lessonBlock(id)||![0,1].includes(i))return;
+ const r=runes[id];
+ if(r.right!==i)return runeLesson(id,true);
+ const price=lessonPrice(id);
+ s.gold-=price;
+ const m=s.trek.magic??={mana:manaLimit(),known:{}};
+ m.known[id]=0;
+ note('Изучено заклинание «'+r.name+'» · −1 ОХ'+(price?', −'+price+' мон.':'')+'.');
+ tick(4);render();lanternSchool(r.reply+' Теперь «'+r.name+'» в твоём гримуаре.');
+}
+function archiveTrail(){
+ if(s.finished||combatWorldLocked())return;
+ if(inside()){
+  if(atArchive())return lanternSchool();
+  if(current().list?.includes(3))return visitTownBuilding(3);
+  return;
+ }
+ const places=s.places.filter(t=>t.list.includes(3)&&s.trek.memory?.[t.p]).sort((a,b)=>hexDist(s.p,a.p)-hexDist(s.p,b.p));
+ if(!places.length)return;
+ if(places[0].p===s.p){modal.close();enter();return}
+ s.navTarget=places[0].p;modal.close();draw();save();gameToast('Город с архивом · '+places[0].name+'. Отмечен на карте.');
+}
+function grimoire(msg=''){
+ if(!s.hero.ready||s.finished)return;
+ const m=s.trek.magic,local=inside(),here=current();
+ const at=local&&rooms(here).find(r=>r.id===3);
+ const route=local?at?(atArchive()?'Говорить с Веей':'Идти в архив · '+hexDist(s.local,at.loc,13)+' сил'):'':here?.list.includes(3)?'Войти в город':'Отметить город с архивом';
+ const blocked=local?at&&condition().stamina<hexDist(s.local,at.loc,13)?'Сначала отдохните':'':!s.places.some(t=>t.list.includes(3)&&s.trek.memory?.[t.p])?'Найдите город на карте':'';
+ const fight=!!combatRecord();
+ const cards=m?Object.keys(m.known).map(id=>{
+  const r=runes[id],why=spellBlock(id),level=m.known[id];
+  return '<button data-weave="'+id+'" onclick="weave(\''+id+'\')" '+(why?'disabled':'')+'><strong>'+seal(r.icon)+r.name+'</strong><span>'+esc(runeEffect(id))+'</span><span>'+runeCost(id)+' · '+(level===3?'Мастерство':'Практика '+level+'/3')+'</span><small>'+(why||'Применить · 1 ОХ')+'</small></button>';
+ }).join(''):'';
+ const mana=m?'<div class="level-progress"><span class="rank-line"><b>Мана '+m.mana+' / '+manaLimit()+'</b><span>'+fmt(left())+' ОХ</span></span><span class="rank-fill"><i style="width:'+m.mana*100/manaLimit()+'%"></i></span></div>':'';
+ box('Гримуар · '+s.hero.name,'<div class="lore-book">'+mana+(msg?'<p role="status" class="lore-ledger">'+esc(msg)+'</p>':'')+
+  (m?'<div class="rune-grid">'+cards+'</div>':mentorLine('Войди в большой город, найди архив и коснись зеркала. Первому знаку я обучу без монет. Нужен лишь один ОХ.'))+
+  '<p>Мана +1 за часть дня и ещё +2 за сон с восстановлением от 8. Каждые два уровня героя дают +1 к запасу. Три применения усиливают заклинание. В бою выбирайте чары рядом с ударами.</p>'+
+  (local&&!at?'<p>Здесь архива нет. Загляните в один из четырёх городов.</p>':'')+
+  '<div class="lore-links">'+(route&&!fight?btn(blocked||route,'archiveTrail()',!blocked,true):'')+btn('Развитие','perkBook()')+'</div></div>');
+}
 function encounter(source){
  const t=s.trek,roll=roadForecast(source);
  if(!roll.odds)return;
@@ -4886,11 +5244,12 @@ function combatCanAct(stamina=0){const f=combatRecord();if(!f||f.status!=='activ
 function combatEnemyTurn(playerGuard=0){
  const f=combatRecord();if(!f||f.status!=='active')return;
  const enemy=combatProfiles[f.enemy];let damage=0;
- if(f.stunned){combatLog(enemy.name+' дёрнулся в силке и пропустил выпад.');f.stunned=false}
+ if(f.stunned){combatLog(enemy.name+' замер и пропустил выпад.');f.stunned=false}
  else if(f.intent==='guard'){f.enemyGuard=6;combatLog(enemy.name+' закрылся и ждёт следующего шага.')}
  else{f.enemyGuard=0;damage=f.intent==='charge'?enemy.damage+3:f.intent==='feint'?Math.max(3,enemy.damage-2):enemy.damage;damage=Math.max(0,damage+journeyRules().damage-(f.intent==='feint'?0:playerGuard)-(s.trek.team&&s.trek.companion?.role==='guard'?1:0));if(damage){hurt(s.trek,damage,'Рана в схватке');if(s.trek.wound<3)s.trek.wound++;combatLog(enemy.name+' наносит '+damage+' урона.')}else combatLog('Твоя защита отвела удар.');}
  combatReply=f.log[0];
  if(condition().hp<=0){f.status='down';combatLog('Ты больше не можешь держать оружие.');note('Поражение в схватке. Враг отступил; сначала потребуется лечение.');render();return}
+ if(f.round>=99){delete s.trek.encounter;note('После затяжной схватки противник отступил в туман.');render();return}
  f.round++;f.intent=['charge','guard','strike','feint'][(f.round-1)%4];render()
 }
 function combatVictory(){const e=s.trek.encounter,f=e?.fight;if(!f)return;const enemy=combatProfiles[f.enemy],reward=enemy.reward+(hasPerk('prize')?2:0);s.gold+=reward;s.trek.victories=(s.trek.victories||0)+1;const gotBerry=roomFor('berries');if(gotBerry)survival().resources.berries++;s.trek.tired=Math.min(30,s.trek.tired+2);note('Победа над '+enemy.name+' · +'+reward+' монет'+(gotBerry?' и ягода.':'.'));delete s.trek.encounter;render()}
@@ -4915,8 +5274,17 @@ function combatItemReason(id){
 function combatStrikeDamage(heavy,weapon,guard=0){
  return Math.max(2,(heavy?13:8)+(hasPerk(heavy?'heavy':'quick')?(heavy?4:2):0)+(weapon==='spear'?5:weapon==='torch'?2:0)-guard);
 }
+function canRegroup(){return !s.duo&&combatRecord()?.status==='active'&&left()<bill().q}
+function regroup(){
+ if(!canRegroup()||s.finished)return;
+ combatLog('До следующей части дня вы держите оборону. Враг успеет ударить.');
+ tick(left());
+ if(condition().hp<=0){combatRecord().status='down';render();return}
+ combatEnemyTurn(guardBlock());
+}
 function combatCommands(){
  const f=combatRecord(),k=survival(),weapon=k.equipped,reason=combatCanAct();
+ if(canRegroup())return [{id:'regroup',label:'Выждать под защитой',detail:'До следующей части дня · враг отвечает',reason:'',run:regroup}];
  if(f.status==='down')return [{id:'surrender',label:'Отползти к дороге',detail:'До 2 монет',reason:'',run:combatSurrender}];
  const strike=(id,label,heavy,cost)=>({id,label,detail:combatStrikeDamage(heavy,weapon,f.enemyGuard)+' урона · '+cost+' сил',reason:combatCanAct(cost),run:()=>combatStrike(heavy)});
  const items=[['salve','Мазь'],['bandage','Повязка'],['tonic','Настой']].map(([id,label])=>({id,label,detail:'Предметов: '+k.resources[id],reason:reason||combatItemReason(id),run:()=>combatUse(id)}));
@@ -4925,7 +5293,7 @@ function combatCommands(){
   strike('heavy','Сильный удар',true,12),
   {id:'guard',label:'Защититься',detail:'Блок '+guardBlock()+' · сил '+guardStaminaCost(),reason:combatCanAct(guardStaminaCost()),run:combatGuard},
   {id:'trap',label:'Поставить силок',detail:'2 силы',reason:combatCanAct(2)||(!k.resources.trap?'Нет силка':''),run:combatTrap},
-  ...items,
+  ...combatSpells(),...items,
   {id:'retreat',label:'Отступить',detail:combatRetreatChance()+'% шанс',reason,run:combatRetreat}
  ];
 }
@@ -4939,7 +5307,7 @@ function combatPanel(e){
  const history='<details class="combat-history"><summary>Ход '+f.round+' · история столкновения</summary>'+f.log.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>';
  return '<section class="combat-panel"><div class="combat-stage"><article class="combatant enemy"><span class="combat-glyph"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pass-'+f.enemy+'"/></svg></span><div><h3>'+esc(enemy.name)+'</h3><b>'+f.hp+' / '+enemy.maxHp+' здоровья</b>'+bar(f.hp,enemy.maxHp)+'</div></article>'+
   '<div class="combat-intent"><span>НАМЕРЕНИЕ</span><b>'+esc(combatPresentation?.previewIntent||(f.status==='down'?'Ты повержен':combatIntents[f.intent]))+'</b><small>'+(f.status==='down'?'Можно отступить, затем лечиться.':'Цена приёма: '+fmt(cost)+' ОХ')+'</small></div>'+
-  '<article class="combatant hero"><span class="combat-glyph"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pass-hero"/></svg></span><div><h3>'+hero+'</h3><b>'+Math.round(vit.hp)+' здоровья · '+Math.round(vit.stamina)+' сил · '+fmt(left())+' ОХ</b><small>'+esc(craftToolNames[survival().equipped]||'Без оружия')+'</small>'+bar(vit.hp,100)+'</div></article></div>'+
+  '<article class="combatant hero"><span class="combat-glyph"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pass-hero"/></svg></span><div><h3>'+hero+'</h3><b>'+Math.round(vit.hp)+' здоровья · '+Math.round(vit.stamina)+' сил · '+fmt(left())+' ОХ</b><small>'+esc(craftToolNames[survival().equipped]||'Без оружия')+(s.trek.magic?' · Мана '+s.trek.magic.mana+'/'+manaLimit():'')+'</small>'+bar(vit.hp,100)+'</div></article></div>'+
   '<div class="combat-commands">'+actions+'</div>'+history+'</section>';
 }
 // COMBAT SERVICE END
@@ -5209,9 +5577,9 @@ function playCombatCommand(button){
  if(combatPresentation||button.disabled||!button.isConnected||!combatRecord())return;
  const command=combatCommands().find(entry=>entry.id===button.dataset.combatCommand);
  if(!command||command.reason)return;
- const snapshot=()=>({hp:condition().hp,stamina:condition().stamina,enemy:combatRecord()?.hp,gold:s.gold});
+ const snapshot=()=>({hp:condition().hp,stamina:condition().stamina,enemy:combatRecord()?.hp,gold:s.gold,mana:s.trek.magic?.mana||0});
  const before=snapshot(),clock=combatClock(),fight=combatRecord(),round=fight.round;
- const counter=fight.intent!=='guard'&&!fight.stunned&&command.id!=='trap';
+ const counter=fight.intent!=='guard'&&!fight.stunned&&command.id!=='trap'&&command.id!=='rune-hush';
  const reduced=motionReduced();
  const show={state:s,trek:s.trek,command:command.id,focus:document.activeElement===button,resolving:true,
   previewIntent:reduced?'':fight.status==='down'?'Ты повержен':combatIntents[fight.intent]};
@@ -5229,7 +5597,7 @@ function playCombatCommand(button){
  if(ended)end={retreat:'Отступление удалось.',surrender:'Ты покинул схватку.'}[command.id]||'Победа.';
  if(ended)after.enemy=fight.hp;
  const delta=(key,label)=>before[key]===after[key]?'':label+' '+(after[key]>before[key]?'+':'')+(Math.round((after[key]-before[key])*10)/10);
- const summary=[end,delta('enemy','Здоровье врага'),delta('hp','Здоровье'),delta('stamina','Силы'),delta('gold','Монеты')].filter(Boolean).join(' · ');
+ const summary=[end,delta('enemy','Здоровье врага'),delta('hp','Здоровье'),delta('stamina','Силы'),delta('mana','Мана'),delta('gold','Монеты')].filter(Boolean).join(' · ');
  const phases=[['hero','Твой приём · '+command.label],['enemy','Ответ · '+reply],['result',summary]];
  const receipt=combatReceipt();
  const paint=(index)=>{
@@ -5548,7 +5916,8 @@ function arrive(j=-1,speech=''){
  if(n)html+='<h3>'+esc(n.name)+' · '+jobs[n.job]+'</h3><p>«'+esc(speech||['Сегодня больше всего нужен товар — '+goods[n.k]+'.','Хочу помириться с соседями. Выслушаешь?','На складе проверяют запасы. В цене сейчас '+goods[s.cities[t.region].need]+'.'][n.aim])+'»</p>'
  html+='<p>'+esc(v[2])+'</p>'
  if(r.id!==0)html+='<div class="room-choices">';
- if(phase()!==3)for(const g of guests)html+=btn(g.name+(g.met===s.day?' · до завтра':' · говорить, '+fmt(bill().q)+' ОХ'),'chat('+t.folk.indexOf(g)+')',g.met!==s.day&&left()>=bill().q)
+ if(r.id===3)html+=btn('Зеркало · уроки магии','lanternSchool()',true,true);
+ if(phase()!==3)for(const g of guests)html+=btn(g.name+(spokeToday(g)?' · до завтра':' · говорить, '+fmt(bill().q)+' ОХ'),'chat('+t.folk.indexOf(g)+')',!conversationUnavailable(g))+taleLink(t.folk.indexOf(g))
  if(r.id===0)html+=nearby(true)
  else html+=btn(s.used[s.p+'_'+r.id]===s.day?'Приходите завтра':'Выполнить · '+fmt(bill().q)+' ОХ','service()',s.used[s.p+'_'+r.id]!==s.day&&left()>=bill().q,true)
  html+=btn('Осмотреть окружение','environment()');
@@ -5566,8 +5935,8 @@ function survey(o=s,scan=false){
  const t=o.trek
  t.memory??={}
  const extent=scan?Math.max(sight(o)+2,3+radius(true)):sight(o)
- if(scan)t.look={turn:s.day*4+phase(),p:o.p,r:extent}
- const r=t.look?.turn===s.day*4+phase()&&t.look.p===o.p?t.look.r:extent
+ if(scan&&!(t.look?.lit&&t.look.p===o.p))t.look={turn:s.day*4+phase(),p:o.p,r:extent}
+ const r=(t.look?.lit||t.look?.turn===s.day*4+phase())&&t.look.p===o.p?t.look.r:extent
  for(let y=Math.max(0,Y(o.p)-r);y<=Math.min(H-1,Y(o.p)+r);y++)
  for(let x=Math.max(0,X(o.p)-r);x<=Math.min(W-1,X(o.p)+r);x++){
   if(hexDist(at(x,y),o.p)>r)continue
@@ -5706,11 +6075,13 @@ function weather(){
 function need(o){
  const k=kit(o.trek)
  const limits=journeyRules(o.trek);
+ regainMana(o,1);
  k.hunger=Math.min(100,k.hunger+limits.hunger);k.thirst=Math.min(100,k.thirst+limits.thirst)
  const vit=condition(o.trek);
  if(vit.injuries.length){for(const i of vit.injuries)i.days=Math.max(0,i.days-.25);vit.injuries=vit.injuries.filter(i=>i.days>0||i.severity>1)}
  if(vit.bodyTemp<35.5||vit.bodyTemp>38.5){hurt(o.trek,3);o.trek.tired=Math.min(30,o.trek.tired+2)}
  if(vit.illness>0){vit.illness=Math.max(0,vit.illness-(k.thirst<65&&k.hunger<80?3:1));if(vit.illness>=60)vit.hp=Math.max(0,vit.hp-2)}if(k.hunger>=90)o.trek.tired=Math.min(30,o.trek.tired+3);if(k.thirst>=70)o.trek.tired=Math.min(30,o.trek.tired+(k.thirst>=90?5:2));if(k.thirst>=95)hurt(o.trek,4);if(k.hunger>=95)hurt(o.trek,2);const v=condition(o.trek);v.wake=Math.max(0,v.wake-6);v.stamina=Math.min(100,v.stamina+8)
+ if(v.hp<=0&&o.trek.encounter?.fight)o.trek.encounter.fight.status='down';
 }
 function forecast(fire=false,bed=false){
  const w=weather(),k=kit(),g=k.gear,trait=s.hero.sleep||'Обычный сон'
@@ -6672,6 +7043,7 @@ function sleepNow(fire,bed,untilMorning=false){
  const vit=condition(t);
  vit.stamina=Math.min(100,vit.stamina+Math.max(0,v)*3);
  vit.wake=Math.min(100,vit.wake+Math.max(0,v)*3);
+ if(v>=8)regainMana(s,2);
  if(v>=15){vit.hp=Math.min(100,vit.hp+4+(hasPerk('heal')?6:0));vit.illness=Math.max(0,vit.illness-8)}
  if(v>=8){vit.bodyTemp+=(36.6-vit.bodyTemp)*.6;for(const injury of vit.injuries)injury.days=Math.max(0,injury.days-.5);vit.injuries=vit.injuries.filter(i=>i.days>0||i.severity>1)}
  if(v<0){vit.stamina=Math.max(0,vit.stamina-12);vit.wake=Math.max(0,vit.wake-10)}
@@ -6877,7 +7249,7 @@ function validSaveDetails(v){
  for(const o of [v,v.duo?.other]){
   if(!o)continue;
   if((o.discovered!=null&&!Array.isArray(o.discovered))||(o.completed!=null&&!Array.isArray(o.completed)))return false;
-  if(o.trek&&typeof o.trek!=='object'||!validDevelopment(o))return false;
+  if(o.trek&&typeof o.trek!=='object'||!validTales(o,v.day)||!validDevelopment(o)||!validMagic(o))return false;
   const t=o.trek;
   if(t&&(typeof t!=='object'||['lastEvent','roadDayCount','lastRoadStep','quietRolls'].some(k=>k in t&&!nonnegative(t[k]))||
     t.lastEvent>v.day||t.roadDayCount>4||t.lastRoadStep>t.steps||t.quietRolls>15))return false;
@@ -7570,7 +7942,7 @@ function fieldDeck(){
   {icon:'leaf',name:'Добыча',detail:lockedSearch||'Поиск · 2 ОХ и 6 сил',action:'scavenging()',locked:!!lockedSearch},
   {icon:'craft',name:'Ремесло',detail:'Рецепты и стройка',action:'crafting()'},
   {icon:'bag',name:'Рюкзак',detail:'Предметы и вес',action:'inventory()'},
-  {icon:'star',name:'Развитие',detail:'Ур. '+heroProgress().level+' · перки и навыки',action:'perkBook()'}
+  {icon:'star',name:'Развитие',detail:'Ур. '+heroProgress().level+' · перки и магия',action:'perkBook()'}
  ];
  box('Команды путешественника','<div class="expedition-window"><p class="deck-location">'+esc(cellSummary())+'</p><div class="action-deck" aria-label="Команды клетки">'+cards.map(card=>
   `<button class="action-tile${card.primary?' is-primary':''}${card.locked?' is-locked':''}" aria-label="${card.name}. ${card.detail}" onclick="${card.action}"${card.locked?' disabled':''}><b aria-hidden="true">${seal(card.icon)}</b><span>${card.name}</span><small>${card.detail}</small></button>`
@@ -7718,7 +8090,7 @@ function residentConversation(t,n,j,receipt){
   '<div class="resident-trust"><b>'+trustLabel+'</b><span>Доверие '+trust+' / 10</span><i><em style="width:'+Math.max(0,Math.min(100,(trust+10)*5))+'%"></em></i></div>'+
   residentInsight(n)+change+'<p class="resident-line">'+(phase()===3&&!receipt?'Разговор можно продолжить утром.':'«'+esc(receipt?.speech||(s.trek.residentContacts?.[n.uid]?npcVoice(n,t):'Сначала представьтесь и поговорите с жителем.'))+'»')+'</p>'+
   request+'<p class="resident-consequence">'+esc(s.hero?.name||'Путник')+' · '+status+'</p>'+
-  '<div class="resident-answers">'+btn('Расспросить о дороге · '+fmt(bill().q)+' ОХ','chat('+j+',true)',!reason,false,reason)+'</div></div></section>';
+  '<div class="resident-answers">'+btn('Расспросить о дороге · '+fmt(bill().q)+' ОХ','chat('+j+',true)',!reason,false,reason)+taleLink(j)+'</div></div></section>';
 }
 function npcInventory(j,scroll=null,receipt=null){
  if(!npcPresent(j))return;
@@ -7797,6 +8169,7 @@ function updateFieldGuide(){
   if(room?.id===15)show('⌂',town.name+' · ворота','Выход из поселения. Переход не расходует ОХ.','Выйти на дорогу',()=>exitTown());
   else if(room?.id===0)show('▤',town.name+' · рынок',town.own?'Проверить прилавок, остатки и дела общины.':'Цены, товары и городские поручения.','Открыть рынок',()=>townActions());
   else if(room?.id===14&&town.own){const ok=left()>=4&&kit().water<6;show('◉',town.name+' · колодец','Набрать чистую воду во флягу. Расход: 1 ОХ.','Набрать воду',()=>ownTownWater(),ok,kit().water>=6?'Фляги полны':'Недостаточно ОХ')}
+  else if(room?.id===3)show('◇','Архив · '+town.name,'Уроки магии у Веи и записи округа.','Открыть архив',()=>arrive());
   else if(room)show('⌂',town.name+' · '+room.name,people.length?'На месте есть житель. Осмотрите услуги и разговоры.':'Услуги здания и связанные с ним дела.','Открыть здание',()=>townActions());
   else if(people.length)show('♙',people[0].n.name+' · '+(people[0].n.job||'житель'),'Житель на этой клетке. Откройте окружение, чтобы поговорить или обменяться вещами.','К жителю',()=>environment());
   else show('⌖',town.name+' · улица','Осмотрите здания, жителей и находки на этой клетке.','Осмотреть клетку',()=>environment());
@@ -7809,7 +8182,7 @@ function updateFieldGuide(){
 function updatePartySummary(){
  const node=$('ui-shortcuts');if(!node||!s?.hero)return;
  const companion=s.trek.team?companionName()+' · '+companionRoles[companionRole()].role:'Пока нет';
- node.innerHTML=levelBadge()+'<div class="party-fact"><span>Груз</span><strong>'+mass()+' / '+capacity()+' кг</strong></div><div class="party-fact"><span>Спутник</span><strong>'+companion+'</strong></div>';
+ node.innerHTML=levelBadge()+'<button class="open-tome" onclick="grimoire()">'+seal('magic')+(s.trek.magic?'Мана '+s.trek.magic.mana+'/'+manaLimit()+' · Гримуар':'Магия · где учиться')+'</button><div class="party-fact"><span>Груз</span><strong>'+mass()+' / '+capacity()+' кг</strong></div><div class="party-fact"><span>Спутник</span><strong>'+companion+'</strong></div>';
 }
 function render(){if(combatPresentation&&(combatPresentation.state!==s||combatPresentation.trek!==s.trek))finishCombatPresentation();lastHoverCell=-1;heroVitals();syncMusicTheme();
  $('turn-main').textContent=s.duo?'Передать ход → '+(2-s.duo.turn):'Завершить ход ↻';$('turn-count').textContent='Очки хода: '+fmt(left())+'/8';$('turn-advice').textContent=inside()?'Шаг по улице · 1 сила':left()<bill('walk').q?'Не хватает очков — завершите ход':'Шаг: '+fmt(bill('walk').q)+' ОХ';$('turn-dock').classList.toggle('turn-needed',!inside()&&left()<bill('walk').q);
@@ -7819,11 +8192,12 @@ function render(){if(combatPresentation&&(combatPresentation.state!==s||combatPr
  $('turn-dock').classList.toggle('paired',!!paired);
  $('stats').innerHTML=(paired?'<button class="turn-owner" data-player="'+d.turn+'" onclick="turnPanel()" title="'+(coop()?'Вместе':'Соперники')+' · правила и счёт"><b>'+(d.turn+1)+'</b><span>'+esc(s.hero.name)+'</span></button>':'')+
   ['День '+s.day+' · '+phases[phase()]+' · ОХ '+fmt(left())+'/8','Монеты '+s.gold,'Лес '+s.bag[0],'Руда '+s.bag[1],'Кристаллы '+s.bag[2],'★ '+(d?pairRows()[d.turn].total:score())].map((x,i)=>'<span class="'+(i<2?'day-money':'stores')+'">'+x+'</span>').join('')+btn('Сводка','travelReport()');
- $('turn-main').disabled=!!s.finished;
+ if(canRegroup())$('turn-main').textContent='Выждать под защитой';
+ $('turn-main').disabled=!!s.finished||!!combatRecord()&&!s.duo&&!canRegroup();
  document.querySelector('.deck-open').disabled=!!combatRecord();
  $('field-guide').classList.toggle('has-choice',!!(!inside()&&!s.finished&&s.trek.encounter?.p===s.p));
- $('turn-main').title=paired?'Далее · '+d.other.hero.name:'Завершить текущую часть дня';
- $('turn-main').setAttribute('aria-label',paired?'Передать ход игроку '+(2-d.turn)+' · '+d.other.hero.name:'Завершить ход');
+ $('turn-main').title=paired?'Далее · '+d.other.hero.name:canRegroup()?'Враг ответит на ожидание под защитой':combatRecord()?'Сначала выберите приём':'Завершить текущую часть дня';
+ $('turn-main').setAttribute('aria-label',paired?'Передать ход игроку '+(2-d.turn)+' · '+d.other.hero.name:canRegroup()?'Выждать под защитой':'Завершить ход');
  if(paired)$('turn-advice').textContent='Далее · '+d.other.hero.name;
 
  $('mission').innerHTML=eventPanel()+'<details><summary>Журнал истории и заданий</summary>'+(s.mail?'<h3>Почта</h3>'+btn('Отметить цель · '+s.sites[s.mail.dest],'march('+s.mail.dest+')'):'')+(inside()?'В поселении · выберите здание':job())+'</details>';$('place').innerHTML=contextHere()||nearby()
@@ -7838,7 +8212,7 @@ function chronicle(){
   const [,day,body]=String(entry).match(/^(День \d+) · (.*)$/s)||[];
   return '<li class="chronicle-entry">'+(day?'<b>'+esc(day)+'</b>':'')+esc(body??entry)+'</li>';
  }).join('')+'</ol></section>':'';
- box('Летопись','<div class="chronicle-book">'+(entries('Вехи похода',s.history)+entries('Последние события',s.news)||'<p>Записей пока нет.</p>')+'</div>');
+ box('Летопись','<div class="chronicle-book">'+(taleJournal()+entries('Вехи похода',s.history)+entries('Последние события',s.news)||'<p>Записей пока нет.</p>')+'</div>');
 }
 function finish(){
  if(s.duo)return box('Судьба перевала','<section>'+esc(s.end||'Поход продолжается')+standings()+btn('Правила','rules()')+'</section>')

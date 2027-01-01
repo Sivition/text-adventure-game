@@ -151,4 +151,118 @@ module.exports=async({call,run})=>{
   });
  }
  console.log('All 16 perk effects OK');
+ const archive=start+";s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===3).loc;render();arrive();";
+ await view(1200,820);
+ await run(archive+"s.gold=0;s.hero.expertise=[];0");
+ await click('#panel [onclick*="lanternSchool()"]');await shot('school');
+ await click('[data-lesson=spark]');await shot('lesson');
+ await click('#panel .lesson-body button');
+ assert(await run("!s.trek.magic&&!s.time&&!s.gold&&modal.textContent.includes('Крепкий камень')"));
+ await click('#panel .lesson-body button:nth-of-type(2)');
+ assert(await run("s.trek.magic.mana===manaLimit()&&s.time===4&&!s.gold&&s.trek.magic.known.spark===0"));
+ await view(320,568);await shot('school-small');
+ await click('#panel .lore-links .hot');await shot('tome-small');
+ await view(568,320);await shot('tome-short');
+ await view(1200,820);
+ await run("lanternSchool();0");
+ await check('Six lessons and mastery',()=>{
+  const cost=s.time;answerLesson('spark',1);answerLesson('wind',1);
+  const gates=s.time===cost&&!Object.hasOwn(s.trek.magic.known,'wind');
+  s.gold=30;s.trek.steps=30;s.trek.socialTalents={charisma:1};
+  const fee=lessonPrice('lantern');answerLesson('lantern',runes.lantern.right);
+  const discount=fee===1&&s.gold===29;
+  for(const id of ['stitch','dew','hush','wind'])answerLesson(id,runes[id].right);
+  const m=s.trek.magic,learned=Object.keys(m.known).length===6&&validSaveForLoad(JSON.parse(JSON.stringify(s)));
+  const before=s.time;weave('stitch');weave('spark');weave('wind');weave('lantern');const noSpend=before===s.time;
+  modal.close();s.local=null;s.p=near(s.p).find(p=>free(p)&&!s.sites[p]);s.time=0;render();
+  const v=condition();let heals=[];
+  for(let i=0;i<4;i++){v.hp=50;m.mana=manaLimit();weave('stitch');heals.push(v.hp-50)}
+  const raised=heals.join(',')==='16,16,16,24'&&m.known.stitch===3;
+  v.stamina=20;m.mana=manaLimit();weave('wind');const wind=v.stamina===38;
+  kit().water=5;weave('dew');const dew=kit().water===6&&!!spellBlock('dew');
+  m.mana=manaLimit();s.time=30;const short=spellBlock('lantern')==='Нужен 1 ОХ';s.time=28;const seen=visible.size;weave('lantern');
+  const light=visible.size>seen&&s.trek.look.lit&&!!spellBlock('lantern');
+  m.mana=0;const now=s.time;weave('wind');const drained=!m.mana&&s.time===now;
+  const copy=JSON.parse(JSON.stringify(s));
+  const valid=validSaveForLoad(copy);const broken=[{mana:-1},{mana:100},{known:{wind:4}},{known:{other:0}},{known:{}}].every(o=>!validSaveForLoad({...copy,trek:{...copy.trek,magic:{...copy.trek.magic,...o}}}));
+  s.tile[s.p]=15;s.gold=20;s.trek.wound=0;kit().hunger=0;sleepNow(false,true);const recovery=m.mana===3;
+  return {gates,discount,learned,noSpend,raised,wind,dew,short,light,drained,valid,broken,recovery};
+ });
+ await run(start+";s.trek.steps=20;s.trek.magic={mana:7,known:{spark:0,hush:0,stitch:0}};s.trek.encounter={p:s.p,kind:'ambush'};s.tile[s.p]=0;combatStart();0");
+ await shot('combat-magic');
+ await click('[data-combat-command=rune-hush]');
+ await check('Magic counter, finish and recovery',()=>{
+  finishCombatPresentation();
+  const f=combatRecord(),m=s.trek.magic,v=condition();
+  const frozen=v.hp===100&&m.mana===3&&f.round===2&&f.hp===25;
+  f.enemyGuard=6;weave('spark',true);const hit=f.hp===13&&m.mana===1&&f.round===3;
+  const round=f.round;weave('spark',true);const empty=round===f.round;
+  f.hp=1;const gold=s.gold;m.mana=4;weave('spark',true);weave('spark',true);
+  const victory=!combatRecord()&&s.gold===gold+4&&s.trek.victories===1&&m.mana===2;
+  s.time=31;s.trek.encounter={p:s.p,kind:'ambush'};combatStart();
+  const button=!!document.querySelector('[data-combat-command=regroup]:enabled');
+  endTurn();const continued=combatRecord().round===2&&s.time===32&&m.mana===3&&!canRegroup()&&validSaveForLoad(JSON.parse(JSON.stringify(s)));
+  v.hp=40;weave('stitch',true);const heal=v.hp===56&&m.mana===0;
+  return {frozen,hit,empty,victory,button,continued,heal};
+ });
+ for(const mode of ['coop','race']){
+  await run(start+";startPairDraft('"+mode+"');0");
+  await check('Personal magic '+mode,()=>{
+   for(let i=0;i<2;i++){s.hero.ready=true;readyPair()}
+   s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===3).loc;answerLesson('spark',1);modal.close();
+   s.trek.magic.mana=0;swap();const clean=!s.trek.magic;
+   s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===3).loc;answerLesson('stitch',0);modal.close();
+   s.trek.magic.mana=1;advanceWorld(32);
+   const other=s.duo.other.trek.magic,pair=s.trek.magic.mana===2&&other.mana===1&&other.known.spark===0&&!('spark'in s.trek.magic.known);
+   const copy=JSON.parse(JSON.stringify(s)),valid=validSaveForLoad(copy);copy.duo.other.trek.magic.known.spark=-1;
+   return {clean,pair,valid,malformed:!validSaveForLoad(copy)};
+  });
+ }
+ console.log('Magic and combat integration OK');
+ const meet="s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===current().folk[0].at).loc;render();npcInventory(0);";
+ await view(1200,820);
+ await run(start+';'+meet+'0');
+ await click('.resident-answers [onclick^="chat("]');await click('.resident-answers [onclick^="residentTale("]');
+ await shot('resident');
+ assert(await run("modal.querySelectorAll('[data-answer]:disabled').length===3"));
+ await click('[data-answer=listen]');
+ await check('A story over two days',()=>{
+  const uid=current().folk[0].uid,story=firesideStory(current().folk[0]),mem=s.trek.tales[uid],before=s.time;
+  answerTale(0,'listen');answerTale(0,'keep');
+  const once=mem.pick==='listen'&&!mem.ending&&s.time===before&&s.time===8;
+  const journal=taleJournal().includes(story.title)&&taleJournal().includes('завтра');
+  modal.close();advanceWorld(128-s.time);render();flushSave();
+  const copy=JSON.parse(localStorage.getItem(storage));
+  const saved=validSaveForLoad(copy)&&copy.trek.tales[uid].pick==='listen';
+  s=copy;cast();s.local=rooms(current()).find(r=>r.id===current().folk[0].at).loc;residentTale(0);
+  const day=taleReady(current().folk[0])&&modal.textContent.includes(story.ending);
+  const xp=heroProgress().xp,rep=s.rep;answerTale(0,'share');answerTale(0,'share');
+  const final=s.rep===rep+1&&heroProgress().xp===xp+5&&current().events[0].includes(story.ending)&&taleJournal().includes('известно округу');
+  return {once,journal,saved,day,final};
+ });
+ for(const key of ['insight','charm','scout']){
+  await run(start+';'+meet+"chat(0,true);s.trek.tired=10;0");
+  assert(await run("(()=>{const t=s.time;answerTale(0,'"+key+"');return t===s.time&&!s.trek.tales})()"));
+  await run("s.trek.socialTalents={insight:1,charisma:1};s.trek.scoutedDistricts={[s.p]:true};residentTale(0);0");
+  if(key==='insight'){await view(320,568);await shot('resident-small')}
+  const before=await run('[s.gold,s.rep,s.trek.tired]');
+  await click('[data-answer='+key+']');
+  const after=await run('[s.gold,s.rep,s.trek.tired]');
+  assert.deepEqual(after,before.map((x,i)=>x+(key==='insight'?[0,0,-5]:key==='charm'?[2,0,0]:[0,1,0])[i]));
+  assert(await run("s.trek.tales[current().folk[0].uid].pick==='"+key+"'&&validSaveForLoad(JSON.parse(JSON.stringify(s)))"));
+ }
+ await view(1200,820);
+ for(const mode of ['coop','race']){
+  await run(start+";startPairDraft('"+mode+"');for(let i=0;i<2;i++){s.hero.ready=true;readyPair()}"+meet+"chat(0,true);answerTale(0,'listen');modal.close();pass();takeTurn();"+meet+"0");
+  await check('Private conversations '+mode,()=>{
+   const n=current().folk[0],uid=n.uid;
+   const independent=!spokeToday(n)&&!s.trek.tales&&s.duo.other.trek.tales[uid].pick==='listen';
+   chat(0,true);s.trek.socialTalents={charisma:1};answerTale(0,'charm');modal.close();pass();takeTurn();
+   const both=s.trek.tales[uid].pick==='listen'&&s.duo.other.trek.tales[uid].pick==='charm';
+   const copy=JSON.parse(JSON.stringify(s)),valid=validSaveForLoad(copy);copy.duo.other.trek.tales[uid].pick='bogus';
+   return {independent,both,valid,malformed:!validSaveForLoad(copy)};
+  });
+ }
+ assert(await run('new Set(fireside.map(x=>x.job)).size===jobs.length&&new Set(fireside.map(x=>x.id)).size===fireside.length'));
+ console.log('Resident branches, memory and journal OK');
 };

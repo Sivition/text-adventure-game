@@ -18,7 +18,7 @@ function fresh(tile=0){
  vit={hp:100,stamina:100};kit={equipped:'',resources:{trap:0,salve:0,bandage:0,tonic:0,berries:0},lifeSkills:{}};clock=0;roll=0;notes=[];renders=0;toolWear=[]
 }
 const talentRankSource=h.slice(h.indexOf('function fieldTalentRank('),h.indexOf('function studyFieldTalent('))
-eval(talentRankSource+source+String.raw`
+eval(talentRankSource+h.slice(h.indexOf('// GRIMOIRE BEGIN'),h.indexOf('// GRIMOIRE END'))+source+String.raw`
 fresh();combatStart();let f=combatRecord()
 assert.equal(f.enemy,'bandit');assert.equal(f.intent,'charge');assert(validCombatState(f));assert.match(combatPanel(s.trek.encounter),/Замахивается/)
 combatStrike();assert.equal(f.hp,22);assert.equal(vit.hp,90);assert.equal(f.round,2);assert.equal(f.intent,'guard')
