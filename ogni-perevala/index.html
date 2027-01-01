@@ -1340,7 +1340,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <symbol id="seal-magic" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path fill="currentColor" fill-opacity=".16" d="M12 1q2 10 11 11-9 1-11 11Q10 13 1 12 10 11 12 1Z"/><path fill="none" d="M5 2v5M3 4h4m12 13v5m-2-2h4"/></g></symbol>
 </defs>
 </svg>
-<header class="fantasy-header"><div class="brand"><span class="brand-sigil" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></span><h1>Огни Перевала</h1><span class="brand-subtitle">Хроники пограничья</span></div><div class="buttons"><button class="guide-top-button" onclick="fieldEncyclopedia()" title="Путеводитель: карта, условные обозначения и правила" aria-label="Путеводитель и справка">?</button><button onclick="dossier()" title="Характеристики и история героя"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-hero"/></svg>Герой</button><button onclick="inventory()" title="Предметы и снаряжение"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-bag"/></svg>Рюкзак</button><button class="wide-nav" onclick="office()" title="Текущие поручения и цели"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-quest"/></svg>Задания</button><button class="wide-nav" onclick="chronicle()" title="Летопись событий"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-book"/></svg>Летопись</button><details class="world-menu"><summary>Мир<span class="wide-nav"> и справочники</span> ▾</summary><div class="world-menu-items"><button class="small-nav" onclick="office()">Задания</button><button class="small-nav" onclick="chronicle()">Летопись</button><button onclick="village()">Округ и его дела</button><button onclick="directory()">Поселения</button><button onclick="citizens()">Жители</button></div></details><details class="world-menu"><summary>Меню ▾</summary><div class="world-menu-items"><button class="small-nav" onclick="fieldEncyclopedia()">Путеводитель</button><button class="tiny-nav" onclick="toggleGameFullscreen()">Полный экран</button><button class="tiny-nav" onclick="music()">Переключить музыку</button><button onclick="saveLibrary()">Сохранения</button><button onclick="settings()">Настройки мира</button><button onclick="help()">Как играть</button><button onclick="returnToTitle()">Главное меню</button><button onclick="newJourneyMenu()">Начать сначала</button></div></details><div id="quick-controls"><button id="quick-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Полный экран" aria-label="Полный экран">⛶</button><button id="quick-music" type="button" onclick="music()" title="Выключить музыку" aria-label="Выключить музыку">♫</button></div></div></header>
+<header class="fantasy-header"><div class="brand"><span class="brand-sigil" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></span><h1>Огни Перевала</h1><span class="brand-subtitle">Хроники пограничья</span></div><div class="buttons"><button class="guide-top-button" onclick="fieldEncyclopedia()" title="Путеводитель: карта, условные обозначения и правила" aria-label="Путеводитель и справка">?</button><button onclick="dossier()" title="Характеристики и история героя"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-hero"/></svg>Герой</button><button onclick="inventory()" title="Предметы и снаряжение"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-bag"/></svg>Рюкзак</button><button class="wide-nav" onclick="office()" title="Текущие поручения и цели"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-quest"/></svg>Задания</button><button class="wide-nav" onclick="chronicle()" title="Летопись событий"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-book"/></svg>Летопись</button><details class="world-menu"><summary>Мир<span class="wide-nav"> и справочники</span> ▾</summary><div class="world-menu-items"><button class="small-nav" onclick="office()">Задания</button><button class="small-nav" onclick="chronicle()">Летопись</button><button onclick="village()">Округ и его дела</button><button onclick="directory()">Поселения</button><button onclick="citizens()">Жители</button></div></details><details class="world-menu"><summary>Меню ▾</summary><div class="world-menu-items"><button class="small-nav" onclick="fieldEncyclopedia()">Путеводитель</button><button class="tiny-nav" onclick="toggleGameFullscreen()">Полный экран</button><button class="tiny-nav" onclick="music()">Переключить музыку</button><button onclick="saveLibrary()">Сохранения</button><button onclick="challengePanel()">Сложность и встречи</button><button onclick="settings()">Настройки мира</button><button onclick="help()">Как играть</button><button onclick="returnToTitle()">Главное меню</button><button onclick="newJourneyMenu()">Начать сначала</button></div></details><div id="quick-controls"><button id="quick-fullscreen" type="button" onclick="toggleGameFullscreen()" title="Полный экран" aria-label="Полный экран">⛶</button><button id="quick-music" type="button" onclick="music()" title="Выключить музыку" aria-label="Выключить музыку">♫</button></div></div></header>
 <div class="grid"><article><div class="bar" id="stats"></div><div id="vitals" aria-label="Состояние персонажа"></div><div id="pace" style="padding:5px;color:#ffdb89;font-size:14px"></div><div class="frame"><canvas id="map" tabindex="0" aria-label="Карта. Стрелки или WASD для шага"></canvas></div>
 <div id="game-toast" role="status" aria-live="polite"></div><div class="expedition-dock"><div id="field-guide" aria-live="polite"><span id="field-guide-icon" aria-hidden="true">⌖</span><div id="field-guide-copy"><span id="field-guide-title">Местность</span><span id="field-guide-text">Выберите соседнюю клетку или используйте стрелки.</span></div><button id="field-guide-action" onclick="environment()">Осмотреть</button></div><button class="deck-open" onclick="fieldDeck()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-deck"/></svg>Команды</button></div><div id="turn-dock"><div><strong id="turn-count">Очки хода</strong><small id="turn-advice">Шагайте по соседним клеткам</small></div><button id="turn-main" onclick="endTurn()">Завершить ход ↻</button></div><div id="step-pad" aria-label="Пошаговое управление"><div><button onclick="stepDir(-1,-1)" aria-label="Северо-запад">↖</button><button onclick="stepDir(1,-1)" aria-label="Северо-восток">↗</button></div><div><button onclick="stepDir(-1,0)" aria-label="Запад">←</button><button onclick="stepDir(1,0)" aria-label="Восток">→</button></div><div><button onclick="stepDir(-1,1)" aria-label="Юго-запад">↙</button><button onclick="stepDir(1,1)" aria-label="Юго-восток">↘</button></div></div><nav class="travel-toolbar" aria-label="Управление путешествием"><div class="toolbar-group"><button onclick="zoom()" id="zoom" title="Переключить местную и общую карту">Карта мира</button><button onclick="halt()" title="Остановить анимацию движения">Остановить</button></div><div class="toolbar-group audio-group"><button id="music" onclick="music()">♫ Музыка</button><input aria-label="Громкость музыки" type="range" min="0" max="50" value="14" oninput="volume(this.value)"></div><span id="msg"></span></nav>
 <button id="rest" class="sr-only" onclick="camp()" tabindex="-1" aria-hidden="true"></button><div id="hint" class="map-hint"></div><section class="map-legend"><small>Светлая рамка отмечает героя. Нажмите на клетку, чтобы идти. Стрелки или WASD — один шаг. Можно ходить по лесу. Горы и вода непроходимы.</small></section>
@@ -1995,6 +1995,42 @@ body :is(button,summary,input,select,#map):focus-visible{outline:3px solid #fff3
 html[data-motion-reduced] button{transition:none!important}
 /* Keep the three frequent decisions under the thumb. */
 body main .grid>article .expedition-dock button:is(.deck-open,#field-guide-action),body main .grid>article #turn-dock #turn-main{min-height:44px!important}
+#panel:has(.rule-book){width:min(690px,calc(100vw - 20px))}
+body #panel>section.rule-book{display:block!important;margin:0;padding:13px;font:16px/1.35 var(--game-text)}
+#panel .rule-book p,#panel .rule-summary p{margin:4px 0 10px;color:#e0e9f4!important;font:15px/1.33 var(--game-text)}
+#panel .rule-book h3,#panel .rule-summary h3{margin:8px 0 6px;font:700 18px var(--game-text)!important;color:var(--signal)!important}
+.rule-book .rule-choices,.rule-book .rule-footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 0 10px}
+.rule-book .rule-footer{grid-template-columns:repeat(2,minmax(0,1fr))}
+#panel .rule-book button,#panel .rule-summary button{min-height:44px;margin:0;padding:6px;font:700 16px/1.15 var(--game-text)!important;border-radius:9px 4px;overflow-wrap:anywhere}
+#panel .rule-book button[aria-pressed=true]{background:var(--active-bronze)!important;border-color:var(--signal);box-shadow:inset 0 -3px var(--signal)}
+#panel .rule-book button[aria-pressed=true]:before{content:'✓ ';color:var(--signal)}
+#panel .rule-book button span{display:block;color:#ffefd3;font:14px/1.3 var(--game-text);margin-top:5px}
+#panel .rule-book label{display:flex;align-items:baseline;justify-content:space-between;font-size:16px;color:#fff4d8}
+#panel .rule-book output{font:bold 18px var(--game-text);color:var(--ice)}
+#panel .rule-book input[type=range]{width:100%;height:34px;margin:0;cursor:pointer}
+#panel .rule-book .rule-preview{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:10px;border-radius:8px;border:1px solid #477579;background:#0c2432;color:#e9f7fe;font-variant-numeric:tabular-nums}
+#panel .rule-preview b{color:var(--ice);float:right}
+#panel .rule-preview p{grid-column:1/-1;margin:0}
+#panel .rule-book details{margin:8px 0;padding:0 10px}
+#panel .rule-book summary{padding:10px 0;color:var(--signal)}
+@media(max-width:470px){
+ #panel .rule-book{padding:8px!important}
+ #panel .rule-book button{font-size:14px!important;padding:4px!important}
+ #panel .rule-book button span{font-size:13px}
+ #panel .rule-book .rule-choices{gap:4px}
+ #panel .rule-book button[aria-pressed]:before{content:'✓';display:block;visibility:hidden}
+ #panel .rule-book button[aria-pressed=true]:before{visibility:visible}
+ #panel .rule-book label,#panel .rule-preview{font-size:14px}
+}
+#panel .rule-groups>div{min-width:0}
+#panel .rule-preview div{display:flex;justify-content:space-between;align-items:center;gap:3px;flex-wrap:wrap}
+@media(min-width:850px){
+ body #panel:has(.rule-book){width:min(920px,calc(100vw - 42px))!important}
+ #panel .rule-groups{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+ #panel .rule-groups>div:nth-child(2){grid-area:1/2/3/3;border-left:1px solid #576d86;padding-left:18px}
+ #panel .rule-book .fair-setting{align-self:end}
+ #panel .rule-book .rule-footer{margin:12px 0 0}
+}
 </style>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -2356,7 +2392,9 @@ function path(a,b){
 }
 function note(t){s.news.unshift('День '+s.day+' · '+t);s.news.length=Math.min(s.news.length,90)}
 function create(seed){
- s={version:1,seen:[],visited:[],extra:[],completed:[],chance:5,seed,r:seed,land:[],tile:[],sites:{},cities:[],npcs:[],news:[],day:1,time:0,bag:[1,0,0],gold:8,stage:0,rep:0,built:false,orders:0,end:'',flags:[],history:[]}
+ // Reuse a player's settings, never the counter or the RNG of the previous party.
+ const options={difficulty:s?.difficulty??'journey',chance:s?.chance??5,roadOdds:s?.roadOdds??45,roadLimit:s?.roadLimit??2};
+ s={version:1,seen:[],visited:[],extra:[],completed:[],...options,seed,r:seed,land:[],tile:[],sites:{},cities:[],npcs:[],news:[],day:1,time:0,bag:[1,0,0],gold:8,stage:0,rep:0,built:false,orders:0,end:'',flags:[],history:[]}
  let river=17
  for(let y=0;y<H;y++){
   river=Math.min(19,Math.max(15,river+rand(3)-1))
@@ -3722,7 +3760,7 @@ function stride(p,local){
  }
  if(!afford('walk'))return false
  if(condition().hp<=0){gameToast('Критическое состояние. Необходимо лечение.','warn');return false}
- if(condition().stamina<4){gameToast('Недостаточно выносливости. Нужен отдых.','warn');return false}
+ if(condition().stamina<journeyRules().effort){gameToast('На шаг нужно не менее '+journeyRules().effort+' сил. Передохните.','warn');return false}
  delete s.trek.encounter;delete s.trek.look
  const t=s.trek,q=bill('walk').q
  {
@@ -4423,7 +4461,7 @@ function rules(){
  '<p>Домой · +100 и 3 очка за монету. Корона · +100, 20 за доверие и 15 за поселение. Считается сверх базовых очков. В гонке бонус получает только решивший судьбу кристалла.</p>'+standings()+'</section>')
 }
 function pairMenu(){
- box('Вдвоём за одним экраном','<section class="pair-picker"><p>Создайте двух героев. На ход у каждого 8 ОХ. После второго хода наступит следующая часть дня.</p>'+modeButtons()+'</section>');
+ box('Вдвоём за одним экраном','<section class="pair-picker"><p>Создайте двух героев. На ход у каждого 8 ОХ. После второго хода наступит следующая часть дня.</p>'+modeButtons()+btn('Сложность · '+journeyRules().name,"challengePanel('modes')")+'</section>');
 }
 function modeButtons(){
  return '<div class="pair-modes">'+[['coop','Вместе','Общие улики и счёт. Делитесь запасами и вместе решите судьбу кристалла.'],['race','Соперники','У каждого свои улики. Кто первым доберётся до кристалла, завершит гонку. Победа по очкам.']].map(([mode,name,desc])=>
@@ -4641,18 +4679,39 @@ function paintPlayerNumber(x,y,size,turn){
  ctx.fillStyle='#102039';ctx.fillText(String(turn+1),0,.5);ctx.restore();
 }
 function encounter(source){
- const t=s.trek
- if(t.encounter||t.lastEvent===s.day||current()||!s.hero.ready||inside())return
- const base=s.roadOdds??5,odds=Math.min(80,base+Math.min(30,Math.floor(Math.max(0,t.steps||0)/5)))
- if(!base||rand(1000)>=odds*(source==='scan'?3:1))return
- let kind=source==='scan'?'trail':near(s.p).some(p=>[8,9].includes(s.tile[p]))?'forest':phase()===3?'night':'cart'
- if(source!=='scan'&&kind!=='night'){
-  const roll=worldHash(s.p,s.day*43+Math.floor(s.time/4))%11;
-  if(roll===0||roll===5)kind='ambush';
-  else if(roll===2)kind='herbalist';
-  else if(roll===7)kind='wayfarer';
+ const t=s.trek,roll=roadForecast(source);
+ if(!roll.odds)return;
+ if(rand(1000)>=roll.odds){
+  if(s.roadLimit!=null)t.quietRolls=Math.min(15,(t.quietRolls||0)+1);
+  return;
  }
- t.encounter={kind,p:s.p};t.lastEvent=s.day
+ let kind=source==='scan'?'trail':near(s.p).some(p=>[8,9].includes(s.tile[p]))?'forest':phase()===3?'night':'cart';
+ if(source!=='scan'){
+  const pick=worldHash(s.p,s.day*43+Math.floor(s.time/4))%11;
+  if(kind==='night')kind=pick===3?'lantern':pick===6?'watch':'night';
+  else if(pick===0||pick===5)kind='ambush';
+  else kind=({2:'herbalist',3:'mason',6:'baker',7:'wayfarer',9:'watch'})[pick]||kind;
+ }
+ t.encounter={kind,p:s.p};t.lastEvent=s.day;t.roadDayCount=roll.used+1;t.lastRoadStep=t.steps||0;t.quietRolls=0;
+}
+const journeyProfiles={
+ story:{name:'Прогулка',hint:'Бережный путь',effort:3,hunger:5,thirst:8,damage:-2,retreat:10},
+ journey:{name:'Поход',hint:'Обычные правила',effort:4,hunger:8,thirst:13,damage:0,retreat:0},
+ trial:{name:'Испытание',hint:'Опасная дорога',effort:5,hunger:11,thirst:18,damage:2,retreat:-10}
+};
+function journeyRules(){return journeyProfiles[s.difficulty]||journeyProfiles.journey}
+// Probabilities are in tenths of a percent. Forecast and roll use the same formula.
+// A stride has already incremented steps when it calls encounter.
+function roadForecast(source,next=false){
+ const t=s.trek,scan=source==='scan',base=s.roadOdds??5,limit=s.roadLimit??1;
+ const steps=(t.steps||0)+Number(next&&!scan),used=t.lastEvent===s.day?(t.roadDayCount??1):0;
+ const wait=used&&t.lastRoadStep!=null?Math.max(0,t.lastRoadStep+3-steps):0;
+ const bonus=Math.min(30,Math.floor(steps/5))+(s.roadLimit!=null?2*(t.quietRolls||0):0);
+ const chance=base?Math.min(s.roadLimit!=null?210:80,base+bonus)*(scan?3:1):0;
+ const reason=!base?'Встречи выключены':s.finished?'Поход завершён':t.encounter?'Сначала завершите встречу':
+  used>=limit?'Лимит исчерпан до рассвета':wait?'До новой встречи шагов в пути · '+wait:
+  inside()||current()?'За пределами поселения':!s.hero.ready?'После создания героя':'';
+ return {odds:reason?0:chance,chance,base,limit,used,bonus,reason};
 }
 // COMBAT SERVICE BEGIN · state lives inside the existing, optional trek.encounter record.
 const combatProfiles={
@@ -4677,7 +4736,7 @@ function combatEnemyTurn(playerGuard=0){
  const enemy=combatProfiles[f.enemy];let damage=0;
  if(f.stunned){combatLog(enemy.name+' дёрнулся в силке и пропустил выпад.');f.stunned=false}
  else if(f.intent==='guard'){f.enemyGuard=6;combatLog(enemy.name+' закрылся и ждёт следующего шага.')}
- else{f.enemyGuard=0;damage=f.intent==='charge'?enemy.damage+3:f.intent==='feint'?Math.max(3,enemy.damage-2):enemy.damage;damage=Math.max(0,damage-(f.intent==='feint'?0:playerGuard)-(s.trek.team&&s.trek.companion?.role==='guard'?1:0));if(damage){hurt(s.trek,damage,'Рана в схватке');if(s.trek.wound<3)s.trek.wound++;combatLog(enemy.name+' наносит '+damage+' урона.')}else combatLog('Твоя защита отвела удар.');}
+ else{f.enemyGuard=0;damage=f.intent==='charge'?enemy.damage+3:f.intent==='feint'?Math.max(3,enemy.damage-2):enemy.damage;damage=Math.max(0,damage+journeyRules().damage-(f.intent==='feint'?0:playerGuard)-(s.trek.team&&s.trek.companion?.role==='guard'?1:0));if(damage){hurt(s.trek,damage,'Рана в схватке');if(s.trek.wound<3)s.trek.wound++;combatLog(enemy.name+' наносит '+damage+' урона.')}else combatLog('Твоя защита отвела удар.');}
  combatReply=f.log[0];
  if(condition().hp<=0){f.status='down';combatLog('Ты больше не можешь держать оружие.');note('Поражение в схватке. Враг отступил; сначала потребуется лечение.');render();return}
  f.round++;f.intent=['charge','guard','strike','feint'][(f.round-1)%4];render()
@@ -4687,7 +4746,7 @@ function combatStrike(heavy=false){const f=combatRecord(),cost=heavy?12:5,reason
 function guardStaminaCost(){return 3-fieldTalentRank('guard')}
 function combatGuard(){const cost=guardStaminaCost(),reason=combatCanAct(cost);if(reason)return;condition().stamina-=cost;combatLog('Ты закрываешься и следишь за плечом противника.');tick(bill().q);combatEnemyTurn(10)}
 function combatTrap(){const f=combatRecord(),k=survival(),reason=combatCanAct(2);if(reason)return;if(!k.resources.trap){gameToast('В рюкзаке нет силка.','warn');return}k.resources.trap--;if(k.equipped==='trap')k.equipped='';f.stunned=true;condition().stamina-=2;combatLog('Силок цепляет ногу противника: следующий выпад сорван.');tick(bill().q);combatEnemyTurn()}
-function combatRetreatChance(){return Math.min(88,48+(survival().lifeSkills['Выживание']||0)*5+(s.tile[s.p]===16?12:0)-Math.floor(s.trek.tired/5))}
+function combatRetreatChance(){return Math.min(88,48+journeyRules().retreat+(survival().lifeSkills['Выживание']||0)*5+(s.tile[s.p]===16?12:0)-Math.floor(s.trek.tired/5))}
 function combatRetreat(){const reason=combatCanAct();if(reason)return;const f=combatRecord(),q=bill().q,chance=combatRetreatChance();tick(q);if(worldHash(s.p,s.day*61+f.round*997)%100<chance){note('Удалось уйти от '+combatProfiles[f.enemy].name+'. Схватка окончена.');delete s.trek.encounter;render();return}combatLog('Отступление сорвалось: путь назад перекрыт.');combatEnemyTurn()}
 function combatUse(id){const f=combatRecord(),reason=combatCanAct();if(reason)return;const k=survival();if(!['salve','bandage','tonic'].includes(id)||combatItemReason(id))return;const before=k.resources[id],clock=combatClock(),q=bill().q;combatUsingItem=true;try{useCraft(id)}finally{combatUsingItem=false}if(k.resources[id]>=before)return;if(modal.open)modal.close();if(combatClock()===clock)tick(q);if(condition().hp>0)f.status='active';combatEnemyTurn()}
 function combatSurrender(){const f=combatRecord();if(!f||f.status!=='down')return;s.gold=Math.max(0,s.gold-2);note('Ты отполз к дороге и потерял 2 монеты. Лечение вернёт тебя в строй.');delete s.trek.encounter;render()}
@@ -5048,6 +5107,10 @@ const encounters={
  cart:['На дороге у повозки слетело колесо. Возница ищет помощника.','Починить · +4 монеты, +3 усталости'],
  herbalist:['Травница предлагает охапку лечебных листьев. «Дёшево, пока не пришлось искать лекаря», — замечает она.','Купить травы ×2 · 1 монета'],
  wayfarer:['У обочины путник делится сухарями и новостями о дороге. Можно задержаться и передохнуть.','Выслушать · −5 усталости, +5 жажды'],
+ mason:['Каменщик спорит с осыпью. «Камней вокруг много, а вот ещё одной пары рук не приметил».','Разобрать завал · +2 руды, +5 усталости'],
+ baker:['Из корзины пахнет тмином. «Корку не отдавай козе. Она у меня с весны в долгу».','Купить хлеб · 1 монета, −25 голода'],
+ watch:['Дозорная просит воды для раненого гонца. «Подвигом это не назовут. А я запомню».','Отдать чистую воду · +1 к репутации'],
+ lantern:['Фонарщик ищет сухое полено. С запада ему отвечает одинокая искра. «Там тоже кто-то не спит».','Отдать 1 лес · +3 монеты, −4 усталости'],
  ambush:['Из укрытия выходит противник и требует бросить груз. Можно принять бой или уйти.','Встать в стойку · начать схватку']
 }
 function openRoadEvent(){
@@ -5055,22 +5118,34 @@ function openRoadEvent(){
  if(!e||e.fight||!eventPanel())return;
  box('На дороге',eventPanel());
 }
+function encounterBlock(kind){
+ if((kind==='night'||kind==='herbalist'||kind==='baker')&&!s.gold)return 'Нужна 1 монета';
+ if(kind==='herbalist'&&!roomFor('herb',2))return 'Освободите место для двух трав';
+ if(kind==='baker'&&!kit().hunger)return 'Вы сыты';
+ if(kind==='watch'&&!kit().water)return 'Нужна чистая вода во фляге';
+ if(kind==='lantern'&&!s.bag[0])return 'Нужна 1 единица леса';
+ return '';
+}
 function eventPanel(){
  const e=s.trek.encounter
  if(!e||e.p!==s.p||inside()||s.finished)return ''
  if(e.fight)return combatPanel(e)
- const [baseText,label]=encounters[e.kind],title=esc(encounterText(e,baseText))
- return '<section class="road-choice"><h3>'+seal('talk')+'Встреча в пути</h3><p>'+title+'</p>'+btn(label,'respond(true)',!['night','herbalist'].includes(e.kind)||s.gold>0&&(e.kind!=='herbalist'||roomFor('herb',2)),true)+btn('Пройти мимо','respond(false)')+'</section>'
+ const [baseText,label]=encounters[e.kind],title=esc(encounterText(e,baseText)),reason=encounterBlock(e.kind)
+ return '<section class="road-choice"><h3>'+seal('talk')+'Встреча в пути</h3><p>'+title+'</p>'+btn(label,'respond(true)',!reason,true,reason)+(reason?'<p>'+esc(reason)+'</p>':'')+btn('Пройти мимо','respond(false)')+'</section>'
 }
 function respond(yes){
  halt()
  const t=s.trek,e=t.encounter
- if(!eventPanel()||yes&&['night','herbalist'].includes(e.kind)&&!s.gold||yes&&e.kind==='herbalist'&&!roomFor('herb',2))return
+ if(!e||e.fight||e.p!==s.p||s.finished||inside()||yes&&encounterBlock(e.kind))return
  if(modal.open&&modal.querySelector('.road-choice'))modal.close()
  if(yes&&e.kind==='ambush'){combatStart();return}
  if(yes){
   if(e.kind==='night'){s.gold--;t.tired=Math.max(0,t.tired-8)}
   else if(e.kind==='herbalist'){s.gold--;survival().resources.herb+=2}
+  else if(e.kind==='mason'){s.bag[1]+=2;t.tired=Math.min(30,t.tired+5)}
+  else if(e.kind==='baker'){s.gold--;kit().hunger=Math.max(0,kit().hunger-25)}
+  else if(e.kind==='watch'){kit().water--;s.rep++}
+  else if(e.kind==='lantern'){s.bag[0]--;s.gold+=3;t.tired=Math.max(0,t.tired-4)}
   else if(e.kind==='wayfarer'){t.tired=Math.max(0,t.tired-5);kit().thirst=Math.min(100,kit().thirst+5)}
   else{
    if(e.kind==='cart')s.gold+=4
@@ -5082,9 +5157,51 @@ function respond(yes){
  }
  delete t.encounter;render()
 }
+function percent(n){return (n/10).toFixed(1).replace('.',',')+'%'}
 function oddsPanel(){
- const n=s.roadOdds??5
- return '<section>Встреча за шаг · базовый шанс <output id="odds">'+n/10+'%</output><input type="range" min="0" max="50" value="'+n+'" oninput="s.roadOdds=+this.value;document.getElementById(\'odds\').textContent=this.value/10+\'%\';save()"><small>После каждых 5 шагов прибавляется 0,1%, максимум +3%. Разведка ×3. Одна встреча на героя в день. При уходе без боя встреча заканчивается.</small></section>'
+ const f=roadForecast('step',true);
+ return '<section class="rule-summary"><h3>Правила похода</h3><p>'+esc(journeyRules().name)+' · встречи '+percent(f.base)+' за шаг · до '+f.limit+' за день</p>'+btn('Сложность и встречи','challengePanel()',true,true)+'</section>';
+}
+function challengePanel(back='settings'){
+ const profiles=Object.entries(journeyProfiles).map(([id,x])=>
+  '<button data-profile="'+id+'" onclick="changeRules(\'difficulty\',this.dataset.profile)"><strong>'+x.name+'</strong><span>'+x.hint+'</span></button>').join('');
+ const limits=[1,2,4].map(n=>'<button data-limit="'+n+'" onclick="changeRules(\'roadLimit\','+n+')">'+n+' за день</button>').join('');
+ const slider=(key,title,max,id)=>'<label for="'+key+'">'+title+' <output for="'+key+'" id="'+id+'"></output></label><input id="'+key+'" type="range" min="0" max="'+max+'" step="1" value="'+(s[key]??5)+'" oninput="changeRules(\''+key+'\',this.valueAsNumber)">';
+ const dest=back==='journey'?'newJourneyMenu()':back==='modes'?'pairMenu()':'settings()';
+ box('Сложность и встречи','<section class="rule-book"><p>Для всего мира и следующего похода. Выбор сохраняется сразу. Вдвоём лимиты встреч у каждого свои.</p>'+
+  '<div class="rule-groups"><div><h3>Выживание</h3><div class="rule-choices">'+profiles+'</div><p id="rule-description"></p></div>'+
+  '<div><h3>Встречи на дороге</h3>'+slider('roadOdds','Базовый шанс за шаг',150,'odds')+
+  '<div class="rule-choices">'+limits+'</div><div class="rule-preview" role="status"><div>Шаг <b id="next-road"></b></div><div>Разведка <b id="next-scan"></b></div><p id="road-reason"></p></div>'+
+  '<details><summary>Как меняется шанс</summary><p id="rule-help"></p></details></div>'+
+  '<div class="fair-setting">'+slider('chance','Ярмарка на рассвете',100,'prob')+'<p>Один случайный город получает 3 товара. Шанс встреч остаётся прежним.</p></div></div>'+
+  '<div class="rule-footer">'+btn('Сбросить правила',"changeRules('reset')")+btn('Готово',dest,true,true)+'</div></section>');
+ syncRules();
+}
+function syncRules(){
+ const a=journeyRules(),fmtSign=n=>n>0?'+'+n:String(n).replace('-','−');
+ const walk=roadForecast('step',true),scout=roadForecast('scan'),profile=s.difficulty??'journey';
+ for(const b of modal.querySelectorAll('[data-profile]'))b.setAttribute('aria-pressed',String(b.dataset.profile===profile));
+ for(const b of modal.querySelectorAll('[data-limit]'))b.setAttribute('aria-pressed',String(Number(b.dataset.limit)===walk.limit));
+ $('rule-description').textContent='Шаг по дороге от '+a.effort+' сил. За часть дня голод +'+a.hunger+', жажда +'+a.thirst+'. '+(a.damage?'Урон врага '+fmtSign(a.damage)+', шанс отступления '+fmtSign(a.retreat)+' п. п.':'Обычный урон врага и шанс отступления.');
+ $('roadOdds').value=walk.base;$('odds').textContent=percent(walk.base);
+ $('chance').value=s.chance;$('prob').textContent=s.chance+'%';
+ $('roadOdds').setAttribute('aria-valuetext',percent(walk.base));$('chance').setAttribute('aria-valuetext',s.chance+'%');
+ $('next-road').textContent=percent(walk.odds);$('next-scan').textContent=percent(scout.odds);
+ $('road-reason').textContent='Сегодня '+walk.used+' из '+walk.limit+'. '+(walk.reason||scout.reason||'При следующем шаге вне поселения.')+
+  (walk.reason&&walk.base?' Без ограничений за шаг '+percent(walk.chance)+'.':'');
+ $('rule-help').textContent='Вне поселения за каждые 5 шагов +0,1 п. п. до +3. '+(s.roadLimit==null?'Старый поход сохраняет свой шанс до первой настройки встреч.':'За каждую неудачную попытку +0,2 п. п. до +3. После встречи этот бонус обнуляется.')+
+  ' У разведки шанс втрое выше. В один день между встречами нужно пройти 3 шага. При нуле событие не разыгрывается. Уход с клетки завершает встречу.';
+}
+function changeRules(key,value){
+ if(key==='reset')Object.assign(s,{difficulty:'journey',roadOdds:45,roadLimit:2,chance:5});
+ else if(key==='difficulty'&&Object.hasOwn(journeyProfiles,value))s.difficulty=value;
+ else if(key==='roadLimit'&&[1,2,4].includes(value))s.roadLimit=value;
+ else if(key==='roadOdds'&&Number.isSafeInteger(value)&&value>=0&&value<=150){s.roadOdds=value;s.roadLimit??=1}
+ else if(key==='chance'&&Number.isSafeInteger(value)&&value>=0&&value<=100)s.chance=value;
+ else return;
+ syncRules();
+ // Avoid redrawing the map on every range tick. Update live combat estimates only.
+ if(combatRecord()&&(key==='difficulty'||key==='reset'))render();else save();
 }
 
 // Original procedural themes follow the scene without affecting world RNG.
@@ -5379,7 +5496,7 @@ function veil(){
  paintFog();
 }
 
-const cfg={"temperature":[7,15,5,-2],"foodPrice":2,"meal":45,"hunger":8,"gear":[["Палатка",9,4,5],["Спальник",6,2,8],["Тёплый плащ",5,1,5]]}
+const cfg={"temperature":[7,15,5,-2],"foodPrice":2,"meal":45,"gear":[["Палатка",9,4,5],["Спальник",6,2,8],["Тёплый плащ",5,1,5]]}
 
 
 // Short, original interface/gameplay sound cues; respects the sound toggle.
@@ -5417,7 +5534,7 @@ function condition(t=s.trek){
 function hurt(t,amount,reason){const v=condition(t);v.hp=Math.max(0,v.hp-amount);if(reason){v.injuries.push({name:reason,severity:1,days:2});v.injuries=v.injuries.slice(-5)}if(v.hp===0)note('Критическое состояние: необходимо лечение и отдых.')}
 function stepVitals(t){
  const v=condition(t),k=kit(t),w=weather(),clothes=k.gear.includes(2)?5:0;
- const effort=(k.thirst>=80?8:4)+(t.wound?2:0)+(v.bodyTemp<35.5||v.bodyTemp>38?3:0);
+ const effort=journeyRules().effort+(k.thirst>=80?4:0)+(t.wound?2:0)+(v.bodyTemp<35.5||v.bodyTemp>38?3:0);
  v.stamina=Math.max(0,v.stamina-effort);
  v.wake=Math.max(0,v.wake-1);
  k.thirst=Math.min(100,k.thirst+(w.temp>=27?2:1));
@@ -5434,7 +5551,8 @@ function weather(){
 }
 function need(o){
  const k=kit(o.trek)
- k.hunger=Math.min(100,k.hunger+cfg.hunger);k.thirst=Math.min(100,k.thirst+Math.max(3,Math.round(cfg.hunger*1.6)))
+ const limits=journeyRules();
+ k.hunger=Math.min(100,k.hunger+limits.hunger);k.thirst=Math.min(100,k.thirst+limits.thirst)
  const vit=condition(o.trek);
  if(vit.injuries.length){for(const i of vit.injuries)i.days=Math.max(0,i.days-.25);vit.injuries=vit.injuries.filter(i=>i.days>0||i.severity>1)}
  if(vit.bodyTemp<35.5||vit.bodyTemp>38.5){hurt(o.trek,3);o.trek.tired=Math.min(30,o.trek.tired+2)}
@@ -5792,7 +5910,7 @@ function survivalSkillCards(){
 function lifeSkills(){
  box('Навыки выживания','<div class="party-book"><section>'+survivalSkillCards()+btn('Рецепты','crafting()')+btn('Добыча','scavenging()')+'</section></div>');
 }
-function useCraft(id){if(s.trek.encounter?.fight&&!combatUsingItem){gameToast('?? ????? ??????? ??????????? ???????? ? ?????? ??????.','warn');return}const k=survival(),r=k.resources;if(!r[id]||s.finished)return;const v=condition();if(id==='berries'){if(k.hunger<=0)return;r.berries--;k.hunger=Math.max(0,k.hunger-12);if(rand(100)<8){v.illness=Math.min(100,v.illness+12);note('Ягоды оказались сомнительными.')}else note('Съедены ягоды: голод −12.')}else if(id==='bandage'){if(!s.trek.wound||left()<4)return;r.bandage--;s.trek.wound--;v.hp=Math.min(100,v.hp+6);v.injuries.shift();tick(4);note('Наложена самодельная повязка.')}else if(id==='filter'){if(!k.dirtyWater)return;k.dirtyWater--;k.water++;r.filter--;note('Вода очищена самодельным фильтром.')}else if(id==='ration'){if(k.hunger<=0)return;r.ration--;k.hunger=Math.max(0,k.hunger-30);note('Съеден походный паёк: голод −30.')}else if(id==='salve'){if(v.hp>=100)return;r.salve--;v.hp=Math.min(100,v.hp+12);note('Применена мазь: здоровье +12.')}else if(id==='tonic'){if(v.stamina>=100)return;r.tonic--;v.stamina=Math.min(100,v.stamina+15);note('Выпит настой: выносливость +15.')}else if(id==='antiseptic'){if(v.illness<=0)return;r.antiseptic--;v.illness=Math.max(0,v.illness-20);note('Применён отвар: болезнь −20.')}else if(id==='purifier'){if(!k.dirtyWater)return;const n=Math.min(2,k.dirtyWater);k.dirtyWater-=n;k.water+=n;r.purifier--;note('Очищена вода: +'+n+' порц.')}else if(id==='berryDrink'){if(k.thirst<=0)return;r.berryDrink--;k.thirst=Math.max(0,k.thirst-25);note('Ягодный напиток: жажда −25.')}else if(id==='splint'){if(s.trek.wound<=0||left()<4)return;r.splint--;s.trek.wound=Math.max(0,s.trek.wound-1);if(v.injuries.length){v.injuries[0].severity=Math.max(0,(v.injuries[0].severity||1)-1);if(v.injuries[0].severity===0)v.injuries.shift()}tick(4);note('Наложена походная шина: ранение −1.')}else if(id==='restPack'){if(s.trek.tired<=0&&k.hunger<=0)return;r.restPack--;s.trek.tired=Math.max(0,s.trek.tired-5);k.hunger=Math.max(0,k.hunger-10);note('Дорожный набор: усталость −5, голод −10.')}else return;render();crafting()}
+function useCraft(id){if(s.trek.encounter?.fight&&!combatUsingItem){gameToast('Во время боя используйте предметы на панели приёмов.','warn');return}const k=survival(),r=k.resources;if(!r[id]||s.finished)return;const v=condition();if(id==='berries'){if(k.hunger<=0)return;r.berries--;k.hunger=Math.max(0,k.hunger-12);if(rand(100)<8){v.illness=Math.min(100,v.illness+12);note('Ягоды оказались сомнительными.')}else note('Съедены ягоды: голод −12.')}else if(id==='bandage'){if(!s.trek.wound||left()<4)return;r.bandage--;s.trek.wound--;v.hp=Math.min(100,v.hp+6);v.injuries.shift();tick(4);note('Наложена самодельная повязка.')}else if(id==='filter'){if(!k.dirtyWater)return;k.dirtyWater--;k.water++;r.filter--;note('Вода очищена самодельным фильтром.')}else if(id==='ration'){if(k.hunger<=0)return;r.ration--;k.hunger=Math.max(0,k.hunger-30);note('Съеден походный паёк: голод −30.')}else if(id==='salve'){if(v.hp>=100)return;r.salve--;v.hp=Math.min(100,v.hp+12);note('Применена мазь: здоровье +12.')}else if(id==='tonic'){if(v.stamina>=100)return;r.tonic--;v.stamina=Math.min(100,v.stamina+15);note('Выпит настой: выносливость +15.')}else if(id==='antiseptic'){if(v.illness<=0)return;r.antiseptic--;v.illness=Math.max(0,v.illness-20);note('Применён отвар: болезнь −20.')}else if(id==='purifier'){if(!k.dirtyWater)return;const n=Math.min(2,k.dirtyWater);k.dirtyWater-=n;k.water+=n;r.purifier--;note('Очищена вода: +'+n+' порц.')}else if(id==='berryDrink'){if(k.thirst<=0)return;r.berryDrink--;k.thirst=Math.max(0,k.thirst-25);note('Ягодный напиток: жажда −25.')}else if(id==='splint'){if(s.trek.wound<=0||left()<4)return;r.splint--;s.trek.wound=Math.max(0,s.trek.wound-1);if(v.injuries.length){v.injuries[0].severity=Math.max(0,(v.injuries[0].severity||1)-1);if(v.injuries[0].severity===0)v.injuries.shift()}tick(4);note('Наложена походная шина: ранение −1.')}else if(id==='restPack'){if(s.trek.tired<=0&&k.hunger<=0)return;r.restPack--;s.trek.tired=Math.max(0,s.trek.tired-5);k.hunger=Math.max(0,k.hunger-10);note('Дорожный набор: усталость −5, голод −10.')}else return;render();crafting()}
 // 1.0.12.60: one persistent site per world cell, independent of temporary rest.
 const campStructures=[
  {id:'hearth',name:'Кострище',icon:'♨',desc:'После розжига согревает и позволяет кипятить воду в котелке.',need:{branch:3,stone:3},stamina:4},
@@ -6312,7 +6430,7 @@ function camp(){
  const action=(icon,name,detail,cmd,enabled=true,reason='Недостаточно ресурсов или очков хода')=>
   '<button class="camp-action" '+(enabled?'':'disabled title="'+esc(reason)+'"')+' onclick="'+cmd+'"><span class="camp-icon" aria-hidden="true">'+icon+'</span><span class="camp-action-copy"><strong>'+esc(name)+'</strong><small>'+esc(detail)+'</small></span></button>';
  const sleepAction=(icon,name,fire,bed)=>{
-  const v=forecast(fire,bed),delta=Math.min(30,Math.max(0,s.trek.tired-v)+(k.hunger+cfg.hunger>=90?3:0))-s.trek.tired;
+  const v=forecast(fire,bed),delta=Math.min(30,Math.max(0,s.trek.tired-v)+(k.hunger+journeyRules().hunger>=90?3:0))-s.trek.tired;
   return action(icon,name,'1 фаза · усталость '+(delta>0?'+':'')+delta+(v>=15&&s.trek.wound?' · рана −1':''),'sleepNow('+fire+','+bed+')',(!fire||s.bag[0]>0||fieldFireLit())&&(!bed||s.gold>=2));
  };
  const heading=(name,desc)=>'<div class="camp-group-head"><h3>'+name+'</h3><small>'+desc+'</small></div>';
@@ -6593,6 +6711,8 @@ function validSaveDetails(v){
  if(!v||!validCargo(v.bag)||!Array.isArray(v.extra)||
     !Array.isArray(v.news)||!['day','time','gold','chance','seed','stage','orders','rep'].every(k=>integer(v[k]))||
     !v.cities.every(c=>c.stock.every(nonnegative))||v.time<0||v.time>=(v.trek?128:v.places?32:16))return false;
+ if(v.chance<0||v.chance>100||('difficulty' in v&&!['story','journey','trial'].includes(v.difficulty))||
+    ('roadOdds' in v&&(!nonnegative(v.roadOdds)||v.roadOdds>150))||('roadLimit' in v&&![1,2,4].includes(v.roadLimit)))return false;
  if(v.places!==undefined){
   if(!Array.isArray(v.places)||!v.places.every(t=>t&&integer(t.p)&&t.p>=0&&t.p<N&&['Город','Деревня','Хутор'].includes(t.type)&&Array.isArray(t.list)&&t.list.every(i=>integer(i)&&i>=0&&i<venues.length))||
     !Array.isArray(v.discovered)||!v.used||typeof v.used!=='object'||
@@ -6600,6 +6720,8 @@ function validSaveDetails(v){
     (v.mail&&(!integer(v.mail.dest)||!v.places.some(t=>t.p===v.mail.dest)||(v.mail.issued!=null&&(!integer(v.mail.issued)||v.mail.issued<0||v.mail.issued>v.day)))))return false;
  }
  for(const t of [v.trek,v.duo?.other?.trek]){
+  if(t&&(typeof t!=='object'||['lastEvent','roadDayCount','lastRoadStep','quietRolls'].some(k=>k in t&&!nonnegative(t[k]))||
+    t.lastEvent>v.day||t.roadDayCount>4||t.lastRoadStep>t.steps||t.quietRolls>15))return false;
   for(const site of Object.values(t?.camp?.campSites||{})){
    if(site?.charter&&(!site.hall||!site.upgrades?.stall||typeof site.charter.name!=='string'||
     !site.charter.name.trim()||site.charter.name.length>40||!integer(site.charter.day)||site.charter.day<0||site.charter.day>v.day))return false;
@@ -6610,12 +6732,14 @@ function validSaveDetails(v){
    if(site.links&&(typeof site.links!=='object'||Object.values(site.links).some(l=>!l||!integer(l.value))))return false;
   }
  }
- if(v.trek!==undefined){const a=v.trek;
+ for(const a of [v.trek,v.duo?.other?.trek])if(a!==undefined){
   if(!a||typeof a!=='object'||Array.isArray(a))return false;
+  // Early paired snapshots left the inactive traveller's trek empty until the first swap.
+  if(a===v.duo?.other?.trek&&!Object.keys(a).length)continue;
   if(![a.tired,a.wound,a.steps,a.points,a.finds].every(nonnegative)||a.tired>30||a.wound>3||
      !Array.isArray(a.skills)||a.skills.length!==3||!a.skills.every(k=>[0,1,2].includes(k))||
      ![a.hidden,a.marked].every(q=>Array.isArray(q)&&q.every(k=>integer(k)&&k>=0&&k<N))||
-   (a.encounter&&(!Object.hasOwn(encounters,a.encounter.kind)||(a.encounter.fight&&!validCombatState(a.encounter.fight))||('fight' in a.encounter&&a.encounter.kind!=='ambush'))))return false;
+   (a.encounter&&(!nonnegative(a.encounter.p)||a.encounter.p>=N||!Object.hasOwn(encounters,a.encounter.kind)||(a.encounter.fight&&!validCombatState(a.encounter.fight))||('fight' in a.encounter&&a.encounter.kind!=='ambush'))))return false;
   if(a.camp?.resources&&(typeof a.camp.resources!=='object'||Array.isArray(a.camp.resources)||!Object.values(a.camp.resources).every(nonnegative)))return false;
  }
  if(v.hero&&(!Array.isArray(v.hero.expertise)||v.hero.expertise.length>3||!v.hero.expertise.every(k=>integer(k)&&k>=0&&k<12)))return false;
@@ -6673,9 +6797,13 @@ function fresh(seed){
  create(seed);s.extra=extra;upgrade();settle();equip();cast();full=false;render()
 }
 function restart(){
- const n=Number($('seed').value)
- if(!Number.isInteger(n)||n<0||n>4294967295)return alert('Номер мира от 0 до 4294967295')
- if(!confirm('Заменить текущий поход? Сохранить его отдельно можно кнопкой «Скачать поход».'))return
+ const n=$('seed').valueAsNumber
+ if(!Number.isInteger(n)||n<0||n>4294967295){$('seed-error').textContent='Введите целое число от 0 до 4294967295.';$('seed').focus();return}
+ box('Новый мир №'+n,'<section><p>Начать сначала с выбранными правилами? Текущий автослот будет заменён.</p>'+
+  btn('Скачать текущий поход',"download('Ogni-'+s.seed+'.json',s)")+btn('Начать заново','beginSeed('+n+')',true,true)+btn('Отмена','settings()')+'</section>')
+}
+function beginSeed(n){
+ if(!Number.isInteger(n)||n<0||n>4294967295)return;
  modal.close();fresh(n);creator()
 }
 function waitDay(work=false){halt();if(s.finished)return;if(s.trek.encounter?.fight&&!s.duo){gameToast('Нельзя пропустить бой.','warn');return}if(!work)return camp();if(s.duo){s.duo.worked??=[0,0];s.duo.worked[s.duo.turn]=s.day;return pass()};tick(128-s.time);render()}
@@ -7594,7 +7722,7 @@ function restoreBackup(){
  else{settings();if(!s.hero.ready)creator()}
 }
 function settings(){
- box('Мир №'+s.seed,oddsPanel()+motionSettings()+'<section><h3>Карта</h3>'+btn('Отметки осмотра · '+(showSurveyMarks?'вкл.':'выкл.'),'toggleSurveyMarks()')+btn('Координаты клеток · '+(showCellCoordinates?'вкл.':'выкл.'),'toggleCellCoordinates()')+btn('Размер карты · '+(compactMap?'компактный':'по экрану'),'toggleCompactMap()')+btn(document.fullscreenElement?'Выйти из полного экрана':'На весь экран','toggleGameFullscreen()')+'</section>'+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Контрольная точка','saveLibrary()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section>Вероятность ярмарки на рассвете <output id="prob">'+s.chance+'%</output><input type="range" value="'+s.chance+'" oninput="s.chance=+this.value;document.getElementById(\'prob\').textContent=this.value+\'%\';save()"></section><section>Номер нового мира<input id="seed" type="number" value="'+Math.floor(Math.random()*1e8)+'">'+btn('Начать новый поход','restart()')+'</section>')
+ box('Мир №'+s.seed,oddsPanel()+motionSettings()+'<section><h3>Карта</h3>'+btn('Отметки осмотра · '+(showSurveyMarks?'вкл.':'выкл.'),'toggleSurveyMarks()')+btn('Координаты клеток · '+(showCellCoordinates?'вкл.':'выкл.'),'toggleCellCoordinates()')+btn('Размер карты · '+(compactMap?'компактный':'по экрану'),'toggleCompactMap()')+btn(document.fullscreenElement?'Выйти из полного экрана':'На весь экран','toggleGameFullscreen()')+'</section>'+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Контрольная точка','saveLibrary()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section><label for="seed">Номер нового мира</label><input id="seed" min="0" max="4294967295" type="number" value="'+Math.floor(Math.random()*1e8)+'"><p id="seed-error" role="status"></p>'+btn('Начать новый поход','restart()')+'</section>')
 }
 function loadFile(kind){$('load').dataset.kind=kind;$('load').click()}
 $('load').onchange=async function(){
@@ -7660,7 +7788,7 @@ function titleHide(reason='resume'){
 function titleContinue(){if(s.hero?.ready)titleHide();else storyBegin()}
 function newJourneyMenu(){
  box('Начать новый поход','<div class="chronicle-book"><section>'+btn('Один герой','titleNewGame()')+modeButtons()+
-  '<p>Здесь можно начать сначала или выбрать поход вдвоём.</p></section></div>');
+  '<p>Правила · '+esc(journeyRules().name)+'</p>'+btn('Сложность и встречи',"challengePanel('journey')")+'</section></div>');
 }
 function newJourneyConfirm(mode){
  const solo=mode==='solo';

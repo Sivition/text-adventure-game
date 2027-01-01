@@ -18,7 +18,8 @@ chrome.stderr.on('data',async function listener(chunk){
   const runtimeErrors=[],externalRequests=[];
   const ux=process.argv.includes('--ux');
   const content=process.argv.includes('--content');
-  const relief=ux||content||process.argv.includes('--relief');
+  const systems=process.argv.includes('--systems');
+  const relief=ux||content||systems||process.argv.includes('--relief');
   ws.onmessage=e=>{
    const r=JSON.parse(e.data);
    if(r.method==='Network.requestWillBeSent'&&/^https?:/.test(r.params.request.url))externalRequests.push(r.params.request.url);
@@ -45,8 +46,8 @@ chrome.stderr.on('data',async function listener(chunk){
    ws.close();
    return;
   }
-  if(ux){
-   await require('./ux.cjs')({call,run});
+  if(ux||systems){
+   await require(systems?'./systems.cjs':'./ux.cjs')({call,run});
    assert.deepEqual(runtimeErrors,[]);
    assert.deepEqual(externalRequests,[]);
    ws.close();
