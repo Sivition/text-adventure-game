@@ -24,7 +24,10 @@ function validateLibrary(lib,jobs){
   ensure(Array.isArray(lib[key])&&lib[key].length,'base/'+key+'.json','нужен непустой массив');
  }
  const plot=lib.campaign;
- shape(plot,'campaign',['solo','duo','council','allies']);
+ shape(plot,'campaign',['solo','duo','council','allies','camp']);
+ const campLines=['call','guest','beacon','trade','founders','home'];
+ shape(plot.camp,'campaign.camp',campLines);
+ for(const k of campLines)words(plot.camp[k],'campaign.camp.'+k,270);
  for(const [key,count] of Object.entries({solo:4,duo:4,council:3,allies:2})){
   const rows=plot[key],base='campaign.'+key;
   ensure(Array.isArray(rows)&&rows.length===count,base,'нужно записей — '+count);

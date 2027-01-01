@@ -28,6 +28,7 @@ module.exports=async({call,run})=>{
  const start="modal.close();fresh(42086);s.hero.ready=true;s.hero.name='Мирон';titleShow();titleContinue();modal.close();full=false;render();window.scrollTo(0,0)";
  if(process.argv.includes('--conversations'))return require('./conversations.cjs')({call,run,click,check,view,shot,start,frame});
  if(process.argv.includes('--campaign'))return require('./campaign.cjs')({call,run,click,check,view,shot,start,frame});
+ if(process.argv.includes('--waystation'))return require('./waystation.cjs')({call,run,click,check,view,shot,start,frame});
  // A fresh file:// profile, no injected game state, travel helpers or manual save.
  const waitFor=async expression=>{
   for(let i=0;i<120;i++){
@@ -320,4 +321,5 @@ module.exports=async({call,run})=>{
  await require('./romance.cjs')({call,run,click,check,view,shot,start,frame});
  await require('./conversations.cjs')({call,run,click,check,view,shot,start,frame});
  await require('./campaign.cjs')({call,run,click,check,view,shot,start,frame});
+ await require('./waystation.cjs')({call,run,click,check,view,shot,start,frame});
 };

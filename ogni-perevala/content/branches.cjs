@@ -2,7 +2,7 @@
 const {shape,own,number,words,ensure,unique,code}=require('./fields.cjs');
 // Author-facing branches are ordered. A link can only point to an earlier available topic.
 function topicChecks(jobs,texts,names,weights,tools){
- const topics=new Map(),titles=new Set(),quests=new Set();
+ const topics=new Map(),titles=new Set(),quests=new Map();
  const line=(text,w,max,template=false)=>{
   words(text,w,max);
   const rest=template?text.replace(/\{(город|герой)\}/g,''):text;
@@ -37,13 +37,25 @@ function topicChecks(jobs,texts,names,weights,tools){
    topics.set(row.id,row);
   },
   quests(row,w){
-   common(row,w,['offer','item','qty','pay','paid','gift'],['after','pick']);
-   unique(quests,row.id,w+'.id');
+   common(row,w,['offer','pay','paid','gift',...(own(row,'goal')?['goal']:['item','qty'])],['after','pick','afterQuest','outcome']);
+   ensure(!quests.has(row.id),w+'.id','повтор поручения');
+   if(own(row,'afterQuest')){
+    const q=quests.get(row.afterQuest);
+    ensure(q&&q.job===row.job,w+'.afterQuest','сначала опишите предыдущую просьбу для той же профессии');
+    ensure(!own(row,'after'),w+'.after','выберите зависимость от ответа либо от поручения');
+    if(own(row,'outcome'))ensure(['paid','gift'].includes(row.outcome),w+'.outcome','нужно paid или gift');
+   }else ensure(!own(row,'outcome'),w+'.outcome','нужна зависимость afterQuest');
+   quests.set(row.id,row);
    for(const k of ['offer','paid','gift'])line(row[k],w+'.'+k,220);
    unique(texts,row.offer,w+'.offer');
    ensure(row.paid!==row.gift,w+'.gift','опишите исход без оплаты');
+   number(row.pay,w+'.pay',1,20);
+   if(own(row,'goal')){
+    ensure(['hearth','village','watch','magic','bridge','towns'].includes(row.goal),w+'.goal','нужно hearth, village, watch, magic, bridge или towns');
+    return;
+   }
    ensure(typeof row.item==='string'&&own(names,row.item)&&!own(tools,row.item),w+'.item','нужен существующий материал рюкзака, кроме снаряжения');
-   number(row.qty,w+'.qty',1,5);number(row.pay,w+'.pay',1,20);
+   number(row.qty,w+'.qty',1,5);
    ensure(weights[row.item]*row.qty<=18,w+'.qty','груз превышает 18 кг');
   }
  };
