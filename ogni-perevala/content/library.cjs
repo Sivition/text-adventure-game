@@ -2,7 +2,7 @@
 // Editable sources. Only whitelisted data may cross a marker into the offline HTML.
 const path=require('node:path');
 const {shape,own,number,words,ensure,load,unique,code}=require('./fields.cjs');
-const files=['orders','tales','archives','dialogues','lessons','topics','quests','scenes'];
+const files=['orders','tales','archives','dialogues','lessons','topics','quests','scenes','campaign'];
 const spells=['lantern','spark','stitch','dew','hush','wind'];
 const originalOrders='healer wagon boats bell winter_store mine_ledger river_signal watch_repair ferry_register mine_lamps river_pilings watch_beacon'.split(' ');
 const originalTales='scales bell shoe map bitter chair bench helmet grain tree stone knock bees letter well'.split(' ');
@@ -20,8 +20,20 @@ function fillLibrary(html,library){
 }
 function validateLibrary(lib,jobs){
  shape(lib,'base',files);
- for(const key of files.filter(k=>k!=='scenes')){
+ for(const key of files.filter(k=>!['scenes','campaign'].includes(k))){
   ensure(Array.isArray(lib[key])&&lib[key].length,'base/'+key+'.json','нужен непустой массив');
+ }
+ const plot=lib.campaign;
+ shape(plot,'campaign',['solo','duo','council','allies']);
+ for(const [key,count] of Object.entries({solo:4,duo:4,council:3,allies:2})){
+  const rows=plot[key],base='campaign.'+key;
+  ensure(Array.isArray(rows)&&rows.length===count,base,'нужно записей — '+count);
+  rows.forEach((v,i)=>{
+   const p=base+'['+i+']';
+   if(count<4)return words(v,p,260);
+   shape(v,p,i===3?['hook','hint']:['hook','hint','second','firstResult','secondResult']);
+   for(const k of Object.keys(v))words(v[k],p+'.'+k,k==='second'?52:260);
+  });
  }
  // IDs referenced from old saves must still identify the same person or town.
  for(const [j,id] of originalTales.entries())ensure(lib.tales.some(x=>x?.id===id&&x.job===j),'tales.'+id,'сохраните исходный ID и профессию '+j);

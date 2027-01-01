@@ -868,3 +868,22 @@ body #panel:has(.lore-book){width:min(840px,calc(100vw - 24px))!important}
 #panel .topic-grid [data-favor]{background:linear-gradient(140deg,#194b4f,#153342);border-color:#67b9ab}
 #panel .assignment-book .chronicle-entry{display:grid;gap:5px}
 #panel .assignment-book .chronicle-entry p{margin:0}
+/* Expedition journal, day one and route card */
+#mission .quest-track{display:flex;align-items:center;gap:12px;width:100%;margin:0;text-align:left;background:linear-gradient(112deg,#583321,#35242d 65%,#28202e);border-color:#b58149;padding:9px 12px;line-height:1.28}
+.quest-track .seal{width:34px;height:34px;color:#ffdd91;flex:none}
+.quest-track span{display:grid;gap:2px;color:#ffefcf;font:600 14px/1.26 var(--read,system-ui)}
+.quest-track small{color:#ffd27c;font:inherit;font-size:13px}
+.quest-track strong{font-size:16px}
+#panel .quest-book{display:grid;grid-template-columns:1fr;gap:10px}
+#panel .quest-book nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+#panel .quest-book nav button{min-width:0;min-height:44px;width:100%;font:600 15px/1.2 Calibri,system-ui;padding:7px 2px}
+#panel .quest-book nav button[aria-pressed=true]{color:#2e160c;background:linear-gradient(#ffe49b,#e5af62);text-shadow:none;border-color:#fff0c1}
+#panel .quest-pages{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#panel .quest-pages section{margin:0;padding:14px;min-width:0}
+#panel .quest-pages ol{padding:0;margin:6px 0;list-style-type:none}
+#panel .quest-pages li{margin-top:8px;padding:8px 0;border-top:1px solid #796042}
+#panel :is(.quest-book,.story-pick,.story-after,.story-rumor) p{font:400 16px/1.42 Calibri,system-ui;color:#fff4e3;margin:8px 0}
+#panel :is(.quest-book,.story-pick,.story-after) small{display:block;color:#ffdc94;font:500 14px/1.35 Calibri,system-ui;margin:5px 0}
+#panel .story-pick button{display:block;width:100%;margin:6px 0;min-height:46px;font:600 16px/1.36 Calibri,system-ui}
+#panel .story-rumor{padding:8px;color:#ffe1a0;font-size:15px}
+@media(min-width:730px){#panel .quest-pages[data-page=main]{grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);align-items:start}}

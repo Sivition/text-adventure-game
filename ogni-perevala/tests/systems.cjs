@@ -27,6 +27,7 @@ module.exports=async({call,run})=>{
  const check=async (label,fn)=>{const result=await run('('+fn.toString()+')()');for(const [k,v] of Object.entries(result))assert.equal(v,true,label+' '+k+' '+JSON.stringify(result));console.log(label,'OK',Object.keys(result).length)};
  const start="modal.close();fresh(42086);s.hero.ready=true;s.hero.name='Мирон';titleShow();titleContinue();modal.close();full=false;render();window.scrollTo(0,0)";
  if(process.argv.includes('--conversations'))return require('./conversations.cjs')({call,run,click,check,view,shot,start,frame});
+ if(process.argv.includes('--campaign'))return require('./campaign.cjs')({call,run,click,check,view,shot,start,frame});
  // A fresh file:// profile, no injected game state, travel helpers or manual save.
  const waitFor=async expression=>{
   for(let i=0;i<120;i++){
@@ -318,4 +319,5 @@ module.exports=async({call,run})=>{
  await require('./portraits.cjs')({call,run,click,check,view,shot,start,frame});
  await require('./romance.cjs')({call,run,click,check,view,shot,start,frame});
  await require('./conversations.cjs')({call,run,click,check,view,shot,start,frame});
+ await require('./campaign.cjs')({call,run,click,check,view,shot,start,frame});
 };
