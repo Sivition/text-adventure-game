@@ -47,6 +47,7 @@ module.exports=async({call,run})=>{
    if(document.documentElement.scrollWidth>innerWidth)errors.push('horizontal overflow');
    for(const k of ['#map','#field-guide-action','.deck-open','#turn-main','#stats button','.fantasy-header .buttons>button[onclick="inventory()"]']){
     const el=document.querySelector(k),r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+    if(['#field-guide-action','.deck-open','#turn-main'].includes(k)&&(r.width<44||r.height<44))errors.push(k+' below 44');
     if(r.top<0||r.bottom>innerHeight+1||r.left<0||r.right>innerWidth||r.height<(k==='#map'?118:30)||!el.contains(document.elementFromPoint(x,y)))errors.push(k+' '+[r.left,r.top,r.width,r.height]);
    }
    return errors;
@@ -71,6 +72,10 @@ module.exports=async({call,run})=>{
     await run(panel+'();0');
     await frame();
     await checkPanel(panel);
+    if(panel==='fieldDeck'){
+     const cards=await run("[...modal.querySelectorAll('.action-tile')].map(n=>{const r=n.getBoundingClientRect();return [r.height>=44,r.top>=0,r.bottom<=innerHeight+1,!!n.querySelector('use')?.getBBox().width,n.scrollWidth<=n.clientWidth+1]})");
+     assert(cards.length>=6&&cards.flat().every(Boolean),'Action layout '+width+' '+JSON.stringify(cards));
+    }
     if(w===568||w===320)await shot(panel+w);
    }
    await run('modal.close();0');
@@ -79,6 +84,11 @@ module.exports=async({call,run})=>{
  }
  console.log('Road and dialogs OK');
  await viewport(390,844,2,true);
+ const goldBefore=await run("s.trek.encounter={p:s.p,kind:'cart'};render();s.gold");
+ await press('#field-guide-action');
+ await checkPanel('road decision');
+ await press('#panel .road-choice .hot');
+ assert(await run("!s.trek.encounter&&!modal.open&&s.gold==="+(goldBefore+4)));
  await press('.deck-open');
  await checkPanel('touch actions');
  await press('#panel header button');
