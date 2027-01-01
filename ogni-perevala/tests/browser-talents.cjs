@@ -357,6 +357,37 @@ chrome.stderr.on('data',async function listener(chunk){
   })()`);
   assert(combat.kinds==='bandit,wolf,boar,marsh'&&combat.started&&combat.won&&combat.once&&combat.turn,'combat '+JSON.stringify(combat));
   console.log('browser combat OK',JSON.stringify(combat));
+  const duel=await run(`(async()=>{
+   fresh(42101);s.hero.ready=true;titleContinue();modal.close();
+   const modes=[];
+   for(const tile of [0,8,9,18]){
+    s.tile[s.p]=tile;s.trek.encounter={kind:'ambush',p:s.p};combatStart();
+    const f=combatRecord(),before=JSON.stringify(s);
+    const canvas=document.querySelector('#duel-scene canvas');
+    const ink=()=>canvas.getContext('2d').getImageData(730,200,600,400).data.some(v=>v>0);
+    const drawn=ink();paintDuel('quick','enemy',.5,true);
+    $('duel-toggle').click();const hidden=$('duel-scene').hidden;
+    $('duel-toggle').click();
+    modes.push(drawn&&hidden&&!$('duel-scene').hidden&&ink()&&before===JSON.stringify(s));
+   }
+   motionMode='smooth';syncMotionPreference();
+   const f=combatRecord(),round=f.round;
+   const quick=()=>document.querySelector('[data-combat-command=quick]');
+   quick().click();quick().click();
+   const step=f.round===round+1&&!!combatPresentation;
+   const saved=JSON.parse(localStorage.getItem(storage));
+   const committed=saved?.trek?.encounter?.fight?.round===f.round;
+   await new Promise(resolve=>setTimeout(resolve,750));
+   const finished=f.round===round+1&&$('combat-receipt').dataset.phase==='result';
+   finishCombatPresentation();motionMode='reduced';syncMotionPreference();quick().click();
+   const reduced=!duelFrame&&$('combat-receipt').dataset.phase==='result';
+   finishCombatPresentation();combatRecord().hp=1;quick().click();
+   const cleared=!$('duel-scene')&&!$('duel-toggle');
+   finishCombatPresentation();motionMode='smooth';syncMotionPreference();
+   return {drawn:modes.every(Boolean),step,committed,finished,reduced,cleared};
+  })()`);
+  for(const [key,value] of Object.entries(duel))assert(value,'duel '+key);
+  console.log('browser duel OK',JSON.stringify(duel));
   const settlement=await run(`(()=>{
    fresh(42102);s.hero.ready=true;s.local=null;const home=s.p,k=survival();
    campSites()[home]={buildings:{hearth:true,shelter:true,storage:true,bench:true},foundedDay:s.day};
