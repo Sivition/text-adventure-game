@@ -23,6 +23,8 @@ for(let p=0;p<N;p++)s.trek.memory[p]=[p%7,[0,8,10,20,21,32,14][(p*3)%7]];
 check(false);
 ox=7;oy=9;nx=15;ny=12;cameraShiftX=-14.55;cameraShiftY=9.91;
 check(false);
+const edge=at(ox-1,oy),[bx,by]=hexXY(edge);
+assert.equal(hexPick(bx+16+cameraShiftX,by+16+cameraShiftY,false),edge,'odd row at the left of the board');
 cameraShiftX=0;cameraShiftY=0;
 check(true);
 townLeft=2.5;townTop=6.5;check(true);

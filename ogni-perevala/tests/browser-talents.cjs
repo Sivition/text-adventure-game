@@ -15,9 +15,11 @@ chrome.stderr.on('data',async function listener(chunk){
  try{
   const [page]=await (await fetch(match[1].replace('ws:','http:')+'/json/list')).json();
   const ws=new WebSocket(page.webSocketDebuggerUrl),pending=new Map();let id=0;
-  const runtimeErrors=[];
+  const runtimeErrors=[],externalRequests=[];
+  const relief=process.argv.includes('--relief');
   ws.onmessage=e=>{
    const r=JSON.parse(e.data);
+   if(r.method==='Network.requestWillBeSent'&&/^https?:/.test(r.params.request.url))externalRequests.push(r.params.request.url);
    if(r.method==='Runtime.exceptionThrown'){
     const error=r.params.exceptionDetails;
     runtimeErrors.push(error.exception?.description||error.text);
@@ -28,6 +30,10 @@ chrome.stderr.on('data',async function listener(chunk){
   const call=(method,params={})=>new Promise(resolve=>{pending.set(++id,resolve);ws.send(JSON.stringify({id,method,params}))});
   const run=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.result.exceptionDetails)throw Error(r.result.exceptionDetails.exception?.description||r.result.exceptionDetails.text);return r.result.result.value};
   await call('Runtime.enable');
+  if(relief){
+   await call('Network.enable');
+   await call('Network.setBlockedURLs',{urls:['http://*','https://*']});
+  }
   await call('Page.navigate',{url:pathToFileURL(path.resolve(__dirname,'../index.html')).href});
   for(let i=0;i<80;i++){if(await run('typeof fresh')==='function')break;await new Promise(r=>setTimeout(r,50))}
   const worlds=await run(`[1,42,424242,99999999,42].map(seed=>{
@@ -696,6 +702,11 @@ chrome.stderr.on('data',async function listener(chunk){
   for(let i=0;i<80;i++){if(await run('typeof titleContinue')==='function')break;await new Promise(r=>setTimeout(r,50))}
   assert.deepEqual(await run('[s.day,s.seed,s.time,s.r,s.npcs.map(({p,goal,load,done})=>[p,goal,load,done])]'),[month.day,month.seed,month.time,month.r,month.npcs]);
   console.log('browser 30-day simulation OK',afterPanels,afterDays);
+  if(relief){
+   await require('./relief.cjs')({call,run});
+   assert.deepEqual(externalRequests,[],'Standalone HTML tried to fetch a remote resource');
+   console.log('Offline HTML OK, no HTTP(S) requests');
+  }
   assert.deepEqual(runtimeErrors,[],'Uncaught browser errors during the expedition scenarios');
   ws.close();
  }catch(error){console.error(error);process.exitCode=1}finally{chrome.kill()}

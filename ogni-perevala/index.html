@@ -1484,6 +1484,22 @@ body #panel,#panel:has(.hero-sheet,.assignment-book,.chronicle-book,.party-book,
 main .frame canvas{image-rendering:auto!important}
 main .grid #duel-toggle{position:absolute;inset:auto 10px 10px auto;z-index:4;font-size:13px!important;min-height:32px;padding:4px 11px}
 main aside:has(.combat-panel) #mission{order:-1}
+main .grid:has(.combat-panel) :is(.deck-open,#pace,#hint:empty){display:none!important}
+main .grid:has(.combat-panel) .expedition-dock{align-self:start}
+@media(min-width:350px) and (max-width:680px){
+ main .grid>article>#vitals .vital-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px}
+ main .grid #vitals .vital-label{display:grid;gap:0;line-height:1.04}
+ main .grid>article>#vitals .vital-status:has(.good){display:none}
+ main .grid>article>#vitals{padding:5px!important}
+ main .grid #stats{gap:4px 8px;padding:4px 6px!important}
+ main .grid #pace{padding:0!important}
+ main .grid .expedition-dock{margin:0!important;padding:6px!important;display:grid!important;grid-template-columns:1fr 1fr;gap:5px}
+ main .grid .expedition-dock #field-guide{display:contents!important}
+ main .grid #field-guide-icon,main .grid #field-guide-text{display:none!important}
+ main .grid #field-guide-copy{grid-column:1/-1}
+ main .grid .expedition-dock button{margin:0!important;min-height:42px;width:100%;padding:5px!important}
+ main .grid:has(.combat-panel)>article>.expedition-dock{display:none!important}
+}
 @media(max-width:1050px){
  main .grid:has(.combat-panel)>article>:is(.expedition-dock,#pace,#step-pad,#vitals,.travel-toolbar,#hint,.map-legend){display:none!important}
  main .grid:has(.combat-panel)>article>.frame{max-height:34dvh!important;max-width:min(100%,58dvh)!important;overflow:hidden}
@@ -1865,15 +1881,16 @@ function hexEdge(x,y,z,active=false,adj=false){
  hexShape(x,y,z,active?.93:1);ctx.strokeStyle=active?'#fff199':adj?'#ffedacc2':'#13242491';ctx.lineWidth=active?2.3:adj?1.45:.9;ctx.stroke();
 }
 function hexPick(x,y,local){
+ // Include the same two overdraw rows and columns as draw() during a pan.
+ const z=local?40:32,w=local?13:W;
  x-=cameraShiftX;y-=cameraShiftY;
- const z=local?40:32,w=local?13:W,c=local?13:nx,n=local?11:ny;
  const left=local?townLeft:ox,top=local?townTop:oy;
  const row=(y/z-hexTop-.5)/hexPitch+top;
  let fogCell=-1;
  // Test front to back so a raised cell wins on a shared edge.
  for(let r=Math.min((local?11:H)-1,Math.ceil(row)+1);r>=Math.max(0,Math.floor(row)-1);r--){
   const u=x/z+left-.5*(r&1),i=Math.floor(u);
-  if(i<0||i>=w||!local&&(i<ox||i>=ox+c||r<oy||r>=oy+n))continue;
+  if(i<0||i>=w||!local&&(i<ox-2||i>=ox+nx+2||r<oy-2||r>=oy+ny+2))continue;
   const p=r*w+i;
   if(Math.abs(u-i-.5)+Math.abs((row-r)*hexPitch+groundLift(p,local))/hexRadius>1+1e-8)continue;
   if(local||known(p))return p;
@@ -3298,7 +3315,7 @@ function risk(){return inside()?0:Math.max(0,(phase()===3?6:0)+(s.trek.tired>=20
 function travelBar(){
  const t=s.trek
  $('pace').innerHTML=btn('Отряд и навыки'+(t.points?' · '+t.points+' очк.' :''),'party()',true,true)+btn('Разведать · '+fmt(bill('scan').q)+' ОХ','scan()',!inside()&&!s.finished)+
- ' · Шаг '+(inside()?'бесплатно':fmt(bill('walk').q))+' · Дело '+fmt(bill().q)+' ОХ · '+mass()+'/'+capacity()+' кг · Усталость '+t.tired+' · Раны '+t.wound
+ ' Шаг '+(inside()?'1 сила':fmt(bill('walk').q)+' ОХ')+' · Дело '+fmt(bill().q)+' ОХ · '+mass()+'/'+capacity()+' кг · Усталость '+t.tired+' · Раны '+t.wound
 }
 function party(){
  if(combatWorldLocked())return
@@ -5852,7 +5869,7 @@ function draw(){
  if(!s?.trek)return
  board.className=inside()?'local':''
  if(inside()){stopCameraPan();cameraOriginReady=false;$('zoom').textContent='Выйти';return paintTown()}
- nx=full?W:innerWidth<700?9:15;ny=full?H:innerWidth<700?11:12
+ nx=full?W:innerWidth<700?9:15;ny=full?H:innerWidth<700?9:12
  const nextOx=Math.max(0,Math.min(W-nx,X(s.p)-Math.floor(nx/2))),nextOy=Math.max(0,Math.min(H-ny,Y(s.p)-Math.floor(ny/2)));
  const resized=cameraViewCols!==nx||cameraViewRows!==ny,deltaX=nextOx-ox,deltaY=nextOy-oy;
  if(resized){stopCameraPan();cameraOriginReady=false}
@@ -5934,7 +5951,7 @@ function march(p,visit=false){
 function cell(ev){
  const r=board.getBoundingClientRect(),scale=Math.min(r.width/mapWidth,r.height/mapHeight)
  const x=(ev.clientX-r.left-r.width/2)/scale+mapWidth/2,y=(ev.clientY-r.top-r.height/2)/scale+mapHeight/2
- return hexPick(x,y,inside())
+ return x<0||y<0||x>mapWidth||y>mapHeight?-1:hexPick(x,y,inside())
 }
 board.onclick=e=>{if(inside()){const p=cell(e);if(p>=0)walkTown(p,true);return}
  const t=cell(e);if(t<0||t>=N)return;if(t===s.p)return environment();if(s.tile[t]===21){$('hint').textContent='Мост разрушен. Подойдите к берегу и восстановите его.'}else march(t,s.tile[t]===15)}
@@ -6897,7 +6914,13 @@ function updateFieldGuide(){
  if(!title||!s||!s.hero)return;
  const objs=objectAt(),town=current();
  const show=(icon,name,description,label,run,enabled=true,reason='')=>{mark.textContent=icon;title.textContent=name;info.textContent=enabled?description:description+' · '+reason;action.textContent=label;action.onclick=run;action.disabled=!enabled;action.title=enabled?'':reason};
- if(innContext()){
+ if(combatRecord()){
+  const f=combatRecord();
+  show('⚔',combatProfiles[f.enemy].name,f.status==='down'?'Вы повержены. Отползите к дороге.':'Сначала сравните намерение врага и цену приёма.','К приёмам',()=>{
+   const card=document.querySelector('[data-combat-command]:enabled')||$('turn-main');
+   card.focus();card.scrollIntoView({block:'nearest'});
+  });
+ }else if(innContext()){
   show('⌂',innContext().name,'Трактирщик принимает путников, предлагает ночлег и работу.','Войти и поговорить',()=>innVisit());
  }else if(inside()){
   const room=town&&rooms(town).find(r=>r.loc===s.local);
@@ -6911,7 +6934,7 @@ function updateFieldGuide(){
  }else if(isWatchtower())show('⚑','Дозорная башня','Подъём открывает разведку окрестностей. Цена указана в карточке башни.','Подняться',()=>towerClimb());
  else if(town)show('⌂',town.name+' · '+town.type,'Вы у входа. Войти, чтобы увидеть улицы, жителей и здания.','Войти в поселение',()=>enter());
  else if(campSite()?.hall&&!s.finished)show('♨','Моя стоянка · совет','Здесь живут спутники, выполняют работу и просят о помощи.','Открыть совет',()=>council());
- else if(objs.length)show('◇','Рядом · '+objs[0].name,'В окружении '+objs.length+' объект(ов). Осмотр покажет содержимое клетки.','Осмотреть клетку',()=>environment());
+ else if(objs.length)show('◇','Рядом · '+objs[0].name,objs.length===1?'Осмотрите находку, чтобы узнать, что внутри.':'Осмотрите объекты и выберите, что взять.','Осмотреть клетку',()=>environment());
  else show('⌖','Путешествие','Красная шапка — ваш герой. Выберите соседнюю открытую клетку; дальняя цель отмечает направление.','Осмотреть клетку',()=>environment());
 }
 function updatePartySummary(){
