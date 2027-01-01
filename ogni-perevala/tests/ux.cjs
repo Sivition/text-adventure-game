@@ -213,7 +213,11 @@ module.exports=async({call,run})=>{
   assert.deepEqual(await run('[s.time,s.p,s.duo.other.p]'),[before[0]+32,firstStep,secondStep]);
   await press('#take-turn');
   assert(await run('left()===32&&!modal.open'));
-  await run("s.duo.spent=5;render();writeCheckpoint();window.confirm=()=>true;loadCheckpoint();0");
+  await run("s.duo.spent=5;render();writeCheckpoint();0");
+  if(await run("$('choice-sheet').open"))await reveal('#choice-accept');
+  await reveal('#panel [onclick="loadCheckpoint()"]');
+  assert(await run("$('choice-sheet').open&&document.activeElement===$('choice-cancel')"));
+  await reveal('#choice-accept');
   await covered(0,names[0]);
   assert(await run("left()===27&&modal.textContent.includes(fmt(27))"));
   await press('#take-turn');

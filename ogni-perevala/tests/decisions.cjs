@@ -1,0 +1,94 @@
+// Called from --systems using the same offline page and the same click targets as a player.
+const assert=require('node:assert/strict');
+module.exports=async({call,run,click,check,view,shot,start,frame})=>{
+ const key=async (key,code=key)=>{
+  for(const type of ['keyDown','keyUp'])await call('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode:key==='Escape'?27:39});
+  await frame();
+ };
+ await view(320,568);
+ await run(start+";s.hero.name='Мирон Светоч Семи Перевалов';s.trek.magic={mana:4,known:{spark:1}};render();flushSave();saveLibrary();0");
+ await click('[onclick="writeCheckpoint()"]');
+ const previous=await run("JSON.stringify(readCheckpoint())");
+ await run("s.gold+=6;render();flushSave();saveLibrary();0");
+ await click('[onclick="writeCheckpoint()"]');
+ assert(await run("$('choice-sheet').open&&document.activeElement===$('choice-cancel')"));
+ await shot('replace');
+ await key('Escape');
+ assert.equal(await run("JSON.stringify(readCheckpoint())"),previous);
+ assert(await run("modal.open&&!$('choice-sheet').open&&document.activeElement.matches('button[onclick=\"writeCheckpoint()\"]')"));
+ await click('#panel [onclick="loadCheckpoint()"]');
+ await shot('load');
+ const same=await run('JSON.stringify(s)');
+ await click('#choice-cancel');
+ assert.equal(await run('JSON.stringify(s)'),same);
+ await click('#panel [onclick="loadCheckpoint()"]');
+ await click('#choice-accept');
+ assert(await run("s.gold===8&&s.trek.magic.known.spark===1&&!modal.open&&!$('choice-sheet').open"));
+ await view(568,320);
+ await run("s.gold=25;flushSave();s.gold=9;flushSave();saveLibrary();0");
+ await click('#panel [onclick="restoreBackup()"]');
+ await shot('backup');
+ await click('#choice-accept');
+ assert(await run("s.gold===25&&JSON.parse(localStorage.getItem(storage)).gold===25&&JSON.parse(localStorage.getItem(backupStorage)).gold===25&&!modal.open"));
+ await run("saveLibrary();0");
+ await click('#panel [onclick="writeCheckpoint()"]');
+ await click('#choice-accept');
+ assert(await run("readCheckpoint().gold===25&&!!modal.querySelector('.save-receipt')"));
+ await run("modal.close();returnToTitle();0");
+ await click('#title-actions [onclick="newJourneyMenu()"]');await click('#panel [onclick="titleNewGame()"]');
+ await click('#panel [onclick="startSoloJourney()"]');
+ assert(await run("!s.hero.ready&&!flushSave()&&JSON.parse(localStorage.getItem(storage)).gold===25"));
+ await click('#title-actions [onclick="titleShow()"]');
+ await click('#title-actions [onclick="titleContinue()"]');
+ assert(await run("s.hero.ready&&s.gold===25&&s.trek.magic.mana===4"));
+ await check('Import limits and retained saves',()=>{
+  const rows=Array.from({length:101},(_,i)=>({id:'parcel_'+i,city:0,item:0,qty:1,pay:3,title:'Груз '+i,intro:'Принесите полено',result:'Готово'}));
+  let batch=false;try{validatePack(rows)}catch{batch=true}
+  const big=validSaveForLoad({...s,extra:rows});
+  const bad=!validSaveForLoad({...s,extra:[...rows,rows[0]]});
+  const malformed=!validSaveForLoad({...s,extra:[null]});
+  return {batch,big,bad,malformed};
+ });
+ await view(390,844);
+ await run("s.gold=25;campSites()[s.p]={hall:true,upgrades:{stall:true},residents:2,report:{day:1},foodStock:5};charterVillage();0");
+ assert(await run("document.activeElement===$('choice-name')"));
+ await call('Input.insertText',{text:'   '});
+ assert(await run("$('choice-accept').disabled"));
+ await click('#choice-cancel');assert(await run("!campSite().charter&&s.gold===25"));
+ const time=await run("charterVillage();s.time");
+ await call('Input.insertText',{text:'Семь огней'});await shot('charter');
+ await click('#choice-accept');
+ assert.deepEqual(await run("[s.time,s.gold,campSite().charter.name,validSaveForLoad(s)]"),[time+4,13,'Семь огней',true]);
+ await run("modal.close();retire();0");
+ const p=await run("s.p");
+ await key('ArrowRight');await key('Escape');
+ assert.deepEqual(await run("[s.p,s.finished===true,$('choice-sheet').open]"),[p,false,false]);
+ await run('retire();0');await click('#choice-accept');
+ assert(await run("s.finished&&JSON.parse(localStorage.getItem(storage)).finished"));
+ await run(start+";s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===1).loc;arrive();0");
+ assert(await run("!!modal.querySelector('.service-offer button:disabled')&&modal.textContent.includes('Посетите три')"));
+ await shot('report');
+ await check('Building quotes and one-off effects',()=>{
+  const t=current(),here=s.p,go=id=>{s.local=rooms(t).find(r=>r.id===id).loc;return serviceOffer(t,rooms(t).find(r=>r.id===id))};
+  const gold=s.gold;
+  s.discovered=s.places.slice(0,3).map(x=>x.p);
+  const a=go(1),now=s.time;service();const report=s.time===now+a.q&&s.gold===gold+12&&!!go(1).reason;
+  const needs=go(2).reason.includes('руда');
+  s.bag=[1,1,0];const price=go(2).q;service();
+  const forge=s.bag.join('')==='000'&&s.gold===gold+21&&s.time===now+a.q+price;
+  const adjacent=near(s.p).find(p=>free(p)&&!s.sites[p]);s.tile[adjacent]=13;
+  const entry=go(3),before=s.time;service();
+  const mark=!inside()&&s.p===here&&s.navTarget===adjacent&&s.time===before+entry.q&&!anim&&!!go(3).reason;
+  delete s.used[entry.key];s.tile=s.tile.map(x=>x===13?0:x);
+  const absent=go(3).reason.includes('Нет доступных');
+  s.local=null;return {report,needs,forge,mark,absent};
+ });
+ for(const mode of ['coop','race']){
+  await run(start+";startPairDraft('"+mode+"');for(let i=0;i<2;i++){s.hero.ready=true;readyPair()}takeTurn();s.stage=3;s.p=quest()[0];s.duo.other.p=s.p;s.duo.proposal={by:1,fate:'home'};resolveGate('home');0");
+  assert(await run("$('choice-sheet').open&&!s.finished&&document.activeElement===$('choice-cancel')"));
+  await click('#choice-cancel');assert(await run("!s.finished"));
+  await run("resolveGate('home');0");await click('#choice-accept');
+  assert(await run("s.finished&&s.duo.fate==='home'&&modal.open&&validSaveForLoad(s)"));
+ }
+ console.log('In-game confirmations, keyboard, charter, both finales, cancel/reload OK');
+};

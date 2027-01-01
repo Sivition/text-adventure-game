@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),h=require('fs').readFileSync(process.
 const N=875,storage='primary',backupStorage='backup',db=new Map(),gameToast=()=>{}
 const encounters={ambush:['','']},villageNeeds=[]
 const localStorage={getItem:k=>db.get(k),setItem:(k,v)=>db.set(k,v)}
-let lastVerifiedJSON,lastSavedJSON,recoveryPending=false,saveTimer=null,saveWarningShown=false,s
+let soloDraftPrevious=null,lastVerifiedJSON,lastSavedJSON,recoveryPending=false,saveTimer=null,saveWarningShown=false,s
 const legacy={version:1,land:Array(N).fill(0),tile:Array(N).fill(0),cities:Array.from({length:4},(_,p)=>({p,stock:[1,2,3]})),npcs:Array.from({length:8},(_,p)=>({p,home:p%4,kind:0,goal:null,load:0,done:0})),p:12,bag:[1,0,0],extra:[],news:[],day:1,time:0,gold:8,chance:5,seed:42,stage:0,orders:0,rep:0}
 eval(h.slice(h.indexOf('// FIRESIDE BEGIN'),h.indexOf('// FIRESIDE END'))+
  h.slice(h.indexOf('// GRIMOIRE BEGIN'),h.indexOf('// GRIMOIRE END'))+

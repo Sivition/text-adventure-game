@@ -11,7 +11,7 @@ module.exports=async({call,run})=>{
  const shot=async(name)=>{
   await frame();
   await run("Promise.all((modal.open?modal:document.body).getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{}))).then(()=>true)");
-  const metrics=await run(`(()=>{const e=modal.open?modal:document.documentElement;return [e.scrollWidth-e.clientWidth,document.documentElement.scrollWidth-innerWidth,modal.open?modal.contains(document.activeElement):true]})()`);
+  const metrics=await run(`(()=>{const e=$('choice-sheet').open?$('choice-sheet'):modal.open?modal:document.documentElement;return [e.scrollWidth-e.clientWidth,document.documentElement.scrollWidth-innerWidth,e.contains(document.activeElement)]})()`);
   assert(metrics[0]<=2&&metrics[1]<=2&&metrics[2],name+' layout '+metrics);
   const img=await call('Page.captureScreenshot',{format:'png'});
   fs.writeFileSync(path.join(folder,name+'.png'),Buffer.from(img.result.data,'base64'));
@@ -313,4 +313,5 @@ module.exports=async({call,run})=>{
  }
  assert(await run('new Set(fireside.map(x=>x.job)).size===jobs.length&&new Set(fireside.map(x=>x.id)).size===fireside.length'));
  console.log('Resident branches, memory and journal OK');
+ await require('./decisions.cjs')({call,run,click,check,view,shot,start,frame});
 };

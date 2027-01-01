@@ -121,18 +121,22 @@ chrome.stderr.on('data',async function listener(chunk){
    console.log('browser menu OK',width,height,JSON.stringify(menu));
   }
   const saves=await run(`(async()=>{
-   let alerts=[];window.alert=message=>alerts.push(message);window.confirm=()=>false;
+   const sheet=$('choice-sheet'),yes=$('choice-accept'),no=$('choice-cancel');
    const before=JSON.stringify(s);saveLibrary();
    const hasSlots=modal.querySelectorAll('.save-slot').length===3;
-   writeCheckpoint();const checkpoint=readCheckpoint();
+   writeCheckpoint();if(sheet.open)yes.click();const checkpoint=readCheckpoint();
    const input=$('load');input.dataset.kind='save';
    const upload=async content=>{const transfer=new DataTransfer();transfer.items.add(new File([content],'journey.json',{type:'application/json'}));input.files=transfer.files;await input.onchange()};
-   await upload('{');const invalidKept=JSON.stringify(s)===before&&alerts.length===1;
-   await upload(JSON.stringify(checkpoint));const cancelled=JSON.stringify(s)===before;
-   window.confirm=()=>true;
-   s.gold+=7;loadCheckpoint();const restored=s.gold===checkpoint.gold;
-   await upload(JSON.stringify(checkpoint));const imported=s.gold===checkpoint.gold;
-   return {hasSlots,invalidKept,cancelled,restored,imported};
+   await upload('{');const invalidKept=JSON.stringify(s)===before&&sheet.open&&yes.hidden&&$('choice-text').textContent.includes('JSON');
+   no.click();s.gold+=7;const changed=JSON.stringify(s);
+   await upload(JSON.stringify(checkpoint));
+   const warned=sheet.open&&!yes.hidden&&document.activeElement===no;
+   no.click();const cancelled=!sheet.open&&JSON.stringify(s)===changed&&modal.open;
+   loadCheckpoint();yes.click();const restored=s.gold===checkpoint.gold&&!!$('take-turn');
+   takeTurn();s.gold+=2;saveLibrary();
+   await upload(JSON.stringify(checkpoint));yes.click();const imported=s.gold===checkpoint.gold&&!!$('take-turn');
+   takeTurn();
+   return {hasSlots,invalidKept,warned,cancelled,restored,imported};
   })()`);
   for(const [key,value] of Object.entries(saves))assert(value,'save flow '+key);
   console.log('browser saves OK',JSON.stringify(saves));
@@ -549,12 +553,24 @@ chrome.stderr.on('data',async function listener(chunk){
    rows.push(sample('market card',card),sample('market action',card.querySelector('button')));
    survival().resources.berries=1;inventoryGroup='all';inventorySelected='berries';inventory();
    rows.push(sample('item name',modal.querySelector('.bag-selected-head h3')),sample('item weight and price',modal.querySelector('.bag-selected-head p')));
+   s.local=rooms(current()).find(r=>r.id===3).loc;arrive();
+   rows.push(sample('archive action',modal.querySelector('.service-offer button')));
+   lanternSchool();
+   rows.push(sample('mentor',modal.querySelector('.teacher p')),sample('spell price',modal.querySelector('[data-lesson=spark] small')));
+   challengePanel();
+   rows.push(sample('road probability',$('next-road')),sample('rules help',$('rule-help')));
+   perkBook();
+   rows.push(sample('perk',modal.querySelector('.perk strong')),sample('perk gate',modal.querySelector('.perk small')));
+   help();rows.push(sample('playing tip',modal.querySelector('.guide-lead')),sample('guide topic',modal.querySelector('.trail-guide summary')));
+   retire();
+   rows.push(sample('question',$('choice-text')),sample('cancel',$('choice-cancel')),sample('confirm',$('choice-accept')));
+   $('choice-cancel').click();
    modal.close();s.local=null;s.trek.encounter={kind:'wayfarer',p:s.p};render();
    rows.push(sample('event text',document.querySelector('#mission section p')),sample('event action',document.querySelector('#mission section button')));
    return rows;
   })()`);
   assert(contrast.every(row=>row.ratio>=4.5),width+' contrast '+JSON.stringify(contrast));
-  console.log('browser contrast sample',width,height,Math.min(...contrast.map(row=>row.ratio)));
+  console.log('browser contrast sample',width,height,contrast.length,'labels, min',Math.min(...contrast.map(row=>row.ratio)));
   }
   const expedition=await run(`(async()=>{
    if(modal.open)modal.close();

@@ -1347,7 +1347,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </article>
 <aside><section class="sidebar-tools"><h3>Снаряжение и отряд</h3><div class="field-tools"><button onclick="crafting()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-craft"/></svg>Ремесло</button><button onclick="camp()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-fire"/></svg>Привал</button></div><div id="ui-shortcuts" class="party-summary" aria-label="Сведения об отряде"><div class="party-fact"><span>Груз</span><strong>—</strong></div><div class="party-fact"><span>Спутник</span><strong>—</strong></div></div>
 </section><section id="mission"></section><section id="place"></section><section><h3>Вести с дорог</h3><div id="feed"></div></section></aside></div>
-<div id="title-screen" role="dialog" aria-modal="true" aria-label="Главное меню игры" hidden><div class="title-tools"><button id="title-fullscreen" onclick="toggleGameFullscreen()">⛶</button><button id="title-music" onclick="music()">♫</button></div><div class="title-scene"><p id="title-display-status" role="status" hidden></p><div class="title-brand"><div class="title-crest"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></div><div class="title-sub title-series">ХРОНИКИ ПОГРАНИЧЬЯ</div><h2>Огни Перевала</h2><div class="title-sub title-tagline">Истории тех, кто не вернулся</div></div><div class="title-story"><div class="title-story-label" id="title-story-label">ПРЕДАНИЕ ПЕРЕВАЛА</div><p class="title-lore" id="title-lore">За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом, а чужие имена остаются на камнях.</p></div><div class="title-actions" id="title-actions"><button onclick="titleContinue()">Продолжить</button><button onclick="titleNewGame()">Новая игра</button><button onclick="saveLibrary()">Сохранения</button></div><div class="title-foot">Одиночный поход и игра вдвоём · локальные сохранения</div></div></div><div id="ogni-feedback-stack" aria-live="polite" aria-atomic="false"></div><dialog id="panel"></dialog><input id="load" type="file" accept=".json" hidden>
+<div id="title-screen" role="dialog" aria-modal="true" aria-label="Главное меню игры" hidden><div class="title-tools"><button id="title-fullscreen" onclick="toggleGameFullscreen()">⛶</button><button id="title-music" onclick="music()">♫</button></div><div class="title-scene"><p id="title-display-status" role="status" hidden></p><div class="title-brand"><div class="title-crest"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></div><div class="title-sub title-series">ХРОНИКИ ПОГРАНИЧЬЯ</div><h2>Огни Перевала</h2><div class="title-sub title-tagline">Истории тех, кто не вернулся</div></div><div class="title-story"><div class="title-story-label" id="title-story-label">ПРЕДАНИЕ ПЕРЕВАЛА</div><p class="title-lore" id="title-lore">За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом, а чужие имена остаются на камнях.</p></div><div class="title-actions" id="title-actions"><button onclick="titleContinue()">Продолжить</button><button onclick="titleNewGame()">Новая игра</button><button onclick="saveLibrary()">Сохранения</button></div><div class="title-foot">Одиночный поход и игра вдвоём · локальные сохранения</div></div></div><div id="ogni-feedback-stack" aria-live="polite" aria-atomic="false"></div><dialog id="panel"></dialog>
+<dialog id="choice-sheet" aria-labelledby="choice-title" aria-describedby="choice-text">
+ <form novalidate>
+  <h2 id="choice-title"></h2>
+  <p id="choice-text"></p>
+  <label id="choice-label" hidden>Название поселения<input id="choice-name" type="text" maxlength="40" autocomplete="off"></label>
+  <button type="button" id="choice-export" hidden>Скачать текущий поход</button>
+  <div class="choice-buttons">
+   <button id="choice-cancel" type="button" autofocus>Отмена</button>
+   <button id="choice-accept" type="submit"></button>
+  </div>
+ </form>
+</dialog><input id="load" type="file" accept=".json" hidden>
 <style>
 /* VISUAL 05: conversation card and compact merchant tiles. */
 .resident-sheet{display:grid;grid-template-columns:minmax(155px,.72fr) minmax(0,1.7fr);gap:18px;padding:14px;border:1px solid #9a7a48;border-radius:12px;background:linear-gradient(145deg,#344438,#182820)}.resident-portrait-frame{align-self:start;height:max-content;padding:7px;border:2px ridge #b99559;border-radius:12px;background:#17231e}.resident-portrait-frame>span{display:block;padding:7px 2px 1px;text-align:center;color:#e5ca8a;font:600 14px var(--game-text)}.resident-portrait-svg{display:block;width:100%;max-height:270px;border-radius:8px}.resident-overview{min-width:0}.resident-eyebrow{font:700 10px var(--game-text);letter-spacing:.16em;color:#d9bd7a}.resident-overview h3{margin:4px 0!important;font-size:clamp(23px,3vw,34px)!important;color:#f0d496!important}.resident-role{margin:0 0 10px;color:#b9cbb9}.resident-trust{display:grid;grid-template-columns:1fr auto;gap:6px;padding:9px 11px;border:1px solid #726748;border-radius:7px;background:#111d18}.resident-trust b{color:#e7d19b}.resident-trust span{color:#bdc7b5;font-size:13px}.resident-trust i{grid-column:1/-1;display:block;height:7px;overflow:hidden;border-radius:9px;background:#34443a}.resident-trust em{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9b704d,#d9bd76)}.resident-line{margin:12px 0;padding:12px 14px;border-left:3px solid #c5a366;background:#15241e;color:#f0e2c2;line-height:1.55}.resident-answers{display:flex;flex-wrap:wrap;gap:8px}.resident-answers button{flex:1 1 175px}.resident-consequence{display:block;margin-top:9px;color:#b8c5b4;line-height:1.4}.npc-counter{margin-top:14px;padding:12px;border:1px solid #8e7448;border-radius:10px;background:linear-gradient(145deg,#252f27,#111d18)}.npc-counter>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 2px 10px;border-bottom:1px solid #64583e}.npc-counter h3{margin:0;color:#e5c889;font:700 21px var(--game-text)}.npc-counter header p{margin:4px 0 0;color:#b7c5b4}.npc-purses{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.npc-purses span{padding:7px 10px;border:1px solid #766745;border-radius:7px;background:#18251e;color:#d9d4c0;font-size:13px}.npc-purses b{color:#f0d08a}.npc-stock{max-height:min(53vh,460px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2px 4px 6px}.npc-stock h4{margin:12px 0 7px;color:#e1c383;font:700 17px var(--game-text)}.npc-goods-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.npc-good{display:grid;grid-template-columns:42px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:5px 9px;align-items:center;min-width:0;padding:9px;border:1px solid #756342;border-radius:8px;background:linear-gradient(130deg,#30392d,#192720)}.npc-good-icon{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border:1px ridge #a48b56;border-radius:50%;background:#17251f;color:#e8c77d;font-size:22px}.npc-good-copy{display:grid;min-width:0}.npc-good-copy b{overflow-wrap:anywhere;color:#f0dfb8}.npc-good-copy small{color:#bdc6b3;font-size:12px}.npc-price{grid-column:3;grid-row:1;color:#f0ce84;white-space:nowrap}.npc-price small{font-size:11px}.npc-good button{grid-column:2/4;min-height:38px!important;padding:5px 9px!important;font-size:14px!important}.npc-good-reason{grid-column:2/4;min-height:1em;color:#d9a77c;font-size:11px;line-height:1.25}.npc-private{opacity:.68}.npc-counter>footer{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid #64583e}.npc-counter>footer button{flex:1 1 145px}@media(max-width:620px){.resident-sheet{grid-template-columns:100px minmax(0,1fr);gap:10px;padding:9px}.resident-portrait-svg{max-height:145px}.resident-portrait-frame{padding:4px}.resident-portrait-frame>span{font-size:11px}.resident-line{font-size:14px;padding:9px}.resident-answers{display:grid;grid-template-columns:1fr}.resident-answers button{width:100%}.npc-counter{padding:8px}.npc-counter>header{align-items:flex-start;flex-direction:column}.npc-purses{justify-content:flex-start}.npc-stock{max-height:49vh}.npc-goods-grid{grid-template-columns:1fr}.npc-good{grid-template-columns:38px minmax(0,1fr) auto}.npc-good-icon{width:36px;height:36px}}.env-person-portrait{display:block;flex:0 0 52px;width:52px;height:58px}.env-person-portrait .resident-portrait-svg{width:52px;height:58px;max-height:none}
@@ -2149,6 +2161,24 @@ body #panel:has(.lore-book){width:min(840px,calc(100vw - 24px))!important}
 #panel .field-encyclopedia .guide-entry strong{color:var(--signal);font:700 17px/1.25 var(--game-text)}
 #panel .guide-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:7px}
 #panel :is(.trail-guide,.field-encyclopedia) button{font:700 16px/1.2 var(--game-text)!important;margin:0!important;min-height:44px;white-space:normal}
+#choice-sheet{width:min(490px,calc(100vw - 26px))!important;max-height:calc(100dvh - 32px);overflow:auto;padding:clamp(13px,3vw,23px)!important;color:#eff4ff!important;background:linear-gradient(145deg,#293b58,#111f36)!important;border:2px solid #e8ba74;border-radius:14px 6px;box-shadow:0 0 0 4px #0e1624,0 12px 58px #050916c2,inset 0 0 22px #0c1935}
+#choice-sheet::backdrop{background:rgba(3,8,19,.78);backdrop-filter:blur(3px)}
+#choice-sheet [hidden]{display:none!important}
+#choice-sheet form{display:grid;min-width:0;gap:14px}
+#choice-sheet h2{color:#ffda8b!important;font:700 22px/1.2 var(--game-text)!important;margin:0;padding:0 0 9px;border-bottom:1px solid #ad8b62}
+#choice-sheet p,#choice-sheet label{color:#eff4ff!important;white-space:pre-line;font:16px/1.45 var(--game-text)!important;margin:0;overflow-wrap:anywhere;min-width:0}
+#choice-sheet input{width:100%;margin-top:5px;font:18px var(--game-text);color:#fff7dc!important;background:#101b2c;border:1px solid #7cc5d1;padding:10px;border-radius:5px}
+#choice-sheet .choice-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+#choice-sheet button{margin:0;width:100%;min-height:44px!important;font:700 16px/1.2 var(--game-text)!important;white-space:normal;background:linear-gradient(#315472,#1b2c47)!important;color:#fff4d8!important;border:1px solid #89b5d7!important;border-radius:9px 4px;box-shadow:var(--raised);transform:none}
+#choice-sheet #choice-accept:enabled{background:var(--active-bronze)!important;border-color:var(--signal)!important}
+#choice-sheet button:disabled{border-style:dashed!important;color:#d0dbe8!important;opacity:1}
+#choice-sheet button:enabled:hover{border-color:#fff1b1!important;box-shadow:inset 0 0 0 1px #fff1b1}
+#choice-sheet #choice-export{color:#a6f1ec!important;border-color:#62989d!important;background:#0d2f3c!important}
+#panel p.save-receipt{color:#bcfff8!important;background:#14383e;border-left:3px solid #6cc9bb;padding:10px 12px;font:16px/1.35 var(--game-text)!important;margin:0 0 9px}
+.service-offer{display:grid;align-content:center;gap:4px;min-width:0;margin:3px 0}
+#panel .service-offer button,#place .service-offer button{margin:0!important;min-height:44px;width:100%;font:700 16px/1.2 var(--game-text)!important;white-space:normal;overflow-wrap:anywhere}
+:is(#panel,#place) .service-offer :is(span,small){text-align:center;display:block;margin:0;font:15px/1.3 var(--game-text)!important;color:var(--ice)!important}
+:is(#panel,#place) .service-offer small{color:#ffd994!important}
 </style>
 </main><script>
 const $=id=>document.getElementById(id);
@@ -2166,7 +2196,7 @@ async function toggleGameFullscreen(){
  }
  syncFullscreenButton();
 }
-function openGameWindow(){const w=window.open(location.href,'_blank');if(!w){alert('Браузер заблокировал новое окно. Разрешите всплывающие окна или используйте кнопку «На весь экран».')}}
+function openGameWindow(){const w=window.open(location.href,'_blank');if(!w){notice('Браузер заблокировал новое окно. Разрешите всплывающие окна или используйте кнопку «На весь экран».')}}
 document.addEventListener('fullscreenchange',syncFullscreenButton);
 
 // UI-01: portal dropdowns to document body so header overflow and mobile scrolling cannot clip them.
@@ -2575,6 +2605,7 @@ let resourceGeneration=0;
 // A resource target is reserved by the first NPC heading there. Other NPCs
 // choose a different reachable tile instead of wasting a trip to the same one.
 function npcResourceReserved(p,owner){
+ if(owner===null)return false; // The archive can mark a site even if a trader has plans for it.
  for(const other of s.npcs)if(other!==owner&&!other.arrest&&!other.load&&other.goal===p)return true;
  return false;
 }
@@ -2828,8 +2859,8 @@ const starter=[
  ,{"id":"watch_beacon","city":3,"title":"Запасной огонь дозора","intro":"Колокол не слышен в метель. Стража хочет поставить кристальную лампу у дальнего поста, чтобы передавать тревогу светом.","item":2,"qty":1,"pay":8,"result":"На дальнем посту зажгли запасной огонь. Дозорные теперь передают сигнал даже при сильном ветре."}
 ]
 
-function validatePack(data){
- if(!Array.isArray(data)||!data.length||data.length>100)throw Error('Нужен массив из 1–100 поручений')
+function validatePack(data,limit=100){
+ if(!Array.isArray(data)||!data.length||data.length>limit)throw Error('Нужен массив из 1–'+limit+' поручений')
  const ids=new Set(starter.map(o=>o.id))
  return data.map((r,i)=>{
  if(!r||typeof r.id!=='string'||!/^[a-z0-9_-]{1,40}$/.test(r.id)||ids.has(r.id)||!['intro','title','result'].every(k=>typeof r[k]==='string'&&r[k].trim()&&r[k].length<=350)||!['city','item','qty','pay'].every(k=>Number.isInteger(r[k]))||r.city<0||r.city>3||r.item<0||r.item>2||r.qty<1||r.qty>20||r.pay<1||r.pay>200)throw Error('Проверьте поручение №'+(i+1))
@@ -2853,11 +2884,11 @@ function deliver(city,id){
 const venues=[
 ["Рынок",34,"Покупайте и продавайте товары. Здесь же принимают заказы города.","market"],
 ["Ратуша",35,"Писарь платит за сведения о трёх разных поселениях.","survey"],
-["Кузница",36,"Кузнец покупает уголь и руду для нового горна.","trade",1,1,0,9],
+["Кузница",36,"Кузнец покупает лес на уголь и руду для нового горна.","trade",1,1,0,9],
 ["Архив",37,"Сверить дорожные записи и получить карту ближайшего кристалла.","track",2],
 ["Лечебница",38,"Пожертвуйте кристалл для ночного лазарета.","trade",0,0,1,0,2],
 ["Таверна",39,"Отработайте смену. К утру хозяин заплатит 5 монет.","work"],
-["Гильдия",40,"Мастера закупают доски для нового дома.","trade",3,0,0,11],
+["Гильдия",40,"Мастера закупают лес для нового дома.","trade",3,0,0,11],
 ["Оружейная",41,"Страже нужна руда для наконечников стрел.","trade",0,2,0,10,1],
 ["Амбар",42,"Помогите разгрузить повозку за 3 монеты.","trade",0,0,0,3],
 ["Лесной двор",43,"Наколите дров за долю в заготовке.","gather",0,2],
@@ -3496,43 +3527,69 @@ function townPanel(){
   if(r.id===3)html+=btn('Зеркало · уроки магии','lanternSchool()',true,true)
   t.folk.forEach((n,j)=>{if(n.at===r.id)html+=btn(n.name+(phase()===3?' · спит':spokeToday(n)?' · до завтра':' · поговорить'),'chat('+j+')',!conversationUnavailable(n))+taleLink(j)+btn('Вещи: '+n.name,'npcInventory('+j+')')})
   html+=btn('Осмотреть рядом','environment()');
-  if(r.id===4&&s.trek.wound)html+=btn("Вылечить все раны · 2 монеты","heal()",s.gold>=2)
-  if(r.id!==0&&r.id!==15){
-   const used=s.used[s.p+'_'+r.id]===s.day
-   html+=btn(used?'Приходите завтра':'Выполнить · '+fmt(bill().q)+' ОХ','service()',!used&&left()>=bill().q,true)
-  }
+  if(r.id===4&&s.trek.wound)html+=healerButton()
+  html+=serviceButton(t,r);
  }else html+='<p>Вы на улице. У каждой клетки своё окружение.</p>'+btn('Осмотреть эту клетку','environment()')
  html+='<p class="work-caption">Передвижение: стрелки, WASD или соседняя клетка на карте. Здания открываются при приближении; неизвестные клетки скрыты туманом.</p>'
  return html
 }
+// Prices, requirement text and actual transactions use one quote. A preview never rolls RNG.
+const serviceTitles=['','Сдать отчёт','Снабдить горн','Отметить кристаллы и выйти','Помочь лазарету','Узнать о работе',
+ 'Сдать лес','Снабдить стражу','Разгрузить повозку','Наколоть дров','Обменять руду','Добыть руду','Починить ульи','Взять письмо','Отметить руду и выйти',''];
+function serviceOffer(t,r){
+ const v=venues[r.id],key=t.p+'_'+r.id,q=bill().q,kind=v[3];
+ const need=kind==='trade'?v.slice(4,7):kind==='swap'?[0,2,0]:[];
+ const describe=counts=>counts.map((n,i)=>n?goods[i]+' ×'+n:'').filter(Boolean).join(', ');
+ const missing=describe(need.map((n,i)=>Math.max(0,n-s.bag[i])));
+ const route=kind==='track'?nearestNpcResource(t.p,v[4],null):null;
+ const reason=s.finished?'Поход завершён':kind==='survey'&&t.report?'Отчёт уже сдан':
+  s.used[key]===s.day?'Приходите завтра':kind==='survey'&&s.discovered.length<3?'Посетите три поселения · '+s.discovered.length+'/3':
+  kind==='mail'&&s.mail?'Сначала доставьте письмо':missing?'Не хватает · '+missing:
+  kind==='track'&&!route?'Нет доступных залежей':left()<q?'Не хватает ОХ':'';
+ const reward=kind==='trade'?[v[7]?'+'+v[7]+' мон.':'',v[8]?'+'+v[8]+' славы':''].filter(Boolean).join(', '):
+  kind==='gather'?'+'+v[5]+' · '+goods[v[4]]:kind==='swap'?'+1 кристалл':
+  kind==='survey'?'+12 мон.':kind==='mail'?'+12 мон. при доставке':'';
+ return {title:serviceTitles[r.id],kind,key,q,need,route,reason,detail:[describe(need),reward].filter(Boolean).join(' → ')};
+}
+function serviceButton(t,r){
+ if(!serviceTitles[r.id])return '';
+ const o=serviceOffer(t,r);
+ return '<div class="service-offer">'+btn(o.title+' · '+fmt(o.q)+' ОХ','service()',!o.reason,r.id!==3,o.reason)+
+  (o.detail?'<span>'+esc(o.detail)+'</span>':'')+(o.reason?'<small>'+esc(o.reason)+'</small>':'')+'</div>';
+}
+function healerButton(){
+ const q=bill().q,why=s.gold<2?'Нужно 2 монеты':left()<q?'Не хватает ОХ':'';
+ return '<div class="service-offer">'+btn('Вылечить раны · 2 мон. · '+fmt(q)+' ОХ','heal()',!why,true,why)+(why?'<small>'+why+'</small>':'')+'</div>';
+}
 function service(){
- if(current()?.own)return;
- if(!afford())return
- if(!inside()||s.finished)return
- const t=current();if(t?.own)return townActions();
- const r=rooms(t).find(x=>x.loc===s.local)
- if(!r)return
- const key=s.p+'_'+r.id,v=venues[r.id],k=v[4]
- if(s.used[key]===s.day)return
- let msg=''
- switch(v[3]){
- case 'survey':if(s.discovered.length<3)return alert('Сначала войдите в три поселения.');if(t.report)return alert('Отчёт уже сдан.');t.report=true;s.gold+=12;msg='Отчёт принят · +12 монет';break
- case 'mail':if(s.mail)return alert('Сначала доставьте текущее письмо.')
- {const dest=s.places[(s.places.indexOf(t)+1+rand(s.places.length-1))%s.places.length];s.mail={dest:dest.p,issued:s.day};msg='Передайте письмо жителю или на рынке: '+dest.name};break
- case 'track':{
- const ways=[]
- for(let p=0;p<N;p++)if(s.tile[p]===11+k){const n=path(s.p,p).length;if(n)ways.push([n,p])}
- if(!ways.length)return alert('Поблизости ничего нет.')
- const p=ways.sort((a,b)=>a[0]-b[0])[0][1];exitTown();march(p);return}
- case 'work':innVisit('work');return
- case 'trade':if(s.bag.some((n,i)=>n<v[i+4]))return alert('Не хватает ресурсов.')
- for(let i=0;i<3;i++)s.bag[i]-=v[4+i]
- s.gold+=v[7];s.rep+=v[8]||0;msg=r.name+' · +'+v[7]+' монет, доверие +'+(v[8]||0);break
- case 'swap':if(s.bag[1]<2)return alert('Нужно две руды.');s.bag[1]-=2;s.bag[2]++;msg='Обмен · +1 кристалл';break
- case 'gather':s.bag[k]+=v[5];msg=goods[k]+' +'+v[5];break
- default:return
+ if(!inside()||s.finished||combatWorldLocked())return;
+ const t=current();if(!t||t.own)return;
+ const r=rooms(t).find(x=>x.loc===s.local);if(!r||!serviceTitles[r.id])return;
+ const v=venues[r.id],o=serviceOffer(t,r);
+ if(o.reason)return notice(o.reason);
+ let msg='';
+ switch(o.kind){
+  case 'survey':t.report=true;msg='Отчёт принят · +12 монет';s.gold+=12;break;
+  case 'mail':{
+   const dest=s.places[(s.places.indexOf(t)+1+rand(s.places.length-1))%s.places.length];
+   s.mail={dest:dest.p,issued:s.day};msg='Передайте письмо жителю или на рынке · '+dest.name;break;
+  }
+  case 'track':msg='Метка на карте · '+goods[v[4]]+'. Двигайтесь по соседним клеткам.';break;
+  case 'work':return innVisit('work');
+  case 'trade':s.gold+=v[7];s.rep+=v[8]||0;msg=r.name+' · '+o.detail;break;
+  case 'swap':s.bag[2]++;msg='Обмен · +1 кристалл';break;
+  case 'gather':s.bag[v[4]]+=v[5];msg=goods[v[4]]+' +'+v[5];break;
+  default:return;
  }
- s.used[key]=s.day;note(msg);tick();render();$('hint').textContent=msg
+ o.need.forEach((n,i)=>s.bag[i]-=n);
+ if(modal.open)modal.close();
+ s.used[o.key]=s.day;
+ tick(o.q);
+ if(o.route){
+  // Mark the target. An adjacent deposit must not trigger an extra, paid step.
+  s.local=null;s.navTarget=nearestNpcResource(t.p,v[4],null)?.goal??o.route.goal;
+ }
+ note(msg);render();$('hint').textContent=msg;gameToast(msg);
 }
 function directory(){
  const found=s.places.map((t,i)=>({t,i})).filter(({t})=>known(t.p));
@@ -4598,7 +4655,7 @@ function begin(){
  }
  Object.assign(s.hero,{age,expertise,sleep:$('sleepType').value||'Обычный сон',name:$('who').value.trim()||(s.duo?'Путник '+(s.duo.turn+1):'Путник'),profession:$('prof').value.trim()||'Самоучка',ready:true})
  if(s.duo?.setup)draftCards[s.duo.turn]=readCard();
- modal.close();if(readyPair())return;render();save();titlePrologue();$('hint').textContent='Герой создан. Исследуйте соседние клетки карты; поселения и поручения откроются по мере знакомства с миром.'
+ modal.close();if(readyPair())return;soloDraftPrevious=null;render();save();titlePrologue();$('hint').textContent='Герой создан. Исследуйте соседние клетки карты; поселения и поручения откроются по мере знакомства с миром.'
 }
 const displayedLevels=new WeakMap();
 function levelStrip(a){
@@ -4747,7 +4804,7 @@ function swap(){
  for(const k of Object.keys(a))s[k]=b[k]
  d.other=a;d.turn=1-d.turn;cast()
 }
-let pairDraftPrevious=null;
+let pairDraftPrevious=null,soloDraftPrevious=null;
 function cancelPair(){
  if(!s.duo?.setup)return
  draftCards=[];
@@ -4780,7 +4837,7 @@ function readyPair(){
  if(!d?.setup)return false
  swap()
  if(d.turn===1){render();creator();return true}
- d.setup=false;draftCards=[];pairDraftPrevious=null;full=false;render();flushSave();titleHide('start');return true
+ d.setup=false;draftCards=[];pairDraftPrevious=null;soloDraftPrevious=null;full=false;render();flushSave();titleHide('start');return true
 }
 function rules(){
  const d=s.duo
@@ -4908,7 +4965,7 @@ function standings(){
  const [a,b]=pairRows()
  return [a,b].map((v,i)=>'<p>'+(i+1)+' · '+esc(v.name)+' · '+v.base+' + '+v.extra+' = <b>'+v.total+'</b></p>').join('')+'<h3>'+(coop()?'Команда · '+(a.total+b.total):a.total===b.total?'Ничья':(s.finished?'Победитель':'Лидирует')+' · '+esc((a.total>b.total?a:b).name))+'</h3>'
 }
-function resolveGate(fate){
+function resolveGate(fate,accepted=false){
  halt()
  const d=s.duo
  if(!d||s.finished||s.stage!==3||s.p!==quest()[0]||!['home','crown'].includes(fate))return
@@ -4916,7 +4973,7 @@ function resolveGate(fate){
   if(d.other.p!==s.p)return
   if(d.proposal?.fate!==fate||d.proposal.by===d.turn){d.proposal={fate,by:d.turn};render();return}
  }
- if(!confirm('Завершить поход? '+(fate==='home'?'Портал закроется за вами.':'Кристалл будет уничтожен.')))return
+ if(!accepted)return decision('Судьба перевала',fate==='home'?'После возвращения домой портал закроется. Поход завершится.':'Кристалл расколется. Дороги домой больше не будет. Поход завершится.',fate==='home'?'Вернуться домой':'Принять корону',()=>resolveGate(fate,true),{exportCurrent:true});
  d.fate=fate;s.finished=true;s.local=null
  s.end=(coop()?'Оба героя':s.hero.name)+(fate==='home'?(coop()?' вернулись':' возвращается')+' домой. Золото перенесено · '+(s.gold+(coop()?d.other.gold:0)):(coop()?' раскололи кристалл и правят вместе.':' разбивает кристалл и принимает корону.'))+(!coop()?' '+d.other.hero.name+' остаётся за перевалом.':'')
  note(s.end);s.history.push(s.end);render();finish()
@@ -5931,9 +5988,9 @@ function arrive(j=-1,speech=''){
  if(r.id===3)html+=btn('Зеркало · уроки магии','lanternSchool()',true,true);
  if(phase()!==3)for(const g of guests)html+=btn(g.name+(spokeToday(g)?' · до завтра':' · говорить, '+fmt(bill().q)+' ОХ'),'chat('+t.folk.indexOf(g)+')',!conversationUnavailable(g))+taleLink(t.folk.indexOf(g))
  if(r.id===0)html+=nearby(true)
- else html+=btn(s.used[s.p+'_'+r.id]===s.day?'Приходите завтра':'Выполнить · '+fmt(bill().q)+' ОХ','service()',s.used[s.p+'_'+r.id]!==s.day&&left()>=bill().q,true)
+ else html+=serviceButton(t,r);
  html+=btn('Осмотреть окружение','environment()');
-  if(r.id===4&&s.trek.wound)html+=btn('Лечение · 2 монеты','heal()',s.gold>=2)
+  if(r.id===4&&s.trek.wound)html+=healerButton()
  html+=btn('К зданиям','townOverview()')+(r.id===0?'':'</div>')
  box(r.name+' · '+t.name,html.replace(/onclick="(?!expeditionTrade\()/g,'onclick="modal.close();')+'</section>')
  artRoom($('interior').getContext('2d'),r.id,n?(t.p*104729+n.job*8191+57):0,t.p+r.id,phase()===3)
@@ -6819,14 +6876,12 @@ function villageCharterError(site){
 function charterVillage(){
  const site=campSite();
  if(villageCharterError(site))return;
- const name=prompt('Назовите поселение','Огни у тракта')?.trim().slice(0,40);
- if(!name)return;
- site.charter={name,day:s.day};
- s.gold-=12;
- tick(4);
- note('Основано поселение «'+name+'».');
- render();
- camp();
+ decision('Грамота поселения','За внесение в летопись писарь возьмёт 12 монет и 1 ОХ. Название появится на карте.','Основать',name=>{
+  if(!name||campSite()!==site||villageCharterError(site))return;
+  site.charter={name,day:s.day};
+  s.gold-=12;tick(4);
+  note('Основано поселение «'+name+'».');render();camp();
+ },{name:'Огни у тракта'});
 }
 function settlementProductionSummary(site){
  const report=site.report;
@@ -7188,7 +7243,7 @@ board.onmousemove=e=>{if(inside())return;
  $('hint').textContent=[s.sites[t]||goods[s.tile[t]-11]||({8:'Ельник',9:'Роща',10:'Горы'})[s.tile[t]]||(free(t)?'Дорога':'Река'),...s.npcs.filter(n=>n.p===t&&!n.arrest).map(n=>n.name),...caravans().filter(c=>c.p===t).map(c=>'Караван · '+goods[c.kind]+' ×'+c.qty),dist?'Расстояние ~'+dist+' клеток · шаг '+fmt(bill('walk').q)+' ОХ':free(t)?'Вы здесь':'Путь закрыт'].join(' · ')
 }
 addEventListener('keydown',e=>{
- if($('panel').open||e.altKey||e.defaultPrevented||globalThis.document?.querySelector('.world-menu[open]')||e.ctrlKey||e.metaKey||e.shiftKey||s.finished||e.target?.closest?.('input,textarea,select,[contenteditable]')||!$('title-screen').hidden)return
+ if($('panel').open||$('choice-sheet').open||e.altKey||e.defaultPrevented||globalThis.document?.querySelector('.world-menu[open]')||e.ctrlKey||e.metaKey||e.shiftKey||s.finished||e.target?.closest?.('input,textarea,select,[contenteditable]')||!$('title-screen').hidden)return
  const key={KeyQ:0,KeyE:1,KeyA:2,KeyD:3,KeyZ:4,KeyX:5,KeyC:5,ArrowLeft:2,ArrowRight:3}[e.code];
  if(key!=null||['ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code)){
   e.preventDefault();const row=inside()?Math.floor(s.local/13):Y(s.p);
@@ -7210,6 +7265,39 @@ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 function seal(name){return '<svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-'+name+'"/></svg>'}
 const btn=(text,cmd,ok=true,hot=false,reason='Действие сейчас недоступно')=>'<button '+(ok?'':'disabled title="'+esc(reason)+'"')+' class="'+(hot?'hot':'')+'" onclick="'+cmd+'">'+esc(text)+'</button>'
 const logList=arr=>arr.map(t=>'<div>'+esc(t)+'</div>').join('')
+// A second modal keeps the interrupted conversation and its scroll position.
+function decision(title,text,action='',commit=null,options={}){
+ const sheet=$('choice-sheet'),form=sheet.querySelector('form'),input=$('choice-name');
+ if(sheet.open)return;
+ halt();
+ const owner=s,turn=s.duo?.turn,hero=s.hero,confirmButton=$('choice-accept'),cancel=$('choice-cancel');
+ $('choice-title').textContent=title;
+ $('choice-text').textContent=text;
+ $('choice-export').hidden=!(options.exportCurrent&&s.hero?.ready);
+ $('choice-export').onclick=()=>download('Ogni-'+s.seed+'.json',s);
+ $('choice-label').hidden=options.name==null;
+ input.value=options.name??'';
+ confirmButton.hidden=!commit;confirmButton.textContent=action;
+ cancel.textContent=commit?'Отмена':'Понятно';
+ input.oninput=()=>{confirmButton.disabled=options.name!=null&&!input.value.trim()};
+ input.oninput();
+ const dismiss=()=>{
+  form.onsubmit=null;cancel.onclick=null;input.oninput=null;$('choice-export').onclick=null;
+  sheet.close();
+ };
+ cancel.onclick=dismiss;
+ sheet.oncancel=e=>{e.preventDefault();dismiss()};
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(!sheet.open||!commit||confirmButton.disabled)return;
+  const name=input.value.trim().slice(0,40);
+  dismiss();
+  if(s===owner&&s.hero===hero&&s.duo?.turn===turn)commit(name);
+ };
+ sheet.showModal();sheet.scrollTop=0;
+ if(options.name!=null){input.focus();input.select()}else cancel.focus({preventScroll:true});
+}
+function notice(text){decision('Огни Перевала',text)}
 function box(title,body){
  if(!combatPresentation?.resolving)finishCombatPresentation();
  halt()
@@ -7250,6 +7338,7 @@ function validSaveDetails(v){
  if(!v||!validCargo(v.bag)||!Array.isArray(v.extra)||
     !Array.isArray(v.news)||!['day','time','gold','chance','seed','stage','orders','rep'].every(k=>integer(v[k]))||
     !v.cities.every(c=>c.stock.every(nonnegative))||v.time<0||v.time>=(v.trek?128:v.places?32:16))return false;
+ if(v.extra.length){try{validatePack(v.extra,1000)}catch{return false}}
  if(v.chance<0||v.chance>100||('difficulty' in v&&!['story','journey','trial'].includes(v.difficulty))||
     ('roadOdds' in v&&(!nonnegative(v.roadOdds)||v.roadOdds>150))||('roadLimit' in v&&![1,2,4].includes(v.roadLimit)))return false;
  if(v.places!==undefined){
@@ -7294,13 +7383,13 @@ function validSaveDetails(v){
 function validSaveForLoad(v){return validSavedGame(v)&&validSaveDetails(v)}
 function flushSave(){
  if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null}
- if(!s||s.duo?.setup||!validSaveForLoad(s))return;
+ if(!s||s.duo?.setup||soloDraftPrevious&&!s.hero?.ready||!validSaveForLoad(s))return false;
  try{
   const json=JSON.stringify(s);
   // A browser extension or another tab may have deleted/replaced the stored value.
   // Do not skip a write solely because the in-memory snapshot is unchanged.
   const previous=localStorage.getItem(storage);
-  if(json===lastSavedJSON&&previous===json)return;
+  if(json===lastSavedJSON&&previous===json)return true;
   // Reuse the already verified snapshot instead of parsing the previous save on every turn.
   if(previous&&previous!==json){
    if(!recoveryPending&&previous===lastVerifiedJSON){
@@ -7315,7 +7404,7 @@ function flushSave(){
   if(!localStorage.getItem(backupStorage)){
    try{localStorage.setItem(backupStorage,json)}catch{}
   }
-  lastSavedJSON=json;lastVerifiedJSON=json;saveWarningShown=false;recoveryPending=false;
+  lastSavedJSON=json;lastVerifiedJSON=json;saveWarningShown=false;recoveryPending=false;return true;
  }catch{
   if(!saveWarningShown){saveWarningShown=true;gameToast('Автосохранение недоступно. Скачайте JSON через меню сохранений.','warn')}
  }
@@ -7335,7 +7424,7 @@ function recoverSavedGame(){
  return null;
 }
 function fresh(seed){
- flushSave();lastSavedJSON=null;lastVerifiedJSON=null;
+ flushSave();soloDraftPrevious=null;lastSavedJSON=null;lastVerifiedJSON=null;
  const extra=s?.extra||[]
  create(seed);s.extra=extra;upgrade();settle();equip();cast();full=false;render()
 }
@@ -7374,7 +7463,7 @@ function price(k){return rate(s.cities[townIndex()],k)}
 function townIndex(){return s.cities.findIndex(c=>c.p===s.p)}
 function transact(cmd,k){
  halt();if(s.finished)return
- if(cmd==='work'&&s.duo?.worked?.[s.duo.turn]===s.day)return alert('Смена уже отработана.')
+ if(cmd==='work'&&s.duo?.worked?.[s.duo.turn]===s.day)return notice('Смена уже отработана.')
  if(!['work','rest'].includes(cmd)&&!afford())return;let i=townIndex(),city=s.cities[i]
  if(cmd==='deliver'&&city){deliver(i,k);render();return}
  if(cmd==='repair'&&nearBridge()&&s.bag[0]>=2&&s.bag[1]){
@@ -8230,7 +8319,12 @@ function finish(){
  if(s.duo)return box('Судьба перевала','<section>'+esc(s.end||'Поход продолжается')+standings()+btn('Правила','rules()')+'</section>')
  box('Слава · '+score(),'<p>Разведка '+s.seen.length+' · поселения '+10*s.discovered.length+' · города '+25*s.visited.length+' · история '+50*s.stage+' · поручения '+40*s.completed.length+' · мост '+80*Number(s.built)+' · лесопилки '+35*s.orders+' · доверие '+10*s.rep+' · прибыль '+Math.max(0,s.gold-8)+'</p>'+(s.finished?'Поход окончен':btn('Завершить поход','retire()')+btn('Играть дальше',"$('panel').close()")))
 }
-function retire(){if(confirm('Завершить поход и зафиксировать очки?')){s.finished=true;s.local=null;modal.close();render()}}
+function retire(){
+ if(s.finished||s.duo||!s.hero?.ready)return;
+ decision('Завершить поход','Итог · '+score()+' очков. Герой останется в летописи. Продолжить можно будет из более ранней записи.','Завершить',()=>{
+  s.finished=true;s.local=null;modal.close();render();flushSave();finish();
+ },{exportCurrent:true});
+}
 function download(name,data){
  if(data===s)flushSave();
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
@@ -8238,11 +8332,15 @@ function download(name,data){
 function downloadBackup(){
  try{
   const raw=localStorage.getItem(backupStorage);
-  if(!raw||!validSaveForLoad(JSON.parse(raw)))return alert('Исправной резервной копии нет.');
+  if(!raw||!validSaveForLoad(JSON.parse(raw)))return notice('Исправной резервной копии нет.');
   download('Ogni-backup-'+JSON.parse(raw).seed+'.json',JSON.parse(raw));
- }catch{return alert('Не удалось прочитать резервную копию.')}
+ }catch{return notice('Не удалось прочитать резервную копию.')}
 }
-function manualSave(){flushSave();settings()}
+function manualSave(library=false){
+ if(!flushSave())return notice('Запись недоступна. Скачайте текущий поход в JSON.');
+ if(library)saveLibrary('Автосохранение обновлено.');
+ else notice('Поход сохранён. Мир №'+s.seed+' · день '+s.day+'.');
+}
 function backupInfo(){
  try{
   const raw=localStorage.getItem(backupStorage);
@@ -8253,42 +8351,60 @@ function backupInfo(){
  }catch{return 'Хранилище недоступно или резервная копия повреждена.'}
 }
 function restoreBackup(){
- let v;
- try{v=JSON.parse(localStorage.getItem(backupStorage)||'null')}catch{}
- if(!validSaveForLoad(v))return alert('Нет исправной резервной копии.');
- if(!confirm('Восстановить резервную копию? Текущий поход будет заменён. Сначала можно скачать его JSON.'))return;
- if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null}
- s=v;lastSavedJSON=null;lastVerifiedJSON=null;
- upgrade();settle();equip();cast();
- // Do not overwrite the backup with a newer or broken primary snapshot.
- try{const json=JSON.stringify(s);localStorage.setItem(storage,json);lastSavedJSON=json;lastVerifiedJSON=json}catch{gameToast('Не удалось записать восстановленный поход. Скачайте JSON.','warn')}
- render();
- if(s.duo&&s.hero.ready){modal.close();titleHide()}
- else{settings();if(!s.hero.ready)creator()}
+ let data;
+ try{data=JSON.parse(localStorage.getItem(backupStorage)||'null')}catch{}
+ if(!validSaveForLoad(data))return notice('Нет исправной резервной копии.');
+ proposeLoad(data,'Резервная копия',true);
+}
+function proposeLoad(data,label,backup=false){
+ const name=data.hero?.name||'Герой ещё не создан',mode=data.duo?(data.duo.mode==='coop'?'Вместе':'Соперники')+' · игрок '+(data.duo.turn+1):'Один герой';
+ const text='Мир №'+data.seed+' · День '+data.day+'\n'+name+' · '+mode+'\n\nПри загрузке текущий поход в автосохранении будет заменён.';
+ decision(label,text,'Загрузить поход',()=>installJourney(data,backup),{exportCurrent:true});
+}
+function installJourney(data,backup){
+ // Do not write a replacement until upgrades and the first render both succeed.
+ const old=s,pending=recoveryPending;
+ try{
+  s=data;upgrade();settle();equip();cast();
+  if(!validSaveForLoad(s))throw Error();
+  render();
+ }catch{
+  s=old;recoveryPending=pending;render();
+  return notice('Не удалось открыть этот мир. Ваш поход остался на месте.');
+ }
+ soloDraftPrevious=null;pairDraftPrevious=null;draftCards=[];
+ lastSavedJSON=null;lastVerifiedJSON=null;recoveryPending=backup;
+ stopCameraPan();cameraOriginReady=false;full=false;inventorySelected='';inventoryGroup='all';
+ titleHasSave=!!s.hero?.ready;
+ const stored=flushSave();
+ if(modal.open)modal.close();
+ if(s.hero.ready)titleHide();else titleShow();
+ if(!stored)notice('Поход открыт. Автосохранение недоступно, скачайте JSON перед выходом.');
 }
 function settings(){
  box('Мир №'+s.seed,oddsPanel()+motionSettings()+'<section><h3>Карта</h3>'+btn('Отметки осмотра · '+(showSurveyMarks?'вкл.':'выкл.'),'toggleSurveyMarks()')+btn('Координаты клеток · '+(showCellCoordinates?'вкл.':'выкл.'),'toggleCellCoordinates()')+btn('Размер карты · '+(compactMap?'компактный':'по экрану'),'toggleCompactMap()')+btn(document.fullscreenElement?'Выйти из полного экрана':'На весь экран','toggleGameFullscreen()')+'</section>'+'<section>'+btn('Скачать поход',"download('Ogni-'+s.seed+'.json',s)",true,true)+btn('Загрузить поход',"loadFile('save')")+btn('Очки и завершение','finish()')+'<p>'+esc(backupInfo())+'</p>'+btn('Сохранить сейчас','manualSave()')+btn('Контрольная точка','saveLibrary()')+btn('Скачать резервную копию','downloadBackup()')+btn('Восстановить резервную копию','restoreBackup()')+'</section><section><h3>Дополнения</h3>Поручений в игре · '+orders().length+btn('Добавить поручения JSON',"loadFile('pack')")+btn('Скачать образец заданий',"download('contracts.json',starter)")+'</section><section><label for="seed">Номер нового мира</label><input id="seed" min="0" max="4294967295" type="number" value="'+Math.floor(Math.random()*1e8)+'"><p id="seed-error" role="status"></p>'+btn('Начать новый поход','restart()')+'</section>')
 }
 function loadFile(kind){$('load').dataset.kind=kind;$('load').click()}
 $('load').onchange=async function(){
- if(!this.files.length)return
- const old=s,oldSavedJSON=lastSavedJSON,oldVerifiedJSON=lastVerifiedJSON
+ if(!this.files.length)return;
+ const owner=s,kind=this.dataset.kind,file=this.files[0];
+ this.value='';
  try{
- const data=JSON.parse((await this.files[0].text()).replace(/^\uFEFF/,''))
- if(this.dataset.kind==='pack'){
- const rows=validatePack(data)
- if(rows.some(r=>orders().some(o=>o.id===r.id))||s.extra.length+rows.length>1000)throw Error('Повтор ID или больше 1000 заданий.')
- s.extra=s.extra.concat(rows);note('Добавлено поручений · '+rows.length)
- }else{
- if(!validSaveForLoad(data))throw Error('Неверное или повреждённое сохранение')
- if(data.extra.length)validatePack(data.extra)
- if(!confirm('Загрузить поход вместо текущего?'))return
- if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null}
- s=data;lastSavedJSON=null;lastVerifiedJSON=null;upgrade();settle();equip();cast();flushSave()
+  const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+  if(owner!==s)return;
+  if(kind==='pack'){
+   const rows=validatePack(data);
+   if(rows.some(r=>orders().some(o=>o.id===r.id))||s.extra.length+rows.length>1000)throw Error('Повтор ID или больше 1000 заданий.');
+   s.extra=s.extra.concat(rows);note('Добавлено поручений · '+rows.length);
+   render();modal.close();gameToast('Добавлено поручений · '+rows.length);
+   return;
+  }
+  if(!validSaveForLoad(data))throw Error('Неверное или повреждённое сохранение.');
+  proposeLoad(data,'Поход из JSON');
+ }catch(e){
+  if(owner===s)decision('Не удалось загрузить',e instanceof SyntaxError?'В файле ошибка JSON. Проверьте формат и кодировку UTF-8.':e.message);
  }
- render();modal.close();if(this.dataset.kind==='save'){if(s.hero.ready)titleHide();else titleShow()}
- }catch(e){s=old;lastSavedJSON=oldSavedJSON;lastVerifiedJSON=oldVerifiedJSON;alert(e.message)}finally{this.value=''}
-}
+};
 // In-game field guide: marker meanings are derived from the actual map renderer and game rules.
 function fieldEncyclopedia(){
  const entries=[
@@ -8334,6 +8450,9 @@ function returnToTitle(){
  halt();finishCombatPresentation();flushSave();titleShow();
 }
 function titleShow(){
+ if(soloDraftPrevious&&!s.hero.ready&&!s.duo?.setup){
+  s=soloDraftPrevious;soloDraftPrevious=null;titleHasSave=true;render();
+ }
  finishCombatPresentation();
  const el=$('title-screen');el.hidden=false;syncMusicTheme();syncFullscreenButton();syncMusicButtons();
  el.querySelector('.title-scene').scrollTop=0;
@@ -8366,6 +8485,7 @@ function titleNewGame(){
 }
 function startSoloJourney(){
  if(modal.open)modal.close();
+ if(s.hero.ready){flushSave();soloDraftPrevious=s}
  create(Math.floor(Math.random()*1e8));upgrade();settle();equip();cast();render();
  titleHasSave=false;storyBegin();
 }
@@ -8388,7 +8508,7 @@ function storyIdentity(random){
   const names=['Странник','Путник','Безымянный','Скиталец','Заблудший'];
   const skills=backgrounds.skills.map((_,k)=>k).filter(k=>row.slice(1).includes(k));
   Object.assign(s.hero,{age:18+Math.floor(Math.random()*33),expertise:skills,sleep:'Обычный сон',name:names[Math.floor(Math.random()*names.length)],profession:row[0],ready:true});
-  render();save();titlePrologue();return;
+  soloDraftPrevious=null;render();save();titlePrologue();return;
  }
  creator();
  const section=$('panel')?.querySelector('section');if(section){const p=document.createElement('p');p.className='story-voice';p.textContent=random?'«Кто же я?.. Память ускользает, но какие-то навыки остаются».':'«Я... кто же я? Что из прежней жизни осталось со мной?»';section.prepend(p)}
@@ -8403,20 +8523,23 @@ function saveSlotCard(key,label){
  try{raw=localStorage.getItem(key);if(raw){data=JSON.parse(raw);if(validSaveForLoad(data)){status='Готово';detail='Мир №'+data.seed+' · день '+data.day+(data.duo?' · '+(data.duo.mode==='coop'?'вместе':'соперники')+' · игрок '+(data.duo.turn+1)+' · '+data.hero.name:' · одиночный поход')}else{status='Повреждено';detail='Данные не прошли проверку формата'}}}catch{status='Повреждено';detail='Запись не читается или хранилище недоступно'}
  return '<article class="save-slot '+(status==='Готово'?'ready':status==='Повреждено'?'broken':'empty')+'"><div><span class="save-state">'+status+'</span><h3>'+label+'</h3><p>'+esc(detail)+'</p></div></article>';
 }
-function saveLibrary(){
+function saveLibrary(message=''){
  const point=readCheckpoint(),backup=backupInfo();
- box('Сохранения','<div class="save-library">'+saveSlotCard(storage,'Автосохранение')+saveSlotCard(backupStorage,'Резервная копия')+saveSlotCard(checkpointStorage,'Контрольная точка')+'</div><section class="save-actions"><h3>Текущий поход</h3><p>'+esc(s.hero?.ready?'Мир №'+s.seed+' · день '+s.day+(s.duo?' · игрок '+(s.duo.turn+1)+' · '+s.hero.name:' · одиночный поход'):'Герой ещё не создан')+'</p>'+btn('Сохранить сейчас','flushSave()',!!s.hero?.ready)+btn('Скачать JSON',"download('Ogni-'+s.seed+'.json',s)",!!s.hero?.ready)+btn('Загрузить JSON','titleLoad()')+'</section><section class="save-actions"><h3>Контрольная точка</h3><p>'+esc(point?'Будет открыт: мир №'+point.seed+' · день '+point.day:'Пусто · можно записать текущий поход')+'</p>'+btn('Записать текущий поход','writeCheckpoint()',!!s.hero?.ready)+btn('Восстановить контрольную точку','loadCheckpoint()',!!point)+'</section><section class="save-actions"><h3>Резервная копия</h3><p>'+esc(backup)+'</p>'+btn('Скачать резервный JSON','downloadBackup()',validStoredSave(backupStorage))+btn('Восстановить резервную копию','restoreBackup()',validStoredSave(backupStorage))+'</section>');
+ box('Сохранения',(message?'<p role="status" class="save-receipt">'+esc(message)+'</p>':'')+'<div class="save-library">'+saveSlotCard(storage,'Автосохранение')+saveSlotCard(backupStorage,'Резервная копия')+saveSlotCard(checkpointStorage,'Контрольная точка')+'</div><section class="save-actions"><h3>Текущий поход</h3><p>'+esc(s.hero?.ready?'Мир №'+s.seed+' · день '+s.day+(s.duo?' · игрок '+(s.duo.turn+1)+' · '+s.hero.name:' · одиночный поход'):'Герой ещё не создан')+'</p>'+btn('Сохранить сейчас','manualSave(true)',!!s.hero?.ready)+btn('Скачать JSON',"download('Ogni-'+s.seed+'.json',s)",!!s.hero?.ready)+btn('Загрузить JSON','titleLoad()')+'</section><section class="save-actions"><h3>Контрольная точка</h3><p>'+esc(point?'Будет открыт: мир №'+point.seed+' · день '+point.day:'Пусто · можно записать текущий поход')+'</p>'+btn('Записать текущий поход','writeCheckpoint()',!!s.hero?.ready)+btn('Восстановить контрольную точку','loadCheckpoint()',!!point)+'</section><section class="save-actions"><h3>Резервная копия</h3><p>'+esc(backup)+'</p>'+btn('Скачать резервный JSON','downloadBackup()',validStoredSave(backupStorage))+btn('Восстановить резервную копию','restoreBackup()',validStoredSave(backupStorage))+'</section>');
 }
-function writeCheckpoint(){
+function writeCheckpoint(replace=false){
  if(!s.hero?.ready||!validSaveForLoad(s))return;
- try{localStorage.setItem(checkpointStorage,JSON.stringify(s));saveLibrary()}catch{alert('Не удалось записать контрольную точку.')}
+ const prev=readCheckpoint(),json=JSON.stringify(s);
+ if(!replace&&prev&&JSON.stringify(prev)!==json)return decision('Заменить контрольную точку',
+  'На месте записи «'+(prev.hero?.name||'Путник')+'» · день '+prev.day+' · мир №'+prev.seed+' будет записан текущий поход.',
+  'Заменить',()=>writeCheckpoint(true));
+ try{localStorage.setItem(checkpointStorage,json)}catch{return notice('Не удалось записать контрольную точку. Скачайте JSON.')}
+ saveLibrary('Контрольная точка записана. Она сохранится при смене похода.');
 }
 function loadCheckpoint(){
  const point=readCheckpoint();
- if(!point||!confirm('Заменить текущий поход контрольной точкой?'))return;
- if(saveTimer!==null){clearTimeout(saveTimer);saveTimer=null}
- s=point;lastSavedJSON=null;lastVerifiedJSON=null;upgrade();settle();equip();cast();flushSave();
- modal.close();titleHide();render();
+ if(!point)return notice('Исправной контрольной точки нет.');
+ proposeLoad(point,'Контрольная точка');
 }
 function titleLoad(){loadFile('save')}
 function titlePrologue(){
