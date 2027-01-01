@@ -2599,7 +2599,11 @@ function validatePack(data){
  ids.add(r.id);return r
  })
 }
-function orders(){return [...starter,...s.extra]}
+function orders(){
+ // Older saves can have their own imported order with a now published ID.
+ const custom=new Set(s.extra.map(o=>o.id));
+ return [...starter,...s.extra,...extraCatalog.orders.filter(o=>!custom.has(o.id))];
+}
 function pendingOrders(city){return orders().filter(o=>o.city===city&&!s.completed.includes(o.id))}
 function orderAt(city){return pendingOrders(city)[0]}
 function deliver(city,id){
@@ -4969,7 +4973,7 @@ function eventPanel(){
  const e=s.trek.encounter
  if(!e||e.p!==s.p||inside()||s.finished)return ''
  if(e.fight)return combatPanel(e)
- const [title,label]=encounters[e.kind]
+ const [baseText,label]=encounters[e.kind],title=esc(encounterText(e,baseText))
  return '<section style="border:2px solid #edbb63"><h3>Встреча в пути</h3><p>'+title+'</p>'+btn(label,'respond(true)',!['night','herbalist'].includes(e.kind)||s.gold>0&&(e.kind!=='herbalist'||roomFor('herb',2)),true)+btn('Пройти мимо','respond(false)')+'</section>'
 }
 function respond(yes){
@@ -7635,6 +7639,21 @@ function titlePrologue(){
  $('title-story-label').textContent='НАЧАЛО ПУТИ';$('title-lore').textContent='Последний знакомый звук — далёкий гул города. Затем тишина. Под ногами холодный камень, над дорогой незнакомые звёзды. На дорожном столбе вырезано: «До перевала — три дня». Вдалеке вспыхивает одинокий огонь. Кто-то ещё ждёт.';
  $('title-actions').innerHTML='<button onclick="titleHide()">В путь</button>';
  el.querySelector('button')?.focus({preventScroll:true});
+}
+// Additional catalog entries. The game still runs directly from one HTML file.
+const extraCatalog=/* CONTENT:JSON */{"materials":[],"recipes":[],"orders":[],"archives":[],"encounters":[]}/* CONTENT:JSON */;
+for(const m of extraCatalog.materials){
+ craftItems[m.id]=m.name;craftWeights[m.id]=m.weight;craftIcons[m.id]=m.icon;craftItemPrices[m.id]=m.price;
+ craftItemGuide[m.id]=['Изучение материалов и ремесло','Обмен с жителями и ремесло'];
+ inventoryGroups.materials.push(m.id);
+}
+craftRecipes.push(...extraCatalog.recipes);
+for(const a of extraCatalog.archives)districtArchives[a.region].push(a);
+function encounterText(e,original){
+ const variants=extraCatalog.encounters.filter(v=>v.kind===e.kind);
+ if(!variants.length)return original;
+ const index=worldHash(e.p,s.day*67)%(variants.length+1);
+ return index?variants[index-1].text:original;
 }
 s=recoverSavedGame()
 titleHasSave=!!s

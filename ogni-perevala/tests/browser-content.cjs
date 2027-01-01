@@ -1,0 +1,50 @@
+'use strict';
+// Play on the temporary fixture. The real HTML and player saves are never touched.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {current}=require('../content/db.cjs');
+const {compile,load}=require('../content/catalog.cjs');
+module.exports=async({call,run,dir})=>{
+ const profile=await run(`(()=>{
+  fresh(424242);s.hero.ready=true;survival().resources.fiber=5;
+  delete survival().resources.willow_cord;
+  return JSON.stringify(s);
+ })()`);
+ const fixture=path.join(dir,'sample-index.html');
+ const pack=load(path.join(__dirname,'../content/example.json'));
+ fs.writeFileSync(fixture,compile(current().html,[['example.json',pack]]).output);
+ await call('Page.navigate',{url:pathToFileURL(fixture).href});
+ for(let i=0;i<100;i++){
+  if(await run("typeof extraCatalog!=='undefined'&&location.href.endsWith('/sample-index.html')&&typeof s==='object'"))break;
+  await new Promise(resolve=>setTimeout(resolve,30));
+ }
+ const result=await run(`(()=>{
+  s=JSON.parse(${JSON.stringify(profile)});upgrade();settle();equip();cast();titleHide();render();
+  const k=survival(),r=k.resources;
+  const legacy=validSaveForLoad(s)&&r.fiber===5&&r.willow_cord===0;
+  r.branch=3;k.lifeSkills['Охота']=1;
+  const original=rand;
+  try{rand=()=>0;exploreRecipe('make_willow_cord');makeCraft('make_willow_cord')}finally{rand=original}
+  const made=r.willow_cord===1&&r.branch===2&&r.fiber===3;
+  inventoryGroup='materials';inventorySelected='willow_cord';inventory();
+  const shown=modal.innerText.includes('Ивовый шнур')&&modal.innerText.includes('0.25');
+  modal.close();k.recipes.push('woven_snare');makeCraft('woven_snare');modal.close();
+  const used=r.willow_cord===0&&r.trap===1;
+  s.p=s.cities[0].p;s.bag[1]=1;const gold=s.gold;
+  deliver(0,'pier_scale');deliver(0,'pier_scale');
+  const quest=s.gold===gold+6&&s.bag[1]===0&&s.completed.filter(x=>x==='pier_scale').length===1;
+  s.extra=[{...extraCatalog.orders[0],title:'Моё поручение'}];
+  const custom=validatePack(s.extra).length===1&&orders().filter(q=>q.id==='pier_scale').length===1&&orders().find(q=>q.id==='pier_scale').title==='Моё поручение';
+  s.day=4;
+  const archive=districtArchive({region:2}).title==='Лодка на крыше';
+  s.p=near(s.p).find(p=>free(p));s.trek.encounter={kind:'cart',p:s.p};
+  let text=false;for(let i=1;i<30;i++){s.day=i;if(eventPanel().includes('в канаве')){text=true;break}}
+  const coins=s.gold;respond(true);
+  flushSave();
+  const saved=JSON.parse(localStorage.getItem(storage));
+  return {legacy,made,shown,used,quest,custom,archive,text,effect:s.gold===coins+4,
+   save:validSaveForLoad(saved)&&saved.trek.camp.resources.trap===1&&saved.trek.camp.recipes.includes('make_willow_cord')};
+ })()`);
+ for(const [name,ok] of Object.entries(result))assert(ok,name+' '+JSON.stringify(result));
+ console.log('Offline sample pack OK',result);
+};

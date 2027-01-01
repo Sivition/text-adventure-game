@@ -1,6 +1,6 @@
 # Следующая итерация
 
-Оба этапа [проверки интерфейса](UX_ACCEPTANCE.md) приняты. Из ogni-perevala запустить `node run.cjs`, `node tests/browser-talents.cjs --ux` и `node tests/browser-talents.cjs --relief`. Следующий шаг при доступе к телефону — повторить оба режима с экранной клавиатурой, поворотом и сворачиванием. Новые задачи сначала внести в TASKS.md.
+Принят этап [наполнения небольшими моделями](content/README.md). Следующий пункт И1 из TASKS.md — обосновать решения по дизайну и улучшить управление на поле и в окнах. Из папки игры запускать `node run.cjs` и `node tests/browser-talents.cjs --ux`.
 
 Отчёт по графике и замерам находится в [VISUAL_RELIEF.md](VISUAL_RELIEF.md). Формат сохранений прежний. Итоговый аудит Alpha и границы покрытия описаны в ALPHA_ACCEPTANCE.md.
 

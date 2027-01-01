@@ -7,6 +7,7 @@
 - [Правила и вероятности](MECHANICS.md)
 - [Сервисы и точки входа](SERVICES.md)
 - [Сохранения и данные](DATA_FORMATS.md)
+- [Наполнение игры с помощью небольшой модели](content/README.md)
 - [Проверки](TESTING.md)
 - [Изменения](CHANGELOG.md) · [Статус](PROGRESS.md) · [Очередь](BACKLOG.md) · [Продолжение работы](NEXT_CYCLE.md)
 
