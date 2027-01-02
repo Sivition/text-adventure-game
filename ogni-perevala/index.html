@@ -557,6 +557,29 @@ function reliefPath(color,points,width=0){
  if(width){ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()}
  else{ctx.closePath();ctx.fillStyle=color;ctx.fill()}
 }
+// Both faces fade to the same soil tone. Never sample an unexplored neighbour.
+const soilSeams=new Map();
+function blendSoil(k,kinds){
+ for(let i=0;i<6;i++){
+  const n=kinds[i];
+  if(n<0)continue;
+  const key=(Math.min(k,n)*8+Math.max(k,n))*6+i;
+  const [a,b]=rim[i],[c,d]=rim[(i+1)%6];
+  let g=soilSeams.get(key);
+  if(!g){
+   const shore=(k===4)!==(n===4),m=shore?.34:k===n?.29:.21;
+   const x=a+c,y=b+d;
+   g=ctx.createLinearGradient(x*m,y*m,x*.505,y*.505);
+   const tone=shore?'#95bb90':'#'+[1,3,5].map(j=>{
+    const channel=t=>parseInt((earthPaint[t]||earthPaint[0])[1].slice(j,j+2),16);
+    return Math.round((channel(k)+channel(n))/2).toString(16).padStart(2,'0');
+   }).join('');
+   g.addColorStop(0,tone+'00');g.addColorStop(.52,tone+'62');g.addColorStop(1,tone+'ec');
+   soilSeams.set(key,g);
+  }
+  reliefPath(g,[a,b,c,d,c*.32,d*.32,a*.32,b*.32]);
+ }
+}
 function reliefCell(p,local,z){
  const [x,y]=hexXY(p,local),seed=visualHash((p+1)^Math.imul(s.seed||17,17837));
  const k=groundKind(p,local),water=k===4,road=k===6;
@@ -578,13 +601,14 @@ function reliefCell(p,local,z){
    reliefPath('#0b192fab',[a,b+depth,c,d+depth],.032);
   }
  }
- const paint=ctx.createLinearGradient(-.32,-.32,.32,.38),colors=earthPaint[k]||earthPaint[0];
+ const paint=ctx.createLinearGradient(-.88,-.88,.88,.88),colors=earthPaint[k]||earthPaint[0];
  paint.addColorStop(0,colors[0]);paint.addColorStop(.5,colors[1]);paint.addColorStop(1,colors[2]);
  hexShape(-.5,-.5,1,1.015);ctx.fillStyle=paint;ctx.fill();ctx.clip();
  // Facets and grass, fixed in world coordinates even during a camera pan.
  const split=(seed%13-6)/40;
- reliefPath('#ffffbf20',[-.52,-.4,.28,-.48,split,-.11,-.52,.04]);
- reliefPath('#14394521',[.52,-.19,.52,.35,-.24,.47,split,.19]);
+ reliefPath('#ffffbf12',[-.52,-.4,.28,-.48,split,-.11,-.52,.04]);
+ reliefPath('#14394511',[.52,-.19,.52,.35,-.24,.47,split,.19]);
+ blendSoil(k,kinds);
  for(let i=0;i<6;i++){
   const h=visualHash(seed+i*4937),u=h%93*.01-.46,v=(h>>>10)%63*.01-.31;
   if(water){
@@ -608,7 +632,7 @@ function reliefCell(p,local,z){
    paths.push([(a+c)*.62,(b+d)*.62]);
   }
   ctx.lineCap='round';
-  const paving=local?[['#684a44',.58],['#ffde99',.53],['#ad8564',.43]]:[['#7758319e',.44],['#f5d58d',.38],['#d39b59',.31]];
+  const paving=local?[['#684a4455',.61],['#d8b27bae',.53],['#ad8564',.43]]:[['#88633232',.55],['#ad7f435c',.46],['#dbab69a8',.39],['#cc985c',.29]];
   for(const [color,width] of paving){
    ctx.beginPath();
    if(paths.length===2){
@@ -632,10 +656,9 @@ function reliefCell(p,local,z){
  for(let i=0;i<6;i++){
   const [a,b]=rim[i],[c,d]=rim[(i+1)%6];
   if(water&&kinds[i]>=0&&kinds[i]!==4){
-   reliefPath('#baffed60',[a,b,c,d],.29);reliefPath('#eefff1c9',[a*.88,b*.88,c*.88,d*.88],.028);
+   reliefPath('#baffed40',[a,b,c,d],.18);reliefPath('#eefff19c',[a*.88,b*.88,c*.88,d*.88],.016);
   }
-  const edge=kinds[i]<0||!water&&kinds[i]===4;
-  reliefPath(i===0||i>3?(edge?'#fff5b4db':'#fffbd76e'):(edge?'#2b2d2bba':'#19382e60'),[a,b,c,d],edge?.052:.025);
+  if(kinds[i]<0)reliefPath(i===0||i>3?'#fff5b483':'#2b2d2b9c',[a,b,c,d],.034);
  }
  ctx.restore();
 }
