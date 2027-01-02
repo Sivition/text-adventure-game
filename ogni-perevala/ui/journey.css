@@ -83,3 +83,41 @@ body main #place{order:2}
  body main .grid:not(:has(.combat-panel))>aside{height:100%!important;max-height:100%!important;min-height:0!important;align-self:stretch!important;overflow-y:auto!important;position:static!important}
  body main .grid:not(:has(.combat-panel))>aside #mission{order:-1!important}
 }
+/* Материалы окон */
+#panel[data-emblem] h2>.seal{width:1.15em;height:1.15em;margin-right:.45em;vertical-align:-.18em;color:#ffcf77}
+body #panel[data-emblem=magic]{width:min(1020px,96vw)!important;background:linear-gradient(105deg,#502b20,#24151a 48%,#603722)!important}
+body #panel .folio{grid-template-columns: minmax(0,4fr) minmax(0,5fr);gap:3px}
+#panel .folio>section{min-width:0;padding:16px;border:1px solid #d59d5c;border-radius:12px 3px 3px 12px;background:linear-gradient(93deg,#c59a60,#fae5b6 9%,#ecd29c 88%,#bb955c);box-shadow:inset 0 0 14px #754b2f80,0 4px #976c40,0 6px #382219;color:#39231b}
+#panel .folio>.leaf-right{border-radius:3px 12px 12px 3px;background:linear-gradient(95deg,#af854f,#edd098 10%,#fbe7b9 88%,#cca265)}
+body #panel .folio :is(p,h3,.teacher p,.teacher h3,.lore-ledger){color:#382119!important;text-shadow:none!important}
+#panel .folio .teacher{display:flex;flex-direction:column;text-align:center;padding:5px;background:none;border:none;box-shadow:none}
+#panel .folio .teacher .mentor-art{width:133px;max-height:144px;filter:drop-shadow(0 3px 4px #4c241b88)}
+#panel .folio .teacher p{font-style:italic!important}
+#panel .folio .leaf-left>p{margin:12px 0;padding-top:9px;border-top:1px solid #aa7549;font-size:15px!important;background:none}
+#panel .folio .leaf-right h3{text-align:center;margin:0 0 12px}
+#panel .folio .rune-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#panel .folio .rune-grid>:is(article,button){min-width:0;display:grid;align-content:center;justify-items:center;gap:4px;padding:8px 5px;text-align:center;font:14px/1.2 var(--game-text)!important;border-radius:12px 3px;border:1px solid #9a6d3e}
+#panel .folio .sealed-sign{background:#a2753917;color:#553b25}
+body #panel .folio .sealed-sign :is(strong,small,span){color:#503321!important;text-shadow:none;font-size:14px}
+#panel .folio .rune-grid strong .seal{display:block;width:34px;height:34px;margin:0 auto 4px;border:1px solid #e6ba71;border-radius:50%;padding:5px;color:#ffdfa0;background:#594032;box-shadow:0 0 0 2px #966c44}
+body #panel .folio .rune-grid button[data-weave]{background:linear-gradient(#482d64,#292139)!important;color:#ffefbc!important;opacity:1}
+#panel .folio .rune-grid button[data-weave] .seal{background:#583480;color:#efd9ff}
+#panel .folio .rune-grid button:disabled{border-style:dashed}
+#panel .bag-layout{background:repeating-linear-gradient(115deg,#49271a 0 2px,#502c1e 2px 4px);border:4px double #b58050;border-radius:23px;padding:10px;outline:1px dashed #e2bc80;outline-offset:-8px}
+body #panel .bag-layout button.bag-slot{background:radial-gradient(#674431,#291914)!important;border:1px solid #94643f;box-shadow:inset 0 4px 8px #170f0bba,0 1px #e6b47950;border-radius:9px}
+body #panel .bag-layout button.bag-slot:is(.selected,[aria-pressed=true],:focus-visible){outline:2px solid #ffda7c;outline-offset:-2px}
+#panel .quest-book nav{padding:7px;background:linear-gradient(#702d29,#431c1d);border-block:2px solid #cf9c5e}
+#panel .quest-book .quest-pages{border-left:4px double #efb75b;padding-left:9px}
+#panel .chronicle-book{padding:12px 15px 12px 22px;background:linear-gradient(90deg,transparent 11px,#ac754e 12px,transparent 13px),repeating-linear-gradient(#231f24 0 26px,#373034 26px 27px);border:1px solid #946e4c}
+#panel .craft-v2 .craft-toolbar{background:repeating-linear-gradient(2deg,#402c20 0 18px,#2a1c17 19px 21px)!important;border-block:3px double #bb995f;padding:8px}
+#panel :is(.expedition-market .market-head,.npc-counter>header){background:repeating-linear-gradient(95deg,#623228 0 32px,#42202a 32px 64px)!important;border-bottom:3px solid #ecb76e;padding:10px}
+#panel .resident-sheet{background:radial-gradient(ellipse at 12% 20%,#70432e,#211a24 68%)!important;border:1px solid #b48558}
+#panel .resident-line{border-left:3px solid #ffcc80;padding-left:10px}
+#panel .camp-panel .camp-overview{background:radial-gradient(ellipse at bottom,#844320,#302332 60%,#151f2e)!important;border:1px solid #bb874c}
+#panel .hero-columns>section{border-top:3px double #d5ab67;background:linear-gradient(120deg,#302137,#1a2130)!important}
+@media(max-width:760px){
+ body #panel .folio{grid-template-columns:minmax(0,1fr)}
+ #panel .folio>section{padding:9px}
+ #panel .folio .teacher .mentor-art{max-height:95px}
+ #panel .bag-layout{padding:5px;outline-offset:-4px}
+}
