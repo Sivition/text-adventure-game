@@ -1,13 +1,13 @@
 const h=require('fs').readFileSync(process.argv[2],'utf8'),assert=require('assert').strict
 const fn=n=>{const a=h.slice(h.indexOf("function "+n+"("));for(let i=a.indexOf("}");i>=0;i=a.indexOf("}",i+1)){try{new Function(a.slice(0,i+1));return a.slice(0,i+1)}catch{}}throw Error(n)}
-const s={p:40,tile:[],land:[]},noop=()=>{},kit=()=>k,survival=kit,condition=()=>v,inside=()=>city,current=inside,weather=()=>({rain}),render=noop,note=noop,scavenging=noop,camp=noop,left=()=>ap,tick=q=>ap-=q,rand=()=>roll,phase=()=>night?3:1,useTool=(id,q)=>wear+=q
+const s={trek:{},p:40,tile:[],land:[]},noop=()=>{},kit=()=>k,survival=kit,condition=()=>v,inside=()=>city,current=inside,weather=()=>({rain}),render=noop,gameToast=noop,note=noop,scavenging=noop,camp=noop,left=()=>ap,tick=q=>ap-=q,rand=()=>roll,phase=()=>night?3:1,useTool=(id,q)=>wear+=q
 let city=false,rain=false,night=false,wear,k,v,ap,roll
 function reset(n=0,i=0){
  k={lifeSkills:{'Собирательство':n},dirtyWater:0,thirst:10,scavengeCount:0,searchedTiles:{40:i}}
  v={stamina:20,illness:0};ap=8;wear=0;roll=99
 }
 eval(h.slice(h.indexOf('const W=35'),h.indexOf('function hexXY'))+
-'byWater scavengeTerrain searchOdds scavenge gatherPractice drinkRaw'.split(' ').map(fn).join('\n')+`
+'byWater scavengeTerrain searchOdds rewardSearch scavenge gatherPractice drinkRaw'.split(' ').map(fn).join('\n')+`
 let count=0
 for(const [tile,shore,base] of [[0,false,25],[8,false,42],[9,false,42],[11,false,25],[12,false,25],[16,false,25],[20,false,85],[8,true,85],[0,true,85]]){
  s.tile[40]=tile;s.land[41]=shore?4:0

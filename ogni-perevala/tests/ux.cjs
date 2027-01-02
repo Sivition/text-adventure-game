@@ -87,7 +87,14 @@ module.exports=async({call,run})=>{
  }
  console.log('Road and dialogs OK');
  await viewport(390,844,2,true);
- const goldBefore=await run("s.trek.encounter={p:s.p,kind:'cart'};render();s.gold");
+ await run("kit().thirst=80;render();0");
+ await press('#vitals .vital:last-child');
+ assert(await run("document.getElementById('condition-help')?.textContent.includes('Попейте')"));
+ await new Promise(resolve=>setTimeout(resolve,820));
+ assert(await run("document.getElementById('condition-help')?.textContent.includes('ручья')"));
+ await run("kit().thirst=0;render();0");
+ assert(await run("(()=>{const old=s.hero.expertise;s.hero.expertise=[];survival().lifeSkills['Ремесло']=0;const blocked=!!encounterBlock('cart');s.hero.expertise=old;return blocked})()"));
+ const goldBefore=await run("survival().lifeSkills['Ремесло']=1;s.trek.encounter={p:s.p,kind:'cart'};render();s.gold");
  await press('#field-guide-action');
  await checkPanel('road decision');
  await press('#panel .road-choice .hot');

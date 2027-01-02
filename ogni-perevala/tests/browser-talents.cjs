@@ -192,16 +192,21 @@ chrome.stderr.on('data',async function listener(chunk){
   console.log('browser survey OK',JSON.stringify(survey));
   const loot=await run(`(()=>{
    fresh(42090);s.hero.ready=true;s.local=null;
-   const cell=Array.from({length:875},(_,p)=>p).find(p=>!s.sites[p]&&baseWorldObjects(p).some(o=>o.id==='crate'));
-   s.p=cell;const crate=getObject('crate');const item=Object.keys(crate.data.items)[0];
+   const cells=Array.from({length:875},(_,p)=>p).filter(p=>!s.sites[p]&&baseWorldObjects(p).some(o=>o.id==='crate'));
+   const full=cells.filter(p=>{s.p=p;return !!getObject('crate').data.items.fiber});
+   const rate=full.length/cells.length;
+   const cell=full[0];
+   s.p=cell;const crate=getObject('crate');survival().lifeSkills['Собирательство']=2;const item=Object.keys(crate.data.items)[0];
    const before=survival().resources[item]||0;
    openObject('crate');const closed=modal.querySelectorAll('.env-object-item').length===0;
    objectTake(item);const locked=(survival().resources[item]||0)===before;
    inspectObject('crate');const opened=crate.data.inspected&&modal.querySelectorAll('.env-object-item').length>0;
    objectTake(item);const taken=(survival().resources[item]||0)===before+1;
+   const found=s.trek.discoveryXP===4;
+   inspectObject('crate');const once=s.trek.discoveryXP===4;
    const remaining=crate.data.items[item];const snapshot=JSON.parse(JSON.stringify(s));s=snapshot;
    const persistent=getObject('crate').data.items[item]===remaining;
-   return {closed,locked,opened,taken,persistent};
+   return {closed,locked,opened,taken,persistent,found,once,mixed:rate>.3&&rate<.7};
   })()`);
   for(const [key,value] of Object.entries(loot))assert(value,'loot '+key);
   await new Promise(resolve=>setTimeout(resolve,450));
