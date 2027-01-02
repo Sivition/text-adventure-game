@@ -1,0 +1,132 @@
+/* Narrow displays. The map uses the remaining grid area, with the original
+   aspect ratio and one shared transform for drawing and touch hit testing. */
+#trail-strip,#panel .phone-pages,main .world-menu summary svg{display:none}
+#panel .pocket-group{display:grid;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#panel .pocket-group>:not(button){grid-column:1/-1}
+#panel .pocket-group button{min-height:44px;margin:0}
+#panel .pocket-group[data-group=log]>div{line-height:1.28;padding:8px 0;border-bottom:1px solid #53617a}
+@media(max-width:1050px){
+ body main:has(.grid:not(:has(.combat-panel))){min-width:0}
+ body main:not(:has(.combat-panel)){
+  box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;
+  height:100vh;height:100dvh;min-height:0;gap:7px;max-width:none;
+  padding:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))!important
+ }
+ body main .grid:not(:has(.combat-panel)){display:flex!important;flex:1 1 0;min-height:0;min-width:0;margin:0!important;gap:0;align-items:stretch}
+ body main .grid:not(:has(.combat-panel))>aside{display:none!important}
+ body main .grid:not(:has(.combat-panel))>article{
+  position:relative;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:44px 36px 46px minmax(0,1fr) 76px 48px!important;align-items:stretch!important;
+  height:100%;min-height:0;min-width:0;width:100%;gap:7px;flex:1;padding:0!important;margin:0!important
+ }
+ body main .grid:not(:has(.combat-panel))>article>:is(#pace,#hint,.travel-toolbar,.map-legend){display:none!important}
+ body main .grid:not(:has(.combat-panel))>article>:is(#stats,#vitals,#trail-strip,.frame,.expedition-dock,#turn-dock){
+  grid-column:1;align-self:stretch!important;box-sizing:border-box;margin:0!important;order:0;min-width:0;min-height:0;width:100%!important
+ }
+ body main .grid:not(:has(.combat-panel))>article>#stats{
+  grid-row:1;flex-wrap:nowrap!important;padding:0 0 0 9px!important;background:linear-gradient(90deg,#172e42,#142232)!important;
+  gap:8px;text-transform:none!important;font:600 14px/1.1 var(--game-text)!important;border:0!important;box-shadow:none!important
+ }
+ body main .grid:not(:has(.combat-panel))>article>#stats .stores{display:none!important}
+ body main .grid:not(:has(.combat-panel)) #stats button{min-height:44px!important;margin:0;padding:4px 9px!important;font:600 14px/1.1 var(--game-text)!important}
+ body main .grid:not(:has(.combat-panel)) #stats button:last-child{margin-left:auto;flex:none}
+ body main .grid:not(:has(.combat-panel)) #stats button.warn{background:linear-gradient(#8f3d23,#53202b)!important;border-color:#ffc782!important;color:#fff4d8!important}
+ body main .grid:not(:has(.combat-panel)) #stats:has(.turn-owner) .day-money:nth-of-type(2){display:none}
+ body main .grid:not(:has(.combat-panel)) #stats .day-money{font:inherit!important;white-space:nowrap;letter-spacing:0}
+ body main .grid:not(:has(.combat-panel)) #stats .turn-owner{max-width:31%;padding:4px!important;min-width:48px}
+ body main .grid:not(:has(.combat-panel))>article>#vitals{
+  grid-row:2;padding:1px 5px!important;display:grid;align-content:center;border:0!important;
+  background:transparent!important;box-shadow:none!important
+ }
+ body main .grid:not(:has(.combat-panel)) #vitals :is(.vital-head,.vital-status,.vital-max){display:none!important}
+ body main .grid:not(:has(.combat-panel)) #vitals .vital-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+ body main .grid:not(:has(.combat-panel)) #vitals .vital{padding:0!important;min-width:0}
+ body main .grid:not(:has(.combat-panel)) #vitals .vital:nth-child(n+3):not(.lowest){display:none!important}
+ body main .grid:not(:has(.combat-panel)) #vitals :is(.vital .vital-label,.vital .vital-label b){display:flex;justify-content:space-between;font:600 14px/1.2 var(--game-text)!important;letter-spacing:0;gap:3px}
+ body main .grid:not(:has(.combat-panel)) #vitals .vital:nth-child(2) .meter-name{font-size:0}
+ body main .grid:not(:has(.combat-panel)) #vitals .vital:nth-child(2) .meter-name:after{content:'Силы';font-size:14px}
+ body main .grid:not(:has(.combat-panel)) #vitals .vital-track{height:7px;margin:3px 0 0!important}
+ body main .grid:not(:has(.combat-panel)) #trail-strip{display:grid;grid-row:3;grid-template-columns:minmax(0,1fr) 46px 46px;gap:5px}
+ body main #trail-strip button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px!important;margin:0!important;padding:3px!important;font:600 13px/1.1 var(--game-text)!important}
+ body main #trail-strip #pocket-goal{justify-content:flex-start;padding:2px 9px!important;background:linear-gradient(105deg,#513626,#2f2231)!important;border-color:#aa7847!important;color:#ffdd93!important;text-align:left}
+ body main #trail-strip #pocket-goal>span{display:grid;gap:2px;min-width:0}
+ body main #pocket-goal b,body main #pocket-goal small{font:600 15px/1.1 var(--game-text)!important;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body main #pocket-goal small{color:#fff3dd;font-size:13px!important;font-weight:400!important}
+ body main #trail-strip svg{width:24px;height:24px;margin:0;flex:none;color:#ffdc91}
+ body main #trail-strip button[aria-expanded=true]{background:var(--active-bronze)!important}
+ body main .grid:not(:has(.combat-panel))>article>.frame{
+  position:relative;grid-row:4;display:flex!important;align-items:center;justify-content:center;overflow:hidden;
+  max-height:100%!important;height:100%!important;max-width:100%!important;border:1px solid #c79353!important;
+  border-radius:8px;background:radial-gradient(ellipse,#34445c,#16273b)!important;outline:none!important;box-shadow:0 2px 6px #0007!important
+ }
+ body main .grid:not(:has(.combat-panel)) .frame #map{display:block;width:var(--pocket-w)!important;height:var(--pocket-h)!important;max-height:none!important;max-width:none!important;margin:0;flex:none;object-fit:contain}
+ body main .grid:not(:has(.combat-panel))>article>#step-pad{grid-column:1;grid-row:4;display:none!important;position:relative;justify-self:end;align-self:center;z-index:11;margin:0 6px 0 0!important;width:max-content!important;padding:8px;box-shadow:0 6px 18px #000a}
+ body main .grid:not(:has(.combat-panel))>article>#step-pad.is-shown{display:grid!important}
+ body main .grid:not(:has(.combat-panel))>article>#step-pad button{height:44px!important;width:48px!important;min-height:44px!important}
+ body main .grid:not(:has(.combat-panel))>article>.expedition-dock{display:grid!important;grid-row:5;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:18px minmax(44px,1fr);gap:4px 6px;padding:4px 6px!important}
+ body main .grid:not(:has(.combat-panel))>article>.expedition-dock #field-guide{display:contents!important}
+ body main .grid:not(:has(.combat-panel)) #field-guide-icon,body main .grid:not(:has(.combat-panel)) #field-guide-text{display:none!important}
+ body main .grid:not(:has(.combat-panel)) #field-guide-copy{grid-column:1/-1;min-width:0;overflow:hidden}
+ body main .grid:not(:has(.combat-panel)) #field-guide-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/18px var(--game-text)!important}
+ body main .grid:not(:has(.combat-panel))>article>.expedition-dock button:is(.deck-open,#field-guide-action),body main .grid:not(:has(.combat-panel))>article>#turn-dock #turn-main{
+  height:44px!important;min-height:44px!important;margin:0!important;padding:5px!important;font:600 15px/1.05 var(--game-text)!important;white-space:normal
+ }
+ body main .grid:not(:has(.combat-panel)) #field-guide-action,body main .grid:not(:has(.combat-panel)) .deck-open{width:100%!important}
+ body main .grid:not(:has(.combat-panel))>article>#turn-dock{grid-row:6;padding:1px 2px 1px 9px!important;display:flex!important;justify-content:space-between;align-items:center;gap:5px}
+ body main .grid:not(:has(.combat-panel)) #turn-dock>div{display:block;min-width:0}
+ body main .grid:not(:has(.combat-panel)) #turn-count{display:block;font:600 14px/1.1 var(--game-text)!important;white-space:nowrap}
+ body main .grid:not(:has(.combat-panel)) #turn-advice{display:block;font:400 13px/1.2 var(--game-text)!important;max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body main .grid:not(:has(.combat-panel)) #turn-main{width:48%;min-width:42%;flex:none}
+ body main:not(:has(.combat-panel))>.fantasy-header{order:2;min-height:0!important;flex:0 0 56px;height:56px!important;padding:2px!important;margin:0!important;border-radius:8px;min-width:0}
+ body main:not(:has(.combat-panel))>.fantasy-header :is(.brand,#quick-controls,.guide-top-button){display:none!important}
+ body main:not(:has(.combat-panel))>.fantasy-header .buttons{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-content:center;width:100%!important;gap:3px!important}
+ body main:not(:has(.combat-panel))>.fantasy-header .buttons>button:not(.guide-top-button):not([onclick="chronicle()"]),body main:not(:has(.combat-panel))>.fantasy-header .world-menu summary{
+  display:flex!important;flex-direction:column;gap:3px;justify-content:center;align-items:center;padding:1px!important;
+  height:50px;min-height:44px!important;width:100%!important;font:600 14px/1.1 var(--game-text)!important;text-transform:none!important;letter-spacing:0;white-space:nowrap
+ }
+ body main:not(:has(.combat-panel))>.fantasy-header .world-menu{width:100%;min-width:0;flex:auto}
+ body main:not(:has(.combat-panel))>.fantasy-header .buttons .seal{display:inline-block;width:21px;height:21px;color:#ffdc99;margin:0}
+ body .world-menu-items button.tiny-nav{display:block!important}
+ #panel .phone-pages{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:0 0 6px;gap:4px;padding:0;border:0;background:none}
+ #panel .phone-pages button{padding:4px 2px!important;width:100%;margin:0;min-width:0;min-height:44px;font:600 15px/1 var(--game-text)!important}
+ #panel .phone-pages button[aria-pressed=true]{background:linear-gradient(#ffdf95,#e7a65a)!important;border-color:#ffe8b5!important;color:#341c14!important;text-shadow:none}
+ #panel .expedition-window .deck-location{display:none}
+}
+@media(max-width:370px){
+ body main .grid:not(:has(.combat-panel))>article>#stats{padding-left:2px!important;font-size:12px!important;gap:4px}
+ body main .grid:not(:has(.combat-panel)) #stats button{padding-inline:6px!important}
+ body main .grid:not(:has(.combat-panel)) #vitals :is(.vital .vital-label,.vital .vital-label b){font-size:12px!important}
+ body main:not(:has(.combat-panel))>.fantasy-header .buttons>button:not(.guide-top-button):not([onclick="chronicle()"]),body main:not(:has(.combat-panel))>.fantasy-header .world-menu summary{font-size:13px!important}
+ #panel .phone-pages button{font-size:14px!important}
+}
+@media(min-width:520px) and (max-width:1050px) and (orientation:landscape){
+ body main:not(:has(.combat-panel)){gap:5px}
+ body main .grid:not(:has(.combat-panel))>article{
+  grid-template-columns:minmax(0,1fr) clamp(176px,30vw,245px)!important;
+  grid-template-rows:44px 46px minmax(126px,1fr) 48px!important;gap:6px 9px
+ }
+ body main .grid:not(:has(.combat-panel))>article>#stats{grid-column:1;grid-row:1}
+ body main .grid:not(:has(.combat-panel))>article>#vitals{grid-column:2;grid-row:1}
+ body main .grid:not(:has(.combat-panel)) #vitals .vital-grid{gap:4px!important}
+ body main .grid:not(:has(.combat-panel)) #vitals :is(.vital .vital-label,.vital .vital-label b){display:grid;justify-content:start;font-size:12px!important;gap:0}
+ body main .grid:not(:has(.combat-panel)) #vitals .vital:nth-child(1) .meter-name{font-size:0}
+ body main .grid:not(:has(.combat-panel)) #vitals .vital:nth-child(1) .meter-name:after{content:'Жизнь';font-size:12px}
+ body main .grid:not(:has(.combat-panel)) #vitals .vital:nth-child(2) .meter-name:after{font-size:12px}
+ body main .grid:not(:has(.combat-panel))>article>#trail-strip{grid-column:2;grid-row:2;grid-template-columns:minmax(0,1fr)}
+ body main .grid:not(:has(.combat-panel))>article>.frame{grid-column:1;grid-row:2/5}
+ body main .grid:not(:has(.combat-panel)) #trail-strip #pocket-goal{padding:2px 5px!important;gap:4px}
+ body main .grid:not(:has(.combat-panel)) #trail-strip button:not(#pocket-goal){position:absolute;z-index:6;left:5px;bottom:6px;width:44px}
+ body main .grid:not(:has(.combat-panel)) #trail-strip #pocket-walk{left:54px}
+ body main .grid:not(:has(.combat-panel))>article>#step-pad{grid-row:2/5}
+ body main .grid:not(:has(.combat-panel))>article>.expedition-dock{grid-column:2!important;grid-row:3;grid-template-columns:minmax(0,1fr);grid-template-rows:19px 44px 44px;align-content:center}
+ body main .grid:not(:has(.combat-panel))>article>#turn-dock{grid-column:2;grid-row:4;padding:1px 3px!important}
+ body main .grid:not(:has(.combat-panel))>article>#turn-dock>div{display:none}
+ body main .grid:not(:has(.combat-panel))>article>#turn-dock #turn-main{width:100%;max-width:none}
+}
+@media(min-width:520px) and (max-width:1050px) and (max-height:430px){
+ body main:not(:has(.combat-panel))>.fantasy-header{flex-basis:46px;height:46px!important}
+ body main:not(:has(.combat-panel))>.fantasy-header .buttons>button:not(.guide-top-button):not([onclick="chronicle()"]),body main:not(:has(.combat-panel))>.fantasy-header .world-menu summary{flex-direction:row;height:44px}
+ body main .grid:not(:has(.combat-panel))>article{gap:4px 7px;grid-template-rows:44px 44px minmax(120px,1fr) 46px!important}
+ #panel .expedition-window{padding:3px}
+ #panel .action-deck .action-tile{min-height:63px!important;padding:3px!important}
+}
