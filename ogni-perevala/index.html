@@ -519,7 +519,7 @@ function paintMapLabels(labels,local){
  const ratio=board.getBoundingClientRect().width/mapWidth||1;
  const size=Math.max(9,Math.min(local?14:12,16/ratio));
  ctx.save();
- ctx.font=size+'px "Ruslan Display", Carlito, sans-serif';
+ ctx.font='700 '+size+'px Carlito, system-ui, sans-serif';
  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';
  for(const [text,x,y] of labels){
   if(x+cameraShiftX<0||x+cameraShiftX>mapWidth||y+cameraShiftY<0||y+cameraShiftY>mapHeight)continue;
@@ -533,7 +533,7 @@ function paintMapLabels(labels,local){
   if(!placement)continue;
   const [u,v]=placement;
   blocks.push([u-half,v-size,u+half,v+3]);
-  ctx.strokeStyle='#120f1c';ctx.lineWidth=size*.23;
+  ctx.strokeStyle='#13242b';ctx.lineWidth=size*.185;
   ctx.strokeText(text,u,v,limit);ctx.fillStyle=text==='!'?'#ffde72':'#fffdf2';ctx.fillText(text,u,v,limit);
  }
  ctx.restore();
@@ -1673,7 +1673,7 @@ function paintTown(){
  terrainAtmosphere(true);
  const steps=townPreview.length?townPreview:route;paintRoute(steps,true);
  const [hx,hy]=hexXY(s.local,true);
- hexEdge(hx,hy,40,true);paintTraveller(hx,hy,40)
+ hexEdge(hx,hy,40,true);rememberStep(true,labels);paintTraveller(hx,hy,40)
  paintMapLabels(labels,true);
 }
 function canHandOffLetter(){
@@ -3445,11 +3445,32 @@ function startCameraPan(dx,dy){
   start??=now;const u=Math.min(1,(now-start)/190),ease=u*u*(3-2*u);
   cameraShiftX=fromX*(1-ease);cameraShiftY=fromY*(1-ease);draw();
   if(u<1)cameraFrameId=requestAnimationFrame(frame);
-  else{cameraFrameId=0;cameraShiftX=0;cameraShiftY=0;draw()}
+  else{cameraFrameId=0;cameraShiftX=0;cameraShiftY=0}
  }
  cameraFrameId=requestAnimationFrame(frame)
 }
 function stopCameraPan(){if(cameraFrameId)cancelAnimationFrame(cameraFrameId);cameraFrameId=0;cameraShiftX=0;cameraShiftY=0}
+// A single backing surface per active step. A full draw (resize, turn,
+ // view change) always replaces the backdrop before it can be reused.
+let stepLayer=null;
+function rememberStep(local,labels,target){
+ if(!anim||cameraFrameId||cameraShiftX||cameraShiftY)return;
+ const image=stepLayer?.image||document.createElement('canvas');
+ if(image.width!==board.width||image.height!==board.height){
+  image.width=board.width;image.height=board.height;
+ }
+ const pen=image.getContext('2d');
+ pen.globalCompositeOperation='copy';pen.drawImage(board,0,0);
+ stepLayer={image,local,labels,target,step:anim};
+}
+function drawStride(){
+ if(!anim||stepLayer?.step!==anim||cameraFrameId)return draw();
+ const {image,local,labels,target}=stepLayer;
+ ctx.save();ctx.resetTransform();ctx.globalCompositeOperation='copy';ctx.drawImage(image,0,0);ctx.restore();
+ paintTraveller(...hexXY(local?s.local:s.p,local),local?40:32);
+ if(!local)paintStoryStep(target);
+ paintMapLabels(labels,local);
+}
 function animatePath(visit=false){
  const local=inside()
  function start(){
@@ -3463,7 +3484,7 @@ function animatePath(visit=false){
    if(!anim)return
    t0??=now
    anim.u=Math.min(1,(now-t0)/motionDuration(local))
-   if(anim.u<1){draw();frameId=requestAnimationFrame(frame);return}
+   if(anim.u<1){drawStride();frameId=requestAnimationFrame(frame);return}
    anim=null
    const ok=local?stride(b,true):move(b)
    if(!ok||!route.length||(!local&&(s.trek.encounter||(s.duo?!left():s.time%32===0))))halt()
@@ -5742,7 +5763,7 @@ let mapWidth=board.width,mapHeight=board.height;
 let full=false,ox=0,oy=0,nx=0,ny=0,route=[],timer
 let forestRefresh=0;
 function forestMotionAllowed(){
- return !full&&!inside()&&(!duelOwner||duelMap)&&!document.hidden&&!modal.open&&$('title-screen').hidden&&!motionReduced();
+ return !anim&&!full&&!inside()&&(!duelOwner||duelMap)&&!document.hidden&&!modal.open&&$('title-screen').hidden&&!motionReduced();
 }
 function scheduleForestRefresh(){
  if(forestRefresh)return;
@@ -5754,8 +5775,10 @@ function scheduleForestRefresh(){
 function zoom(){if(inside())return exitTown();full=!full;stopCameraPan();cameraOriginReady=false;draw();pocketGuide();syncMusicTheme()}
 function draw(){
  if(!s?.trek)return
- board.className=inside()?'local':''
- if(inside()){stopCameraPan();cameraOriginReady=false;$('zoom').textContent='Выйти';return paintTown()}
+ if(!anim)stepLayer=null;
+ else if(stepLayer)stepLayer.step=null;
+ board.classList.toggle('local',inside())
+ if(inside()){stopCameraPan();cameraOriginReady=false;if($('zoom').textContent!=='Выйти')$('zoom').textContent='Выйти';return paintTown()}
  // Keep steps large enough to tap on short landscape screens.
  const closeView=innerHeight<550||innerWidth<=950;
  const shortWide=innerHeight<500&&innerWidth>=520;
@@ -5847,14 +5870,20 @@ function draw(){
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,4);ctx.stroke();ctx.restore();
  }
  if(!inside()&&Number.isInteger(s.navTarget)&&s.navTarget>=0&&s.navTarget<N){const q=s.navTarget,[x,y]=hexXY(q);if(x>=0&&y>=0&&x<nx*32&&y<ny*32){ctx.strokeStyle='#ffcb55';ctx.lineWidth=2;hexShape(x,y,32,.79);ctx.stroke()}}
- const [hx,hy]=hexXY(s.p);hexEdge(hx,hy,32,true);paintTraveller(hx,hy,32)
+ const [hx,hy]=hexXY(s.p);hexEdge(hx,hy,32,true);rememberStep(false,labels,target);paintTraveller(hx,hy,32)
  paintStoryStep(target);paintMapLabels(labels,false);
  ctx.restore()
- $('zoom').textContent=full?'К герою':'Весь мир'
+ const zoomLabel=full?'К герою':'Весь мир';
+ if($('zoom').textContent!==zoomLabel)$('zoom').textContent=zoomLabel
  landscapeTime=0;
  if(movingForest)scheduleForestRefresh();
 }
-function halt(){if(frameId)cancelAnimationFrame(frameId);frameId=0;anim=null;route=[];townPreview=[];draw()}
+function halt(){
+ const dirty=!!anim||route.length||townPreview.length;
+ if(frameId)cancelAnimationFrame(frameId);
+ frameId=0;anim=null;route=[];townPreview=[];
+ if(dirty)draw()
+}
 function march(p,visit=false){
  halt();if(s.finished)return;
  if(inside()){exitTown();if(inside())return}
