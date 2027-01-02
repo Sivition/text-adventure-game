@@ -294,7 +294,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="game-toast" role="status" aria-live="polite"></div><div class="expedition-dock"><div id="field-guide" aria-live="polite"><span id="field-guide-icon" aria-hidden="true">⌖</span><div id="field-guide-copy"><span id="field-guide-title">Местность</span><span id="field-guide-text">Выберите соседнюю клетку или используйте стрелки.</span></div><button id="field-guide-action" onclick="environment()">Осмотреть</button></div><button class="deck-open" onclick="fieldDeck()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-deck"/></svg>Команды</button></div><div id="turn-dock"><div><strong id="turn-count">Очки хода</strong><small id="turn-advice">Шагайте по соседним клеткам</small></div><button id="turn-main" onclick="endTurn()">Завершить ход ↻</button></div><div id="step-pad" aria-label="Пошаговое управление"><div><button onclick="stepDir(-1,-1)" aria-label="Северо-запад">↖</button><button onclick="stepDir(1,-1)" aria-label="Северо-восток">↗</button></div><div><button onclick="stepDir(-1,0)" aria-label="Запад">←</button><button onclick="stepDir(1,0)" aria-label="Восток">→</button></div><div><button onclick="stepDir(-1,1)" aria-label="Юго-запад">↙</button><button onclick="stepDir(1,1)" aria-label="Юго-восток">↘</button></div></div><nav class="travel-toolbar" aria-label="Управление путешествием"><div class="toolbar-group"><button onclick="zoom()" id="zoom" title="Переключить местную и общую карту">Карта мира</button><button onclick="halt()" title="Остановить анимацию движения">Остановить</button></div><div class="toolbar-group audio-group"><button id="music" onclick="music()">♫ Музыка</button><input title="Громкость музыки" aria-label="Громкость музыки" type="range" min="0" max="50" value="14" oninput="volume(this.value)"></div><span id="msg"></span></nav>
 <button id="rest" class="sr-only" onclick="camp()" tabindex="-1" aria-hidden="true"></button><div id="hint" class="map-hint"></div><section class="map-legend"><small>Светлая рамка отмечает героя. Нажмите на клетку, чтобы идти. Стрелки или WASD — один шаг. Можно ходить по лесу. Горы и вода непроходимы.</small></section>
 </article>
-<aside><section id="vista" hidden></section><section class="sidebar-tools"><h3>Снаряжение и отряд</h3><div class="field-tools"><button onclick="crafting()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-craft"/></svg>Ремесло</button><button onclick="camp()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-fire"/></svg>Привал</button></div><div id="ui-shortcuts" class="party-summary" aria-label="Сведения об отряде"><div class="party-fact"><span>Груз</span><strong>—</strong></div><div class="party-fact"><span>Спутник</span><strong>—</strong></div></div>
+<aside><section id="vista" hidden></section><section class="sidebar-tools"><h3>Снаряжение и отряд</h3><div class="field-tools"><button onclick="crafting()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-craft"/></svg>Ремесло</button><button onclick="camp()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-fire"/></svg>Лагерь</button></div><div id="ui-shortcuts" class="party-summary" aria-label="Сведения об отряде"><div class="party-fact"><span>Груз</span><strong>—</strong></div><div class="party-fact"><span>Спутник</span><strong>—</strong></div></div>
 </section><section id="mission"></section><section id="place"></section><section><h3>Вести с дорог</h3><div id="feed"></div></section></aside></div>
 <div id="title-screen" role="dialog" aria-modal="true" aria-label="Главное меню игры" hidden><div class="title-tools"><button id="title-fullscreen" onclick="toggleGameFullscreen()">⛶</button><button id="title-music" onclick="music()">♫</button></div><div class="title-scene"><p id="title-display-status" role="status" hidden></p><div class="title-brand"><div class="title-crest"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></div><div class="title-sub title-series">ХРОНИКИ ПОГРАНИЧЬЯ</div><h2>Огни Перевала</h2><div class="title-sub title-tagline">Истории тех, кто не вернулся</div></div><div class="title-story"><div class="title-story-label" id="title-story-label">ПРЕДАНИЕ ПЕРЕВАЛА</div><p class="title-lore" id="title-lore">За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом, а чужие имена остаются на камнях.</p></div><div class="title-actions" id="title-actions"><button onclick="titleContinue()">Продолжить</button><button onclick="titleNewGame()">Новая игра</button><button onclick="saveLibrary()">Сохранения</button></div><div class="title-foot">Одиночный поход и игра вдвоём · локальные сохранения</div></div></div><div id="ogni-feedback-stack" aria-live="polite" aria-atomic="false"></div><dialog id="panel"></dialog>
 <dialog id="choice-sheet" aria-labelledby="choice-title" aria-describedby="choice-text">
@@ -319,7 +319,7 @@ applyStyle('8SovKiBWSVNVQUwgMDY6IHRpdGxlIG5hdmlnYXRpb24gYW5kIHNhdmUgc2xvdCBzdGF0
 applyStyle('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',13708,{});
 </script><!-- UI:pocket -->
 <!-- UI:journey --><style></style><script>
-applyStyle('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',15787,{});
+applyStyle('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',18149,{});
 </script><!-- UI:journey -->
 </main><script>
 const $=id=>document.getElementById(id);
@@ -432,13 +432,8 @@ function groundKind(p,local){
  const memory=s.trek.memory?.[p];
  return !memory?-1:memory[1]===20||memory[1]===21?4:memory[0];
 }
-function groundLift(p,local){
- if(local)return 0;
- const k=groundKind(p,false);
- if(k===4)return -.075;
- if(s.trek.memory?.[p]?.[1]===10)return .115;
- return k===3 ? .04 : 0;
-}
+// One shared ground plane for drawing and hit testing.
+function groundLift(p,local){return 0}
 function hexXY(p,local=false){
  const w=local?13:W,z=local?40:32,row=Math.floor(p/w);
  return [(p%w-(local?townLeft:ox)+.5*(row&1))*z,
@@ -557,28 +552,36 @@ function reliefPath(color,points,width=0){
  if(width){ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()}
  else{ctx.closePath();ctx.fillStyle=color;ctx.fill()}
 }
-// Both faces fade to the same soil tone. Never sample an unexplored neighbour.
-const soilSeams=new Map();
-function blendSoil(k,kinds){
- for(let i=0;i<6;i++){
-  const n=kinds[i];
-  if(n<0)continue;
-  const key=(Math.min(k,n)*8+Math.max(k,n))*6+i;
-  const [a,b]=rim[i],[c,d]=rim[(i+1)%6];
-  let g=soilSeams.get(key);
-  if(!g){
-   const shore=(k===4)!==(n===4),m=shore?.34:k===n?.29:.21;
-   const x=a+c,y=b+d;
-   g=ctx.createLinearGradient(x*m,y*m,x*.505,y*.505);
-   const tone=shore?'#95bb90':'#'+[1,3,5].map(j=>{
-    const channel=t=>parseInt((earthPaint[t]||earthPaint[0])[1].slice(j,j+2),16);
-    return Math.round((channel(k)+channel(n))/2).toString(16).padStart(2,'0');
-   }).join('');
-   g.addColorStop(0,tone+'00');g.addColorStop(.52,tone+'62');g.addColorStop(1,tone+'ec');
-   soilSeams.set(key,g);
+// Sample neighbouring biomes in world coordinates. Cache the small colour
+// patches until the visible neighbours change. Never sample hidden terrain.
+const groundPatches=new Map(),soilRGB=earthPaint.map(row=>[1,3,5].map(i=>parseInt(row[1].slice(i,i+2),16)));
+const soilOffsets=[[.5,-hexPitch],[1,0],[.5,hexPitch],[-.5,hexPitch],[-1,0],[-.5,-hexPitch],[0,0]];
+function soilPatch(p,local,k,kinds){
+ const key=local?-1-p:p,stamp=k+':'+kinds.join(','),old=groundPatches.get(key);
+ if(old?.stamp===stamp)return old.tile;
+ const tile=old?.tile||document.createElement('canvas'),n=24;
+ tile.width=tile.height=n;
+ const pen=tile.getContext('2d'),im=pen.createImageData(n,n),d=im.data;
+ const w=local?13:W,row=Math.floor(p/w),cx=p%w+.5*(row&1),types=kinds.concat(k);
+ for(let v=0,i=0;v<n;v++)for(let u=0;u<n;u++,i+=4){
+  const x=((u+.5)/n-.5)*1.04,y=(v+.5)/n-.5,X=cx+x,Y=row*hexPitch+y;
+  const grain=fogNoise(X*10,Y*10,8)-.5,fold=fogNoise(X*3,Y*3,9)-.5;
+  const a=x+.11*fold+.028*grain,b=y+.095*(fogNoise(X*4,Y*4,7)-.5);
+  let r=0,g=0,blue=0,sum=0,wet=0;
+  for(let j=0;j<7;j++){
+   const t=types[j];if(t<0)continue;
+   const off=soilOffsets[j],dx=a-off[0],dy=(b-off[1])*.866/hexPitch;
+   const q=.83-dx*dx-dy*dy;if(q<=0)continue;
+   const weight=q*q*q;
+   if(t===4){wet+=weight;continue}
+   const rgb=soilRGB[t]||soilRGB[0];
+   r+=rgb[0]*weight;g+=rgb[1]*weight;blue+=rgb[2]*weight;sum+=weight;
   }
-  reliefPath(g,[a,b,c,d,c*.32,d*.32,a*.32,b*.32]);
+  const f=wet/(wet+sum||1),water=Math.max(0,Math.min(1,(f-.32)*3.1)),land=(1-water)/(sum||1);
+  const shore=1-Math.abs(2*f-1),light=grain*14+fold*22+shore*42;
+  d[i]=r*land+water*34+light;d[i+1]=g*land+water*135+light;d[i+2]=blue*land+water*173+light;d[i+3]=255;
  }
+ pen.putImageData(im,0,0);groundPatches.set(key,{stamp,tile});return tile;
 }
 function reliefCell(p,local,z){
  const [x,y]=hexXY(p,local),seed=visualHash((p+1)^Math.imul(s.seed||17,17837));
@@ -586,29 +589,17 @@ function reliefCell(p,local,z){
  const links=faceDirs.map(i=>hexStep(p,...hexDirs[i],local?13:W,local?11:H));
  const kinds=links.map(q=>q<0||!(local?localKnown(q):known(q))?-1:groundKind(q,local));
  ctx.save();ctx.translate(x+z*.5,y+z*.5);ctx.scale(z,z);ctx.lineJoin='round';
- // Vertical rock strata. The back edge of each foreground tile hides the excess.
- for(const i of [2,3]){
-  const [a,b]=rim[i],[c,d]=rim[i+1],open=kinds[i]<0,depth=open?.235:.185;
-  const light=i===3;
-  reliefPath(water?'#153857':light?'#684737':'#352c36',[a,b,c,d,c,d+depth,a,b+depth]);
-  reliefPath(water?'#136882':light?'#ae7951':'#785041',[a,b,c,d,c,d+depth*.54,(a+c)*.5,(b+d)*.5+depth*.68,a,b+depth*.41]);
-  reliefPath(water?'#3095af':light?'#648336':'#395432',[a,b,c,d,c,d+.052,a,b+.065]);
-  if(open){
-   for(let j=1;j<=4;j++){
-    const u=j/5,px=a+(c-a)*u,py=b+(d-b)*u,l=.07+((seed>>>(j*2))&7)*.016;
-    reliefPath('#20173470',[px,py+.048,px-.026,py+l,px+.014,py+.06]);
-   }
-   reliefPath('#0b192fab',[a,b+depth,c,d+depth],.032);
-  }
+ // Round only exposed corners. Internal joins overlap by a fraction of a pixel.
+ ctx.beginPath();
+ for(let i=0;i<6;i++){
+  const prev=(i+5)%6,[x,y]=rim[i],[a,b]=rim[prev],[c,d]=rim[(i+1)%6];
+  const trim=kinds[prev]<0&&kinds[i]<0?.24:0;
+  const u=(x+(a-x)*trim)*1.02,v=(y+(b-y)*trim)*1.02;
+  if(i)ctx.lineTo(u,v);else ctx.moveTo(u,v);
+  if(trim)ctx.quadraticCurveTo(x,y,x+(c-x)*trim,y+(d-y)*trim);
  }
- const paint=ctx.createLinearGradient(-.88,-.88,.88,.88),colors=earthPaint[k]||earthPaint[0];
- paint.addColorStop(0,colors[0]);paint.addColorStop(.5,colors[1]);paint.addColorStop(1,colors[2]);
- hexShape(-.5,-.5,1,1.015);ctx.fillStyle=paint;ctx.fill();ctx.clip();
- // Facets and grass, fixed in world coordinates even during a camera pan.
- const split=(seed%13-6)/40;
- reliefPath('#ffffbf12',[-.52,-.4,.28,-.48,split,-.11,-.52,.04]);
- reliefPath('#14394511',[.52,-.19,.52,.35,-.24,.47,split,.19]);
- blendSoil(k,kinds);
+ ctx.closePath();ctx.clip();ctx.imageSmoothingEnabled=true;
+ ctx.drawImage(soilPatch(p,local,k,kinds),-.52,-.5,1.04,1);
  for(let i=0;i<6;i++){
   const h=visualHash(seed+i*4937),u=h%93*.01-.46,v=(h>>>10)%63*.01-.31;
   if(water){
@@ -653,13 +644,6 @@ function reliefCell(p,local,z){
     ctx.beginPath();ctx.ellipse(ax,ay,.046,.023,0,0,2*Math.PI);ctx.fill();
    }
   }
- }
- for(let i=0;i<6;i++){
-  const [a,b]=rim[i],[c,d]=rim[(i+1)%6];
-  if(water&&kinds[i]>=0&&kinds[i]!==4){
-   reliefPath('#baffed40',[a,b,c,d],.18);reliefPath('#eefff19c',[a*.88,b*.88,c*.88,d*.88],.016);
-  }
-  if(kinds[i]<0)reliefPath(i===0||i>3?'#fff5b483':'#2b2d2b9c',[a,b,c,d],.034);
  }
  ctx.restore();
 }
@@ -1372,13 +1356,10 @@ function paintMapMark(type,x,y,size,seed=0,sway=0){
   }
  }
  function peak(i){
-  const h=-45-i%6;
-  p('#312e46',-25,-3,-16,-21,-11,-23,0,h,6,h+9,10,h+10,23,-6,12,-1,-6,-1);
-  p('#73748a',-21,-5,-14,-19,-9,-22,0,h+4,7,-26,18,-8,6,-6);
-  p('#c59371',-21,-5,-14,-19,-8,-22,-1,h+6,-4,-16,-11,-9,-11,-13);
-  p('#484463',-1,h+6,10,-20,19,-7,8,-10,5,-18,2,-13,0,-23,-6,-12);
-  p('#bcdaea',-13,-20,-8,-24,0,h+3,7,h+14,11,-24,5,-29,4,-24,0,-30,-6,-23,-5,-28);
-  p('#fff4d8',-12,-21,-6,-27,0,h+3,0,h+12,-5,-25,-5,-29);
+  const h=-44-i%9;
+  p(g('#b5c5ce','#545971',0,h,0,0),-27,-2,-15,-19,-10,-21,0,h,12,-25,16,-14,27,-3,6,0);
+  p('#394563',0,h,12,-25,16,-14,27,-3,6,-5,1,-17,-4,-12,2,-27);
+  p('#f3f5eb',-12,-19,0,h,11,-25,6,-28,4,-21,-1,-30,-7,-21,-6,-26);
  }
  function gems(){
   for(const [a,b,h] of [[-12,-5,21],[12,-6,24],[0,-3,36]]){
@@ -1499,7 +1480,7 @@ function paintMapMark(type,x,y,size,seed=0,sway=0){
   p('#f15b21',a-8,b,a-7,b-13,a-3,b-9,a+1,b-20,a+7,b-11,a+6,b);
   p('#ffe667',a-5,b,a+1,b-12,a+4,b);e('#fff4bb',a,b-2,3,3);
  }
- shadow(type===11||type===12?18:22);
+ if(type!==10)shadow(type===11||type===12?18:22);
  if(type===8||type===9||type===50){
   ctx.transform(1,0,sway,1,0,0);
   const tree=type===8?fir:oak;
@@ -1507,8 +1488,8 @@ function paintMapMark(type,x,y,size,seed=0,sway=0){
   at(11,-4,.71+((seed>>>4)%5)*.045,tree,seed>>>5);
   at((seed>>>6)%9-6,3,.78+((seed>>>8)%4)*.076,tree,seed>>>9);
  }else if(type===10){
-  at(-9,-5,.58+(seed%5)*.064,peak,seed>>>5);at(5+seed%6,0,.91+(seed%3)*.06,peak,seed);
-  if(seed&8)at(-11,3,.52,peak,seed>>>3);
+  at(-12,-5,.64+(seed%5)*.04,peak,seed>>>5);at(4+seed%5,1,.97+(seed%3)*.055,peak,seed);
+
  }else if(type===11)logs();
  else if(type===12){
   for(const [a,b,r] of [[0,-11,1.1],[12,-3,.82],[-8,1,.77]])at(a,b,r,()=>{
@@ -1609,14 +1590,14 @@ function visualTerrain(local){
 }
 function terrainAtmosphere(local){
  ctx.save();
- const twilight=[0,.02,.13,.31][phase()];
+ const twilight=[0,.02,.055,.26][phase()];
  if(phase()===0||phase()===2){
   const light=ctx.createLinearGradient(0,0,mapWidth,mapHeight);
-  light.addColorStop(0,phase()===0?'#ffe89123':'#28164428');
-  light.addColorStop(1,phase()===0?'#3046840d':'#ffb45025');
+  light.addColorStop(0,phase()===0?'#ffe89123':'#302b7226');
+  light.addColorStop(1,phase()===0?'#3046840d':'#758fbc06');
   ctx.fillStyle=light;ctx.fillRect(0,0,mapWidth,mapHeight);
  }
- if(phase()===2){ctx.fillStyle='#ff813032';ctx.fillRect(0,0,mapWidth,mapHeight)}
+
  if(twilight){ctx.fillStyle='rgba(6,14,33,'+twilight+')';ctx.fillRect(0,0,mapWidth,mapHeight)}
  if(phase()===0){ctx.fillStyle='#efc77a09';ctx.fillRect(0,0,mapWidth,mapHeight)}
  if(!local){const glow=ctx.createRadialGradient(mapWidth*.5,mapHeight*.42,mapWidth*.07,mapWidth*.5,mapHeight*.42,mapWidth*.78);
@@ -1926,7 +1907,7 @@ function fieldTalentRank(id){
 }
 // DEVELOPMENT BEGIN. The level is calculated from personal achievements, never awarded by opening a panel.
 const levelXP=[0,12,30,56,86,120,160,206,258,316,380,450];
-const perkPaths=[['road','Дорога'],['fire','Привал'],['blade','Схватка'],['craft','Промысел']];
+const perkPaths=[['road','Дорога'],['fire','Лагерь'],['blade','Схватка'],['craft','Промысел']];
 const heroPerks={
  pack:[0,2,'Крепкие ремни','Грузоподъёмность +4 кг, в том числе со спутником.'],
  balance:[0,3,'Верный шаг','Риск оступиться на 3 п. п. ниже, минимум 0%.'],
@@ -2514,7 +2495,7 @@ function party(){
   :'Все очки за шаги получены.';
  box('Отряд · '+fmt(left())+' ОХ', '<div class="party-book"><section>'+levelBadge()+'<h3>'+(t.team?'Вы и '+companionName():'Вы идёте один')+'</h3>Лес 3 кг · руда 5 кг · кристалл 1 кг. Груз '+mass()+' из '+capacity()+' кг. Каждые лишние 5 кг или их часть добавляют 0,25 ОХ к шагу, максимум 1,5. В отряде все идут обычным общим темпом.<p>'+btn(t.team?'Отпустить спутника':'Нанять носильщика · 6 монет, +18 кг','manage(3)',inside()&&(t.team||s.gold>=6)&&!s.finished)+' В поселении</p>'+btn('Спутники и роли','companionPanel()',inside()&&!s.finished)+
  ['walk','act','scan'].map((k,i)=>'<p>'+['Шаг','Обычное действие','Разведка'][i]+' · '+fmt(bill(k).q)+' ОХ<small>'+bill(k).text+'</small></p>').join('')+
- 'Усталость '+t.tired+'/30 · каждые 10 дают +0,25 ОХ. Шаг +1, разведка +2. Ран '+t.wound+'/3 · риск на шаг '+risk()+'%. Ночью и при сильной усталости опаснее.<p>'+btn('Привал и еда','manage(4)',!s.finished)+btn('Перевязка · 3 монеты и '+fmt(bill().q)+' ОХ','manage(5)',t.wound&&s.gold>=3&&!s.finished)+'</p>Сон зависит от погоды и снаряжения.</section><section><h3>Навыки · свободно '+t.points+'</h3>'+progress+
+ 'Усталость '+t.tired+'/30 · каждые 10 дают +0,25 ОХ. Шаг +1, разведка +2. Ран '+t.wound+'/3 · риск на шаг '+risk()+'%. Ночью и при сильной усталости опаснее.<p>'+btn('Лагерь и еда','manage(4)',!s.finished)+btn('Перевязка · 3 монеты и '+fmt(bill().q)+' ОХ','manage(5)',t.wound&&s.gold>=3&&!s.finished)+'</p>Сон зависит от погоды и снаряжения.</section><section><h3>Навыки · свободно '+t.points+'</h3>'+progress+
  lifeSkillNames.map((n,i)=>'<article class="party-skill">'+skillRank(n,t.skills[i],2)+
  '<small>'+['−0,25 ОХ за шаг только в одиночку','−0,25 ОХ за поиск, +2 клетки, −2 п.п. риска','+1 клетка обзора при ходьбе и поиске'][i]+'</small>'+
  btn('Улучшить','manage('+i+')',t.points&&t.skills[i]<2&&!s.finished)+'</article>').join('')+'<p>Обнаружение тайников '+radius(false)+' · поиск '+radius(true)+' · собрано '+t.finds+'. Ночью радиус меньше на 2.</p></section>'+
@@ -3050,7 +3031,7 @@ function levelStrip(a){
 }
 function levelBadge(){
  const a=heroProgress(),old=displayedLevels.get(s.trek);
- if(old&&old<a.level&&s.hero.ready&&!s.duo?.setup)gameToast('Уровень '+a.level+'! Откройте «Команды → Развитие» и выберите перк.');
+ if(old&&old<a.level&&s.hero.ready&&!s.duo?.setup)gameToast('Уровень '+a.level+'! Откройте «Герой → Перки и навыки» и выберите перк.');
  displayedLevels.set(s.trek,a.level);
  return '<button class="rank-badge" onclick="perkBook()" title="Рост героя и выбор перков">'+levelStrip(a)+
   '<span>'+seal('star')+(a.free?'Выбрать перк · '+a.free:'Развитие героя')+'</span></button>';
@@ -3107,7 +3088,26 @@ function heroDevelopment(){
   '<section><h3>Походные таланты · свободно '+t.points+'</h3>'+travel+'</section>'+
   '<section><h3>Общение</h3>'+socialTalentCards(true)+'</section>'+
   '<section><h3>Лагерь, ремесло и бой</h3>'+fieldTalentCards(true)+'</section>'+
-  '<section><h3>Полевые умения</h3>'+survivalSkillCards()+'</section></div>');
+  magicTraining()+'<section><h3>Полевые умения</h3>'+survivalSkillCards()+'</section></div>');
+}
+// Shared bust for the character sheet and travel portrait.
+function travellerFace(){
+ const braid=s.hero.gender==='female',hood=s.duo?.turn?'#4078a2':'#b83828';
+ return '<svg class="traveller-face" viewBox="0 0 96 96" aria-hidden="true">'+
+ '<circle cx="48" cy="48" r="48" fill="#283344"/>'+
+ '<path fill="#442338" d="M5 96Q5 78 22 70Q5 40 24 16Q51-9 75 17Q91 39 76 69Q91 78 94 96Z"/>'+
+ '<path fill="'+hood+'" d="M14 54Q7 19 44 6Q78 4 83 45L75 66Q72 26 45 21Q19 37 22 67Z"/>'+
+ '<path d="M17 46Q21 17 48 11Q69 13 77 32" stroke="#f59b53" stroke-width="4" fill="none" stroke-linecap="round"/>'+
+ '<path fill="#bb6943" d="M37 60H60L63 81H34Z"/>'+
+ '<path fill="#f3b77f" d="M26 41Q27 24 48 23Q71 24 70 43L68 56Q64 68 49 73Q31 68 28 54Z"/>'+
+ '<path fill="#d58a58" d="M48 44L43 54Q45 57 51 54M62 36Q72 55 54 68L64 63Q73 51 69 37Z"/>'+
+ '<path fill="#532738" d="M24 50Q17 24 45 19Q76 18 72 49L65 37L52 30L36 39L40 32L29 40Z"/>'+
+ '<path stroke="#532738" stroke-width="3" stroke-linecap="round" fill="none" d="M32 43Q36 40 42 42M54 42Q60 40 64 43"/>'+
+ '<g fill="#382135"><ellipse cx="38" cy="48" rx="2.6" ry="3.3"/><ellipse cx="58" cy="48" rx="2.6" ry="3.3"/></g>'+
+ '<path fill="white" d="M37 46h2v2h-2zM57 46h2v2h-2z"/>'+
+ (braid?'<path fill="#753831" d="M26 44Q31 60 24 69L32 83L22 91Q15 77 20 64Z"/>':'<path fill="#763b30" d="M28 52Q34 61 39 58Q48 55 57 58Q63 61 68 52Q68 70 49 76Q30 69 28 52Z"/>')+
+ '<path d="M41 60Q48 65 55 60" fill="none" stroke="'+(braid?'#a3463e':'#ffce94')+'" stroke-width="2.5" stroke-linecap="round"/>'+
+ '<path fill="'+hood+'" d="M2 96Q8 72 25 69L49 81L74 68Q91 75 95 96Z"/><path fill="#ffd47a" d="M12 80L26 73L48 83L73 72L84 77L73 76L51 87L48 94L43 87L25 77Z"/></svg>';
 }
 function dossier(activeCard=0){
  if(!s.hero.ready)return creator()
@@ -3115,11 +3115,12 @@ function dossier(activeCard=0){
  const meter=(name,val,max)=>'<div class="hero-stat"><div><span>'+esc(name)+'</span><b>'+Math.round(val)+' / '+max+'</b></div><div class="hero-meter"><i style="width:'+Math.max(0,Math.min(100,val/max*100))+'%"></i></div></div>'
  const ability=lifeSkillNames.map((name,i)=>'<div class="hero-ability"><span>'+esc(name)+'</span><b>'+((t.skills||[])[i]||0)+' / 2</b></div>').join('')
  const nav='<nav class="hero-links">'+btn('Дела и деньги',"office('work')",true,true)+btn('Известные места','directory()')+btn('Отряд и навыки','party()')+btn('Рюкзак','inventory()')+'</nav>'
- const html='<div class="hero-sheet"><div class="hero-profile"><div class="hero-portrait"><svg aria-hidden="true" viewBox="0 0 48 48"><use href="#pass-hero"/></svg></div><div class="hero-identity"><span class="hero-eyebrow">УРОВЕНЬ '+heroProgress().level+' · '+heroProgress().xp+' ОПЫТА</span><h3>'+esc(h.name)+'</h3><div class="hero-profession">'+esc(h.profession)+'</div><p>Возраст: '+esc(h.age)+' · День похода: '+s.day+'</p><p class="hero-description">'+esc(h.summary()||'Учусь на месте')+'</p></div></div><div class="hero-columns"><section class="hero-card"><h3>✧ Состояние</h3>'+meter('Здоровье',v.hp,100)+meter('Выносливость',v.stamina,100)+meter('Бодрость',v.wake,100)+'<div class="hero-facts"><span>Сытость: '+Math.round(100-(k.hunger||0))+'%</span><span>Вода: '+Math.round(100-(k.thirst||0))+'%</span><span>Ран: '+t.wound+'</span></div></section><section class="hero-card"><h3>✧ Путь и отряд</h3><div class="hero-facts"><span>Монеты: '+s.gold+'</span><span>Очки хода: '+fmt(left())+'</span><span>Груз: '+mass()+' / '+capacity()+' кг</span><span>Спутник: '+(t.team?esc(companionName()):'нет')+'</span></div><p class="hero-note">Поручения открываются при посещении поселений и разговорах с жителями.</p></section><section class="hero-card"><h3>✧ Земные умения</h3><div class="hero-tags">'+(known.length?known.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>Пока не выбраны</span>')+'</div><h3 class="hero-subtitle">Навыки похода</h3>'+ability+'<p class="hero-note">Свободные очки развития: '+t.points+'</p>'+btn('Перки и навыки','perkBook()',true,true)+'</section><section class="hero-card"><h3>✧ Дела и имущество</h3><div class="hero-facts"><span>Мастерская: '+(f?esc(s.places[f.i].name):'не открыта')+'</span><span>Доход мастерской: '+esc(b.paid)+' монет</span><span>Пайки: '+k.food+'</span><span>Питьевая вода: '+k.water+'</span></div><p class="hero-note">Сведения о снаряжении и предметах доступны в рюкзаке.</p></section></div>'+nav+'</div>'
+ const html='<div class="hero-sheet"><div class="hero-profile"><div class="hero-portrait">'+travellerFace()+'</div><div class="hero-identity"><span class="hero-eyebrow">УРОВЕНЬ '+heroProgress().level+' · '+heroProgress().xp+' ОПЫТА</span><h3>'+esc(h.name)+'</h3><div class="hero-profession">'+esc(h.profession)+'</div><p>Возраст: '+esc(h.age)+' · День похода: '+s.day+'</p><p class="hero-description">'+esc(h.summary()||'Учусь на месте')+'</p></div></div><div class="hero-columns"><section class="hero-card"><h3>✧ Состояние</h3>'+meter('Здоровье',v.hp,100)+meter('Выносливость',v.stamina,100)+meter('Бодрость',v.wake,100)+'<div class="hero-facts"><span>Сытость: '+Math.round(100-(k.hunger||0))+'%</span><span>Вода: '+Math.round(100-(k.thirst||0))+'%</span><span>Ран: '+t.wound+'</span></div></section><section class="hero-card"><h3>✧ Путь и отряд</h3><div class="hero-facts"><span>Монеты: '+s.gold+'</span><span>Очки хода: '+fmt(left())+'</span><span>Груз: '+mass()+' / '+capacity()+' кг</span><span>Спутник: '+(t.team?esc(companionName()):'нет')+'</span></div><p class="hero-note">Поручения открываются при посещении поселений и разговорах с жителями.</p></section><section class="hero-card"><h3>✧ Земные умения</h3><div class="hero-tags">'+(known.length?known.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>Пока не выбраны</span>')+'</div><h3 class="hero-subtitle">Навыки похода</h3>'+ability+'<p class="hero-note">Свободные очки развития: '+t.points+'</p>'+btn('Перки и навыки','perkBook()',true,true)+'</section><section class="hero-card"><h3>✧ Дела и имущество</h3><div class="hero-facts"><span>Мастерская: '+(f?esc(s.places[f.i].name):'не открыта')+'</span><span>Доход мастерской: '+esc(b.paid)+' монет</span><span>Пайки: '+k.food+'</span><span>Питьевая вода: '+k.water+'</span></div><p class="hero-note">Сведения о снаряжении и предметах доступны в рюкзаке.</p></section></div>'+nav+'</div>'
  const tabs='<nav class="hero-tabs" aria-label="Разделы героя">'+['Состояние','Отряд','Умения','Имущество','О герое'].map((name,i)=>
   '<button type="button" aria-pressed="'+(i===0)+'" onclick="selectHeroCard('+i+')">'+name+'</button>').join('')+'</nav>';
  box(h.name+' · карточка героя',html.replace('<div class="hero-columns">',tabs+'<div class="hero-columns">'));
  selectHeroCard(activeCard);
+ modal.querySelector('h2').insertAdjacentHTML('afterbegin',travellerFace());
 }
 function selectHeroCard(index){
  [...modal.querySelectorAll('.hero-card'),modal.querySelector('.hero-profile')].forEach((card,i)=>card?.classList.toggle('hero-active',i===index));
@@ -4499,15 +4500,34 @@ function makeFogTexture(){
  fog.putImageData(pixels,0,0);
  return texture;
 }
+// Blur only the veil, never the land or the lettering below it.
+let memoryVeil=null,memoryKey='';
 function paintFog(){
- // Remembered terrain stays visible. Unexplored cells have no surface.
- ctx.beginPath();
- for(let row=oy-2;row<oy+ny+2;row++)for(let col=ox-2;col<ox+nx+2;col++){
-  if(col<0||col>=W||row<0||row>=H)continue;
-  const p=at(col,row);
-  if(known(p)&&!visible.has(p))appendHex(...hexXY(p),32,1.012);
+ const z=12,seen=[];
+ for(let p=0;p<N;p++)if(known(p)&&!visible.has(p))seen.push(p);
+ if(!seen.length)return;
+ const key=seen.join(',');
+ if(key!==memoryKey){
+  const mask=document.createElement('canvas');
+  mask.width=(W+2)*z;mask.height=Math.ceil((H*hexPitch+2)*z);
+  const a=mask.getContext('2d');
+  a.fillStyle='#101e3a';a.beginPath();
+  for(const p of seen){
+   const x=(X(p)+.5*(Y(p)&1)+.5)*z,y=(Y(p)*hexPitch+hexTop+.5)*z;
+   for(let i=0;i<6;i++){
+    const u=x+rim[i][0]*z*1.03,v=y+rim[i][1]*z*1.03;
+    if(i)a.lineTo(u,v);else a.moveTo(u,v);
+   }
+   a.closePath();
+  }
+  a.fill();
+  memoryVeil=document.createElement('canvas');memoryVeil.width=mask.width;memoryVeil.height=mask.height;
+  const pen=memoryVeil.getContext('2d');pen.filter='blur(2.6px)';pen.drawImage(mask,0,0);
+  memoryKey=key;
  }
- ctx.fillStyle='rgba(16,30,58,.56)';ctx.fill();
+ ctx.save();ctx.globalAlpha=.46;ctx.imageSmoothingEnabled=true;
+ ctx.drawImage(memoryVeil,-ox*32,-oy*hexPitch*32,memoryVeil.width*32/z,memoryVeil.height*32/z);
+ ctx.restore();
 }
 const surveyMarksKey='ogni.map.survey-marks';
 let showSurveyMarks=true;
@@ -4945,8 +4965,13 @@ function survivalSkillCards(){
    '<small>Практика до следующего уровня · '+done+' / '+target+'</small><progress max="'+target+'" value="'+done+'" aria-label="Практика: '+esc(n)+'"></progress>')+'</article>';
  }).join('');
 }
+function magicTraining(){
+ return '<section class="study-magic"><h3>Магия · '+(s.trek.magic?'знаков изучено '+Object.keys(s.trek.magic.known).length:'ученичество')+'</h3>'+
+ (s.trek.magic?'':'<p>Пройдите первый урок у Веи в городском архиве. Понадобится 1 ОХ. После урока откроются мана и гримуар.</p>')+
+ btn(s.trek.magic?'Открыть гримуар':'Найти наставницу','grimoire()')+'</section>';
+}
 function lifeSkills(){
- box('Навыки выживания','<div class="party-book"><section>'+survivalSkillCards()+btn('Рецепты','crafting()')+btn('Добыча','scavenging()')+'</section></div>');
+ box('Навыки','<div class="party-book">'+magicTraining()+'<section>'+survivalSkillCards()+btn('Рецепты','crafting()')+btn('Добыча','scavenging()')+'</section></div>');
 }
 function useCraft(id){if(s.trek.encounter?.fight&&!combatUsingItem){gameToast('Во время боя используйте предметы на панели приёмов.','warn');return}const k=survival(),r=k.resources;if(!r[id]||s.finished)return;const v=condition();if(id==='berries'){if(k.hunger<=0)return;r.berries--;k.hunger=Math.max(0,k.hunger-12);if(rand(100)<8){v.illness=Math.min(100,v.illness+12);note('Ягоды оказались сомнительными.')}else note('Съедены ягоды: голод −12.')}else if(id==='bandage'){if(!s.trek.wound||left()<4)return;r.bandage--;s.trek.wound--;v.hp=Math.min(100,v.hp+6);v.injuries.shift();tick(4);note('Наложена самодельная повязка.')}else if(id==='filter'){if(!k.dirtyWater)return;k.dirtyWater--;k.water++;r.filter--;note('Вода очищена самодельным фильтром.')}else if(id==='ration'){if(k.hunger<=0)return;r.ration--;k.hunger=Math.max(0,k.hunger-30);note('Съеден походный паёк: голод −30.')}else if(id==='salve'){if(v.hp>=100)return;r.salve--;v.hp=Math.min(100,v.hp+12);note('Применена мазь: здоровье +12.')}else if(id==='tonic'){if(v.stamina>=100)return;r.tonic--;v.stamina=Math.min(100,v.stamina+15);note('Выпит настой: выносливость +15.')}else if(id==='antiseptic'){if(v.illness<=0)return;r.antiseptic--;v.illness=Math.max(0,v.illness-20);note('Применён отвар: болезнь −20.')}else if(id==='purifier'){if(!k.dirtyWater)return;const n=Math.min(2,k.dirtyWater);k.dirtyWater-=n;k.water+=n;r.purifier--;note('Очищена вода: +'+n+' порц.')}else if(id==='berryDrink'){if(k.thirst<=0)return;r.berryDrink--;k.thirst=Math.max(0,k.thirst-25);note('Ягодный напиток: жажда −25.')}else if(id==='splint'){if(s.trek.wound<=0||left()<4)return;r.splint--;s.trek.wound=Math.max(0,s.trek.wound-1);if(v.injuries.length){v.injuries[0].severity=Math.max(0,(v.injuries[0].severity||1)-1);if(v.injuries[0].severity===0)v.injuries.shift()}tick(4);note('Наложена походная шина: ранение −1.')}else if(id==='restPack'){if(s.trek.tired<=0&&k.hunger<=0)return;r.restPack--;s.trek.tired=Math.max(0,s.trek.tired-5);k.hunger=Math.max(0,k.hunger-10);note('Дорожный набор: усталость −5, голод −10.')}else return;render();crafting()}
 // 1.0.12.60: one persistent site per world cell, independent of temporary rest.
@@ -5288,7 +5313,7 @@ function council(){
  ${pairs.map(({a,b,link:l})=>`<div class="tie"><b>${esc(a.name)} и ${esc(b.name)}</b> · <span class="${l.value<=-20?'red':''}">${relation(l)} · ${l.value}</span> · ${esc(l.reason||'Первая встреча')}${l.value<=-20?act('Примирить',"villageAction('peace','"+a.id+"','"+b.id+"')"):''}</div>`).join('')||'Для знакомства нужны двое.'}
  ${rep?'<p>Выработка за день '+rep.day+' (в скобках вклад отношений) · '+Object.entries(rep.output).map(([id,[n,x]])=>esc(craftItems[id])+' '+n+' ('+(x>0?'+':'')+x+')').join(' · ')+'</p>':''}
  <details><summary>Как возникают дружба и семьи</summary>Общая работа сближает. От 25 пара друзей на одной работе даёт +1 к выработке, до +2 за занятие. При −20 начинается ссора, страдают настроение, безопасность и совместная работа. При 60 в жилом доме двое свободных жителей с доверием от 45 могут создать семью. Мирная семья даёт +1 настроения и безопасности в сутки. Голод портит отношения. При доверии 20 и ниже есть два дня на помощь. Гости приходят при наличии мест, настроении от 40 и безопасности от 25.</details>
- ${btn('К привалу','camp()')}<details open><summary>Летопись общины</summary>${logList(site.events||[])}</details></div>`);
+ ${btn('В лагерь','camp()')}<details open><summary>Летопись общины</summary>${logList(site.events||[])}</details></div>`);
  modal.scrollTop=0;
 }
 
@@ -5632,14 +5657,14 @@ function camp(){
   action('❧','Собирать еду','2 ОХ · один раз в день','forage()',left()>=8&&k.found!==s.day);
  const gear=cfg.gear.map(([n,c,m,a],i)=>action('♜',n,m+' кг · +'+a+' °C · '+(k.gear.includes(i)?'в наличии':c+' мон.'),'supply('+i+')',safe&&!k.gear.includes(i)&&s.gold>=c)).join('');
  const body='<div class="camp-panel">'+(campSite()&&!inside()?waystationLink():'')+(campSite()?.hall?btn('Совет общины · жители и просьбы','council()',true,true)+btn('Упаковать паёк со склада · 1 ОХ','packSettlementRation()',!settlementRationError())+(settlementRationError()?'<small>'+esc(settlementRationError())+'</small>':''):'')+
-  '<div class="camp-overview"><div><span class="camp-overview-title">Условия привала</span><strong>'+esc(phases[phase()])+' · '+w.temp+' °C</strong><small>'+(w.wind?'Ветер':'Штиль')+' · '+(w.rain?'Дождь':'Сухо')+' · '+esc(s.hero.sleep||'Обычный сон')+'</small></div><div class="camp-provisions">'+
+  '<div class="camp-overview"><div><span class="camp-overview-title">Условия лагеря</span><strong>'+esc(phases[phase()])+' · '+w.temp+' °C</strong><small>'+(w.wind?'Ветер':'Штиль')+' · '+(w.rain?'Дождь':'Сухо')+' · '+esc(s.hero.sleep||'Обычный сон')+'</small></div><div class="camp-provisions">'+
   '<span>Голод <b>'+k.hunger+'/100</b></span><span>Жажда <b>'+k.thirst+'/100</b></span><span>Пайки <b>'+k.food+'</b></span><span>Вода <b>'+k.water+'</b></span><span>Сырая вода <b>'+k.dirtyWater+'</b></span><span>Бинты <b>'+k.bandages+'</b></span><span>Монеты <b>'+s.gold+'</b></span></div></div>'+
   '<section class="camp-group">'+heading('Еда и вода','Восстановление потребностей')+'<div class="camp-actions">'+food+drinkWater+water+purify+raw+'</div></section>'+
   '<section class="camp-group">'+heading('Отдых и лечение','Сон занимает одну фазу')+'<div class="camp-actions">'+breath+care+sleepAction('☾','Сон под открытым небом',false,false)+sleepAction('♨','Сон у костра',true,false)+(safe?sleepAction('⌂','Ночлег · 2 монеты',false,true):'')+'</div><p class="camp-footnote">Палатка защищает от непогоды, костёр даёт +9 °C. За часть дня голод +'+journeyRules().hunger+', жажда +'+journeyRules().thirst+'.</p></section>'+
   '<section class="camp-group">'+heading(safe?'Припасы и снаряжение':'Поиск пропитания','Доступные возможности')+'<div class="camp-actions">'+provisions+gear+'</div></section>'+
   (fieldSceneAllowed()?'<section>'+btn('Постройки и стоянка · к местности','environment()')+'</section>':'')+
   '<nav class="camp-links" aria-label="Другие разделы">'+action('▣','Рюкзак','Предметы и вес','inventory()')+action('⚒','Добыча','Исследование местности','scavenging()')+action('⚙','Крафт','Рецепты и материалы','crafting()')+action('◇','Окружение','Объекты рядом','environment()')+action('✦','Навыки','Умения выживания','lifeSkills()')+'</nav></div>';
- box('Привал · '+phases[phase()]+' · '+w.temp+' °C',body);
+ box('Лагерь · '+phases[phase()]+' · '+w.temp+' °C',body);
 }
 
 function supply(i){
@@ -5846,8 +5871,8 @@ function cell(ev){
  const x=(ev.clientX-r.left-r.width/2)/scale+mapWidth/2,y=(ev.clientY-r.top-r.height/2)/scale+mapHeight/2
  return x<0||y<0||x>mapWidth||y>mapHeight?-1:hexPick(x,y,inside())
 }
-board.onclick=e=>{if(inside()){const p=cell(e);if(p>=0)walkTown(p,true);return}
- const t=cell(e);if(t<0||t>=N)return;if(t===s.p)return environment();if(s.tile[t]===21){$('hint').textContent='Мост разрушен. Подойдите к берегу и восстановите его.'}else march(t,s.tile[t]===15)}
+board.onclick=e=>{if(inside()){const p=cell(e);if(p===s.local)return dossier();if(p>=0)walkTown(p,true);return}
+ const t=cell(e);if(t<0||t>=N)return;if(t===s.p)return dossier();if(s.tile[t]===21){$('hint').textContent='Мост разрушен. Подойдите к берегу и восстановите его.'}else march(t,s.tile[t]===15)}
 let lastHoverCell=-1;
 board.onmouseleave=()=>{lastHoverCell=-1};
 board.onmousemove=e=>{if(inside())return;
@@ -6791,7 +6816,7 @@ function pocketPage(id){
  if(combatWorldLocked())return;
  const pace=travelBarButtons();
  const list={here:()=>(inside()?townPanel():nearby())+btn('Осмотреть местность','environment()'),
-  party:()=>pace+btn('Лагерь и строительство',"office('camp')")+btn('Гримуар','grimoire()')+btn('Сводка похода','travelReport()')+btn('Мировая карта','modal.close();zoom()',!inside()),
+  party:()=>pace+btn('Лагерь и строительство',"office('camp')")+(s.trek.magic?btn('Гримуар','grimoire()'):btn('Навыки','lifeSkills()'))+btn('Сводка похода','travelReport()')+btn('Мировая карта','modal.close();zoom()',!inside()),
   log:()=>logList(s.news.slice(0,6))+btn('Летопись целиком','chronicle()')};
  if(!list[id])return;
  box('Команды',fieldTabs(id)+'<section class="pocket-group" data-group="'+id+'">'+list[id]()+'</section>');
@@ -6805,7 +6830,7 @@ function fieldDeck(){
  const lockedSearch=inside()?'Поиск доступен только на большой карте':left()<8?'Не хватает 2 ОХ':condition().stamina<6?'Нужно восстановить 6 сил':'';
  const cards=[
   {icon:'search',name:'Осмотреть',detail:'Люди и находки · бесплатно',action:'environment()',primary:true},
-  {icon:'fire',name:'Привал',detail:'Еда, вода и отдых',action:'camp()'},
+  {icon:'fire',name:'Лагерь',detail:'Еда, вода и отдых',action:'camp()'},
   {icon:'leaf',name:'Добыча',detail:lockedSearch||'Поиск · 2 ОХ и 6 сил',action:'scavenging()',locked:!!lockedSearch},
   {icon:'craft',name:'Ремесло',detail:'Рецепты и стройка',action:'crafting()'},
   {icon:'bag',name:'Рюкзак',detail:'Предметы и вес',action:'inventory()'},
@@ -7063,7 +7088,7 @@ function updateFieldGuide(){
  const title=$('field-guide-title'),info=$('field-guide-text'),action=$('field-guide-action'),mark=$('field-guide-icon');
  if(!title||!s||!s.hero)return;
  const objs=objectAt(),town=current();
- const show=(icon,name,description,label,run,enabled=true,reason='')=>{mark.innerHTML=seal(({'⚔':'blade','⌂':'inn','▤':'coin','◉':'leaf','♙':'talk','⌖':'compass','⚑':'road','♨':'camp','◇':'search','!':'talk'})[icon]||'compass');title.textContent=name;title.title=name;info.textContent=enabled?description:description+' · '+reason;action.textContent=label;action.onclick=run;action.disabled=!enabled;action.title=enabled?'':reason};
+ const show=(icon,name,description,label,run,enabled=true,reason='')=>{mark.innerHTML=seal(({'⚔':'blade','⌂':'inn','▤':'coin','◉':'leaf','♙':'talk','⌖':'compass','⚑':'road','♨':'camp','◇':'search','!':'talk'})[icon]||'compass');title.textContent=name;title.title=name;info.textContent=enabled?description:description+' · '+reason;action.textContent=label;action.onclick=run;action.closest('.expedition-dock').classList.toggle('ordinary',run===environment);action.disabled=!enabled;action.title=enabled?'':reason};
  if(combatRecord()){
   const f=combatRecord();
   show('⚔',combatProfiles[f.enemy].name,f.status==='down'?'Вы повержены. Отползите к дороге.':'Сначала сравните намерение врага и цену приёма.','К приёмам',()=>{
@@ -7084,34 +7109,37 @@ function updateFieldGuide(){
   else if(room?.id===3)show('◇','Архив · '+town.name,'Уроки магии у Веи и записи округа.','Открыть архив',()=>arrive());
   else if(room)show('⌂',town.name+' · '+room.name,people.length?'На месте есть житель. Осмотрите услуги и разговоры.':'Услуги здания и связанные с ним дела.','Открыть здание',()=>townActions());
   else if(people.length)show('♙',people[0].n.name+' · '+(people[0].n.job||'житель'),'Житель на этой клетке. Откройте окружение, чтобы поговорить или обменяться вещами.','К жителю',()=>environment());
-  else show('⌖',town.name+' · улица','Осмотрите здания, жителей и находки на этой клетке.','Осмотреть клетку',()=>environment());
+  else show('⌖',town.name+' · улица','Осмотрите здания, жителей и находки на этой клетке.','Осмотреть клетку',environment);
  }else if(!s.finished&&s.stage<4&&quest()[0]===s.p){
   show('⚑',quest()[1],quest()[2]+' · '+(s.stage===3?'Решите судьбу перевала.':'Здесь спрятана улика.'),'По сюжету · '+quest()[2].split(' · ')[0],openSceneBuilding);
  }else if(isWatchtower())show('⚑','Дозорная башня','Подъём открывает разведку окрестностей. Цена указана в карточке башни.','Подняться',()=>towerClimb());
  else if(town)show('⌂',town.name+' · '+town.type,'Вы у входа. Войти, чтобы увидеть улицы, жителей и здания.','Войти в поселение',()=>enter());
  else if(campSite()?.hall&&!s.finished)show('♨','Моя стоянка · совет','Здесь живут спутники, выполняют работу и просят о помощи.','Открыть совет',()=>council());
- else if(objs.length)show('◇','Рядом · '+objs[0].name,objs.length===1?'Осмотрите находку, чтобы узнать, что внутри.':'Осмотрите объекты и выберите, что взять.','Осмотреть клетку',()=>environment());
- else show('⌖','Путешествие','Светлая рамка отмечает героя. Выберите соседнюю открытую клетку; дальняя цель отмечает направление.','Осмотреть клетку',()=>environment());
+ else if(objs.length)show('◇','Рядом · '+objs[0].name,objs.length===1?'Осмотрите находку, чтобы узнать, что внутри.':'Осмотрите объекты и выберите, что взять.','Осмотреть клетку',environment);
+ else show('⌖','Путешествие','Светлая рамка отмечает героя. Выберите соседнюю открытую клетку; дальняя цель отмечает направление.','Осмотреть клетку',environment);
 }
 function scenePreview(){
  const panel=$('vista');
  panel.hidden=!journeyBoard()||!!combatRecord()||!!s.finished||!!s.duo?.setup||!!s.trek.encounter;
  if(panel.hidden){panel.replaceChildren();return}
  const gear=survival().equipped;
- panel.innerHTML='<button class="trail-face" onclick="dossier()"><canvas width="112" height="112"></canvas><span>'+esc(s.hero.name)+'<small>'+esc(craftItems[gear]||'Свободные руки')+'</small></span></button>'+
+ panel.innerHTML='<button class="trail-face" onclick="dossier()">'+travellerFace()+'<span>'+esc(s.hero.name)+'<small>'+esc(craftItems[gear]||'Свободные руки')+'</small></span></button>'+
  '<div class="vista-art">'+envLandscape()+'<div class="vista-objects">'+envSceneObjects(true)+'</div></div>'+
- ($('field-guide-action').textContent==='Осмотреть клетку'?'':'<button class="vista-open" onclick="environment()">'+seal('search')+'Осмотреть местность</button>');
- paintMapPerson(0,7,112,s.duo?.turn?-2:-1,0,panel.querySelector('canvas').getContext('2d'),gear||'',0,s.hero.gender==='female');
+ '<button class="vista-open" onclick="environment()">'+seal('search')+'Открыть местность</button>';
+
 }
 function updatePartySummary(){
  const node=$('ui-shortcuts');if(!node||!s?.hero)return;
- const companion=s.trek.team?companionName()+' · '+companionRoles[companionRole()].role:'Пока нет';
- node.innerHTML=levelBadge()+'<button class="open-tome" onclick="grimoire()">'+seal('magic')+(s.trek.magic?'Мана '+s.trek.magic.mana+'/'+manaLimit()+' · Гримуар':'Магия · где учиться')+'</button><div class="party-fact"><span>Груз</span><strong>'+mass()+' / '+capacity()+' кг</strong></div><div class="party-fact"><span>Спутник</span><strong>'+companion+'</strong></div>';
+ const companion=s.trek.team?companionName()+' · '+companionRoles[companionRole()].role:'';
+ node.innerHTML=levelBadge()+(s.trek.magic?'<button class="open-tome" onclick="grimoire()">'+seal('magic')+'Мана '+s.trek.magic.mana+'/'+manaLimit()+' · Гримуар</button>':'')+
+ '<div class="party-fact"><span>Груз</span><strong>'+mass()+' / '+capacity()+' кг</strong></div>'+(s.trek.team?'<div class="party-fact"><span>Спутник</span><strong>'+esc(companion)+'</strong></div>':'');
 }
 function render(){if(combatPresentation&&(combatPresentation.state!==s||combatPresentation.trek!==s.trek))finishCombatPresentation();lastHoverCell=-1;heroVitals();syncMusicTheme();
  $('turn-main').textContent=s.duo?'Передать ход → '+(2-s.duo.turn):'Завершить ход ↻';$('turn-count').textContent='Очки хода: '+fmt(left())+'/8';$('turn-advice').textContent=inside()?'Шаг по улице · 1 сила':left()<bill('walk').q?'Не хватает очков — завершите ход':'Шаг: '+fmt(bill('walk').q)+' ОХ';$('turn-dock').classList.toggle('turn-needed',!inside()&&left()<bill('walk').q);
- $('rest').textContent='Привал · '+weather().temp+'° · голод '+kit().hunger+'%'
- const vision=observe();travelBar();if(!inside())$('pace').lastElementChild.textContent+=' · Обзор '+vision;if(left()>=Math.max(bill().q,bill('walk').q))$('msg').textContent=''
+ $('rest').textContent='Лагерь · '+weather().temp+'° · голод '+kit().hunger+'%'
+ const vision=observe();travelBar();
+ const scout=$('pace').querySelector('[onclick="scan()"]');
+ if(scout){scout.title=scout.textContent;scout.setAttribute('aria-label',scout.title);scout.insertAdjacentHTML('afterbegin',seal('compass'));}if(!inside())$('pace').lastElementChild.textContent+=' · Обзор '+vision;if(left()>=Math.max(bill().q,bill('walk').q))$('msg').textContent=''
  const d=s.duo,paired=d&&!d.setup;
  $('turn-dock').classList.toggle('paired',!!paired);
  $('stats').innerHTML=(paired?'<button class="turn-owner" data-player="'+d.turn+'" onclick="turnPanel()" title="'+(coop()?'Вместе':'Соперники')+' · правила и счёт"><b>'+(d.turn+1)+'</b><span>'+esc(s.hero.name)+'</span></button>':'')+
@@ -7233,7 +7261,7 @@ $('load').onchange=async function(){
 // In-game field guide: marker meanings are derived from the actual map renderer and game rules.
 function fieldEncyclopedia(){
  const entries=[
- ['⌂ Лагерь · ♜ Общинный дом','На своей клетке откройте Привал → Совет общины. Назначайте друзей на одну работу, помогайте жителям и мирите соседей.'],
+ ['⌂ Лагерь · ♜ Общинный дом','На своей клетке откройте Лагерь → Совет общины. Назначайте друзей на одну работу, помогайте жителям и мирите соседей.'],
  ['? на тёмной плитке','Разведанный тайник. Дойдите до этой клетки: находка будет собрана автоматически. Это не поселение.'],
  ['Домик с крышей и подписью','Поселение. Войдите в его клетку и выберите «Войти в поселение», чтобы открыть улицы и здания.'],
  ['! на карте','Сюжетная цель или важная точка текущего задания.'],
@@ -7249,7 +7277,7 @@ function fieldEncyclopedia(){
  ['Значки леса, руды, кристалла','Подбираемые ресурсы на карте; при входе в клетку они попадают в сумку.']
  ];
  const rows=entries.map(([name,detail])=>'<div class="guide-entry"><strong>'+esc(name)+'</strong><span>'+esc(detail)+'</span></div>').join('');
- box('Путеводитель · карта и мир','<div class="field-encyclopedia">'+btn('Как играть','help()',true,true)+'<p class="guide-lead">Знак <b>?</b> на поле отмечает тайник. Дойдите до него, чтобы забрать находку. Для подсказок по развитию и магии откройте «Как играть».</p><h3>Обозначения на карте</h3><div class="guide-entries">'+rows+'</div><h3>Как взаимодействовать</h3><p>Q и E — вверх влево и вправо, A и D — по горизонтали, Z и X — вниз влево и вправо. W и S, как и стрелки вверх и вниз, сохраняют колонку. Для шага вправо-вниз подойдут X или C. «Окружение» — предметы и объекты в текущей клетке. «Добыча» — поиск материалов с затратой очков хода. Шаг по улице стоит одну силу. Очки хода на него не тратятся. Привал помогает восстановиться.</p><h3>Развитие мира</h3><p>Постройте лагерь и общинный дом, приглашайте жителей, назначайте их на добычу и улучшайте поселение. События могут менять запасы ресурсов.</p>'+'</div>');
+ box('Путеводитель · карта и мир','<div class="field-encyclopedia">'+btn('Как играть','help()',true,true)+'<p class="guide-lead">Знак <b>?</b> на поле отмечает тайник. Дойдите до него, чтобы забрать находку. Для подсказок по развитию и магии откройте «Как играть».</p><h3>Обозначения на карте</h3><div class="guide-entries">'+rows+'</div><h3>Как взаимодействовать</h3><p>Q и E — вверх влево и вправо, A и D — по горизонтали, Z и X — вниз влево и вправо. W и S, как и стрелки вверх и вниз, сохраняют колонку. Для шага вправо-вниз подойдут X или C. «Окружение» — предметы и объекты в текущей клетке. «Добыча» — поиск материалов с затратой очков хода. Шаг по улице стоит одну силу. Очки хода на него не тратятся. Лагерь помогает восстановиться.</p><h3>Развитие мира</h3><p>Постройте лагерь и общинный дом, приглашайте жителей, назначайте их на добычу и улучшайте поселение. События могут менять запасы ресурсов.</p>'+'</div>');
 }
 function help(){
  const next=combatRecord()?'Откройте приёмы рядом с картой. Противник показывает свой следующий ход. Если очков мало, передохните, но берегитесь ответного удара.':
@@ -7259,7 +7287,7 @@ function help(){
   'Первый город прямо над героем. Нажмите на него или нажмите ↑. Рядом с картой появится кнопка «Войти в поселение».';
  const topics=[
   ['compass','Карта и время','Светлая область видна сейчас. Приглушённая хранит последнее наблюдение. Разведка расширит обзор до следующего шага или смены части дня. В начале хода у вас 8 очков хода (ОХ). На улице тратятся только силы. После завершения хода в мире пройдёт время.'],
-  ['star','Опыт и перки','Шаги по большой карте, новые места, встречи, ремесло и поручения приносят опыт. Со второго уровня за каждый уровень можно выбрать один перк. Откройте «Команды → Развитие». Очки навыков расходуются отдельно.'],
+  ['star','Опыт и перки','Шаги по большой карте, новые места, встречи, ремесло и поручения приносят опыт. Со второго уровня за каждый уровень можно выбрать один перк. Откройте «Герой → Перки и навыки». Очки навыков расходуются отдельно.'],
   ['magic','Магия и мана','Войдите в город и выберите на плане архив. Коснитесь зеркала, выберите урок Веи и решите загадку. Первый урок стоит 1 ОХ и не требует монет. Ошибка даёт подсказку. Применяйте чары из гримуара или в бою. Три применения усиливают заклинание. Мана восстанавливается с течением времени и во сне.'],
   ['talk','Люди и встречи','Заговорите с жителем на его клетке и откройте «Историю». Проницательность раскрывает тайны, харизма помогает договориться, разведка округа даёт ещё один ответ. Вернитесь на следующий день. Летопись напомнит о беседе. Профиль выживания, частоту дорожных встреч и ярмарок меняйте в «Меню → Сложность и встречи».'],
   ['camp','Запасы и дорога','Осматривайте объекты на клетке и берите находки по одной. Бревно, руду и кристаллы на карте герой подберёт при входе. У мельницы можно поставить лесопилку, в постоялом дворе — заработать. Чтобы починить мост, встаньте у обрыва с двумя единицами леса и рудой. На юге есть обход.'],

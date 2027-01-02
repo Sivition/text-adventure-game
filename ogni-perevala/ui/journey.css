@@ -158,3 +158,25 @@ body #panel button.other-work{display:none}
  body #panel .camp-panel .camp-action .camp-icon{width:26px;height:26px;font-size:18px}
  body #panel .camp-panel .camp-action .camp-action-copy{width:100%;text-align:center}
 }
+/* Путешествие. У обычной клетки одна точка входа через панораму. */
+#vista .traveller-face,#panel .hero-portrait .traveller-face{border-radius:50%;border:1px solid #e1b573;box-shadow:0 2px 6px #0007}
+#vista .traveller-face{width:52px;height:52px;flex:none}
+body #panel .hero-portrait:has(.traveller-face){border:0;border-radius:50%;width:auto;aspect-ratio:1;max-width:100%;margin:auto;background:none;box-shadow:none}
+@media(min-width:1051px) and (min-height:570px){
+ body main .grid:not(:has(.combat-panel))>article>.expedition-dock{grid-template-columns:1fr}
+ body main .grid:not(:has(.combat-panel))>article>.expedition-dock .deck-open,
+ body main .grid:has(#vista:not([hidden])):not(:has(.combat-panel))>article>.expedition-dock.ordinary{display:none!important}
+ body main .grid:has(.expedition-dock.ordinary):has(#vista:not([hidden])):not(:has(.combat-panel))>aside{grid-row:1/4!important}
+ body main .grid:not(:has(.combat-panel))>article>#pace{grid-row:3;align-self:start;justify-self:end;z-index:6;margin:12px!important}
+ body main .grid:not(:has(.combat-panel)) #pace button:first-child,body main .grid:has(#map.local):not(:has(.combat-panel)) #pace button{display:none!important}
+ body main .grid:not(:has(.combat-panel)) #pace button[onclick="scan()"]{display:grid;place-items:center;min-width:48px;width:48px;height:48px;padding:0!important;gap:0;border:2px solid #ecb866;border-radius:50%;font-size:0!important;box-shadow:0 2px 7px #0009}
+ body main .grid:not(:has(.combat-panel)) #pace button[onclick="scan()"] svg{width:28px;height:28px;margin:0}
+ body main .grid:not(:has(.combat-panel))>article>#hint{grid-row:4;align-self:center;max-width:53%;margin:0!important;padding:5px 10px!important;background:none!important;border:none;height:auto!important;min-height:0!important}
+ body main .grid:not(:has(.combat-panel)) #ui-shortcuts .party-fact:only-of-type{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+}
+body main #vista button.vista-open{min-height:44px}
+body #panel h2>.traveller-face{display:none}
+@media(max-width:680px),(max-height:820px){
+ body #panel:has(.hero-sheet) h2>.seal{display:none}
+ body #panel h2>.traveller-face{display:inline-block;width:38px;height:38px;border:1px solid #efbd77;border-radius:50%;vertical-align:middle;margin-right:8px}
+}

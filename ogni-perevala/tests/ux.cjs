@@ -45,9 +45,12 @@ module.exports=async({call,run})=>{
   const errors=await run(`(()=>{
    const errors=[];
    if(document.documentElement.scrollWidth>innerWidth)errors.push('horizontal overflow');
-   for(const k of ['#map','#field-guide-action','.deck-open','#turn-main','#stats button','.fantasy-header .buttons>button[onclick="inventory()"]']){
+   const wide=journeyBoard();
+   const action=wide?['#vista .trail-face','#vista .vista-open','#pace [onclick="scan()"]']:['#field-guide-action','.deck-open'];
+   if(wide&&document.querySelector('.deck-open').offsetWidth)errors.push('duplicate commands');
+   for(const k of ['#map',...action,'#turn-main','#stats button','.fantasy-header .buttons>button[onclick="inventory()"]']){
     const el=document.querySelector(k),r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
-    if(['#field-guide-action','.deck-open','#turn-main'].includes(k)&&(r.width<44||r.height<44))errors.push(k+' below 44');
+    if([...action,'#turn-main'].includes(k)&&(r.width<44||r.height<44))errors.push(k+' below 44');
     if(r.top<0||r.bottom>innerHeight+1||r.left<0||r.right>innerWidth||r.height<(k==='#map'?118:30)||!el.contains(document.elementFromPoint(x,y)))errors.push(k+' '+[r.left,r.top,r.width,r.height]);
    }
    return errors;
@@ -103,8 +106,8 @@ module.exports=async({call,run})=>{
  assert(await run("!!document.activeElement.closest('.menu-portal')&&s.p==="+initial));
  await key('Escape');
  assert(await run("document.activeElement.matches('.world-menu summary')&&!document.querySelector('.world-menu[open]')"));
- await press('.deck-open');await key('Escape');
- assert(await run("document.activeElement.matches('.deck-open')"));
+ await press('#vista .trail-face');await key('Escape');
+ assert(await run("document.activeElement.matches('#vista .trail-face')"));
  console.log('Touch and keyboard focus OK');
  // Start both modes through the title screen, use the actual tap and click targets.
  const reveal=async(selector)=>{

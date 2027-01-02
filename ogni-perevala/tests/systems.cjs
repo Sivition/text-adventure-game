@@ -146,7 +146,8 @@ module.exports=async({call,run})=>{
  console.log('Offline rules and events OK');
  await view(1200,820);
  await run(start+";s.trek.steps=6;render();0");
- await click('.deck-open');await click('.action-tile[onclick="perkBook()"]');
+ await click('#vista .trail-face');await click('.hero-tabs [onclick="selectHeroCard(2)"]');
+ await click('.hero-sheet [onclick="perkBook()"]');
  await shot('perks');
  await click('[data-perk=pack]');
  await click('#panel [onclick^="learnPerk"]');

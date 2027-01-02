@@ -3,6 +3,16 @@ const assert=require('node:assert/strict');
 module.exports=async({run,click,check,view,shot,start,frame})=>{
  await view(1366,768);
  await run(start+';0');
+ await run("motionMode='reduced';s.time=64;render();0");
+ await shot('evening');
+ await click('#vista .trail-face');
+ await shot('hero-face');
+ await run("modal.close();s.p=s.tile.findIndex((kind,p)=>free(p)&&near(p).some(q=>s.tile[q]===20||s.tile[q]===21));render();0");
+ await shot('river');
+ await run(start+';0');
+ await run('modal.close();lifeSkills();0');
+ await check('Magic in skills',()=>({learn:!!modal.querySelector('.study-magic button'),hidden:!$('ui-shortcuts').querySelector('.open-tome')}));
+ await run('modal.close();s.time=0;render();0');
  await click('#vista .vista-objects button');
  assert(await run('modal.open'));
  await run('modal.close();grimoire();0');
