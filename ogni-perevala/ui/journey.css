@@ -63,3 +63,23 @@
  body main .grid:not(:has(.combat-panel)) #ui-shortcuts .level-progress{font-size:14px}
  body main .grid:not(:has(.combat-panel)) #turn-dock #turn-advice{font-size:13px}
 }
+body main #vista[hidden]{display:none!important}
+#vista .vista-art{position:relative;isolation:isolate;border-radius:6px;overflow:hidden}
+body main #vista .env-landscape{height:138px;min-height:0;margin:0;pointer-events:none}
+#vista .env-scene-caption{display:none}
+#vista .vista-objects{display:flex;position:absolute;inset:auto 0 0;align-items:end;overflow:auto;z-index:5;scrollbar-width:thin}
+body main #vista .vista-objects button{flex:1;min-width:76px;background:none!important;border:none;box-shadow:none;padding:2px;margin:0;display:grid;justify-items:center;gap:3px}
+#vista .vista-objects svg{width:64px;height:63px;filter:drop-shadow(0 3px 3px #0009)}
+#vista small{display:block;color:#ffde9e;font:13px/1.2 var(--game-text)}
+#vista .vista-objects small{background:#181515de;padding:4px;border-radius:5px}
+body main #vista .trail-face,body main #vista .vista-open{display:flex;align-items:center;width:100%;margin:0;gap:10px;padding:4px;background:none!important;border:none;box-shadow:none;color:#ffe9b9;font:700 16px var(--game-text)}
+body main #vista .trail-face{justify-content:start;text-align:left;padding:0 0 6px}
+#vista canvas{width:50px;height:50px;border-radius:50%;border:1px solid #e8ba72;background:radial-gradient(#925328,#241827)}
+body main #vista .vista-open{justify-content:center;min-height:38px;font-size:14px}
+body main #vista{order:1}
+body main #place{order:2}
+@media(max-width:1050px),(max-height:569px){body main #vista{display:none!important}}
+@media(min-width:1051px) and (min-height:570px){
+ body main .grid:not(:has(.combat-panel))>aside{height:100%!important;max-height:100%!important;min-height:0!important;align-self:stretch!important;overflow-y:auto!important;position:static!important}
+ body main .grid:not(:has(.combat-panel))>aside #mission{order:-1!important}
+}

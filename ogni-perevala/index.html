@@ -294,7 +294,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="game-toast" role="status" aria-live="polite"></div><div class="expedition-dock"><div id="field-guide" aria-live="polite"><span id="field-guide-icon" aria-hidden="true">⌖</span><div id="field-guide-copy"><span id="field-guide-title">Местность</span><span id="field-guide-text">Выберите соседнюю клетку или используйте стрелки.</span></div><button id="field-guide-action" onclick="environment()">Осмотреть</button></div><button class="deck-open" onclick="fieldDeck()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-deck"/></svg>Команды</button></div><div id="turn-dock"><div><strong id="turn-count">Очки хода</strong><small id="turn-advice">Шагайте по соседним клеткам</small></div><button id="turn-main" onclick="endTurn()">Завершить ход ↻</button></div><div id="step-pad" aria-label="Пошаговое управление"><div><button onclick="stepDir(-1,-1)" aria-label="Северо-запад">↖</button><button onclick="stepDir(1,-1)" aria-label="Северо-восток">↗</button></div><div><button onclick="stepDir(-1,0)" aria-label="Запад">←</button><button onclick="stepDir(1,0)" aria-label="Восток">→</button></div><div><button onclick="stepDir(-1,1)" aria-label="Юго-запад">↙</button><button onclick="stepDir(1,1)" aria-label="Юго-восток">↘</button></div></div><nav class="travel-toolbar" aria-label="Управление путешествием"><div class="toolbar-group"><button onclick="zoom()" id="zoom" title="Переключить местную и общую карту">Карта мира</button><button onclick="halt()" title="Остановить анимацию движения">Остановить</button></div><div class="toolbar-group audio-group"><button id="music" onclick="music()">♫ Музыка</button><input title="Громкость музыки" aria-label="Громкость музыки" type="range" min="0" max="50" value="14" oninput="volume(this.value)"></div><span id="msg"></span></nav>
 <button id="rest" class="sr-only" onclick="camp()" tabindex="-1" aria-hidden="true"></button><div id="hint" class="map-hint"></div><section class="map-legend"><small>Светлая рамка отмечает героя. Нажмите на клетку, чтобы идти. Стрелки или WASD — один шаг. Можно ходить по лесу. Горы и вода непроходимы.</small></section>
 </article>
-<aside><section class="sidebar-tools"><h3>Снаряжение и отряд</h3><div class="field-tools"><button onclick="crafting()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-craft"/></svg>Ремесло</button><button onclick="camp()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-fire"/></svg>Привал</button></div><div id="ui-shortcuts" class="party-summary" aria-label="Сведения об отряде"><div class="party-fact"><span>Груз</span><strong>—</strong></div><div class="party-fact"><span>Спутник</span><strong>—</strong></div></div>
+<aside><section id="vista" hidden></section><section class="sidebar-tools"><h3>Снаряжение и отряд</h3><div class="field-tools"><button onclick="crafting()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-craft"/></svg>Ремесло</button><button onclick="camp()"><svg class="seal" aria-hidden="true" focusable="false"><use href="#seal-fire"/></svg>Привал</button></div><div id="ui-shortcuts" class="party-summary" aria-label="Сведения об отряде"><div class="party-fact"><span>Груз</span><strong>—</strong></div><div class="party-fact"><span>Спутник</span><strong>—</strong></div></div>
 </section><section id="mission"></section><section id="place"></section><section><h3>Вести с дорог</h3><div id="feed"></div></section></aside></div>
 <div id="title-screen" role="dialog" aria-modal="true" aria-label="Главное меню игры" hidden><div class="title-tools"><button id="title-fullscreen" onclick="toggleGameFullscreen()">⛶</button><button id="title-music" onclick="music()">♫</button></div><div class="title-scene"><p id="title-display-status" role="status" hidden></p><div class="title-brand"><div class="title-crest"><svg aria-hidden="true" viewBox="0 0 96 96"><use href="#pass-lamp"/></svg></div><div class="title-sub title-series">ХРОНИКИ ПОГРАНИЧЬЯ</div><h2>Огни Перевала</h2><div class="title-sub title-tagline">Истории тех, кто не вернулся</div></div><div class="title-story"><div class="title-story-label" id="title-story-label">ПРЕДАНИЕ ПЕРЕВАЛА</div><p class="title-lore" id="title-lore">За последним перевалом гаснут сигнальные огни. Дороги исчезают под туманом, а чужие имена остаются на камнях.</p></div><div class="title-actions" id="title-actions"><button onclick="titleContinue()">Продолжить</button><button onclick="titleNewGame()">Новая игра</button><button onclick="saveLibrary()">Сохранения</button></div><div class="title-foot">Одиночный поход и игра вдвоём · локальные сохранения</div></div></div><div id="ogni-feedback-stack" aria-live="polite" aria-atomic="false"></div><dialog id="panel"></dialog>
 <dialog id="choice-sheet" aria-labelledby="choice-title" aria-describedby="choice-text">
@@ -319,7 +319,7 @@ applyStyle('8SovKiBWSVNVQUwgMDY6IHRpdGxlIG5hdmlnYXRpb24gYW5kIHNhdmUgc2xvdCBzdGF0
 applyStyle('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',13708,{});
 </script><!-- UI:pocket -->
 <!-- UI:journey --><style></style><script>
-applyStyle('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',7016,{});
+applyStyle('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',8821,{});
 </script><!-- UI:journey -->
 </main><script>
 const $=id=>document.getElementById(id);
@@ -1254,12 +1254,14 @@ function mapBrush(x,y,size,ctx=mapPen){
  }
  return {ink,light,dark,p,l,e,g,at,shadow};
 }
-function paintMapPerson(x,y,size,style=0,stride=0,ctx=mapPen,gear='badge',reach=0){
+function paintMapPerson(x,y,size,style=0,stride=0,ctx=mapPen,gear='badge',reach=0,feminine=false){
  const {ink,light,dark,p,l,e,g,shadow}=mapBrush(x,y,size,ctx);
  const hero=style<0,i=hero?0:Math.abs(style|0),skin=['#ffc589','#d98b59','#ffd09b','#b8694d'][i%4];
  const [sun,cloth,fold]=style===-1?['#ffac51','#e63d32','#8c1832']:[
   ['#8cf8fb','#238ea2','#19345d'],['#dcbbff','#9650bd','#40285d'],
-  ['#fff09a','#df7f25','#792f3d'],['#a3f19a','#279271','#164456']][i%4];
+  ['#fff09a','#df7f25','#792f3d'],['#a3f19a','#279271','#164456'],
+  ['#ffdca4','#925038','#462338'],['#faffe7','#588fb7','#2d4161'],
+  ['#ffb9cf','#ba4168','#542342'],['#fff2bf','#85833c','#363a30']][i%8];
  shadow(19);
  if(hero){
   p(ink,-8,-31,-22,-22,-27,-10,-20,-10,-24,-4,-1,-7,14,-14);
@@ -1307,13 +1309,21 @@ function paintMapPerson(x,y,size,style=0,stride=0,ctx=mapPen,gear='badge',reach=
  for(const a of [1,11]){
   e(ink,a,-33,1.8,2.7);e('#fffada',a-.5,-34,.65,.85);
  }
- if(hero||i%2){
+ if(hero?!feminine:i%2){
   p('#632432',-8,-32,-3,-28,3,-28,6,-29,11,-27,14,-29,11,-23,5,-20,-5,-23);
   l('#f09555',1.8,-6,-29,-3,-26,1,-26);
  }else l('#8b493b',1.4,4,-28,8,-28);
  p(ink,-20,-33,-18,-47,-10,-54,5,-53,18,-44,16,-37,6,-40,-6,-39,-12,-30);
  p(g(sun,cloth,-10,-53,1,-42),-17,-35,-16,-46,-9,-51,4,-51,15,-43,14,-40,5,-43,-7,-42,-13,-33);
  if(!hero&&i%2)l(fold,4,-21,-41,-3,-44,19,-40);
+ if(!hero&&i&4){
+  l(ink,5,-21,-39,-2,-43,18,-41);l(sun,2,-21,-40,-2,-44,18,-42);
+  p('#ffe4ac',-12,-44,-21,-57,-14,-56,-9,-46);
+ }
+ if(feminine||!hero&&i&8){
+  l('#72372a',5,-9,-35,-10,-28,-7,-22,-9,-14);
+  e(light,-9,-17,2,2);
+ }
  if(hero){
   p(cloth,-11,-51,-20,-46,-22,-39,-16,-41,-11,-45);
   l(light,2,-14,-34,-7,-42,5,-43,14,-40);
@@ -1667,7 +1677,7 @@ function paintTown(){
    const size=occupied?38:46;
    paintMapMark(venues[r.id][1],x+(40-size)/2-(occupied?9:0),y+(40-size)*.77-(occupied?4:0),size,seed);
    if(localVisible(p)&&phase()!==3&&!occupied){
-    t.folk.filter(n=>n.at===r.id).slice(0,3).forEach((n,j)=>paintMapPerson(x+23+j*7,y+16+j%2*4,19,n.job));
+    t.folk.filter(n=>n.at===r.id).slice(0,3).forEach((n,j)=>paintMapPerson(x+23+j*7,y+16+j%2*4,19,n.job+4*((n.name.charCodeAt(0)+j)%4),0,ctx,'badge',0,n.gender==='female'));
    }
    labels.push([r.name,x+20,y]);
    continue;
@@ -3498,7 +3508,7 @@ function paintTraveller(x,y,size){
  ctx.translate(centerX,centerY-strideLift);
  ctx.rotate(stride*.065*facing);
  ctx.scale(facing,1);
- paintMapPerson(-size*.5,-size*.77,size,s.duo?.turn?-2:-1,stride);
+ paintMapPerson(-size*.5,-size*.77,size,s.duo?.turn?-2:-1,stride,ctx,survival().equipped||'',0,s.hero.gender==='female');
  ctx.restore();
  if(s.duo)paintPlayerNumber(centerX+size*.29,centerY-size*.06,size,s.duo.turn);
 }
@@ -5776,8 +5786,9 @@ function draw(){
    const who=s.npcs.findIndex(n=>!n.arrest&&n.p===p);
    if(convoys.has(p))paintCaravan(x,y);
    if(who>=0&&s.p!==p){
-    if(settlement||t||convoys.has(p))paintMapPerson(x+17,y+10,22,who);
-    else paintMapPerson(x+3,y+3,27,who);
+    const costume=(who*5+Number(s.seed)%13)%16;
+    if(settlement||t||convoys.has(p))paintMapPerson(x+17,y+10,22,costume);
+    else paintMapPerson(x+3,y+3,27,costume);
    }
    if(s.duo?.other.p===p&&p!==s.p){
     hexShape(x,y,32,.91);ctx.strokeStyle=s.duo.turn?'#ffe09a':'#77f7ff';ctx.lineWidth=1.6;ctx.stroke();
@@ -5853,6 +5864,7 @@ addEventListener('keydown',e=>{
  }
 })
 addEventListener('resize',draw)
+addEventListener('resize',()=>{if(s?.trek)scenePreview()})
 document.addEventListener('fullscreenchange',draw);
 // Canvas text must be repainted once the embedded map typeface has loaded.
 document.fonts?.load('14px "Ruslan Display"', 'Луняр Каменмир 123').then(draw).catch(()=>{});
@@ -6618,7 +6630,7 @@ function envLoot(items,action,allowed=true){
  const ids=Object.keys(craftItems).filter(id=>items[id]>0);
  return ids.length?'<div class="env-loot-grid">'+ids.map(id=>'<div class="env-loot"><span class="env-loot-icon">'+(craftIcons[id]||'◆')+'</span><div><b>'+esc(craftItems[id])+'</b><small>×'+items[id]+' · '+((craftWeights[id]||0)*items[id]).toFixed(1)+' кг</small></div>'+btn(action==='objectTake'?'Взять':'Подобрать',action+"('"+id+"')",allowed&&roomFor(id))+'</div>').join('')+'</div>':'<div class="env-quiet">Ничего не видно.</div>';
 }
-function envSceneObjects(){
+function envSceneObjects(preview=false){
  const os=objectAt(),inn=innContext();
  const room=inside()&&current()?rooms(current()).find(r=>r.loc===s.local):null;
  const props=[];
@@ -6633,9 +6645,10 @@ function envSceneObjects(){
   if(name)props.push({name,art:envArtwork(tile===17?'mill':tile===16?'tower':town?'gateBuilding':'building'),action:'openSceneBuilding()',status:town?'Войти':'Осмотреть'});
  }
  for(const o of os){
-  const x=getObject(o.id);
-  props.push({name:o.name,art:envArtwork(o.id),action:"openObject('"+o.id+"')",status:x.data.inspected?'Осмотрено':'Осмотреть'});
+  const x=preview?null:getObject(o.id);
+  props.push({name:o.name,art:envArtwork(o.id),action:"openObject('"+o.id+"')",status:x?.data.inspected?'Осмотрено':'Осмотреть'});
  }
+ if(preview)return props.map(prop=>'<button onclick="'+prop.action+'" title="'+esc(prop.name)+'">'+prop.art+'<small>'+esc(prop.name)+'</small></button>').join('');
  return props.map((prop,i)=>{
   const span=Math.min(26,82/props.length),position=props.length===1?37:props.length===2?18+i*39:5+i*(90-span)/(props.length-1);
   return '<button class="env-stage-prop" style="--scene-x:'+position+'%;--scene-prop-width:'+span+'%" onclick="'+prop.action+'" aria-label="'+esc(prop.name)+'">'+
@@ -7014,6 +7027,16 @@ function updateFieldGuide(){
  else if(objs.length)show('◇','Рядом · '+objs[0].name,objs.length===1?'Осмотрите находку, чтобы узнать, что внутри.':'Осмотрите объекты и выберите, что взять.','Осмотреть клетку',()=>environment());
  else show('⌖','Путешествие','Светлая рамка отмечает героя. Выберите соседнюю открытую клетку; дальняя цель отмечает направление.','Осмотреть клетку',()=>environment());
 }
+function scenePreview(){
+ const panel=$('vista');
+ panel.hidden=!journeyBoard()||!!combatRecord()||!!s.finished||!!s.duo?.setup||!!s.trek.encounter;
+ if(panel.hidden){panel.replaceChildren();return}
+ const gear=survival().equipped;
+ panel.innerHTML='<button class="trail-face" onclick="dossier()"><canvas width="112" height="112"></canvas><span>'+esc(s.hero.name)+'<small>'+esc(craftItems[gear]||'Свободные руки')+'</small></span></button>'+
+ '<div class="vista-art">'+envLandscape()+'<div class="vista-objects">'+envSceneObjects(true)+'</div></div>'+
+ ($('field-guide-action').textContent==='Осмотреть клетку'?'':'<button class="vista-open" onclick="environment()">'+seal('search')+'Осмотреть местность</button>');
+ paintMapPerson(0,7,112,s.duo?.turn?-2:-1,0,panel.querySelector('canvas').getContext('2d'),gear||'',0,s.hero.gender==='female');
+}
 function updatePartySummary(){
  const node=$('ui-shortcuts');if(!node||!s?.hero)return;
  const companion=s.trek.team?companionName()+' · '+companionRoles[companionRole()].role:'Пока нет';
@@ -7039,7 +7062,7 @@ function render(){if(combatPresentation&&(combatPresentation.state!==s||combatPr
  $('feed').innerHTML=logList(s.news.slice(0,5))||'Здесь появятся результаты ваших действий.';$('hint').textContent=s.finished?'Поход окончен':''
   updateFieldGuide();
  $('mission').querySelector('.quest-track')?.classList.toggle('here-now',!inside()&&!s.finished&&s.stage<4&&quest()[0]===s.p);
- updatePartySummary();pocketGuide();syncDuel();draw();save()
+ updatePartySummary();scenePreview();pocketGuide();syncDuel();draw();save()
 }
 function citizens(){
  box('Жители','<div class="chronicle-book">'+s.npcs.filter(n=>districtScouted(s.places.find(t=>t.p===s.cities[n.home]?.p))).map(n=>'<section><h3>'+esc(n.name)+' · '+esc(n.age)+'<small>'+esc(n.summary())+'</small>'+' · '+esc(s.cities[n.home].name)+'</h3>'+esc((n.done>=3?'Выполнено · ':'Цель · ')+ambition(n))+'<br>'+esc(n.arrest?'Под стражей':(n.load?'Везёт домой · ':'Собирает · ')+goods[n.kind]+' · доставок '+n.done+' · монет '+(n.coins||0)+' · заработано '+(n.earned||0))+logList(n.log.slice(0,2))+'</section>').join('')+'<p>Сведения пополняются после разведки окрестностей поселений.</p></div>')
