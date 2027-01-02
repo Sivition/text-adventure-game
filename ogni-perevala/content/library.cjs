@@ -74,7 +74,7 @@ function validateLibrary(lib,jobs){
  }
  for(const [group,keys] of Object.entries({
   endings:[...venues,'hold','pause','stay'],inn:['welcome','done','work','room'],
-  mentor:['first','again'],advice:['listen','charm','scout']
+  mentor:['first','again','hello','wit','bold','glass','study','laugh','limit','view','lesson','returning','stay','leave','warm','friends','memory'],advice:['listen','charm','scout']
  })){
   shape(a[group],w+group,keys);
   for(const key of keys)line(a[group][key],w+group+'.'+key);

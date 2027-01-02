@@ -1,5 +1,7 @@
 # Следующая итерация
 
+В10 принят. Реплики в content/base/scenes.json → mentor, переходы в mirrorTalk, память в trek.veya. Проверки node tests/browser-talents.cjs --systems --mirror и --systems --relationship. Следующая отдельная задача Б3.
+
 В9 принят. Проверены 120 тестов, --relief, --ux, --systems --waystation и --systems --leaves. В trek.legacyWalk фиксируются прежние шаги при первом новом шаге. discoveryXP хранит опыт находок. Содержимое определяется при создании контейнера, сохраняется после осмотра. Дальше Б3 по TASKS.md.
 
 В6–В8 приняты. Общий слой в ui/surface.css, сборка через node content/db.cjs build. Для проверки интерфейса использовать tests/browser-talents.cjs с --ux, --relief и --systems --leaves. Следующий отдельный пункт Б3 в TASKS.md.

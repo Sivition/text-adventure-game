@@ -26,6 +26,34 @@ module.exports=async({call,run})=>{
  };
  const check=async (label,fn)=>{const result=await run('('+fn.toString()+')()');for(const [k,v] of Object.entries(result))assert.equal(v,true,label+' '+k+' '+JSON.stringify(result));console.log(label,'OK',Object.keys(result).length)};
  const start="modal.close();fresh(42086);s.hero.ready=true;s.hero.name='Мирон';titleShow();titleContinue();modal.close();full=false;render();window.scrollTo(0,0)";
+ if(process.argv.includes('--mirror')){
+  await view(1200,820);
+  await run(start+";s.hero.gender='male';s.hero.age=24;s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===3).loc;render();lanternSchool();0");
+  assert(await run("modal.textContent.includes('протираешь')&&modal.querySelectorAll('.veya-choices button').length===4"));
+  await shot('mirror');
+  await click('.veya-choices button');
+  assert(await run("s.trek.veya.reply==='laugh'&&!!modal.querySelector('.veya.rendezvous')"));
+  await view(360,780);await shot('smile');
+  await click('[data-lesson=spark]');
+  await click('#panel .lesson-body button:nth-of-type(2)');
+  assert(await run("!!s.trek.magic"));
+  await check('Mirror boundaries',()=>{
+   const before=JSON.parse(JSON.stringify(s)),valid=validSaveForLoad(before);
+   s=before;cast();s.day++;lanternSchool();
+   const next=modal.querySelectorAll('.veya-choices button').length===2;
+   lanternSchool('','leave');const friends=s.trek.veya.reply==='friends';
+   lanternSchool('','stay');const respected=s.trek.veya.reply==='friends';
+   delete s.trek.veya;s.trek.hideRomance=true;lanternSchool('','wit');
+   const off=!s.trek.veya&&!modal.querySelector('.veya-choices');
+   s.trek.hideRomance=false;s.hero.age=17;lanternSchool('','wit');
+   return {valid,next,friends,respected,off,minor:!s.trek.veya&&!modal.querySelector('.veya-choices')};
+  });
+  await run("s.hero.age=24;s.trek.veya={reply:'view',day:s.day};s.day++;lanternSchool();0");
+  await shot('return');
+  await click('.veya-choices button');
+  assert(await run("s.trek.veya.reply==='warm'&&!!modal.querySelector('.veya.rendezvous')"));
+  return require('./portraits.cjs')({call,run,click,check,view,shot,start,frame});
+ }
  if(process.argv.includes('--speed'))return require('./speed.cjs')({run,view,start,frame});
  if(process.argv.includes('--leaves'))return require('./leaves.cjs')({run,click,check,view,shot,start,frame});
  if(process.argv.includes('--conversations'))return require('./conversations.cjs')({call,run,click,check,view,shot,start,frame});

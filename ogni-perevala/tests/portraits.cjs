@@ -19,7 +19,7 @@ module.exports=async({run,view,shot,start})=>{
       unique.add(n.uid);
      }else{
       if(!(tile>=0&&tile<24&&markup.includes('data-face="'+tile+'"')))throw Error('Unassigned portrait '+n.uid);
-      unique.add(tile);keys.add(tile);if(tile===3)circlets++;
+      if(tile===2)throw Error('Reserved for Veya');unique.add(tile);keys.add(tile);if(tile===3)circlets++;
       if(!samples.has(tile))samples.set(tile,markup);
      }
      residents++;
@@ -43,7 +43,7 @@ module.exports=async({run,view,shot,start})=>{
   const fallback=residentPortrait({...person,age:17},true).startsWith('<svg')&&residentPortrait({...person,uid:'unknown'},true).startsWith('<svg');
   return {towns,residents,tiles:keys.size,fallback,sizes};
  }).toString().replace(/^/,'(')+')()');
- assert.equal(roster.tiles,24);assert(roster.fallback);
+ assert.equal(roster.tiles,23);assert(roster.fallback);
  assert.deepEqual(roster.sizes,[[640,480,'400% 300%'],[640,480,'400% 300%']]);
  console.log('Portrait registry OK',roster);
  const meet=(seed,j)=>"modal.close();fresh("+seed+");s.hero.ready=true;s.p=s.places[0].p;enter();s.local=rooms(current()).find(r=>r.id===current().folk["+j+"].at).loc;render();modal.close();npcInventory("+j+");0";
