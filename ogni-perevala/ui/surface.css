@@ -2,14 +2,14 @@
    changing geometry, touch targets or hidden state. */
 @layer surface {
  :root{
-  --paper:#f6f5f0;--soft:#bfcbcf;--night:#10171d;--elevated:#1b252e;--tile:#25323d;
+  --ui-paper:#f6f5f0;--soft:#bfcbcf;--ui-night:#10171d;--elevated:#1b252e;--tile:#25323d;
   --hair:#ffffff1a;--sun:#ffca81;--warm:#f6c587;--cool:#94d6cf;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Carlito,system-ui,sans-serif;
   --serif:Georgia,Cambria,"Times New Roman",serif;
   --game-display:var(--serif)!important;--game-text:var(--sans)!important;
   color-scheme:dark;accent-color:var(--warm);scrollbar-color:#58646b transparent;
  }
- html,body{background:var(--night)!important;color:var(--paper)!important;font-family:var(--sans)!important}
+ html,body{background:var(--ui-night)!important;color:var(--ui-paper)!important;font-family:var(--sans)!important}
  body:before,body:after{display:none!important}
  main{background:none!important;box-shadow:none!important;border:none!important}
  main *,dialog *,dialog,.menu-portal{backdrop-filter:none!important;text-shadow:none!important}
@@ -17,7 +17,7 @@
  body :is(button,input,select,textarea,summary){font-family:var(--sans)!important;letter-spacing:normal!important;text-transform:none!important}
  button,summary{touch-action:manipulation}
  button:not(:is(.env-stage-prop,.env-object-item,.town-building,.bag-slot,.env-prop,.env-person,.map-token,.vista-objects button,.vital,.town-map button,.town-sign)){
-  background:var(--tile)!important;color:var(--paper)!important;
+  background:var(--tile)!important;color:var(--ui-paper)!important;
   border:1px solid var(--hair)!important;border-image:none!important;border-radius:11px!important;
   font-weight:600!important;box-shadow:none!important;filter:none!important;transform:none!important;
   animation:none!important;transition:background-color .14s,color .14s,border-color .14s!important
@@ -32,7 +32,7 @@
  :is(button,summary,input,select,textarea,a,[tabindex]):focus-visible{outline:2px solid #a7e4f6!important;outline-offset:2px!important}
  :is(button,summary):focus:not(:focus-visible){outline:none!important}
  input:not([type=checkbox],[type=radio],[type=range]),select,textarea{
-  background:#0f181f!important;color:var(--paper)!important;border:1px solid #56616b!important;
+  background:#0f181f!important;color:var(--ui-paper)!important;border:1px solid #56616b!important;
   border-radius:10px!important;box-shadow:none!important;font:400 16px/1.3 var(--sans)!important
  }
  input[type=checkbox],input[type=radio]{accent-color:var(--warm);min-width:17px;min-height:17px}
@@ -61,7 +61,7 @@
  #title-actions button{font:600 16px/1.25 var(--sans)!important;min-height:48px!important}
  #title-actions button:first-child{min-height:54px!important;font-size:18px!important}
  .title-tools button{background:#101820e6!important;border-radius:24px!important;padding-inline:14px!important}
- #title-screen .story-voice{padding:0!important;border:none!important;background:none!important;color:var(--paper)!important}
+ #title-screen .story-voice{padding:0!important;border:none!important;background:none!important;color:var(--ui-paper)!important}
  @media(max-width:720px),(max-height:600px){
   #title-screen .title-scene{padding:8px!important}
   #title-screen .title-brand h2{font-size:clamp(30px,8.6vw,46px)!important;margin:6px 0!important}
@@ -74,9 +74,9 @@
   #title-actions{gap:5px!important}
  }
  .fantasy-header,#quick-controls,.brand,.menu-portal,.world-menu>summary{
-  background:var(--night)!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important
+  background:var(--ui-night)!important;border:0!important;border-image:none!important;box-shadow:none!important;border-radius:0!important
  }
- .fantasy-header h1{font:500 clamp(20px,1.8vw,32px)/1 var(--serif)!important;color:var(--paper)!important;letter-spacing:-.03em!important;text-transform:none!important}
+ .fantasy-header h1{font:500 clamp(20px,1.8vw,32px)/1 var(--serif)!important;color:var(--ui-paper)!important;letter-spacing:-.03em!important;text-transform:none!important}
  .brand-sigil{width:32px!important;height:32px!important;filter:none!important}
  .brand-subtitle,.grid .vital-head b{display:none!important}
  .fantasy-header .buttons>button,.world-menu>summary,#quick-controls button{
@@ -88,18 +88,18 @@
  .menu-portal{padding:6px!important;border-radius:15px!important;background:var(--elevated)!important;border:1px solid var(--hair)!important;box-shadow:0 12px 36px #0005!important}
  .menu-portal button{background:transparent!important;border-color:transparent!important}
  .grid:not(:has(.combat-panel)) :is(#stats,#vitals,aside>section,.expedition-dock,#turn-dock,.travel-toolbar,#hint,#trail-strip,.party-fact){
-  background:var(--elevated)!important;border:0!important;box-shadow:none!important;border-image:none!important;border-radius:13px!important;color:var(--paper)!important
+  background:var(--elevated)!important;border:0!important;box-shadow:none!important;border-image:none!important;border-radius:13px!important;color:var(--ui-paper)!important
  }
  .grid #stats,.grid #vitals,.grid #turn-dock,.grid h3,.grid #field-guide-title,.grid #mission,.grid button,.grid aside{
   font-family:var(--sans)!important;letter-spacing:normal!important;text-transform:none!important;font-variant-numeric:tabular-nums
  }
  #stats>span,#stats .day-money{color:var(--soft)!important;text-transform:none!important;letter-spacing:normal!important;font-weight:500!important}
- #stats>span:first-child{color:var(--paper)!important;font-weight:650!important}
+ #stats>span:first-child{color:var(--ui-paper)!important;font-weight:650!important}
  #stats button:not(.turn-owner){border-color:transparent!important;color:var(--warm)!important;background:none!important}
  .grid .vital,.grid #vitals .vital-head,.grid #vitals .vital-label{
   background:none!important;color:var(--soft)!important;border:0!important;box-shadow:none!important
  }
- .vital-label b,.vital-label strong,.grid .quest-track strong,.grid #field-guide-title,.grid aside h3{color:var(--paper)!important}
+ .vital-label b,.vital-label strong,.grid .quest-track strong,.grid #field-guide-title,.grid aside h3{color:var(--ui-paper)!important}
  .vital-label{font-family:var(--sans)!important}
  .grid .vital-head{justify-content:end!important;letter-spacing:normal!important;text-transform:none!important}
  .grid .vital-head span{font-size:12px!important;font-weight:400!important}
@@ -116,11 +116,11 @@
   background:transparent!important;border-color:transparent!important
  }
  #vista .vista-open{color:var(--warm)!important}
- #vista .vista-objects button small{background:#10171dde!important;color:var(--paper)!important;border-radius:8px!important;padding:4px 7px!important}
+ #vista .vista-objects button small{background:#10171dde!important;color:var(--ui-paper)!important;border-radius:8px!important;padding:4px 7px!important}
  #vista .vista-art,#vista .env-landscape{border:none!important;border-radius:11px!important;box-shadow:none!important}
  #vista .trail-face small,.grid #hint,.grid #turn-advice{color:var(--soft)!important}
  .grid :is(.rank-badge,.quest-track,.open-tome,.field-tools button,.vista-open,.deck-open,#turn-main,#field-guide-action){font-size:15px!important}
- .grid #pace button[onclick="scan()"]{background:#141f28ed!important;color:var(--paper)!important;border-radius:50%!important}
+ .grid #pace button[onclick="scan()"]{background:#141f28ed!important;color:var(--ui-paper)!important;border-radius:50%!important}
  @media(min-width:1051px){
   .grid:not(:has(.combat-panel)) #stats,.grid:not(:has(.combat-panel)) #hint,.grid:not(:has(.combat-panel)) .travel-toolbar,.grid:not(:has(.combat-panel)) #turn-dock{background:none!important}
   .grid:not(:has(.combat-panel)) #stats{gap:clamp(12px,1.45vw,26px)!important;padding:2px 6px!important}
@@ -134,7 +134,7 @@
  @media(max-width:1050px){
   .fantasy-header{border-top:1px solid var(--hair)!important}
   .grid:not(:has(.combat-panel)) :is(#turn-dock,.expedition-dock,#stats,#vitals,#trail-strip){background:transparent!important}
-  .grid #pocket-goal{background:var(--elevated)!important;border-color:transparent!important;color:var(--paper)!important}
+  .grid #pocket-goal{background:var(--elevated)!important;border-color:transparent!important;color:var(--ui-paper)!important}
   .grid .frame{border-radius:11px!important}
  }
  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
@@ -154,28 +154,28 @@
   .grid:not(:has(.combat-panel)) #stats{font-size:15px!important}
   .grid:not(:has(.combat-panel)) .vital-head span{padding:1px 5px}
   .grid:not(:has(.combat-panel)) #ui-shortcuts .party-fact span{font-size:13px!important;text-transform:none!important}
-  #vista .trail-face{text-align:left!important;font-size:17px!important;color:var(--paper)!important}
+  #vista .trail-face{text-align:left!important;font-size:17px!important;color:var(--ui-paper)!important}
   #vista .trail-face small{font-size:14px!important}
   .grid:not(:has(.combat-panel)) #mission .quest-track strong{font-size:17px!important}
  }
 }
 @layer surface {
  body :is(#panel,#choice-sheet){
-  background:var(--night)!important;color:var(--paper)!important;border:1px solid #ffffff24!important;
+  background:var(--ui-night)!important;color:var(--ui-paper)!important;border:1px solid #ffffff24!important;
   border-image:none!important;outline:none!important;box-shadow:0 18px 56px #0005!important;
   border-radius:20px!important;font:400 16px/1.45 var(--sans)!important;scrollbar-width:thin
  }
  #panel>header,#choice-sheet>header{
-  background:var(--night)!important;border:0!important;border-image:none!important;
+  background:var(--ui-night)!important;border:0!important;border-image:none!important;
   border-bottom:1px solid var(--hair)!important;border-radius:0!important;
   box-shadow:none!important;padding:4px 2px 12px!important;margin:0 0 12px!important
  }
  #panel>header:before,#panel>header:after,#panel>header h2:before,#panel>header h2:after{display:none!important}
- #panel>header h2,#choice-sheet h2{color:var(--paper)!important;font:600 clamp(20px,2.1vw,28px)/1.18 var(--sans)!important;letter-spacing:-.025em!important;text-transform:none!important}
+ #panel>header h2,#choice-sheet h2{color:var(--ui-paper)!important;font:600 clamp(20px,2.1vw,28px)/1.18 var(--sans)!important;letter-spacing:-.025em!important;text-transform:none!important}
  #panel>header h2>.seal{width:24px!important;height:24px!important;color:var(--sun)!important}
  #panel>header>button{color:var(--soft)!important;font-size:15px!important;min-height:40px!important;padding:6px 12px!important;border-radius:22px!important}
  #panel :is(.pair-creator,.pair-creator details,.create-fields,.pair-creator .talents,.create-actions){
-  color:var(--paper)!important;border:0!important;background:none!important;box-shadow:none!important
+  color:var(--ui-paper)!important;border:0!important;background:none!important;box-shadow:none!important
  }
  #panel .pair-creator{padding:0 3px!important}
  #panel .pair-creator .create-fields{gap:12px!important;margin:14px 0!important}
@@ -193,4 +193,163 @@
   #panel>header h2{font-size:18px!important}
   #panel>header>button{padding:4px 9px!important;font-size:14px!important}
  }
+}
+@layer surface {
+ /* Shared reading rhythm. Keep artwork, item slots and the town map independent. */
+ #panel :is(h3,h4,summary,button,small,.rank-line,.turn-ribbon,.camp-overview-title,.resident-full-name,.hero-name,.hero-eyebrow,.bag-title,.save-state,.work-subtitle){
+  font-family:var(--sans)!important;letter-spacing:normal!important;text-transform:none!important
+ }
+ #panel :is(h3,h4){line-height:1.24!important;font-weight:650!important;border:0!important;color:var(--ui-paper)!important}
+ #panel :is(p,li,label,details,summary){font-family:var(--sans)!important;letter-spacing:normal!important}
+ #panel :is(p,li){text-wrap:pretty}
+ #panel :is(.hero-note,.hero-facts span,.bag-title span,.work-caption,.camp-footnote,.resident-role,.quest-caption,.market-card small,.npc-good-copy small,.save-slot p,.craft-summary){color:var(--soft)!important}
+ #panel section:not(:is(.leaf-left,.leaf-right,.env-landscape,.combat-panel,.handoff,.pair-creator)),
+ #panel :is(.hero-sheet .hero-profile,.hero-card,.party-book>section,.camp-overview,.camp-group,.resident-sheet,.npc-counter,.teacher,.travel-report,.rule-summary,.quest-pages,.bag-detail,.craft-detail,.story-after,.save-slot,.town-overview-actions){
+  background:var(--elevated)!important;border:0!important;box-shadow:none!important;border-image:none!important;border-radius:14px!important
+ }
+ #panel :is(.hero-columns,.chronicle-book,.bag-layout,.bag-stores,.craft-v2,.craft-toolbar,.party-book,.quest-book,.expedition-market,.camp-panel,.quest-book nav,.assignment-book,.hero-tabs,.hero-links,.leaf-tabs,.work-tabs,.phone-pages,.action-deck,.environment,.npc-stock,.npc-goods-grid,.camp-actions,.save-library,.camp-links,.craft-categories,.resident-answers,.bag-actions,.bag-grid,.lore-links,.quest-pages,.hero-abilities,.craft-list){
+  background:none!important;box-shadow:none!important;border:0!important;outline:0!important;border-image:none!important;padding-inline:0!important
+ }
+ #panel .hero-columns .hero-card h3,#panel .hero-profile .hero-name,#panel .work-subtitle,#panel .camp-group h3,#panel .resident-overview h3{color:var(--ui-paper)!important}
+ #panel .hero-card .hero-facts span,#panel .camp-provisions span,#panel .hero-ability,#panel .work-empty,#panel .bag-provisions,#panel .bag-selected-head{
+  background:none!important;border:0!important;box-shadow:none!important
+ }
+ #panel .hero-facts span,#panel .hero-ability{padding:7px 2px!important;border-bottom:1px solid var(--hair)!important}
+ #panel :is(.hero-meter,.work-meter,.rank-fill,.resident-trust i,.combat-meter){background:#0b141a!important;height:6px!important;box-shadow:none!important;border:0!important;border-radius:12px!important}
+ #panel :is(.hero-meter i,.work-meter i,.resident-trust i:before){background:var(--cool)!important}
+ #panel :is(.work-tabs,.leaf-tabs,.hero-tabs,.phone-pages,.quest-book nav,.craft-categories) button{
+  font-size:14px!important;line-height:1.25!important;background:transparent!important;
+  border-color:transparent!important;color:var(--soft)!important;font-weight:550!important
+ }
+ #panel :is(.work-tabs,.leaf-tabs,.hero-tabs,.phone-pages,.quest-book nav,.craft-categories) button:is(.active,[aria-pressed=true],[aria-current=page]){
+  background:#30404a!important;color:#fff!important;border-color:transparent!important;box-shadow:none!important
+ }
+ #panel .leaf-tabs,#panel .hero-tabs,#panel .phone-pages,#panel .quest-book nav{
+  padding:4px!important;gap:3px!important;background:#151f27!important;border-radius:14px!important
+ }
+ #panel .bag-filter{display:none!important}
+ #panel .bag-layout{padding:0!important}
+ #panel .bag-layout .bag-slot{background:#101b22!important;border:1px solid #495763!important;border-radius:12px!important;box-shadow:none!important}
+ #panel .bag-layout button.bag-slot:is(.chosen,:hover,:focus-visible){background:#3a332b!important;border-color:var(--warm)!important;outline:0!important}
+ #panel .bag-count{background:#263947!important;color:white!important}
+ #panel .craft-entry.selected,#panel .craft-entry[aria-pressed=true]{background:#293e43!important;border-color:#76b9b4!important}
+ #panel .craft-toolbar{padding-block:7px!important}
+ #panel .chronicle-book{padding:0!important}
+ #panel .chronicle-book :is(p,li){border:0!important;border-bottom:1px solid var(--hair)!important;background:none!important;line-height:1.55!important;padding-block:9px!important}
+ #panel .chronicle-book h3,#panel .quest-book h3{font-size:19px!important;letter-spacing:-.02em!important}
+ #panel .npc-counter>header,#panel .market-head,#panel .resident-answers,.expedition-market .market-head{
+  border:none!important;border-radius:12px!important;box-shadow:none!important;background:transparent!important
+ }
+ :is(#panel,.grid) :is(.market-card,.npc-good,.save-slot,.quest-card,.talent-card,.perk-card,.story-pick,.camp-status,.camp-road,.waystation,.story-after){
+  background:#202d37!important;border:1px solid var(--hair)!important;box-shadow:none!important;border-radius:12px!important
+ }
+ #panel .resident-portrait-frame,.resident-portrait-art{border-radius:16px!important;box-shadow:none!important;filter:none!important}
+ #panel .resident-line{background:transparent!important;font:400 18px/1.5 var(--sans)!important;color:var(--ui-paper)!important;border:0!important;border-left:2px solid var(--warm)!important}
+ #panel :is(.camp-icon,.action-tile>b,.bag-selected-icon,.craft-entry-icon,.npc-good-icon){
+  background:transparent!important;border:none!important;box-shadow:none!important;filter:none!important;color:var(--warm)!important
+ }
+ #panel .action-tile b .seal{color:var(--warm)!important}
+ #panel .action-tile .seal{width:26px;height:26px}
+ #panel :is(.action-tile,.camp-action):disabled :is(b,strong,small,.seal){color:#a6b0b8!important}
+ #panel .handoff{border:0!important;border-radius:14px!important;background:none!important;box-shadow:none!important}
+ #panel .handoff svg{border-radius:50%!important;filter:none!important;box-shadow:none!important;border:none!important;width:80px;height:80px}
+ #panel .handoff h2{color:var(--ui-paper)!important;letter-spacing:-.03em!important;font:650 34px/1.1 var(--sans)!important;border:none!important}
+ #panel .turn-ribbon{color:var(--cool)!important}
+ #panel .handoff #take-turn{background:var(--warm)!important;color:#291c0d!important}
+ #panel :is(.env-landscape,.env-stage,.town-building,.duel-scene,.town-scene,.env-object-visual){border-radius:14px!important;border:0!important;box-shadow:none!important}
+ #panel .env-stage-prop-label,#panel .env-scene-caption{border:0!important;border-radius:9px!important;background:#0d171fe8!important;color:white!important;box-shadow:none!important}
+ #panel :is(.env-stage-prop,.env-object-item):is(:hover,:focus-visible){transform:none!important;filter:brightness(1.12)!important}
+ #panel details{background:none!important;border:1px solid var(--hair)!important;border-radius:11px!important;box-shadow:none!important}
+ #panel summary{font-weight:550!important;color:var(--ui-paper)!important;min-height:40px}
+ #panel :is(.env-scene-dust,.env-altar-glow,.env-weather-wind){display:none!important}
+ #panel .env-weather-rain,#vista .env-weather-rain{opacity:.3!important}
+ #mission .combat-panel :is(.combatant,.combat-history,.combat-intent,.combat-stage){border:0!important;box-shadow:none!important;border-radius:12px!important;background:var(--elevated)!important}
+ #mission .combat-panel .combatant.enemy{background:#39242b!important}
+ #mission .combat-panel .combatant.hero{background:#193534!important}
+ #mission .combat-panel .combat-intent b{color:var(--warm)!important}
+ #mission .combat-card.selected{border-color:var(--warm)!important;background:#433428!important}
+ #mission .combat-card:disabled{opacity:1!important}
+ #mission .combat-card strong{font:650 16px/1.2 var(--sans)!important}
+ #mission .combat-panel .combat-meter{border:none!important;box-shadow:none!important;height:6px!important}
+ #panel:has(.folio){background:var(--ui-night)!important}
+ #panel .folio{gap:1px!important;background:#cfc4ad!important;border-radius:16px!important;overflow:hidden!important}
+ #panel .folio>:is(.leaf-left,.leaf-right){background:#f2ecdd!important;border-radius:0!important;box-shadow:none!important;border:none!important;color:#2d2926!important}
+ #panel .folio .teacher{background:none!important;border:0!important;box-shadow:none!important}
+ #panel .folio .teacher svg{filter:none!important;box-shadow:none!important;border-radius:50%!important}
+ #panel .folio :is(h3,.teacher h3,p,.teacher p,.leaf-left>p,.lore-ledger){color:#302918!important}
+ #panel .folio .teacher p{font:italic 18px/1.4 var(--serif)!important}
+ #panel .folio .sealed-sign{border:1px solid #d5c9b4!important;background:#ebe3d3!important;border-radius:11px!important}
+ #panel .folio .rune-grid strong .seal{background:none!important;color:#714415!important;box-shadow:none!important;border:0!important}
+ #panel .folio button[data-weave] strong .seal{color:#ffdc95!important}
+ #panel .folio button[data-weave]{background:#343052!important;border:1px solid #6f6790!important}
+ #panel .folio button[data-weave]:disabled{background:#47415c!important;color:white!important;border-style:dashed!important}
+ #panel .folio .rune-grid button[data-weave] :is(strong,span,small){color:#fff3dc!important}
+ #panel .folio .level-progress{background:#373451!important;padding:9px!important;color:white!important}
+ @media(max-width:1050px){
+  #panel .bag-filter:not(.leaf-away){display:block!important;width:100%!important;min-height:44px!important;margin-block:6px!important}
+  #panel .work-tabs[aria-label="Категории рюкзака"]{display:none!important}
+  #panel button.other-work{width:auto!important;min-height:38px!important;color:var(--warm)!important;background:none!important;border:none!important}
+  #panel .leaf-tabs button,#panel .phone-pages button{padding-inline:1px!important;white-space:normal!important}
+ }
+ @media(max-width:360px){
+  #panel :is(.hero-tabs,.leaf-tabs,.phone-pages) button{font-size:13px!important}
+  #panel .phone-pages{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  #panel .hero-sheet h3{font-size:17px!important}
+  #panel>header h2 .seal{display:none!important}
+ }
+}
+@layer surface{
+ :is(#panel,.grid) :is(.market-card,.market-card strong,.npc-good,.npc-good-copy strong,.save-slot,.save-slot strong,.camp-road,.story-pick,.story-after,.perk-card,.talent-card,.quest-card){color:var(--ui-paper)!important}
+ :is(#panel,.grid) :is(.market-card,.npc-good,.save-slot) small{color:var(--soft)!important}
+ #panel .market-card .market-reason{color:#ffd4b1!important}
+ #panel :is(.market-head,.market-head h3,.market-balance,.npc-price){color:var(--warm)!important}
+}
+@layer surface{
+ .grid:has(.combat-panel) :is(.travel-toolbar,.expedition-dock,#hint,#step-pad,.map-legend,#turn-dock:has(#turn-main:disabled),aside>section:not(#mission)){display:none!important}
+ .grid:has(.combat-panel) :is(#mission,#turn-dock,#vitals,#stats){
+  background:var(--elevated)!important;border:0!important;box-shadow:none!important;border-radius:14px!important
+ }
+ .grid:has(.combat-panel) .duel-caption{font:600 clamp(14px,2.4cqw,20px)/1.3 var(--sans)!important;color:white!important}
+ .grid:has(.combat-panel) #mission .combat-card strong{overflow-wrap:normal!important;word-break:normal!important;font-size:15px!important}
+ .grid:has(.combat-panel) .combat-intent span{font:600 12px/1.4 var(--sans)!important;color:var(--soft)!important;letter-spacing:.04em!important}
+ .grid:has(.combat-panel) .combatant :is(b,h3,small){font-family:var(--sans)!important}
+ @media(min-width:1051px){
+  .grid:has(.combat-panel){grid-template-columns:minmax(0,1fr) clamp(340px,30vw,440px)!important}
+  .grid:has(.combat-panel)>article{display:flex!important;flex-direction:column!important;gap:8px;align-items:stretch}
+  .grid:has(.combat-panel)>article>.frame{width:100%!important;max-width:none!important;align-self:stretch!important;aspect-ratio:1.9!important;min-height:0!important;max-height:calc(100dvh - 262px)!important}
+  .grid:has(.combat-panel)>article>.frame #map{height:100%!important;max-height:100%!important;width:100%!important;object-fit:contain!important}
+  .grid:has(.combat-panel) .vital-label{font-size:13px!important;display:flex;flex-flow:row wrap}
+  .grid:has(.combat-panel) #mission .combatant{grid-template-columns:42px minmax(0,1fr)!important;padding:6px!important}
+  .grid:has(.combat-panel) #mission .combatant .combat-glyph{width:40px;height:40px}
+  .grid:has(.combat-panel) #mission .combat-card{padding:10px!important;min-height:60px!important}
+  .grid:has(.combat-panel) #mission .combat-intent{padding:6px!important}
+ }
+ @media(max-width:680px){
+  #panel .hero-sheet .hero-tabs{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+  #panel .hero-tabs button{grid-column:span 2;min-height:42px!important;padding:4px 1px!important}
+  #panel .hero-tabs button:nth-last-child(-n+2){grid-column:span 3}
+  .grid:has(.combat-panel) #mission .combat-card strong{font-size:14px!important}
+ }
+ #panel .hero-links button.hot:not(:hover){background:var(--tile)!important;color:var(--ui-paper)!important}
+ #panel :is(.town-building strong,.town-building small,.env-stage-prop-label,.camp-group-head,.hero-stat,.hero-ability,.npc-counter h3,.craft-ingredients,.save-state,#picked-count){font-family:var(--sans)!important;letter-spacing:normal!important}
+ #panel .town-building strong{font-size:15px!important;color:var(--ui-paper)!important}
+ #panel .town-building small{color:var(--soft)!important;font-size:13px!important}
+ #panel .town-building{background:var(--elevated)!important;border:1px solid transparent!important;box-shadow:none!important}
+ #panel .town-building:enabled:hover{border-color:var(--warm)!important;background:#283846!important}
+ #panel .env-stage-prop-label{font-size:13px!important;line-height:1.25!important}
+ #panel .hero-stat b,#panel .hero-stat strong{font-family:var(--sans)!important;font-variant-numeric:tabular-nums}
+ #panel .hero-stat:first-of-type .hero-meter i{background:#ef9881!important}
+ #panel .hero-stat:nth-of-type(3) .hero-meter i{background:#b3acf1!important}
+ #panel .camp-action .camp-action-copy,#panel .camp-action .camp-action-copy strong{font-family:var(--sans)!important}
+}
+@layer surface{
+ #panel .folio .teacher .mentor-art{width:98px!important;height:104px!important;max-height:104px!important;border:none!important}
+ #panel .folio .seal{filter:none!important}
+ .grid:has(.combat-panel) #mission>.quest-track{display:none!important}
+ body main .grid:has(.combat-panel) #stats{width:100%!important}
+ #panel .craft-categories{display:flex!important;flex-wrap:wrap!important;gap:4px!important;overflow:visible!important}
+ #panel .bag-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(126px,100%),1fr))!important;gap:6px!important}
+ #panel .bag-grid .bag-slot{display:flex!important;width:100%!important;height:auto!important;min-height:54px!important;aspect-ratio:auto!important;align-items:center;gap:5px;padding:6px!important}
+ #panel .bag-grid .bag-slot :is(.bag-glyph,.bag-count){position:static!important;font-size:15px!important;transform:none!important}
+ #panel .bag-item-name{flex:1;font-size:13px;overflow-wrap:anywhere;white-space:normal}
 }

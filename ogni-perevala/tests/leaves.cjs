@@ -25,11 +25,15 @@ module.exports=async({run,click,check,view,shot,start,frame})=>{
  await page(2,'.sealed-sign');
  await shot('seals');
  await run("survival().resources.stone=2;inventoryGroup='all';inventory();0");
+ await shot('bag');
+ await run("modal.querySelector('.bag-filter').value='materials';modal.querySelector('.bag-filter').dispatchEvent(new Event('change'));0");
+ assert(await run("inventoryGroup==='materials'"));
  await click('#panel button.bag-slot:not(:disabled)');
  await check('Pick item',()=>({detail:!!modal.querySelector('.bag-detail').offsetWidth,list:!modal.querySelector('.bag-main').offsetWidth}));
  await page(3,'.bag-stores');
  await page(1,'.bag-grid');
  await run('crafting();0');
+ await shot('workshop');
  await page(3,'.craft-discovery');
  await run('settings();0');
  await page(3,'[onclick="manualSave()"]');
@@ -42,7 +46,10 @@ module.exports=async({run,click,check,view,shot,start,frame})=>{
  await shot('gates');
  await click('#pocket-goal');
  assert(await run('modal.open'));
+ await run('modal.close();s.local=rooms(current()).find(r=>r.id===0).loc;render();arrive();0');
+ await shot('market');
  await run('modal.close();s.local=rooms(current()).find(r=>r.id===current().folk[0].at).loc;render();npcInventory(0);0');
+ await shot('conversation');
  await page(2,'#npc-trade');
  await view(844,390);
  await page(1,'.resident-sheet');

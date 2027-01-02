@@ -673,8 +673,16 @@ chrome.stderr.on('data',async function listener(chunk){
   assert.equal(await run('s.p'),hexClick.next,'click on a visible hex moves the hero to that hex');
   await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
   await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
-  const tap=await run(`(()=>{
+  const padKey=await run(`(()=>{
    fresh(424242);s.hero.ready=true;titleContinue();
+   const r=$('pocket-walk').getBoundingClientRect();
+   return {x:r.x+r.width/2,y:r.y+r.height/2};
+  })()`);
+  await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[padKey]});
+  await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await run('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))');
+  assert(await run("$('pocket-walk').getAttribute('aria-expanded')==='true'"));
+  const tap=await run(`(()=>{
    const initial=s.p;
    const direction=hexDirs.findIndex(([dx,dy])=>{const p=hexStep(initial,dx,dy);return p>=0&&free(p)});
    if(direction<0)throw Error('No walkable neighbor for touch test');
