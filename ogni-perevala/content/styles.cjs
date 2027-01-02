@@ -3,7 +3,7 @@
 // See https://github.com/lz4/lz4/blob/dev/doc/lz4_Block_format.md
 const fs=require('node:fs'),path=require('node:path');
 const dir=path.join(__dirname,'..','ui');
-const styles=['board','merchant','adventure','pocket'];
+const styles=['board','merchant','adventure','pocket','journey'];
 const kinds={woff2:'font/woff2',png:'image/png',webp:'image/webp'};
 function pack(data){
  const output=[],tails=new Map(),previous=new Int32Array(data.length);

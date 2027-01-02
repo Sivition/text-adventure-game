@@ -1,0 +1,65 @@
+/* Общая сетка для карты и команд. В бою управлением занимается боевой экран. */
+@media(min-width:1051px) and (min-height:570px){
+ body main:has(.grid):not(:has(.combat-panel)){display:flex;flex-direction:column;box-sizing:border-box;height:100dvh;gap:8px;padding:8px 12px}
+ body main:not(:has(.combat-panel)) .fantasy-header{margin:0;flex:none}
+ body main .grid:not(:has(.combat-panel)){
+  display:grid!important;grid-template-columns:minmax(0,1fr) clamp(292px,21vw,360px)!important;
+  grid-template-rows:auto auto minmax(0,1fr) auto!important;gap:7px 12px;flex:1;min-height:0;margin:0
+ }
+ body main .grid:not(:has(.combat-panel))>article{display:contents!important}
+ body main .grid:not(:has(.combat-panel))>article>:is(#stats,#vitals,.frame,#pace,.travel-toolbar,.expedition-dock,#turn-dock){
+  margin:0!important;min-width:0;box-sizing:border-box;align-self:stretch;grid-column:1
+ }
+ body main .grid:not(:has(.combat-panel))>article>#stats{grid-row:1;min-height:36px;font-size:14px}
+ body main .grid:not(:has(.combat-panel))>article>#vitals{grid-row:2;min-height:72px}
+ body main .grid:not(:has(.combat-panel))>article>.frame{
+  grid-row:3;display:grid;place-items:center;width:100%!important;max-width:none!important;height:100%!important;min-height:0;aspect-ratio:auto!important;
+  background:radial-gradient(ellipse,#344252,#10151f);overflow:hidden
+ }
+ body main .grid:not(:has(.combat-panel))>article>.frame #map{width:min(100%,var(--map-fit-width))!important;height:auto!important;max-height:none!important;margin:auto}
+ body main .grid:not(:has(.combat-panel))>article>#pace{grid-row:4;justify-self:start;display:flex!important;gap:6px;align-items:center;padding:0!important;width:auto!important}
+ body main .grid:not(:has(.combat-panel))>article>.travel-toolbar{grid-row:4;justify-self:end;display:flex!important;align-items:center;gap:8px;padding:0!important;width:auto!important;background:none!important;border:none;box-shadow:none}
+ body main .grid:not(:has(.combat-panel)) .travel-toolbar .toolbar-group{display:flex;align-items:center;gap:6px}
+ body main .grid:not(:has(.combat-panel)) .travel-toolbar input{width:72px}
+ body main .grid:not(:has(.combat-panel)) :is(#music,#turn-count,.pace-detail,.map-legend,#step-pad,.condition.good,.sidebar-tools>h3,aside>section:last-child){display:none!important}
+ body main .grid:not(:has(.combat-panel)) #msg:not(:empty){position:absolute;bottom:72px;left:30px;z-index:5;background:#261d18;padding:6px 12px;max-width:45vw;pointer-events:none}
+ body main .grid:not(:has(.combat-panel))>article>#hint{grid-column:1;grid-row:3;align-self:end;justify-self:start;position:relative;width:fit-content;max-width:75%;margin:12px;z-index:4;pointer-events:none}
+ body main .grid:not(:has(.combat-panel))>article>.expedition-dock{grid-column:2;grid-row:1/3;display:grid!important;grid-template-columns:1.55fr 1fr;gap:6px;align-content:center;padding:9px!important}
+ body main .grid:not(:has(.combat-panel)) .expedition-dock #field-guide{display:contents!important}
+ body main .grid:not(:has(.combat-panel)) .expedition-dock #field-guide-icon{display:none}
+ body main .grid:not(:has(.combat-panel)) .expedition-dock #field-guide-copy{grid-column:1/-1}
+ body main .grid:not(:has(.combat-panel)) .expedition-dock button{width:100%;margin:0!important;padding:5px!important}
+ body main .grid:not(:has(.combat-panel))>article>#turn-dock{grid-row:4;grid-column:2;display:flex!important;align-items:center;gap:6px;padding:4px!important}
+ body main .grid:not(:has(.combat-panel)) #turn-main{flex:1;width:auto!important}
+ body main .grid:not(:has(.combat-panel))>aside{display:flex!important;flex-direction:column;grid-column:2;grid-row:3;gap:8px;min-height:0;max-height:none;height:auto;overflow:auto;scrollbar-width:thin;padding:0 2px}
+ body main .grid:not(:has(.combat-panel))>aside>section{flex:none;margin:0;padding:10px}
+ body main .grid:not(:has(.combat-panel)) .sidebar-tools{order:3}
+ body main .grid:not(:has(.combat-panel)) #ui-shortcuts{margin:7px 0 0!important}
+ body main .grid:not(:has(.combat-panel)) #ui-shortcuts button:is(.rank-badge,.open-tome){min-height:44px!important;margin:0!important;padding:7px!important}
+ body main .grid:not(:has(.combat-panel)) #ui-shortcuts button:before{display:none!important;content:none!important}
+ body main .grid:not(:has(.combat-panel)) :is(#vitals,#stats,aside>section,.expedition-dock,#turn-dock){
+  background:linear-gradient(125deg,#342821,#211e21 68%,#242027)!important;border:1px solid #866846!important;border-radius:7px;box-shadow:inset 0 1px #ffdc9626,0 2px 6px #0005
+ }
+ body main .grid:not(:has(.combat-panel)) :is(#ui-shortcuts,.field-tools,#place,#mission,.expedition-dock,#pace,.travel-toolbar) button:not(:disabled){
+  background:linear-gradient(#543e30,#30241e)!important;color:#ffebc5!important;border-color:#ac804d!important;box-shadow:inset 0 1px #ffdc9733,0 2px #120e0c
+ }
+ body main .grid:not(:has(.combat-panel)) :is(.expedition-dock #field-guide-action,#turn-dock #turn-main):enabled{background:linear-gradient(#aa5727,#6f3016)!important;border-color:#ecb365!important;color:#fff4d8!important}
+ body main .grid:not(:has(.combat-panel)) button:enabled:hover{filter:brightness(1.2)}
+ body main .grid:not(:has(.combat-panel)) .condition:not(.good){background:#77291b;color:#fff2cf;font-weight:bold;font-size:14px}
+ body main .grid:not(:has(.combat-panel)) #mission .quest-track.here-now strong,body main .grid:not(:has(.combat-panel)) #mission .quest-track.here-now .seal{display:none}
+ body main .grid:not(:has(.combat-panel)) #mission .quest-track.here-now{display:flex;justify-content:center;min-height:44px;padding:4px}
+}
+@media(min-width:1051px) and (min-height:570px){
+ body main .grid:not(:has(.combat-panel))>article>.expedition-dock{grid-column:2!important}
+}
+@media(min-width:1051px) and (min-height:570px){
+ body main .grid:not(:has(.combat-panel)) #stats .day-ap,body main .grid:not(:has(.combat-panel)) #place:has(>h3:only-child){display:none!important}
+ body main .grid:not(:has(.combat-panel))>article>nav.travel-toolbar{display:flex!important;flex-flow:row nowrap!important;justify-content:end;max-width:none!important}
+ body main .grid:not(:has(.combat-panel))>article>nav.travel-toolbar .toolbar-group{display:flex!important;flex-wrap:nowrap!important;width:auto!important}
+ body main .grid:not(:has(.combat-panel))>article>nav.travel-toolbar button{min-height:38px!important;margin:0!important;padding:5px 9px!important}
+ body main .grid:not(:has(.combat-panel))>article>.frame{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ body main .grid:not(:has(.combat-panel))>article>.frame #map{grid-area:1/1;place-self:center}
+ body main .grid:not(:has(.combat-panel)) #ui-shortcuts .party-fact{background:#211b18;border-color:#785c40}
+ body main .grid:not(:has(.combat-panel)) #ui-shortcuts .level-progress{font-size:14px}
+ body main .grid:not(:has(.combat-panel)) #turn-dock #turn-advice{font-size:13px}
+}
